@@ -52,14 +52,17 @@ module.exports = async (req, res) => {
       }
     }
 
-    const guilds = userGuilds.map(g => ({
-      id: g.id,
-      name: g.name,
-      icon: g.icon,
-      owner: g.owner,
-      permissions: g.permissions,
-      botPresent: botGuildIds.has(g.id)
-    }));
+    // Mostrar solo servidores propios o donde el usuario tenga Administrador (permiso 0x8).
+    const guilds = userGuilds
+      .filter(g => g.owner === true || (BigInt(g.permissions || "0") & 8n) === 8n)
+      .map(g => ({
+        id: g.id,
+        name: g.name,
+        icon: g.icon,
+        owner: g.owner,
+        permissions: g.permissions,
+        botPresent: botGuildIds.has(g.id)
+      }));
     return res.status(200).json({ guilds, botCheckAvailable: Boolean(botToken) });
   } catch (error) {
     console.error("Guild list error:", error);
