@@ -389,3 +389,20 @@ body {
 .blast-gameover strong{color:#67e8f9;font-size:24px}
 .blast-card{position:relative}
 @keyframes blast-over-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+
+
+/* Clasificación Block Blast */
+.blast-leaderboard-card{margin-top:16px;padding:18px;border:1px solid #176dff66;border-radius:15px;background:linear-gradient(145deg,rgba(5,17,47,.97),rgba(22,7,43,.97));box-shadow:0 12px 35px #0005}
+.blast-leader-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.blast-leader-heading h2{margin:0;font-size:20px;color:#f5f6ff}
+.blast-leader-heading .dashboard-subtitle{margin-top:5px}
+.blast-top-tag{padding:7px 10px;border:1px solid #9a54ff88;border-radius:8px;color:#d9b9ff;background:#260d4238;font-size:10px;font-weight:850;letter-spacing:.12em}
+.blast-leader-list{display:grid;gap:7px}
+.blast-rank-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #ffffff12;border-radius:9px;background:#080d20a8}
+.blast-rank-row.is-first{border-color:#a855f788;background:linear-gradient(90deg,#8b5cf622,#080d20a8)}
+.blast-rank-position{color:#8c9abb;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.blast-rank-row.is-first .blast-rank-position{color:#f4c76b}
+.blast-rank-name{overflow:hidden;color:#e8ebff;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.blast-rank-score{color:#67dfff;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.blast-leader-empty{margin:0;padding:18px;text-align:center;color:#aeb6d3;font-size:12px}
+@media(max-width:420px){.blast-leaderboard-card{padding:13px}.blast-rank-row{grid-template-columns:30px minmax(0,1fr) auto;padding:10px 9px;gap:7px}.blast-rank-score{font-size:11px}}
