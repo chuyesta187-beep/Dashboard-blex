@@ -130,6 +130,17 @@ returnButton.addEventListener('click', () => {
     showSection('support');
   });
   navStaff.addEventListener('click', () => showSection('staff'));
+  document.querySelectorAll('[data-footer-section]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      const section = link.dataset.footerSection;
+      if (section === 'support') {
+        document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+      }
+      showSection(section);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
 
   let staffLoaded = false;
   async function loadStaff() {
