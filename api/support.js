@@ -151,6 +151,7 @@ module.exports = async (req, res) => {
         attempted: clean(body.attempted).slice(0, 1200),
         steps: clean(body.steps).slice(0, 1600),
         description,
+        attachments: safeAttachments,
         error_message: clean(body.errorMessage).slice(0, 1500),
         environment: clean(body.environment).slice(0, 180),
         status: "Pendiente",
