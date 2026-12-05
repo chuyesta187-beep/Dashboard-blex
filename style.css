@@ -186,3 +186,50 @@ body {
   .account-view { padding-left: 14px; padding-right: 14px; }
   .stat-card { padding: 14px; }
 }
+
+
+/* Navegación lateral del dashboard */
+.sidebar-toggle {
+  position: fixed; top: 22px; left: 22px; z-index: 8; width: 46px; height: 46px;
+  border: 1px solid #176dff99; border-radius: 12px; color: #f6f7ff;
+  background: linear-gradient(135deg, #081638, #211044); font-size: 22px; cursor: pointer;
+  box-shadow: 0 0 18px #075bff35;
+}
+.dashboard-sidebar {
+  position: fixed; z-index: 10; inset: 0 auto 0 0; width: min(270px, 82vw);
+  padding: 24px 16px; border-right: 1px solid #176dff66;
+  background: linear-gradient(160deg, #07142e, #100820 85%);
+  box-shadow: 15px 0 50px #0009;
+}
+.dashboard-sidebar[hidden], .sidebar-backdrop[hidden] { display: none; }
+.sidebar-brand { display: flex; align-items: center; gap: 11px; margin: 7px 8px 35px; font-weight: 800; letter-spacing: .12em; }
+.sidebar-brand img { width: 35px; height: 35px; object-fit: contain; }
+.sidebar-link {
+  display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 14px; margin: 5px 0;
+  border: 1px solid transparent; border-radius: 9px; color: #c7cce2; background: transparent;
+  text-align: left; font: inherit; font-size: 14px; cursor: pointer;
+}
+.sidebar-link.active { color: #fff; border-color: #176dff66; background: linear-gradient(100deg, #075bff30, #8500ff25); }
+.sidebar-backdrop { position: fixed; z-index: 9; inset: 0; background: #0009; backdrop-filter: blur(2px); }
+.servers-content, .server-admin-view { width: min(100%, 920px); margin: 0 auto; }
+.servers-content[hidden], .server-admin-view[hidden] { display: none; }
+.servers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.server-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #176dff55; border-radius: 13px; background: linear-gradient(135deg, rgba(5,17,47,.96), rgba(22,7,43,.96)); }
+.server-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; overflow: hidden; border-radius: 13px; color: #fff; background: #19264b; font-weight: 800; }
+.server-icon img { width: 100%; height: 100%; object-fit: cover; }
+.server-details { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.server-details strong { overflow: hidden; color: #f5f6ff; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.server-status { color: #aeb6d3; font-size: 10px; line-height: 1.4; }
+.server-action, .back-servers {
+  padding: 9px 11px; border: 1px solid #8b4bda88; border-radius: 8px; color: #f4edff;
+  background: #211044; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.servers-state, .servers-note { grid-column: 1 / -1; color: #aeb6d3; font-size: 13px; }
+.servers-note { margin-top: 15px; font-size: 11px; }
+.server-admin-view .back-servers { margin-bottom: 15px; }
+.server-admin-view .bot-info-card h2 { margin: 5px 0 8px; }
+@media (max-width: 620px) {
+  .servers-grid { grid-template-columns: 1fr; }
+  .sidebar-toggle { top: 16px; left: 14px; }
+  .account-avatar-button { top: 16px; right: 14px; }
+}
