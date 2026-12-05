@@ -528,7 +528,25 @@ returnButton.addEventListener('click', () => {
   }
   if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
   function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
-  function readLeaderboard(){try{const list=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');return Array.isArray(list)?list.filter(x=>x&&Number.isFinite(Number(x.score))).slice(0,10):[];}catch(_){return[];}}
+  function readLeaderboard(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');
+      if(!Array.isArray(raw))return[];
+      const byPlayer=new Map();
+      raw.filter(x=>x&&Number.isFinite(Number(x.score))).forEach(entry=>{
+        const id=String(entry.playerId||('legacy:'+String(entry.name||'Jugador').toLowerCase()));
+        const current=byPlayer.get(id);
+        if(current){
+          current.score=Math.max(Number(current.score)||0,Number(entry.score)||0);
+          current.at=Math.max(Number(current.at)||0,Number(entry.at)||0);
+          if(!current.name&&entry.name)current.name=entry.name;
+        }else{
+          byPlayer.set(id,{...entry,playerId:id,score:Number(entry.score)||0});
+        }
+      });
+      return [...byPlayer.values()].sort((a,b)=>b.score-a.score||a.at-b.at);
+    }catch(_){return[];}
+  }
   function renderLeaderboard(){
     if(!leaderboardEl)return;
     const list=readLeaderboard();leaderboardEl.replaceChildren();
@@ -557,7 +575,31 @@ returnButton.addEventListener('click', () => {
     const top=list.slice(0,10);try{localStorage.setItem(leaderboardKey,JSON.stringify(top));}catch(_){}
     renderLeaderboard();
   }
-  function setPlayer(id){storageKey='blex-blockblast-best-'+(id||'guest');readBest();renderLeaderboard();}
+  function setPlayer(id){
+    storageKey='blex-blockblast-best-'+(id||'guest');
+    readBest();
+    if(id){
+      const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
+      const list=readLeaderboard();
+      const guestRows=list.filter(entry=>entry.playerId==='guest'&&String(entry.name||'').toLowerCase()===name.toLowerCase());
+      const own=list.find(entry=>entry.playerId===String(id));
+      guestRows.forEach(entry=>{
+        if(own)own.score=Math.max(Number(own.score)||0,Number(entry.score)||0);
+        else{list.push({...entry,playerId:String(id),name});}
+        const index=list.indexOf(entry);if(index>=0)list.splice(index,1);
+      });
+      const deduped=new Map();
+      list.forEach(entry=>{
+        const key=String(entry.playerId||'');
+        const prev=deduped.get(key);
+        if(prev)prev.score=Math.max(Number(prev.score)||0,Number(entry.score)||0);
+        else deduped.set(key,entry);
+      });
+      const clean=[...deduped.values()].sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at)).slice(0,10);
+      try{localStorage.setItem(leaderboardKey,JSON.stringify(clean));}catch(_){}
+    }
+    renderLeaderboard();
+  }
   function updateScore(value){
     score=value;scoreEl.textContent=score.toLocaleString('es-CO');
     const nextLevel=Math.floor(score/250)+1;
