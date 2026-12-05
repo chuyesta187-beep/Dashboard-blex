@@ -90,6 +90,8 @@ returnButton.addEventListener('click', () => {
   const supportInbox = document.getElementById('support-inbox');
   const supportTicketList = document.getElementById('support-ticket-list');
   const supportFeedback = document.getElementById('support-feedback');
+  const supportAttachments = document.getElementById('support-attachments');
+  const supportImagePreview = document.getElementById('support-image-preview');
 
   function closeSidebar() {
     sidebar.hidden = true;
@@ -233,7 +235,7 @@ returnButton.addEventListener('click', () => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'support-ticket support-ticket-open';
-        card.addEventListener('click', () => showSupportTicket(ticket));
+        card.dataset.ticketIndex = String(supportTicketsCache.indexOf(ticket));
         const heading = document.createElement('div');
         heading.className = 'support-ticket-heading';
         const title = document.createElement('strong');
@@ -258,7 +260,19 @@ returnButton.addEventListener('click', () => {
       supportTicketList.textContent = error.message || 'Error al cargar solicitudes.';
     }
   }
+  supportTicketList.addEventListener('click', event => {
+    const card = event.target.closest('[data-ticket-index]');
+    if (!card || !supportTicketList.contains(card)) return;
+    const ticket = supportTicketsCache[Number(card.dataset.ticketIndex)];
+    if (ticket) showSupportTicket(ticket);
+  });
   document.getElementById('support-refresh').addEventListener('click', loadSupportInbox);
+  supportAttachments.addEventListener('change', () => {
+    const files = Array.from(supportAttachments.files || []);
+    if (!files.length) { supportImagePreview.textContent = 'Ninguna imagen seleccionada'; return; }
+    supportImagePreview.textContent = files.map(file => file.name + ' (' + Math.ceil(file.size / 1024) + ' KB)').join(' · ');
+  });
+
   supportForm.addEventListener('submit', async event => {
     event.preventDefault();
     const submit = supportForm.querySelector('button[type="submit"]');
@@ -289,6 +303,7 @@ returnButton.addEventListener('click', () => {
       if (!response.ok) throw new Error(data.error || 'No se pudo enviar la solicitud');
       supportFeedback.textContent = 'Solicitud enviada. Tu número de ticket es #' + data.ticketCode + '.';
       supportForm.reset();
+      supportImagePreview.textContent = 'Ninguna imagen seleccionada';
       document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
     } catch (error) {
       supportFeedback.textContent = error.message || 'Ocurrió un error al enviar la solicitud.';
