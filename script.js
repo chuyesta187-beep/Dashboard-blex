@@ -74,6 +74,110 @@ returnButton.addEventListener('click', () => {
   const accountMenu = document.getElementById('account-menu');
   const accountName = document.getElementById('account-name');
   const logoutButton = document.getElementById('logout-button');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const sidebar = document.getElementById('dashboard-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const dashboard = document.querySelector('.dashboard-content');
+  const serversContent = document.getElementById('servers-content');
+  const serversGrid = document.getElementById('servers-grid');
+  const serversNote = document.getElementById('servers-note');
+  const adminView = document.getElementById('server-admin-view');
+  const navHome = document.getElementById('nav-home');
+  const navServers = document.getElementById('nav-servers');
+
+  function closeSidebar() {
+    sidebar.hidden = true;
+    backdrop.hidden = true;
+    sidebarToggle.setAttribute('aria-expanded', 'false');
+  }
+  function showSection(section) {
+    dashboard.hidden = section !== 'home';
+    serversContent.hidden = section !== 'servers';
+    adminView.hidden = true;
+    navHome.classList.toggle('active', section === 'home');
+    navServers.classList.toggle('active', section === 'servers');
+    closeSidebar();
+    if (section === 'servers' && !serversGrid.dataset.loaded) loadServers();
+  }
+  sidebarToggle.addEventListener('click', () => {
+    const opening = sidebar.hidden;
+    sidebar.hidden = !opening;
+    backdrop.hidden = !opening;
+    sidebarToggle.setAttribute('aria-expanded', String(opening));
+  });
+  backdrop.addEventListener('click', closeSidebar);
+  navHome.addEventListener('click', () => showSection('home'));
+  navServers.addEventListener('click', () => showSection('servers'));
+
+  async function loadServers() {
+    serversGrid.textContent = 'Cargando tus servidores...';
+    try {
+      const response = await fetch('/api/guilds', { credentials: 'same-origin' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudieron cargar los servidores');
+      serversGrid.replaceChildren();
+      serversGrid.dataset.loaded = 'true';
+      if (!data.guilds.length) {
+        const empty = document.createElement('p');
+        empty.className = 'servers-state';
+        empty.textContent = 'Tu cuenta no tiene servidores disponibles.';
+        serversGrid.appendChild(empty);
+      }
+      data.guilds.forEach(guild => {
+        const card = document.createElement('article');
+        card.className = 'server-card';
+        const icon = document.createElement('div');
+        icon.className = 'server-icon';
+        if (guild.icon) {
+          const img = document.createElement('img');
+          img.src = 'https://cdn.discordapp.com/icons/' + encodeURIComponent(guild.id) + '/' + encodeURIComponent(guild.icon) + '.png?size=96';
+          img.alt = '';
+          icon.appendChild(img);
+        } else {
+          icon.textContent = (guild.name || '?').slice(0, 1).toUpperCase();
+        }
+        const details = document.createElement('div');
+        details.className = 'server-details';
+        const name = document.createElement('strong');
+        name.textContent = guild.name;
+        const status = document.createElement('span');
+        status.className = 'server-status';
+        status.textContent = guild.botPresent ? 'BLEX IA está en este servidor' : 'BLEX IA no está en este servidor';
+        details.append(name, status);
+        const action = document.createElement('button');
+        action.className = 'server-action';
+        action.type = 'button';
+        if (guild.botPresent) {
+          action.textContent = 'Administración';
+          action.addEventListener('click', () => {
+            serversContent.hidden = true;
+            adminView.hidden = false;
+            document.getElementById('admin-server-name').textContent = guild.name;
+          });
+        } else {
+          action.textContent = 'Invitar';
+          action.addEventListener('click', () => {
+            const invite = 'https://discord.com/oauth2/authorize?client_id=1578505592585191585&scope=bot%20applications.commands&permissions=8&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
+            window.open(invite, '_blank', 'noopener,noreferrer');
+          });
+        }
+        card.append(icon, details, action);
+        serversGrid.appendChild(card);
+      });
+      serversNote.textContent = data.botCheckAvailable
+        ? 'La presencia de BLEX IA se comprueba con el bot.'
+        : 'Configura DISCORD_BOT_TOKEN en Vercel para detectar en qué servidores está BLEX IA.';
+    } catch (error) {
+      serversGrid.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'servers-state';
+      message.textContent = error.message || 'Error al cargar los servidores.';
+      serversGrid.appendChild(message);
+      serversGrid.dataset.loaded = '';
+    }
+  }
+  document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
+
 
   try {
     const response = await fetch('/api/me', { credentials: 'same-origin' });
