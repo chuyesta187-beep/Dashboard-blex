@@ -505,6 +505,8 @@ returnButton.addEventListener('click', () => {
   const piecesEl=document.getElementById('blast-pieces'),hintEl=document.getElementById('blast-hint');
   const resetEl=document.getElementById('blast-reset'),soundBtn=document.getElementById('blast-sound');
   const overlay=document.getElementById('blast-gameover'),finalScore=document.getElementById('blast-final-score');
+  const leaderboardEl=document.getElementById('blast-leaderboard');
+  const leaderboardKey='blex-blockblast-top10-v1';
   const SIZE=8,COLORS=['#20c7ff','#a855f7','#ff4d8d','#ffad32','#35d68a','#5578ff','#f05bd5'];
   const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]];
   let grid,score,pieces,best=0,storageKey='blex-blockblast-best-guest',drag=null,gameOver=false,combo=0,level=1,soundOn=true,audioCtx=null;
@@ -526,6 +528,25 @@ returnButton.addEventListener('click', () => {
   }
   if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
   function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
+  function readLeaderboard(){try{const list=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');return Array.isArray(list)?list.filter(x=>x&&Number.isFinite(Number(x.score))).slice(0,10):[];}catch(_){return[];}}
+  function renderLeaderboard(){
+    if(!leaderboardEl)return;
+    const list=readLeaderboard();leaderboardEl.replaceChildren();
+    if(!list.length){const empty=document.createElement('p');empty.className='blast-leader-empty';empty.textContent='Todavía no hay puntuaciones. ¡Sé el primero en entrar!';leaderboardEl.appendChild(empty);return;}
+    list.forEach((entry,index)=>{const row=document.createElement('div');row.className='blast-rank-row'+(index===0?' is-first':'');
+      const rank=document.createElement('span');rank.className='blast-rank-position';rank.textContent=String(index+1).padStart(2,'0');
+      const name=document.createElement('strong');name.className='blast-rank-name';name.textContent=entry.name||'Jugador';
+      const points=document.createElement('b');points.className='blast-rank-score';points.textContent=Number(entry.score).toLocaleString('es-CO')+' pts';
+      row.append(rank,name,points);leaderboardEl.appendChild(row);
+    });
+  }
+  function saveLeaderboard(){
+    const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
+    const entry={name:name||'Jugador',score,at:Date.now()};
+    const list=readLeaderboard();list.push(entry);list.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at));
+    const top=list.slice(0,10);try{localStorage.setItem(leaderboardKey,JSON.stringify(top));}catch(_){}
+    renderLeaderboard();
+  }
   function setPlayer(id){storageKey='blex-blockblast-best-'+(id||'guest');readBest();}
   function updateScore(value){
     score=value;scoreEl.textContent=score.toLocaleString('es-CO');
@@ -545,7 +566,7 @@ returnButton.addEventListener('click', () => {
     piecesEl.replaceChildren();
     pieces.forEach((piece,index)=>{const slot=document.createElement('div');slot.className='blast-piece'+(!piece?' used':'');if(piece){const mr=Math.max(...piece.cells.map(p=>p[0]))+1,mc=Math.max(...piece.cells.map(p=>p[1]))+1;slot.style.setProperty('--piece-rows',mr);slot.style.setProperty('--piece-cols',mc);piece.cells.forEach(([r,c])=>{const b=document.createElement('i');b.style.gridRow=String(r+1);b.style.gridColumn=String(c+1);b.style.setProperty('--block-color',piece.color);slot.appendChild(b);});slot.addEventListener('pointerdown',e=>{if(drag||gameOver)return;e.preventDefault();const rect=slot.getBoundingClientRect();drag={index,piece,pointerId:e.pointerId};slot.classList.add('dragging');try{slot.setPointerCapture(e.pointerId);}catch(_){}hintEl.textContent='Suelta la ficha en una zona libre del tablero.';updatePreview(boardPosition(e.clientX,e.clientY));});}piecesEl.appendChild(slot);});
   }
-  function endGame(){gameOver=true;piecesEl.classList.add('game-over');finalScore.textContent=score.toLocaleString('es-CO');overlay.hidden=false;hintEl.textContent='No hay movimientos disponibles.';sound('lose');}
+  function endGame(){gameOver=true;piecesEl.classList.add('game-over');finalScore.textContent=score.toLocaleString('es-CO');saveLeaderboard();overlay.hidden=false;hintEl.textContent='¡Buen intento! No quedan movimientos.';sound('lose');}
   function place(row,col){
     const piece=pieces[drag.index];if(!piece||!fits(piece,row,col))return false;
     piece.cells.forEach(([r,c])=>grid[row+r][col+c]=piece.color);
@@ -558,9 +579,10 @@ returnButton.addEventListener('click', () => {
     const oldBest=best;updateScore(score+piece.cells.length+cleared*10+Math.max(0,combo-1)*5);
     if(score>oldBest&&score===best&&score>0){hintEl.textContent='¡NUEVO RÉCORD!';sound('record');}
     else if(cleared>1){hintEl.textContent='¡'+cleared+' LÍNEAS! ¡COMBO x'+combo+'!';}
-    else if(cleared===1){hintEl.textContent='¡LÍNEA COMPLETADA!';}
-    else if(level>1){hintEl.textContent='Nivel '+level+' · ¡Buena jugada!';}
-    else hintEl.textContent='¡Ficha colocada!';
+    else if(cleared===1){hintEl.textContent='¡Excelente! Línea completada.';}
+    else if(cleared>1){hintEl.textContent='¡Increíble! '+cleared+' líneas limpiadas.';}
+    else if(level>1){hintEl.textContent='¡Bien hecho! Nivel '+level+' alcanzado.';}
+    else hintEl.textContent='¡Bien hecho! Ficha colocada.';
     if(pieces.every(p=>!p))pieces=[randomPiece(),randomPiece(),randomPiece()];
     draw();
     if(!hasAnyMove())endGame();
@@ -573,6 +595,6 @@ returnButton.addEventListener('click', () => {
   function newGame(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));pieces=[randomPiece(),randomPiece(),randomPiece()];drag=null;gameOver=false;combo=0;level=1;overlay.hidden=true;piecesEl.classList.remove('game-over');boardEl.classList.remove('clear-flash','level-flash');updateScore(0);hintEl.textContent='Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!';draw();}
   resetEl.addEventListener('click',newGame);
   const again=document.getElementById('blast-play-again');if(again)again.addEventListener('click',newGame);
-  readBest();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
+  readBest();renderLeaderboard();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
   const check=setInterval(()=>{if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(check);}},400);setTimeout(()=>clearInterval(check),10000);
 })();
