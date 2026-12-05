@@ -274,3 +274,24 @@ body {
   .support-fields { grid-template-columns: 1fr; }
   .support-fields .support-wide { grid-column: auto; }
 }
+
+
+/* Detalle de solicitudes de soporte */
+.support-ticket-open { width:100%; color:inherit; text-align:left; cursor:pointer; font:inherit; }
+.support-ticket-open:hover { border-color:#9a54ff; transform:translateY(-1px); }
+.support-ticket-open:focus-visible { outline:2px solid #9a54ff; outline-offset:3px; }
+.support-detail-modal[hidden] { display:none; }
+.support-detail-modal { position:fixed; z-index:30; inset:0; display:grid; place-items:center; padding:16px; background:#02030bdc; backdrop-filter:blur(8px); }
+.support-detail-panel { position:relative; width:min(100%,760px); max-height:min(88vh,900px); overflow:auto; padding:24px; border:1px solid #4268bd88; border-radius:16px; background:linear-gradient(145deg,#07142e,#100820); box-shadow:0 25px 80px #000c; }
+.support-detail-close { position:sticky; float:right; top:0; width:36px; height:36px; border:1px solid #ffffff25; border-radius:9px; color:#fff; background:#151b35; font-size:24px; cursor:pointer; }
+.support-detail-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-right:42px; }
+.support-detail-heading h2 { margin:4px 0 18px; font-size:19px; overflow-wrap:anywhere; }
+.support-detail-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.support-detail-fields section { padding:12px; border:1px solid #ffffff16; border-radius:9px; background:#080d20aa; min-width:0; }
+.support-detail-fields strong { color:#aebbe4; font-size:11px; }
+.support-detail-fields p { margin:7px 0 0; color:#f2f4ff; font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.support-detail-images { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0 18px; }
+.support-detail-images img { width:min(190px,100%); max-height:190px; object-fit:cover; border:1px solid #5264a077; border-radius:9px; cursor:zoom-in; }
+.support-detail-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.support-detail-actions button:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:520px) { .support-detail-panel { padding:17px; } .support-detail-fields { grid-template-columns:1fr; } .support-detail-heading { flex-direction:column; } }
