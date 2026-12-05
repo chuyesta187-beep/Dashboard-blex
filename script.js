@@ -497,7 +497,7 @@ returnButton.addEventListener('click', () => {
 })();
 
 
-// Block Blast: modo clásico único, récord guardado por cuenta en este navegador.
+// Block Blast clásico: arrastrar y soltar con vista previa y piezas de colores.
 (() => {
   const boardEl = document.getElementById('blast-board');
   if (!boardEl) return;
@@ -507,6 +507,7 @@ returnButton.addEventListener('click', () => {
   const hintEl = document.getElementById('blast-hint');
   const resetEl = document.getElementById('blast-reset');
   const SIZE = 8;
+  const COLORS = ['#20c7ff','#a855f7','#ff4d8d','#ffad32','#35d68a','#5578ff','#f05bd5'];
   const SHAPES = [
     [[0,0]], [[0,0],[0,1]], [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
     [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[0,2],[1,0]],
@@ -516,8 +517,12 @@ returnButton.addEventListener('click', () => {
     [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0],[4,0]],
     [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]
   ];
-  let grid, score, pieces, selected = -1, best = 0, storageKey = 'blex-blockblast-best-guest';
-  const readBest = () => { try { best = Number(localStorage.getItem(storageKey)) || 0; } catch (_) { best = 0; } bestEl.textContent = best.toLocaleString('es-CO'); };
+  let grid, score, pieces, best = 0, storageKey = 'blex-blockblast-best-guest';
+  let drag = null;
+  const readBest = () => {
+    try { best = Number(localStorage.getItem(storageKey)) || 0; } catch (_) { best = 0; }
+    bestEl.textContent = best.toLocaleString('es-CO');
+  };
   function setPlayer(id) { storageKey = 'blex-blockblast-best-' + (id || 'guest'); readBest(); }
   function updateScore(value) {
     score = value; scoreEl.textContent = score.toLocaleString('es-CO');
@@ -526,70 +531,131 @@ returnButton.addEventListener('click', () => {
       try { localStorage.setItem(storageKey, String(best)); } catch (_) {}
     }
   }
-  function randomPiece() { return SHAPES[Math.floor(Math.random() * SHAPES.length)]; }
-  function fits(shape, row, col) {
-    return shape.every(([r,c]) => row+r < SIZE && col+c < SIZE && !grid[row+r][col+c]);
+  function randomPiece() {
+    return { cells: SHAPES[Math.floor(Math.random() * SHAPES.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)] };
   }
-  function anyMove() {
-    return pieces.some(shape => shape && grid.some((line,r) => line.some((_,c) => fits(shape,r,c))));
+  function fits(piece, row, col) {
+    return piece.cells.every(([r,c]) => row+r >= 0 && col+c >= 0 && row+r < SIZE && col+c < SIZE && !grid[row+r][col+c]);
+  }
+  function hasAnyMove() {
+    return pieces.some(piece => piece && grid.some((line,r) => line.some((_,c) => fits(piece,r,c))));
+  }
+  function boardPosition(clientX, clientY) {
+    const rect = boardEl.getBoundingClientRect();
+    const style = getComputedStyle(boardEl);
+    const gap = parseFloat(style.gap) || 0;
+    const pad = parseFloat(style.paddingLeft) || 0;
+    const inner = rect.width - pad*2;
+    const cell = (inner - gap*(SIZE-1))/SIZE;
+    const x = clientX - rect.left - pad, y = clientY - rect.top - pad;
+    if (x < 0 || y < 0 || x > inner || y > inner) return null;
+    const col = Math.floor(x/(cell+gap)), row = Math.floor(y/(cell+gap));
+    return row < SIZE && col < SIZE ? {row,col} : null;
+  }
+  function clearPreview() {
+    boardEl.querySelectorAll('.blast-cell').forEach(cell => cell.classList.remove('preview-valid','preview-invalid'));
+  }
+  function updatePreview(position) {
+    clearPreview();
+    if (!drag || !position) return;
+    const valid = fits(drag.piece, position.row, position.col);
+    drag.piece.cells.forEach(([r,c]) => {
+      const row=position.row+r, col=position.col+c;
+      if (row<0 || col<0 || row>=SIZE || col>=SIZE) return;
+      const cell=boardEl.children[row*SIZE+col];
+      cell.classList.add(valid ? 'preview-valid' : 'preview-invalid');
+      cell.style.setProperty('--preview-color', drag.piece.color);
+    });
+    drag.position = valid ? position : null;
   }
   function draw() {
     boardEl.replaceChildren();
-    grid.forEach((line,r) => line.forEach((filled,c) => {
-      const cell = document.createElement('button');
-      cell.type = 'button'; cell.className = 'blast-cell' + (filled ? ' filled' : '');
-      cell.setAttribute('aria-label', 'Fila ' + (r+1) + ', columna ' + (c+1));
-      cell.addEventListener('click', () => place(r,c));
+    grid.forEach((line,r) => line.forEach((value,c) => {
+      const cell=document.createElement('div');
+      cell.className='blast-cell' + (value ? ' filled' : '');
+      if (value) cell.style.setProperty('--block-color',value);
+      cell.setAttribute('aria-label','Fila '+(r+1)+', columna '+(c+1));
       boardEl.appendChild(cell);
     }));
     piecesEl.replaceChildren();
-    pieces.forEach((shape,index) => {
-      const slot = document.createElement('button');
-      slot.type = 'button'; slot.className = 'blast-piece' + (selected === index ? ' selected' : '') + (!shape ? ' used' : '');
-      slot.disabled = !shape;
-      slot.setAttribute('aria-label', shape ? 'Seleccionar pieza ' + (index+1) : 'Pieza usada');
-      if (shape) {
-        const maxR = Math.max(...shape.map(p=>p[0]))+1, maxC = Math.max(...shape.map(p=>p[1]))+1;
-        slot.style.setProperty('--piece-rows', maxR); slot.style.setProperty('--piece-cols', maxC);
-        shape.forEach(([r,c]) => { const block=document.createElement('i'); block.style.gridRow=String(r+1); block.style.gridColumn=String(c+1); slot.appendChild(block); });
-        slot.addEventListener('click', () => { selected = index; hintEl.textContent = 'Ahora toca una casilla del tablero.'; draw(); });
+    pieces.forEach((piece,index) => {
+      const slot=document.createElement('div');
+      slot.className='blast-piece' + (!piece ? ' used' : '');
+      if (piece) {
+        const maxR=Math.max(...piece.cells.map(p=>p[0]))+1, maxC=Math.max(...piece.cells.map(p=>p[1]))+1;
+        slot.style.setProperty('--piece-rows',maxR); slot.style.setProperty('--piece-cols',maxC);
+        piece.cells.forEach(([r,c]) => {
+          const block=document.createElement('i');
+          block.style.gridRow=String(r+1); block.style.gridColumn=String(c+1);
+          block.style.setProperty('--block-color',piece.color);
+          slot.appendChild(block);
+        });
+        slot.addEventListener('pointerdown',event => {
+          if (drag) return;
+          event.preventDefault();
+          const rect=slot.getBoundingClientRect();
+          drag={index,piece,position:null,anchor:{x:event.clientX-rect.left,y:event.clientY-rect.top},pointerId:event.pointerId};
+          slot.classList.add('dragging');
+          slot.setPointerCapture?.(event.pointerId);
+          hintEl.textContent='Arrastra la ficha al tablero y suéltala donde quieras.';
+          updatePreview(boardPosition(event.clientX,event.clientY));
+        });
       }
       piecesEl.appendChild(slot);
     });
   }
   function place(row,col) {
-    if (selected < 0 || !pieces[selected]) { hintEl.textContent = 'Primero selecciona una pieza.'; return; }
-    const shape = pieces[selected];
-    if (!fits(shape,row,col)) { hintEl.textContent = 'Esa pieza no cabe ahí. Prueba otro lugar.'; return; }
-    shape.forEach(([r,c]) => { grid[row+r][col+c] = 1; });
-    let cleared = 0;
-    const fullRows = grid.map((line,i) => line.every(Boolean) ? i : -1).filter(i=>i>=0);
-    const fullCols = Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c]) ? c : -1).filter(c=>c>=0);
-    fullRows.forEach(r => { grid[r].fill(0); cleared++; });
-    fullCols.forEach(c => { grid.forEach(line=>line[c]=0); cleared++; });
-    updateScore(score + shape.length + cleared * 10);
-    pieces[selected] = null; selected = -1;
-    if (pieces.every(piece=>!piece)) pieces = [randomPiece(),randomPiece(),randomPiece()];
+    const piece=pieces[drag.index];
+    if (!piece || !fits(piece,row,col)) return false;
+    piece.cells.forEach(([r,c]) => { grid[row+r][col+c]=piece.color; });
+    let cleared=0;
+    const rows=grid.map((line,i)=>line.every(Boolean)?i:-1).filter(i=>i>=0);
+    const cols=Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c])?c:-1).filter(c=>c>=0);
+    rows.forEach(r=>{grid[r].fill(0);cleared++;});
+    cols.forEach(c=>{grid.forEach(line=>line[c]=0);cleared++;});
+    updateScore(score+piece.cells.length+cleared*10);
+    pieces[drag.index]=null;
+    if (pieces.every(p=>!p)) pieces=[randomPiece(),randomPiece(),randomPiece()];
+    drag=null;
     draw();
-    if (!anyMove()) {
-      hintEl.textContent = 'Fin de la partida. Puntuación: ' + score.toLocaleString('es-CO') + '. Pulsa Nueva partida para volver a jugar.';
-      piecesEl.querySelectorAll('button').forEach(button=>button.disabled=true);
-    } else {
-      hintEl.textContent = cleared ? '¡Bien! Completaste ' + cleared + ' línea(s).' : 'Pieza colocada. ¡Sigue jugando!';
+    if (!hasAnyMove()) {
+      hintEl.textContent='¡Fin de la partida! No hay espacio para ninguna ficha. Puntuación: '+score.toLocaleString('es-CO')+'.';
+      piecesEl.classList.add('game-over');
+    } else hintEl.textContent=cleared?'¡Excelente! Completaste '+cleared+' línea(s).':'¡Ficha colocada! Sigue jugando.';
+    return true;
+  }
+  boardEl.addEventListener('pointermove',event=>{
+    if (!drag || event.pointerId!==drag.pointerId) return;
+    updatePreview(boardPosition(event.clientX,event.clientY));
+  });
+  function finishDrag(event) {
+    if (!drag || event.pointerId!==drag.pointerId) return;
+    const target=drag.position;
+    clearPreview();
+    if (target) place(target.row,target.col);
+    else {
+      drag=null; draw();
+      hintEl.textContent='No se colocó la ficha. Arrástrala a un espacio libre del tablero.';
     }
   }
+  document.addEventListener('pointerup',finishDrag);
+  document.addEventListener('pointercancel',event=>{
+    if (!drag || event.pointerId!==drag.pointerId) return;
+    drag=null; clearPreview(); draw();
+  });
   function newGame() {
-    grid = Array.from({length:SIZE},()=>Array(SIZE).fill(0));
-    updateScore(0); pieces = [randomPiece(),randomPiece(),randomPiece()]; selected=-1;
-    hintEl.textContent = 'Selecciona una pieza y luego toca dónde quieres colocarla.';
+    grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+    pieces=[randomPiece(),randomPiece(),randomPiece()];
+    drag=null; piecesEl.classList.remove('game-over');
+    updateScore(0);
+    hintEl.textContent='Arrastra una ficha de colores al tablero para colocarla.';
     draw();
   }
   resetEl.addEventListener('click',newGame);
   readBest(); newGame();
-  window.addEventListener('blex-user-ready', event => setPlayer(event.detail && event.detail.id));
-  const accountIdCheck = setInterval(() => {
-    const id = window.__blexDiscordUserId;
-    if (id) { setPlayer(id); clearInterval(accountIdCheck); }
-  }, 400);
+  window.addEventListener('blex-user-ready',event=>setPlayer(event.detail&&event.detail.id));
+  const accountIdCheck=setInterval(()=>{
+    if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(accountIdCheck);}
+  },400);
   setTimeout(()=>clearInterval(accountIdCheck),10000);
-})();
+})();;
