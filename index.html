@@ -49,11 +49,58 @@
       <p id="account-name"></p>
       <button id="logout-button" type="button">Cerrar sesión</button>
     </div>
-    <div class="construction-card">
-      <img src="blex-ia-icon.png" alt="Logo de BLEX IA">
-      <h1>Panel web en construcción</h1>
-      <p>Tu sesión de Discord está iniciada. Estamos preparando el panel web de BLEX IA.</p>
-    </div>
+    <main class="dashboard-content">
+      <header class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">BLEX IA · CONTROL CENTER</p>
+          <h1>Estadísticas del bot</h1>
+          <p class="dashboard-subtitle">Información general y estado del servicio.</p>
+        </div>
+        <span class="sample-badge">DATOS DE MUESTRA</span>
+      </header>
+
+      <section class="stats-grid" aria-label="Estadísticas de BLEX IA">
+        <article class="stat-card">
+          <div class="stat-top"><span>Estado del bot</span><span class="stat-icon">●</span></div>
+          <strong class="stat-value"><i class="online-dot"></i> Online</strong>
+          <small>Estado ilustrativo</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Miembros actuales</span><span class="stat-icon">♙</span></div>
+          <strong class="stat-value">12,480</strong>
+          <small>En todos los servidores</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Servidores</span><span class="stat-icon">▦</span></div>
+          <strong class="stat-value">326</strong>
+          <small>Servidores conectados</small>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Tiempo activo</span><span class="stat-icon">◷</span></div>
+          <strong class="stat-value">99.9%</strong>
+          <small>Disponibilidad de muestra</small>
+        </article>
+      </section>
+
+      <section class="bot-info-card">
+        <div class="bot-info-heading">
+          <img src="blex-ia-icon.png" alt="Logo de BLEX IA">
+          <div><h2>Información del bot</h2><p>Detalles generales de BLEX IA</p></div>
+        </div>
+        <div class="bot-info-grid">
+          <div><span>Nombre</span><strong>BLEX IA</strong></div>
+          <div><span>Plataforma</span><strong>Discord</strong></div>
+          <div><span>Estado mostrado</span><strong><i class="online-dot"></i> En línea</strong></div>
+          <div><span>Panel</span><strong>En desarrollo</strong></div>
+        </div>
+      </section>
+
+      <section class="construction-card">
+        <span class="construction-tag">PRÓXIMAMENTE</span>
+        <h2>Dashboard en construcción</h2>
+        <p>Estamos preparando las funciones de administración y las estadísticas en tiempo real de BLEX IA.</p>
+      </section>
+    </main>
   </section>
 
   <script src="script.js"></script>
