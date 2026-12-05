@@ -122,33 +122,125 @@ returnButton.addEventListener('click', () => {
     showSection('support');
   });
 
+  const supportDetailModal = document.getElementById('support-detail-modal');
+  const supportDetailBody = document.getElementById('support-detail-body');
+  let supportTicketsCache = [];
+
+  function showSupportTicket(ticket) {
+    supportDetailBody.replaceChildren();
+    const heading = document.createElement('div');
+    heading.className = 'support-detail-heading';
+    const title = document.createElement('h2');
+    title.id = 'support-detail-title';
+    title.textContent = ticket.subject + ' · #' + ticket.ticket_code;
+    const status = document.createElement('span');
+    status.className = 'support-ticket-status';
+    status.textContent = ticket.status || 'Pendiente';
+    heading.append(title, status);
+    supportDetailBody.appendChild(heading);
+
+    const fields = [
+      ['Solicitante', ticket.name], ['Correo', ticket.email],
+      ['Discord', ticket.discord_username], ['Tipo', ticket.type],
+      ['Servicio', ticket.service], ['Prioridad', ticket.priority],
+      ['Fecha', new Date(ticket.created_at).toLocaleString('es-CO')],
+      ['Cuándo comenzó', ticket.started_at], ['Qué intentaba hacer', ticket.attempted],
+      ['Pasos para reproducir', ticket.steps], ['Descripción', ticket.description],
+      ['Mensaje de error', ticket.error_message], ['Dispositivo / navegador', ticket.environment]
+    ];
+    const grid = document.createElement('div');
+    grid.className = 'support-detail-fields';
+    fields.forEach(([label, value]) => {
+      if (!value) return;
+      const item = document.createElement('section');
+      const name = document.createElement('strong');
+      name.textContent = label;
+      const content = document.createElement('p');
+      content.textContent = value;
+      item.append(name, content);
+      grid.appendChild(item);
+    });
+    supportDetailBody.appendChild(grid);
+
+    if (Array.isArray(ticket.attachments) && ticket.attachments.length) {
+      const imagesTitle = document.createElement('h3');
+      imagesTitle.textContent = 'Imágenes adjuntas';
+      supportDetailBody.appendChild(imagesTitle);
+      const images = document.createElement('div');
+      images.className = 'support-detail-images';
+      ticket.attachments.forEach(file => {
+        if (!file || !/^data:image\/(png|jpeg|webp);base64,/.test(file.data || '')) return;
+        const img = document.createElement('img');
+        img.src = file.data;
+        img.alt = file.name || 'Imagen adjunta';
+        img.loading = 'lazy';
+        img.addEventListener('click', () => window.open(file.data, '_blank', 'noopener'));
+        images.appendChild(img);
+      });
+      supportDetailBody.appendChild(images);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'support-detail-actions';
+    [['Respondida', 'Marcar respondida'], ['Cerrada', 'Cerrar solicitud']].forEach(([value, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'server-action';
+      button.textContent = label;
+      button.disabled = ticket.status === value;
+      button.addEventListener('click', () => updateSupportStatus(ticket.ticket_code, value));
+      actions.appendChild(button);
+    });
+    supportDetailBody.appendChild(actions);
+    supportDetailModal.hidden = false;
+  }
+
+  async function updateSupportStatus(ticketCode, status) {
+    try {
+      const response = await fetch('/api/support', {
+        method: 'PATCH', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticketCode, status })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el ticket.');
+      supportDetailModal.hidden = true;
+      await loadSupportInbox();
+    } catch (error) {
+      alert(error.message || 'Error al actualizar la solicitud.');
+    }
+  }
+
+  document.getElementById('support-detail-close').addEventListener('click', () => { supportDetailModal.hidden = true; });
+  supportDetailModal.addEventListener('click', event => { if (event.target === supportDetailModal) supportDetailModal.hidden = true; });
+
   async function loadSupportInbox() {
     try {
       const response = await fetch('/api/support', { credentials: 'same-origin', cache: 'no-store' });
-      if (response.status === 403) {
-        supportInbox.hidden = true;
-        return;
-      }
+      if (response.status === 403) { supportInbox.hidden = true; return; }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'No se pudo cargar el soporte');
       supportInbox.hidden = false;
+      supportTicketsCache = data.tickets || [];
       supportTicketList.replaceChildren();
-      if (!data.tickets.length) {
+      if (!supportTicketsCache.length) {
         const empty = document.createElement('p');
         empty.className = 'servers-state';
         empty.textContent = 'Todavía no hay solicitudes recibidas.';
         supportTicketList.appendChild(empty);
       }
-      data.tickets.forEach(ticket => {
-        const card = document.createElement('article');
-        card.className = 'support-ticket';
+      supportTicketsCache.forEach(ticket => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'support-ticket support-ticket-open';
+        card.addEventListener('click', () => showSupportTicket(ticket));
         const heading = document.createElement('div');
         heading.className = 'support-ticket-heading';
         const title = document.createElement('strong');
-        title.textContent = ticket.subject + ' · #' + ticket.ticket_code;
+        title.textContent = (ticket.subject || ticket.type || 'Solicitud') + ' · #' + ticket.ticket_code;
         const status = document.createElement('span');
         status.className = 'support-ticket-status';
-        status.textContent = ticket.status;
+        status.textContent = ticket.status || 'Pendiente';
         heading.append(title, status);
         const details = document.createElement('p');
         details.textContent = ticket.name + ' · ' + ticket.email + ' · Discord: ' + ticket.discord_username;
@@ -156,7 +248,9 @@ returnButton.addEventListener('click', () => {
         description.textContent = ticket.description;
         const meta = document.createElement('small');
         meta.textContent = ticket.type + ' · ' + ticket.service + ' · Prioridad ' + ticket.priority + ' · ' + new Date(ticket.created_at).toLocaleString('es-CO');
-        card.append(heading, details, description, meta);
+        const hint = document.createElement('small');
+        hint.textContent = 'Toca para ver la solicitud completa';
+        card.append(heading, details, description, meta, hint);
         supportTicketList.appendChild(card);
       });
     } catch (error) {
@@ -170,13 +264,24 @@ returnButton.addEventListener('click', () => {
     const submit = supportForm.querySelector('button[type="submit"]');
     submit.disabled = true;
     supportFeedback.textContent = 'Enviando solicitud...';
-    const formData = new FormData(supportForm);
-    const payload = Object.fromEntries(formData.entries());
-    payload.privacyAccepted = formData.has('privacyAccepted');
     try {
+      const formData = new FormData(supportForm);
+      const payload = Object.fromEntries(formData.entries());
+      payload.privacyAccepted = formData.has('privacyAccepted');
+      const files = Array.from(document.getElementById('support-attachments').files || []);
+      if (files.length > 3) throw new Error('Puedes adjuntar un máximo de 3 imágenes.');
+      payload.attachments = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 700 * 1024) {
+          reject(new Error('Cada imagen debe ser PNG, JPG o WEBP y pesar máximo 700 KB.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name.slice(0, 100), data: reader.result });
+        reader.onerror = () => reject(new Error('No se pudo leer una imagen adjunta.'));
+        reader.readAsDataURL(file);
+      })));
       const response = await fetch('/api/support', {
-        method: 'POST',
-        credentials: 'same-origin',
+        method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
@@ -191,7 +296,6 @@ returnButton.addEventListener('click', () => {
       submit.disabled = false;
     }
   });
-
   async function loadServers() {
     serversGrid.textContent = 'Cargando tus servidores...';
     try {
