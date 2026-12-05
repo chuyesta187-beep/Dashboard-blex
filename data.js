@@ -1,0 +1,1 @@
+module.exports = {\n  tickets: [],\n  updatedAt: null\n};\n
