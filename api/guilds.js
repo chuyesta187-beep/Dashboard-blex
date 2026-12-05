@@ -35,14 +35,21 @@ module.exports = async (req, res) => {
     if (!userResponse.ok) throw new Error("No se pudieron obtener los servidores del usuario");
     const userGuilds = await userResponse.json();
 
+    const botToken = process.env.DISCORD_BOT_TOKEN;
     let botGuildIds = new Set();
-    if (process.env.DISCORD_BOT_TOKEN) {
-      const botResponse = await fetch("https://discord.com/api/users/@me/guilds", {
-        headers: { Authorization: "Bot " + process.env.DISCORD_BOT_TOKEN }
-      });
-      if (!botResponse.ok) throw new Error("No se pudo comprobar la presencia de BLEX IA");
-      const botGuilds = await botResponse.json();
-      botGuildIds = new Set(botGuilds.map(g => g.id));
+    if (botToken) {
+      // Comprobar cada servidor con el endpoint de servidor de Discord:
+      // una respuesta correcta significa que el bot pertenece a ese servidor.
+      for (let i = 0; i < userGuilds.length; i += 5) {
+        const batch = userGuilds.slice(i, i + 5);
+        const checks = await Promise.all(batch.map(async guild => {
+          const check = await fetch("https://discord.com/api/guilds/" + encodeURIComponent(guild.id), {
+            headers: { Authorization: "Bot " + botToken }
+          });
+          return check.ok ? guild.id : null;
+        }));
+        checks.filter(Boolean).forEach(id => botGuildIds.add(id));
+      }
     }
 
     const guilds = userGuilds.map(g => ({
@@ -53,7 +60,7 @@ module.exports = async (req, res) => {
       permissions: g.permissions,
       botPresent: botGuildIds.has(g.id)
     }));
-    return res.status(200).json({ guilds, botCheckAvailable: Boolean(process.env.DISCORD_BOT_TOKEN) });
+    return res.status(200).json({ guilds, botCheckAvailable: Boolean(botToken) });
   } catch (error) {
     console.error("Guild list error:", error);
     return res.status(502).json({ error: "No se pudieron cargar los servidores." });
