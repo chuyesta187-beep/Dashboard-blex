@@ -34,7 +34,7 @@ function serializeData(data) {
 }
 
 function parseData(source) {
-  const match = source.match(/^\s*module\.exports\s*=\s*([\s\\S]*?)\s*;?\s*$/);
+  const match = source.match(/^\s*module\.exports\s*=\s*([\s\S]*?)\s*;?\s*$/);
   if (!match) throw new Error("El archivo data.js almacenado no tiene un formato válido.");
   const parsed = JSON.parse(match[1]);
   if (!parsed || !Array.isArray(parsed.tickets)) throw new Error("La estructura de data.js está dañada.");
