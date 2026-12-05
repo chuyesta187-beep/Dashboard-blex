@@ -34,7 +34,7 @@ function serializeData(data) {
 }
 
 function parseData(source) {
-  const match = source.match(/^\\s*module\\.exports\\s*=\\s*([\\s\\S]*?)\\s*;?\\s*$/);
+  const match = source.match(/^\s*module\.exports\s*=\s*([\s\\S]*?)\s*;?\s*$/);
   if (!match) throw new Error("El archivo data.js almacenado no tiene un formato válido.");
   const parsed = JSON.parse(match[1]);
   if (!parsed || !Array.isArray(parsed.tickets)) throw new Error("La estructura de data.js está dañada.");
@@ -111,7 +111,7 @@ module.exports = async (req, res) => {
       const description = clean(body.description);
       if (!body.privacyAccepted) return res.status(400).json({ error: "Debes aceptar la política de privacidad." });
       if (name.length < 2 || name.length > 80) return res.status(400).json({ error: "Revisa el nombre (2 a 80 caracteres)." });
-      if (email.length > 160 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: "Introduce un correo electrónico válido." });
+      if (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Introduce un correo electrónico válido." });
       if (!type || !subject || subject.length > 120 || !service || description.length < 15 || description.length > 5000) {
         return res.status(400).json({ error: "Completa la categoría, el asunto, el servicio y una descripción de al menos 15 caracteres." });
       }
