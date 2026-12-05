@@ -86,6 +86,28 @@ module.exports = async (req, res) => {
       return res.status(200).json({ tickets });
     }
 
+    if (req.method === "PATCH") {
+      if (session.user.id !== SUPPORT_ADMIN_ID) return res.status(403).json({ error: "Acceso privado." });
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+      const ticketCode = typeof body.ticketCode === "string" ? body.ticketCode.trim() : "";
+      const status = body.status;
+      if (!ticketCode || !["Respondida", "Cerrada"].includes(status)) {
+        return res.status(400).json({ error: "Solicitud de actualización no válida." });
+      }
+      let found = false;
+      await saveData(current => ({
+        ...current,
+        tickets: current.tickets.map(ticket => {
+          if (ticket.ticket_code !== ticketCode) return ticket;
+          found = true;
+          return { ...ticket, status, updated_at: new Date().toISOString() };
+        }),
+        updatedAt: new Date().toISOString()
+      }));
+      if (!found) return res.status(404).json({ error: "No se encontró el ticket." });
+      return res.status(200).json({ ok: true, status });
+    }
+
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
       const clean = value => typeof value === "string" ? value.trim() : "";
@@ -104,6 +126,19 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: "Completa la categoría, el asunto, el servicio y una descripción de al menos 15 caracteres." });
       }
 
+      const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+      if (attachments.length > 3) return res.status(400).json({ error: "Máximo 3 imágenes por solicitud." });
+      const safeAttachments = [];
+      let totalBytes = 0;
+      for (const file of attachments) {
+        if (!file || typeof file.data !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(file.data)) {
+          return res.status(400).json({ error: "Una imagen adjunta no tiene un formato válido." });
+        }
+        const bytes = Buffer.from(file.data.split(",")[1], "base64");
+        totalBytes += bytes.length;
+        if (bytes.length > 700 * 1024 || totalBytes > 1800 * 1024) return res.status(400).json({ error: "Las imágenes superan el tamaño permitido." });
+        safeAttachments.push({ name: clean(file.name).slice(0, 100) || "imagen", data: file.data });
+      }
       const allowedPriorities = ["Baja", "Normal", "Alta", "Urgente"];
       const ticketCode = crypto.randomBytes(4).toString("hex").toUpperCase();
       const record = {
