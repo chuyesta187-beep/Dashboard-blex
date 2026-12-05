@@ -157,7 +157,7 @@ returnButton.addEventListener('click', () => {
         } else {
           action.textContent = 'Invitar';
           action.addEventListener('click', () => {
-            const invite = 'https://discord.com/oauth2/authorize?client_id=1578505592585191585&scope=bot%20applications.commands&permissions=8&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
+            const invite = 'https://discord.com/oauth2/authorize?client_id=1578505592585191585&scope=bot%20applications.commands&permissions=0&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
             window.open(invite, '_blank', 'noopener,noreferrer');
           });
         }
