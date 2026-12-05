@@ -541,13 +541,23 @@ returnButton.addEventListener('click', () => {
     });
   }
   function saveLeaderboard(){
+    const playerId=window.__blexDiscordUserId||'guest';
     const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
-    const entry={name:name||'Jugador',score,at:Date.now()};
-    const list=readLeaderboard();list.push(entry);list.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at));
+    const record=best; // Guardar siempre el récord personal, nunca la última partida.
+    const list=readLeaderboard();
+    const previous=list.find(entry=>entry.playerId===playerId);
+    if(previous){
+      previous.name=name||previous.name||'Jugador';
+      previous.score=Math.max(Number(previous.score)||0,record);
+      previous.at=Date.now();
+    }else{
+      list.push({playerId,name:name||'Jugador',score:record,at:Date.now()});
+    }
+    list.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at));
     const top=list.slice(0,10);try{localStorage.setItem(leaderboardKey,JSON.stringify(top));}catch(_){}
     renderLeaderboard();
   }
-  function setPlayer(id){storageKey='blex-blockblast-best-'+(id||'guest');readBest();}
+  function setPlayer(id){storageKey='blex-blockblast-best-'+(id||'guest');readBest();renderLeaderboard();}
   function updateScore(value){
     score=value;scoreEl.textContent=score.toLocaleString('es-CO');
     const nextLevel=Math.floor(score/250)+1;
