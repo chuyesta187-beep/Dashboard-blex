@@ -85,6 +85,9 @@ returnButton.addEventListener('click', () => {
   const navHome = document.getElementById('nav-home');
   const navServers = document.getElementById('nav-servers');
   const navSupport = document.getElementById('nav-support');
+  const navStaff = document.getElementById('nav-staff');
+  const staffContent = document.getElementById('staff-content');
+  const staffGrid = document.getElementById('staff-grid');
   const supportContent = document.getElementById('support-content');
   const supportForm = document.getElementById('support-form');
   const supportInbox = document.getElementById('support-inbox');
@@ -103,12 +106,15 @@ returnButton.addEventListener('click', () => {
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
     supportContent.hidden = section !== 'support';
+    staffContent.hidden = section !== 'staff';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
+    navStaff.classList.toggle('active', section === 'staff');
     closeSidebar();
     if (section === 'servers') loadServers();
     if (section === 'support') loadSupportInbox();
+    if (section === 'staff') loadStaff();
   }
   sidebarToggle.addEventListener('click', () => {
     const opening = sidebar.hidden;
@@ -123,6 +129,45 @@ returnButton.addEventListener('click', () => {
     document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
     showSection('support');
   });
+  navStaff.addEventListener('click', () => showSection('staff'));
+
+  let staffLoaded = false;
+  async function loadStaff() {
+    if (staffLoaded) return;
+    staffGrid.textContent = 'Cargando perfil...';
+    try {
+      const response = await fetch('/api/staff', { credentials: 'same-origin' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el equipo.');
+      staffGrid.replaceChildren();
+      for (const member of data.staff || []) {
+        const card = document.createElement('article');
+        card.className = 'staff-card';
+        const image = document.createElement('img');
+        image.className = 'staff-avatar';
+        image.alt = 'Avatar de ' + member.username;
+        image.src = member.avatar
+          ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(member.id)}/${encodeURIComponent(member.avatar)}.png?size=256`
+          : 'https://cdn.discordapp.com/embed/avatars/0.png';
+        const details = document.createElement('div');
+        details.className = 'staff-details';
+        const name = document.createElement('h2');
+        name.textContent = member.globalName || member.username;
+        const username = document.createElement('p');
+        username.textContent = '@' + member.username;
+        const role = document.createElement('span');
+        role.className = 'staff-role';
+        role.textContent = 'FOUNDER';
+        details.append(name, username, role);
+        card.append(image, details);
+        staffGrid.append(card);
+      }
+      if (!staffGrid.children.length) staffGrid.textContent = 'No hay perfiles disponibles.';
+      staffLoaded = true;
+    } catch (error) {
+      staffGrid.textContent = error.message || 'No se pudo cargar el perfil del equipo.';
+    }
+  }
 
   const supportDetailModal = document.getElementById('support-detail-modal');
   const supportDetailBody = document.getElementById('support-detail-body');
