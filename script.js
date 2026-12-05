@@ -497,167 +497,82 @@ returnButton.addEventListener('click', () => {
 })();
 
 
-// Block Blast clásico: arrastrar y soltar con vista previa y piezas de colores.
+// Block Blast: efectos, progresión, pantalla final y sonidos generados.
 (() => {
-  const boardEl = document.getElementById('blast-board');
-  if (!boardEl) return;
-  const scoreEl = document.getElementById('blast-score');
-  const bestEl = document.getElementById('blast-best');
-  const piecesEl = document.getElementById('blast-pieces');
-  const hintEl = document.getElementById('blast-hint');
-  const resetEl = document.getElementById('blast-reset');
-  const SIZE = 8;
-  const COLORS = ['#20c7ff','#a855f7','#ff4d8d','#ffad32','#35d68a','#5578ff','#f05bd5'];
-  const SHAPES = [
-    [[0,0]], [[0,0],[0,1]], [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
-    [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[0,2],[1,0]],
-    [[0,0],[1,0],[1,1],[2,1]], [[0,1],[1,0],[1,1],[1,2]],
-    [[0,0],[1,0],[2,0],[2,1]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
-    [[0,0],[0,1],[0,2],[1,1]], [[0,0],[1,0],[2,0],[3,0]],
-    [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0],[4,0]],
-    [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]
-  ];
-  let grid, score, pieces, best = 0, storageKey = 'blex-blockblast-best-guest';
-  let drag = null;
-  const readBest = () => {
-    try { best = Number(localStorage.getItem(storageKey)) || 0; } catch (_) { best = 0; }
-    bestEl.textContent = best.toLocaleString('es-CO');
-  };
-  function setPlayer(id) { storageKey = 'blex-blockblast-best-' + (id || 'guest'); readBest(); }
-  function updateScore(value) {
-    score = value; scoreEl.textContent = score.toLocaleString('es-CO');
-    if (score > best) {
-      best = score; bestEl.textContent = best.toLocaleString('es-CO');
-      try { localStorage.setItem(storageKey, String(best)); } catch (_) {}
-    }
+  const boardEl=document.getElementById('blast-board');
+  if(!boardEl)return;
+  const scoreEl=document.getElementById('blast-score'),bestEl=document.getElementById('blast-best');
+  const piecesEl=document.getElementById('blast-pieces'),hintEl=document.getElementById('blast-hint');
+  const resetEl=document.getElementById('blast-reset'),soundBtn=document.getElementById('blast-sound');
+  const overlay=document.getElementById('blast-gameover'),finalScore=document.getElementById('blast-final-score');
+  const SIZE=8,COLORS=['#20c7ff','#a855f7','#ff4d8d','#ffad32','#35d68a','#5578ff','#f05bd5'];
+  const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]];
+  let grid,score,pieces,best=0,storageKey='blex-blockblast-best-guest',drag=null,gameOver=false,combo=0,level=1,soundOn=true,audioCtx=null;
+  function tone(freq=440,duration=.09,type='sine',volume=.045){
+    if(!soundOn)return;
+    try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+      osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
+    }catch(_){}
   }
-  function randomPiece() {
-    return { cells: SHAPES[Math.floor(Math.random() * SHAPES.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  function sound(kind){
+    if(kind==='place')tone(390,.07,'triangle');
+    if(kind==='clear'){tone(540,.12,'sine');setTimeout(()=>tone(760,.16,'sine'),75);}
+    if(kind==='combo'){[520,660,820].forEach((n,i)=>setTimeout(()=>tone(n,.19,'triangle'),i*85));}
+    if(kind==='level'){[440,554,659,880].forEach((n,i)=>setTimeout(()=>tone(n,.22,'sine'),i*95));}
+    if(kind==='record'){[660,880,1100].forEach((n,i)=>setTimeout(()=>tone(n,.2,'triangle'),i*100));}
+    if(kind==='lose'){tone(330,.2,'sawtooth',.025);setTimeout(()=>tone(220,.35,'sawtooth',.025),180);}
   }
-  function fits(piece, row, col) {
-    return piece.cells.every(([r,c]) => row+r >= 0 && col+c >= 0 && row+r < SIZE && col+c < SIZE && !grid[row+r][col+c]);
+  if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
+  function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
+  function setPlayer(id){storageKey='blex-blockblast-best-'+(id||'guest');readBest();}
+  function updateScore(value){
+    score=value;scoreEl.textContent=score.toLocaleString('es-CO');
+    const nextLevel=Math.floor(score/250)+1;
+    if(nextLevel>level){level=nextLevel;boardEl.classList.remove('level-flash');void boardEl.offsetWidth;boardEl.classList.add('level-flash');hintEl.textContent='¡NIVEL '+level+'! ¡Sigue así!';sound('level');}
+    if(score>best){best=score;bestEl.textContent=best.toLocaleString('es-CO');try{localStorage.setItem(storageKey,String(best));}catch(_){}}
   }
-  function hasAnyMove() {
-    return pieces.some(piece => piece && grid.some((line,r) => line.some((_,c) => fits(piece,r,c))));
-  }
-  function boardPosition(clientX, clientY) {
-    const rect = boardEl.getBoundingClientRect();
-    const style = getComputedStyle(boardEl);
-    const gap = parseFloat(style.gap) || 0;
-    const pad = parseFloat(style.paddingLeft) || 0;
-    const inner = rect.width - pad*2;
-    const cell = (inner - gap*(SIZE-1))/SIZE;
-    const x = clientX - rect.left - pad, y = clientY - rect.top - pad;
-    if (x < 0 || y < 0 || x > inner || y > inner) return null;
-    const col = Math.floor(x/(cell+gap)), row = Math.floor(y/(cell+gap));
-    return row < SIZE && col < SIZE ? {row,col} : null;
-  }
-  function clearPreview() {
-    boardEl.querySelectorAll('.blast-cell').forEach(cell => cell.classList.remove('preview-valid','preview-invalid'));
-  }
-  function updatePreview(position) {
-    clearPreview();
-    if (!drag || !position) return;
-    const valid = fits(drag.piece, position.row, position.col);
-    drag.piece.cells.forEach(([r,c]) => {
-      const row=position.row+r, col=position.col+c;
-      if (row<0 || col<0 || row>=SIZE || col>=SIZE) return;
-      const cell=boardEl.children[row*SIZE+col];
-      cell.classList.add(valid ? 'preview-valid' : 'preview-invalid');
-      cell.style.setProperty('--preview-color', drag.piece.color);
-    });
-    drag.position = valid ? position : null;
-  }
-  function draw() {
+  function randomPiece(){return{cells:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)]};}
+  function fits(piece,row,col){return piece.cells.every(([r,c])=>row+r>=0&&col+c>=0&&row+r<SIZE&&col+c<SIZE&&!grid[row+r][col+c]);}
+  function hasAnyMove(){return pieces.some(piece=>piece&&grid.some((line,r)=>line.some((_,c)=>fits(piece,r,c))));}
+  function boardPosition(x,y){const rect=boardEl.getBoundingClientRect(),style=getComputedStyle(boardEl),gap=parseFloat(style.gap)||0,pad=parseFloat(style.paddingLeft)||0,inner=rect.width-pad*2,cell=(inner-gap*(SIZE-1))/SIZE,px=x-rect.left-pad,py=y-rect.top-pad;if(px<0||py<0||px>inner||py>inner)return null;const col=Math.floor(px/(cell+gap)),row=Math.floor(py/(cell+gap));return row<SIZE&&col<SIZE?{row,col}:null;}
+  function clearPreview(){boardEl.querySelectorAll('.blast-cell').forEach(c=>c.classList.remove('preview-valid','preview-invalid'));}
+  function updatePreview(pos){clearPreview();if(!drag||!pos)return;const valid=fits(drag.piece,pos.row,pos.col);drag.piece.cells.forEach(([r,c])=>{const y=pos.row+r,x=pos.col+c;if(y<0||x<0||y>=SIZE||x>=SIZE)return;const cell=boardEl.children[y*SIZE+x];cell.classList.add(valid?'preview-valid':'preview-invalid');cell.style.setProperty('--preview-color',drag.piece.color);});drag.position=valid?pos:null;}
+  function draw(){
     boardEl.replaceChildren();
-    grid.forEach((line,r) => line.forEach((value,c) => {
-      const cell=document.createElement('div');
-      cell.className='blast-cell' + (value ? ' filled' : '');
-      if (value) cell.style.setProperty('--block-color',value);
-      cell.setAttribute('aria-label','Fila '+(r+1)+', columna '+(c+1));
-      boardEl.appendChild(cell);
-    }));
+    grid.forEach((line,r)=>line.forEach((value,c)=>{const cell=document.createElement('div');cell.className='blast-cell'+(value?' filled':'');if(value)cell.style.setProperty('--block-color',value);cell.setAttribute('aria-label','Fila '+(r+1)+', columna '+(c+1));boardEl.appendChild(cell);}));
     piecesEl.replaceChildren();
-    pieces.forEach((piece,index) => {
-      const slot=document.createElement('div');
-      slot.className='blast-piece' + (!piece ? ' used' : '');
-      if (piece) {
-        const maxR=Math.max(...piece.cells.map(p=>p[0]))+1, maxC=Math.max(...piece.cells.map(p=>p[1]))+1;
-        slot.style.setProperty('--piece-rows',maxR); slot.style.setProperty('--piece-cols',maxC);
-        piece.cells.forEach(([r,c]) => {
-          const block=document.createElement('i');
-          block.style.gridRow=String(r+1); block.style.gridColumn=String(c+1);
-          block.style.setProperty('--block-color',piece.color);
-          slot.appendChild(block);
-        });
-        slot.addEventListener('pointerdown',event => {
-          if (drag) return;
-          event.preventDefault();
-          const rect=slot.getBoundingClientRect();
-          drag={index,piece,position:null,anchor:{x:event.clientX-rect.left,y:event.clientY-rect.top},pointerId:event.pointerId};
-          slot.classList.add('dragging');
-          slot.setPointerCapture?.(event.pointerId);
-          hintEl.textContent='Arrastra la ficha al tablero y suéltala donde quieras.';
-          updatePreview(boardPosition(event.clientX,event.clientY));
-        });
-      }
-      piecesEl.appendChild(slot);
-    });
+    pieces.forEach((piece,index)=>{const slot=document.createElement('div');slot.className='blast-piece'+(!piece?' used':'');if(piece){const mr=Math.max(...piece.cells.map(p=>p[0]))+1,mc=Math.max(...piece.cells.map(p=>p[1]))+1;slot.style.setProperty('--piece-rows',mr);slot.style.setProperty('--piece-cols',mc);piece.cells.forEach(([r,c])=>{const b=document.createElement('i');b.style.gridRow=String(r+1);b.style.gridColumn=String(c+1);b.style.setProperty('--block-color',piece.color);slot.appendChild(b);});slot.addEventListener('pointerdown',e=>{if(drag||gameOver)return;e.preventDefault();const rect=slot.getBoundingClientRect();drag={index,piece,pointerId:e.pointerId};slot.classList.add('dragging');try{slot.setPointerCapture(e.pointerId);}catch(_){}hintEl.textContent='Suelta la ficha en una zona libre del tablero.';updatePreview(boardPosition(e.clientX,e.clientY));});}piecesEl.appendChild(slot);});
   }
-  function place(row,col) {
-    const piece=pieces[drag.index];
-    if (!piece || !fits(piece,row,col)) return false;
-    piece.cells.forEach(([r,c]) => { grid[row+r][col+c]=piece.color; });
-    let cleared=0;
-    const rows=grid.map((line,i)=>line.every(Boolean)?i:-1).filter(i=>i>=0);
-    const cols=Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c])?c:-1).filter(c=>c>=0);
-    rows.forEach(r=>{grid[r].fill(0);cleared++;});
-    cols.forEach(c=>{grid.forEach(line=>line[c]=0);cleared++;});
-    updateScore(score+piece.cells.length+cleared*10);
-    pieces[drag.index]=null;
-    if (pieces.every(p=>!p)) pieces=[randomPiece(),randomPiece(),randomPiece()];
-    drag=null;
+  function endGame(){gameOver=true;piecesEl.classList.add('game-over');finalScore.textContent=score.toLocaleString('es-CO');overlay.hidden=false;hintEl.textContent='No hay movimientos disponibles.';sound('lose');}
+  function place(row,col){
+    const piece=pieces[drag.index];if(!piece||!fits(piece,row,col))return false;
+    piece.cells.forEach(([r,c])=>grid[row+r][col+c]=piece.color);
+    const rows=grid.map((line,i)=>line.every(Boolean)?i:-1).filter(i=>i>=0),cols=Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c])?c:-1).filter(c=>c>=0);
+    const cleared=rows.length+cols.length;
+    rows.forEach(r=>grid[r].fill(0));cols.forEach(c=>grid.forEach(line=>line[c]=0));
+    pieces[drag.index]=null;drag=null;
+    if(cleared){combo++;boardEl.classList.remove('clear-flash');void boardEl.offsetWidth;boardEl.classList.add('clear-flash');sound(combo>1?'combo':'clear');}
+    else{combo=0;sound('place');}
+    const oldBest=best;updateScore(score+piece.cells.length+cleared*10+Math.max(0,combo-1)*5);
+    if(score>oldBest&&score===best&&score>0){hintEl.textContent='¡NUEVO RÉCORD!';sound('record');}
+    else if(cleared>1){hintEl.textContent='¡'+cleared+' LÍNEAS! ¡COMBO x'+combo+'!';}
+    else if(cleared===1){hintEl.textContent='¡LÍNEA COMPLETADA!';}
+    else if(level>1){hintEl.textContent='Nivel '+level+' · ¡Buena jugada!';}
+    else hintEl.textContent='¡Ficha colocada!';
+    if(pieces.every(p=>!p))pieces=[randomPiece(),randomPiece(),randomPiece()];
     draw();
-    if (!hasAnyMove()) {
-      hintEl.textContent='¡Fin de la partida! No hay espacio para ninguna ficha. Puntuación: '+score.toLocaleString('es-CO')+'.';
-      piecesEl.classList.add('game-over');
-    } else hintEl.textContent=cleared?'¡Excelente! Completaste '+cleared+' línea(s).':'¡Ficha colocada! Sigue jugando.';
+    if(!hasAnyMove())endGame();
     return true;
   }
-  // Escuchar el movimiento en document: la ficha captura el puntero al tocarla,
-  // por lo que los eventos no llegan directamente al tablero en móviles.
-  document.addEventListener('pointermove',event=>{
-    if (!drag || event.pointerId!==drag.pointerId) return;
-    updatePreview(boardPosition(event.clientX,event.clientY));
-  },{passive:true});
-  function finishDrag(event) {
-    if (!drag || event.pointerId!==drag.pointerId) return;
-    const target=drag.position;
-    clearPreview();
-    if (target) place(target.row,target.col);
-    else {
-      drag=null; draw();
-      hintEl.textContent='No se colocó la ficha. Arrástrala a un espacio libre del tablero.';
-    }
-  }
+  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointerId)return;updatePreview(boardPosition(e.clientX,e.clientY));},{passive:true});
+  function finishDrag(e){if(!drag||e.pointerId!==drag.pointerId)return;const target=drag.position;clearPreview();if(target)place(target.row,target.col);else{drag=null;draw();hintEl.textContent='No se colocó. Prueba otra zona del tablero.';}}
   document.addEventListener('pointerup',finishDrag);
-  document.addEventListener('pointercancel',event=>{
-    if (!drag || event.pointerId!==drag.pointerId) return;
-    drag=null; clearPreview(); draw();
-  });
-  function newGame() {
-    grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
-    pieces=[randomPiece(),randomPiece(),randomPiece()];
-    drag=null; piecesEl.classList.remove('game-over');
-    updateScore(0);
-    hintEl.textContent='Arrastra una ficha de colores al tablero para colocarla.';
-    draw();
-  }
+  document.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag=null;clearPreview();draw();});
+  function newGame(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));pieces=[randomPiece(),randomPiece(),randomPiece()];drag=null;gameOver=false;combo=0;level=1;overlay.hidden=true;piecesEl.classList.remove('game-over');boardEl.classList.remove('clear-flash','level-flash');updateScore(0);hintEl.textContent='Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!';draw();}
   resetEl.addEventListener('click',newGame);
-  readBest(); newGame();
-  window.addEventListener('blex-user-ready',event=>setPlayer(event.detail&&event.detail.id));
-  const accountIdCheck=setInterval(()=>{
-    if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(accountIdCheck);}
-  },400);
-  setTimeout(()=>clearInterval(accountIdCheck),10000);
-})();;
+  const again=document.getElementById('blast-play-again');if(again)again.addEventListener('click',newGame);
+  readBest();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
+  const check=setInterval(()=>{if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(check);}},400);setTimeout(()=>clearInterval(check),10000);
+})();
