@@ -86,6 +86,8 @@ returnButton.addEventListener('click', () => {
   const navServers = document.getElementById('nav-servers');
   const navSupport = document.getElementById('nav-support');
   const navStaff = document.getElementById('nav-staff');
+  const navMiniGame = document.getElementById('nav-minigame');
+  const miniGameContent = document.getElementById('minigame-content');
   const staffContent = document.getElementById('staff-content');
   const staffGrid = document.getElementById('staff-grid');
   const supportContent = document.getElementById('support-content');
@@ -107,10 +109,12 @@ returnButton.addEventListener('click', () => {
     adminView.hidden = true;
     supportContent.hidden = section !== 'support';
     staffContent.hidden = section !== 'staff';
+    miniGameContent.hidden = section !== 'minigame';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
     navStaff.classList.toggle('active', section === 'staff');
+    navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
     if (section === 'support') loadSupportInbox();
@@ -130,6 +134,7 @@ returnButton.addEventListener('click', () => {
     showSection('support');
   });
   navStaff.addEventListener('click', () => showSection('staff'));
+  navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
       event.preventDefault();
@@ -464,6 +469,8 @@ returnButton.addEventListener('click', () => {
     if (!data.authenticated || !data.user) return;
 
     const user = data.user;
+    window.__blexDiscordUserId = user.id;
+    window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
     avatar.src = user.avatar
       ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
       : 'https://cdn.discordapp.com/embed/avatars/0.png';
@@ -487,4 +494,102 @@ returnButton.addEventListener('click', () => {
   } catch (error) {
     console.error('No se pudo comprobar la sesión de Discord:', error);
   }
+})();
+
+
+// Block Blast: modo clásico único, récord guardado por cuenta en este navegador.
+(() => {
+  const boardEl = document.getElementById('blast-board');
+  if (!boardEl) return;
+  const scoreEl = document.getElementById('blast-score');
+  const bestEl = document.getElementById('blast-best');
+  const piecesEl = document.getElementById('blast-pieces');
+  const hintEl = document.getElementById('blast-hint');
+  const resetEl = document.getElementById('blast-reset');
+  const SIZE = 8;
+  const SHAPES = [
+    [[0,0]], [[0,0],[0,1]], [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
+    [[0,0],[0,1],[1,0],[1,1]], [[0,0],[0,1],[0,2],[1,0]],
+    [[0,0],[1,0],[1,1],[2,1]], [[0,1],[1,0],[1,1],[1,2]],
+    [[0,0],[1,0],[2,0],[2,1]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+    [[0,0],[0,1],[0,2],[1,1]], [[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0],[4,0]],
+    [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]
+  ];
+  let grid, score, pieces, selected = -1, best = 0, storageKey = 'blex-blockblast-best-guest';
+  const readBest = () => { try { best = Number(localStorage.getItem(storageKey)) || 0; } catch (_) { best = 0; } bestEl.textContent = best.toLocaleString('es-CO'); };
+  function setPlayer(id) { storageKey = 'blex-blockblast-best-' + (id || 'guest'); readBest(); }
+  function updateScore(value) {
+    score = value; scoreEl.textContent = score.toLocaleString('es-CO');
+    if (score > best) {
+      best = score; bestEl.textContent = best.toLocaleString('es-CO');
+      try { localStorage.setItem(storageKey, String(best)); } catch (_) {}
+    }
+  }
+  function randomPiece() { return SHAPES[Math.floor(Math.random() * SHAPES.length)]; }
+  function fits(shape, row, col) {
+    return shape.every(([r,c]) => row+r < SIZE && col+c < SIZE && !grid[row+r][col+c]);
+  }
+  function anyMove() {
+    return pieces.some(shape => shape && grid.some((line,r) => line.some((_,c) => fits(shape,r,c))));
+  }
+  function draw() {
+    boardEl.replaceChildren();
+    grid.forEach((line,r) => line.forEach((filled,c) => {
+      const cell = document.createElement('button');
+      cell.type = 'button'; cell.className = 'blast-cell' + (filled ? ' filled' : '');
+      cell.setAttribute('aria-label', 'Fila ' + (r+1) + ', columna ' + (c+1));
+      cell.addEventListener('click', () => place(r,c));
+      boardEl.appendChild(cell);
+    }));
+    piecesEl.replaceChildren();
+    pieces.forEach((shape,index) => {
+      const slot = document.createElement('button');
+      slot.type = 'button'; slot.className = 'blast-piece' + (selected === index ? ' selected' : '') + (!shape ? ' used' : '');
+      slot.disabled = !shape;
+      slot.setAttribute('aria-label', shape ? 'Seleccionar pieza ' + (index+1) : 'Pieza usada');
+      if (shape) {
+        const maxR = Math.max(...shape.map(p=>p[0]))+1, maxC = Math.max(...shape.map(p=>p[1]))+1;
+        slot.style.setProperty('--piece-rows', maxR); slot.style.setProperty('--piece-cols', maxC);
+        shape.forEach(([r,c]) => { const block=document.createElement('i'); block.style.gridRow=String(r+1); block.style.gridColumn=String(c+1); slot.appendChild(block); });
+        slot.addEventListener('click', () => { selected = index; hintEl.textContent = 'Ahora toca una casilla del tablero.'; draw(); });
+      }
+      piecesEl.appendChild(slot);
+    });
+  }
+  function place(row,col) {
+    if (selected < 0 || !pieces[selected]) { hintEl.textContent = 'Primero selecciona una pieza.'; return; }
+    const shape = pieces[selected];
+    if (!fits(shape,row,col)) { hintEl.textContent = 'Esa pieza no cabe ahí. Prueba otro lugar.'; return; }
+    shape.forEach(([r,c]) => { grid[row+r][col+c] = 1; });
+    let cleared = 0;
+    const fullRows = grid.map((line,i) => line.every(Boolean) ? i : -1).filter(i=>i>=0);
+    const fullCols = Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c]) ? c : -1).filter(c=>c>=0);
+    fullRows.forEach(r => { grid[r].fill(0); cleared++; });
+    fullCols.forEach(c => { grid.forEach(line=>line[c]=0); cleared++; });
+    updateScore(score + shape.length + cleared * 10);
+    pieces[selected] = null; selected = -1;
+    if (pieces.every(piece=>!piece)) pieces = [randomPiece(),randomPiece(),randomPiece()];
+    draw();
+    if (!anyMove()) {
+      hintEl.textContent = 'Fin de la partida. Puntuación: ' + score.toLocaleString('es-CO') + '. Pulsa Nueva partida para volver a jugar.';
+      piecesEl.querySelectorAll('button').forEach(button=>button.disabled=true);
+    } else {
+      hintEl.textContent = cleared ? '¡Bien! Completaste ' + cleared + ' línea(s).' : 'Pieza colocada. ¡Sigue jugando!';
+    }
+  }
+  function newGame() {
+    grid = Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+    updateScore(0); pieces = [randomPiece(),randomPiece(),randomPiece()]; selected=-1;
+    hintEl.textContent = 'Selecciona una pieza y luego toca dónde quieres colocarla.';
+    draw();
+  }
+  resetEl.addEventListener('click',newGame);
+  readBest(); newGame();
+  window.addEventListener('blex-user-ready', event => setPlayer(event.detail && event.detail.id));
+  const accountIdCheck = setInterval(() => {
+    const id = window.__blexDiscordUserId;
+    if (id) { setPlayer(id); clearInterval(accountIdCheck); }
+  }, 400);
+  setTimeout(()=>clearInterval(accountIdCheck),10000);
 })();
