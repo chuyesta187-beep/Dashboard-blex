@@ -321,3 +321,17 @@ body {
   font-size: 9px; font-weight: 850; letter-spacing: .16em;
 }
 .staff-state { color: var(--muted); font-size: 13px; }
+
+
+/* Pie de página del dashboard */
+.site-footer {
+  width: min(100%, 920px);
+  margin: 24px auto 0;
+  padding: 18px 0 4px;
+  border-top: 1px solid #ffffff18;
+  text-align: center;
+}
+.footer-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px; }
+.footer-links a { color:#aeb6d3; text-decoration:none; font-size:11px; transition:color .2s ease; }
+.footer-links a:hover { color:var(--cyan); }
+.footer-legal { margin:12px 0 0; color:#7883a5; font-size:10px; letter-spacing:.02em; }
