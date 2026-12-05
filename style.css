@@ -358,3 +358,14 @@ body {
 .blast-piece.used { opacity:.15; cursor:default; }
 .blast-reset { display:block; width:100%; margin-top:12px; padding:12px; border:1px solid #9a54ff88; border-radius:9px; color:#fff; background:linear-gradient(100deg,#075bff,#8500ff); font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
 @media(max-width:480px) { .blast-card{padding:10px}.blast-board{gap:3px;padding:5px}.blast-piece{grid-template-columns:repeat(var(--piece-cols,1),12px);grid-template-rows:repeat(var(--piece-rows,1),12px);gap:2px;min-height:76px}.blast-piece i{width:12px;height:12px}.blast-pieces{min-height:80px} }
+
+/* Interacción de arrastrar y soltar y bloques de colores */
+.blast-board { touch-action:none; }
+.blast-cell { pointer-events:none; transition:background .08s,border-color .08s; }
+.blast-cell.filled { background:var(--block-color); border-color:color-mix(in srgb,var(--block-color),white 25%); box-shadow:inset 0 0 8px #ffffff30; }
+.blast-cell.preview-valid { background:color-mix(in srgb,var(--preview-color),transparent 28%); border:2px solid var(--preview-color); box-shadow:0 0 10px var(--preview-color); }
+.blast-cell.preview-invalid { background:#ff385b55; border:2px solid #ff385b; }
+.blast-piece { touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab; }
+.blast-piece.dragging { opacity:.35; }
+.blast-piece i { background:var(--block-color); box-shadow:inset 0 0 5px #ffffff55,0 2px 5px #0006; }
+.blast-pieces.game-over { opacity:.45; }
