@@ -624,10 +624,12 @@ returnButton.addEventListener('click', () => {
     } else hintEl.textContent=cleared?'¡Excelente! Completaste '+cleared+' línea(s).':'¡Ficha colocada! Sigue jugando.';
     return true;
   }
-  boardEl.addEventListener('pointermove',event=>{
+  // Escuchar el movimiento en document: la ficha captura el puntero al tocarla,
+  // por lo que los eventos no llegan directamente al tablero en móviles.
+  document.addEventListener('pointermove',event=>{
     if (!drag || event.pointerId!==drag.pointerId) return;
     updatePreview(boardPosition(event.clientX,event.clientY));
-  });
+  },{passive:true});
   function finishDrag(event) {
     if (!drag || event.pointerId!==drag.pointerId) return;
     const target=drag.position;
