@@ -16,7 +16,7 @@ module.exports = (req, res) => {
     client_id: DISCORD_CLIENT_ID,
     redirect_uri: DISCORD_REDIRECT_URI,
     response_type: "code",
-    scope: "identify",
+    scope: "identify guilds",
     state
   });
 
