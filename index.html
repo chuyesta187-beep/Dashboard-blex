@@ -48,6 +48,7 @@
       <div class="sidebar-brand"><img src="blex-ia-icon.png" alt=""><span>BLEX IA</span></div>
       <button class="sidebar-link active" id="nav-home" type="button">⌂ <span>Inicio</span></button>
       <button class="sidebar-link" id="nav-servers" type="button">▦ <span>Servidores</span></button>
+      <button class="sidebar-link" id="nav-support" type="button">✉ <span>Web Soporte</span></button>
     </aside>
     <button class="account-avatar-button" id="account-avatar-button" type="button" aria-label="Abrir menú de cuenta">
       <img id="account-avatar" alt="Avatar de Discord">
@@ -114,6 +115,45 @@
       </header>
       <div class="servers-grid" id="servers-grid"><p class="servers-state">Cargando tus servidores...</p></div>
       <p class="servers-note" id="servers-note"></p>
+    </section>
+    <section class="support-content" id="support-content" hidden>
+      <header class="dashboard-heading">
+        <div><p class="dashboard-eyebrow">BLEX IA · ATENCIÓN</p><h1>Web Soporte</h1><p class="dashboard-subtitle">Cuéntanos qué sucede y nuestro equipo revisará tu solicitud.</p></div>
+      </header>
+      <div class="support-layout">
+        <form class="support-form bot-info-card" id="support-form">
+          <h2>Crear solicitud</h2>
+          <p class="support-hint">Completa los datos para que podamos ayudarte.</p>
+          <div class="support-fields">
+            <label>Nombre completo<input name="name" maxlength="80" required placeholder="Tu nombre"></label>
+            <label>Correo electrónico<input name="email" type="email" maxlength="160" required placeholder="correo@ejemplo.com"></label>
+            <label>Usuario de Discord<input id="support-discord-user" name="discordUser" readonly></label>
+            <label>Tipo de problema<select name="type" required><option value="">Selecciona una categoría</option><option>Error o bug</option><option>Cuenta o acceso</option><option>Dashboard</option><option>Bot de Discord</option><option>Seguridad</option><option>Sugerencia</option><option>Otro</option></select></label>
+            <label>Asunto<input name="subject" maxlength="120" required placeholder="Resume el problema"></label>
+            <label>Servicio afectado<select name="service" required><option value="">Selecciona un servicio</option><option>Web BLEX IA</option><option>Bot BLEX IA</option><option>Inicio de sesión Discord</option><option>Otro</option></select></label>
+            <label>Prioridad<select name="priority" required><option value="Normal">Normal</option><option value="Baja">Baja</option><option value="Alta">Alta</option><option value="Urgente">Urgente</option></select></label>
+            <label>¿Cuándo comenzó?<input name="startedAt" maxlength="100" placeholder="Ej. Hoy, después de iniciar sesión"></label>
+            <label class="support-wide">¿Qué estabas intentando hacer?<textarea name="attempted" maxlength="1200" rows="3" placeholder="Explica qué acción estabas realizando"></textarea></label>
+            <label class="support-wide">Pasos para reproducir el problema<textarea name="steps" maxlength="1600" rows="3" placeholder="1. Abre... 2. Pulsa..."></textarea></label>
+            <label class="support-wide">Descripción detallada<textarea name="description" maxlength="5000" rows="6" required placeholder="Describe el problema, qué ocurre y qué esperabas que ocurriera..."></textarea></label>
+            <label class="support-wide">Mensaje de error (opcional)<textarea name="errorMessage" maxlength="1500" rows="2" placeholder="Copia aquí el mensaje de error si aparece"></textarea></label>
+            <label class="support-wide">Dispositivo y navegador (opcional)<input name="environment" maxlength="180" placeholder="Ej. Android, Chrome"></label>
+          </div>
+          <label class="support-consent"><input type="checkbox" name="privacyAccepted" required> Acepto que estos datos se utilicen para gestionar mi solicitud de soporte.</label>
+          <button class="support-submit" type="submit">Enviar solicitud</button>
+          <p class="support-feedback" id="support-feedback" role="status"></p>
+        </form>
+        <aside class="support-side bot-info-card">
+          <span class="construction-tag">SOPORTE BLEX IA</span>
+          <h2>¿Qué sucede después?</h2>
+          <p>Tu solicitud recibirá un número de ticket y quedará registrada para que el equipo pueda revisarla.</p>
+          <p>Incluye los pasos y mensajes de error para facilitar el diagnóstico. No compartas contraseñas ni tokens.</p>
+        </aside>
+      </div>
+      <section class="support-inbox" id="support-inbox" hidden>
+        <header class="dashboard-heading"><div><p class="dashboard-eyebrow">ACCESO PRIVADO</p><h2>Bandeja de solicitudes</h2><p class="dashboard-subtitle">Solicitudes recibidas para revisión.</p></div><button class="server-action" id="support-refresh" type="button">Actualizar</button></header>
+        <div class="support-ticket-list" id="support-ticket-list"></div>
+      </section>
     </section>
     <section class="server-admin-view" id="server-admin-view" hidden>
       <button class="back-servers" id="back-servers" type="button">← Volver a servidores</button>
