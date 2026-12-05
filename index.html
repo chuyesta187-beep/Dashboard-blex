@@ -138,7 +138,7 @@
             <label class="support-wide">Descripción detallada<textarea name="description" maxlength="5000" rows="6" required placeholder="Describe el problema, qué ocurre y qué esperabas que ocurriera..."></textarea></label>
             <label class="support-wide">Mensaje de error (opcional)<textarea name="errorMessage" maxlength="1500" rows="2" placeholder="Copia aquí el mensaje de error si aparece"></textarea></label>
             <label class="support-wide">Dispositivo y navegador (opcional)<input name="environment" maxlength="180" placeholder="Ej. Android, Chrome"></label>
-            <label class="support-wide">Imágenes adjuntas (opcional)<input name="attachments" id="support-attachments" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Hasta 3 imágenes PNG, JPG o WEBP. Máximo 700 KB cada una.</small></label>
+            <label class="support-wide">Adjuntar imágenes (opcional)<input name="attachments" id="support-attachments" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Selecciona hasta 3 imágenes PNG, JPG o WEBP. Máximo 700 KB cada una.</small><span id="support-image-preview" class="support-image-preview">Ninguna imagen seleccionada</span></label>
           </div>
           <label class="support-consent"><input type="checkbox" name="privacyAccepted" required> Acepto que estos datos se utilicen para gestionar mi solicitud de soporte.</label>
           <button class="support-submit" type="submit">Enviar solicitud</button>
@@ -151,10 +151,11 @@
           <p>Incluye los pasos y mensajes de error para facilitar el diagnóstico. No compartas contraseñas ni tokens.</p>
         </aside>
       </div>
+      <section class="support-detail-modal" id="support-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="support-detail-title"><div class="support-detail-panel"><button class="support-detail-close" id="support-detail-close" type="button" aria-label="Cerrar detalle">×</button><div id="support-detail-body"></div></div></section>
       <section class="support-inbox" id="support-inbox" hidden>
         <header class="dashboard-heading"><div><p class="dashboard-eyebrow">ACCESO PRIVADO</p><h2>Bandeja de solicitudes</h2><p class="dashboard-subtitle">Solicitudes recibidas para revisión.</p></div><button class="server-action" id="support-refresh" type="button">Actualizar</button></header>
         <div class="support-ticket-list" id="support-ticket-list"></div>
-        <section class="support-detail-modal" id="support-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="support-detail-title"><div class="support-detail-panel"><button class="support-detail-close" id="support-detail-close" type="button" aria-label="Cerrar detalle">×</button><div id="support-detail-body"></div></div></section>
+        
       </section>
     </section>
     <section class="server-admin-view" id="server-admin-view" hidden>
