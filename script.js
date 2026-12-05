@@ -578,9 +578,8 @@ returnButton.addEventListener('click', () => {
     else{combo=0;sound('place');}
     const oldBest=best;updateScore(score+piece.cells.length+cleared*10+Math.max(0,combo-1)*5);
     if(score>oldBest&&score===best&&score>0){hintEl.textContent='¡NUEVO RÉCORD!';sound('record');}
-    else if(cleared>1){hintEl.textContent='¡'+cleared+' LÍNEAS! ¡COMBO x'+combo+'!';}
+    else if(cleared>1){hintEl.textContent='¡Increíble! '+cleared+' líneas · ¡COMBO x'+combo+'!';}
     else if(cleared===1){hintEl.textContent='¡Excelente! Línea completada.';}
-    else if(cleared>1){hintEl.textContent='¡Increíble! '+cleared+' líneas limpiadas.';}
     else if(level>1){hintEl.textContent='¡Bien hecho! Nivel '+level+' alcanzado.';}
     else hintEl.textContent='¡Bien hecho! Ficha colocada.';
     if(pieces.every(p=>!p))pieces=[randomPiece(),randomPiece(),randomPiece()];
