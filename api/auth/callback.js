@@ -52,6 +52,7 @@ module.exports = async (req, res) => {
 
     const payload = Buffer.from(JSON.stringify({
       user,
+      accessToken: tokenData.access_token,
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000
     })).toString("base64url");
     const signature = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
