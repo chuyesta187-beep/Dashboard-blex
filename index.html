@@ -170,8 +170,13 @@
       </div>
       <div class="blast-card">
         <div class="blast-board" id="blast-board" role="group" aria-label="Tablero Block Blast"></div>
-        <p class="blast-hint" id="blast-hint" aria-live="polite">Selecciona una pieza y luego toca dónde quieres colocarla.</p>
+        <p class="blast-hint" id="blast-hint" aria-live="polite">Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!</p>
         <div class="blast-pieces" id="blast-pieces" aria-label="Piezas disponibles"></div>
+        <div class="blast-controls"><button class="blast-sound" id="blast-sound" type="button">♫ Sonido: activado</button></div>
+        <div class="blast-gameover" id="blast-gameover" hidden role="dialog" aria-live="polite">
+          <span>PARTIDA TERMINADA</span><h2>¡Buen intento!</h2><p>Puntuación final: <strong id="blast-final-score">0</strong></p>
+          <button class="blast-reset" id="blast-play-again" type="button">Volver a jugar</button>
+        </div>
         <button class="blast-reset" id="blast-reset" type="button">Nueva partida</button>
       </div>
     </section>
