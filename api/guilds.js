@@ -3,7 +3,7 @@ const crypto = require("crypto");
 function cookies(header = "") {
   return Object.fromEntries(header.split(";").map(x => x.trim()).filter(Boolean).map(x => {
     const i = x.indexOf("=");
-    return [x.slice(0, i), decodeURIComponent(x.slice(i + 1)];
+    return [x.slice(0, i), decodeURIComponent(x.slice(i + 1))];
   }));
 }
 
