@@ -295,3 +295,29 @@ body {
 .support-detail-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
 .support-detail-actions button:disabled { opacity:.45; cursor:not-allowed; }
 @media(max-width:520px) { .support-detail-panel { padding:17px; } .support-detail-fields { grid-template-columns:1fr; } .support-detail-heading { flex-direction:column; } }
+
+
+/* Sección Staff */
+.staff-content { width: min(100%, 920px); margin: 0 auto; }
+.staff-content[hidden] { display: none; }
+.staff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 340px)); gap: 14px; }
+.staff-card {
+  display: flex; align-items: center; gap: 16px; min-width: 0; padding: 20px;
+  border: 1px solid #176dff55; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(5,17,47,.96), rgba(22,7,43,.96));
+  box-shadow: 0 10px 35px #0005;
+}
+.staff-avatar {
+  width: 76px; height: 76px; flex: 0 0 76px; object-fit: cover;
+  border: 2px solid #8b45e8aa; border-radius: 50%;
+  box-shadow: 0 0 18px #8500ff30;
+}
+.staff-details { min-width: 0; display: grid; justify-items: start; gap: 6px; }
+.staff-details h2 { margin: 0; color: var(--text); font-size: 17px; overflow-wrap: anywhere; }
+.staff-details p { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.staff-role {
+  display: inline-flex; padding: 5px 9px; border: 1px solid #9a35ff88;
+  border-radius: 6px; color: #dfc5ff; background: #260d4238;
+  font-size: 9px; font-weight: 850; letter-spacing: .16em;
+}
+.staff-state { color: var(--muted); font-size: 13px; }
