@@ -42,6 +42,13 @@
 
 
   <section class="account-view" id="account-view" hidden>
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir navegación" aria-expanded="false">☰</button>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+    <aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Navegación" hidden>
+      <div class="sidebar-brand"><img src="blex-ia-icon.png" alt=""><span>BLEX IA</span></div>
+      <button class="sidebar-link active" id="nav-home" type="button">⌂ <span>Inicio</span></button>
+      <button class="sidebar-link" id="nav-servers" type="button">▦ <span>Servidores</span></button>
+    </aside>
     <button class="account-avatar-button" id="account-avatar-button" type="button" aria-label="Abrir menú de cuenta">
       <img id="account-avatar" alt="Avatar de Discord">
     </button>
@@ -101,6 +108,17 @@
         <p>Estamos preparando las funciones de administración y las estadísticas en tiempo real de BLEX IA.</p>
       </section>
     </main>
+    <section class="servers-content" id="servers-content" hidden>
+      <header class="dashboard-heading">
+        <div><p class="dashboard-eyebrow">BLEX IA · DISCORD</p><h1>Tus servidores</h1><p class="dashboard-subtitle">Servidores donde participa tu cuenta de Discord.</p></div>
+      </header>
+      <div class="servers-grid" id="servers-grid"><p class="servers-state">Cargando tus servidores...</p></div>
+      <p class="servers-note" id="servers-note"></p>
+    </section>
+    <section class="server-admin-view" id="server-admin-view" hidden>
+      <button class="back-servers" id="back-servers" type="button">← Volver a servidores</button>
+      <div class="bot-info-card"><p class="dashboard-eyebrow">BLEX IA · ADMINISTRACIÓN</p><h2 id="admin-server-name">Administración del servidor</h2><p class="dashboard-subtitle">La administración de este servidor estará disponible próximamente.</p><span class="construction-tag">EN CONSTRUCCIÓN</span></div>
+    </section>
   </section>
 
   <script src="script.js"></script>
