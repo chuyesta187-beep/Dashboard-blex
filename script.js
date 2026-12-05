@@ -97,7 +97,7 @@ returnButton.addEventListener('click', () => {
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     closeSidebar();
-    if (section === 'servers' && !serversGrid.dataset.loaded) loadServers();
+    if (section === 'servers') loadServers();
   }
   sidebarToggle.addEventListener('click', () => {
     const opening = sidebar.hidden;
@@ -158,7 +158,17 @@ returnButton.addEventListener('click', () => {
           action.textContent = 'Invitar';
           action.addEventListener('click', () => {
             const invite = 'https://discord.com/oauth2/authorize?client_id=1578505592585191585&scope=bot%20applications.commands&permissions=0&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
-            window.open(invite, '_blank', 'noopener,noreferrer');
+            const inviteWindow = window.open(invite, '_blank', 'noopener,noreferrer');
+            // Al volver de Discord, actualizar la lista para detectar la incorporación del bot.
+            if (inviteWindow) {
+              const refreshOnReturn = () => {
+                if (!inviteWindow.closed) return;
+                window.removeEventListener('focus', refreshOnReturn);
+                loadServers();
+              };
+              window.addEventListener('focus', refreshOnReturn);
+            }
+            setTimeout(loadServers, 5000);
           });
         }
         card.append(icon, details, action);
@@ -177,6 +187,16 @@ returnButton.addEventListener('click', () => {
     }
   }
   document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
+  // Refrescar al volver a la pestaña y periódicamente mientras se consulta Servidores.
+  window.addEventListener('focus', () => {
+    if (!serversContent.hidden) loadServers();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !serversContent.hidden) loadServers();
+  });
+  setInterval(() => {
+    if (!document.hidden && !serversContent.hidden) loadServers();
+  }, 15000);
 
 
   try {
