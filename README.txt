@@ -1,4 +1,4 @@
-BLEX IA DASHBOARD — VERCEL + DISCORD OAUTH2
+BLEX IA DASHBOARD — VERCEL + DISCORD OAUTH2.
 
 Incluye bienvenida, lluvia animada, logo original, botón Servidor (https://discord.gg/VM2mw7P4SM), botón Panel web con carga de 60 segundos, login Discord, avatar en la esquina superior, menú Cerrar sesión y pantalla "Panel web en construcción".
 
