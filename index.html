@@ -50,6 +50,7 @@
       <button class="sidebar-link" id="nav-servers" type="button">▦ <span>Servidores</span></button>
       <button class="sidebar-link" id="nav-support" type="button">✉ <span>Web Soporte</span></button>
       <button class="sidebar-link" id="nav-staff" type="button">♙ <span>Staff</span></button>
+      <button class="sidebar-link" id="nav-minigame" type="button">▦ <span>Mini juegos</span></button>
     </aside>
     <button class="account-avatar-button" id="account-avatar-button" type="button" aria-label="Abrir menú de cuenta">
       <img id="account-avatar" alt="Avatar de Discord">
@@ -158,6 +159,21 @@
         <div class="support-ticket-list" id="support-ticket-list"></div>
         
       </section>
+    </section>
+    <section class="minigame-content" id="minigame-content" hidden>
+      <header class="dashboard-heading">
+        <div><p class="dashboard-eyebrow">BLEX IA · MINI GAMES</p><h1>Block Blast</h1><p class="dashboard-subtitle">Coloca las piezas, completa filas y columnas y consigue la mayor puntuación.</p></div>
+      </header>
+      <div class="blast-scorebar">
+        <div class="blast-score"><span>RÉCORD</span><strong id="blast-best">0</strong></div>
+        <div class="blast-score blast-current"><span>PUNTUACIÓN</span><strong id="blast-score">0</strong></div>
+      </div>
+      <div class="blast-card">
+        <div class="blast-board" id="blast-board" role="group" aria-label="Tablero Block Blast"></div>
+        <p class="blast-hint" id="blast-hint" aria-live="polite">Selecciona una pieza y luego toca dónde quieres colocarla.</p>
+        <div class="blast-pieces" id="blast-pieces" aria-label="Piezas disponibles"></div>
+        <button class="blast-reset" id="blast-reset" type="button">Nueva partida</button>
+      </div>
     </section>
     <section class="staff-content" id="staff-content" hidden>
       <header class="dashboard-heading">
