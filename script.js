@@ -84,6 +84,12 @@ returnButton.addEventListener('click', () => {
   const adminView = document.getElementById('server-admin-view');
   const navHome = document.getElementById('nav-home');
   const navServers = document.getElementById('nav-servers');
+  const navSupport = document.getElementById('nav-support');
+  const supportContent = document.getElementById('support-content');
+  const supportForm = document.getElementById('support-form');
+  const supportInbox = document.getElementById('support-inbox');
+  const supportTicketList = document.getElementById('support-ticket-list');
+  const supportFeedback = document.getElementById('support-feedback');
 
   function closeSidebar() {
     sidebar.hidden = true;
@@ -94,10 +100,13 @@ returnButton.addEventListener('click', () => {
     dashboard.hidden = section !== 'home';
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
+    supportContent.hidden = section !== 'support';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
+    navSupport.classList.toggle('active', section === 'support');
     closeSidebar();
     if (section === 'servers') loadServers();
+    if (section === 'support') loadSupportInbox();
   }
   sidebarToggle.addEventListener('click', () => {
     const opening = sidebar.hidden;
@@ -108,6 +117,80 @@ returnButton.addEventListener('click', () => {
   backdrop.addEventListener('click', closeSidebar);
   navHome.addEventListener('click', () => showSection('home'));
   navServers.addEventListener('click', () => showSection('servers'));
+  navSupport.addEventListener('click', () => {
+    document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+    showSection('support');
+  });
+
+  async function loadSupportInbox() {
+    try {
+      const response = await fetch('/api/support', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 403) {
+        supportInbox.hidden = true;
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el soporte');
+      supportInbox.hidden = false;
+      supportTicketList.replaceChildren();
+      if (!data.tickets.length) {
+        const empty = document.createElement('p');
+        empty.className = 'servers-state';
+        empty.textContent = 'Todavía no hay solicitudes recibidas.';
+        supportTicketList.appendChild(empty);
+      }
+      data.tickets.forEach(ticket => {
+        const card = document.createElement('article');
+        card.className = 'support-ticket';
+        const heading = document.createElement('div');
+        heading.className = 'support-ticket-heading';
+        const title = document.createElement('strong');
+        title.textContent = ticket.subject + ' · #' + ticket.ticket_code;
+        const status = document.createElement('span');
+        status.className = 'support-ticket-status';
+        status.textContent = ticket.status;
+        heading.append(title, status);
+        const details = document.createElement('p');
+        details.textContent = ticket.name + ' · ' + ticket.email + ' · Discord: ' + ticket.discord_username;
+        const description = document.createElement('p');
+        description.textContent = ticket.description;
+        const meta = document.createElement('small');
+        meta.textContent = ticket.type + ' · ' + ticket.service + ' · Prioridad ' + ticket.priority + ' · ' + new Date(ticket.created_at).toLocaleString('es-CO');
+        card.append(heading, details, description, meta);
+        supportTicketList.appendChild(card);
+      });
+    } catch (error) {
+      supportInbox.hidden = false;
+      supportTicketList.textContent = error.message || 'Error al cargar solicitudes.';
+    }
+  }
+  document.getElementById('support-refresh').addEventListener('click', loadSupportInbox);
+  supportForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = supportForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    supportFeedback.textContent = 'Enviando solicitud...';
+    const formData = new FormData(supportForm);
+    const payload = Object.fromEntries(formData.entries());
+    payload.privacyAccepted = formData.has('privacyAccepted');
+    try {
+      const response = await fetch('/api/support', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo enviar la solicitud');
+      supportFeedback.textContent = 'Solicitud enviada. Tu número de ticket es #' + data.ticketCode + '.';
+      supportForm.reset();
+      document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+    } catch (error) {
+      supportFeedback.textContent = error.message || 'Ocurrió un error al enviar la solicitud.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
 
   async function loadServers() {
     serversGrid.textContent = 'Cargando tus servidores...';
