@@ -713,3 +713,66 @@ body {
 .economy-action-form .economy-record-list{margin-top:5px}
 .economy-editor>h4{margin:5px 2px 0;color:#e8eaff;font-size:14px}
 @media(max-width:520px){.economy-action-form>.economy-primary-action,.economy-action-form>.economy-secondary-action{width:100%;justify-self:stretch}}
+
+
+/* Corrección visual: todos los controles de Economía usan tema oscuro */
+.economy-dashboard,
+.economy-dashboard .economy-editor,
+.economy-dashboard .economy-settings-form,
+.economy-dashboard .economy-action-form {
+  color-scheme: dark;
+}
+.economy-dashboard .economy-field input,
+.economy-dashboard .economy-field select,
+.economy-dashboard .economy-field textarea,
+.economy-dashboard .economy-filter-input,
+.economy-dashboard input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+.economy-dashboard select,
+.economy-dashboard textarea {
+  color-scheme: dark;
+  color: #f5f3ff !important;
+  background-color: #0b1020 !important;
+  background-image: linear-gradient(180deg, #10172e, #090e1e) !important;
+  border-color: #39456e !important;
+  accent-color: #956bff;
+}
+.economy-dashboard select option,
+.economy-dashboard optgroup {
+  color: #f5f3ff !important;
+  background-color: #0b1020 !important;
+}
+.economy-dashboard input::placeholder,
+.economy-dashboard textarea::placeholder {
+  color: #8993b0 !important;
+  opacity: 1;
+}
+.economy-dashboard .economy-field input:hover,
+.economy-dashboard .economy-field select:hover,
+.economy-dashboard .economy-filter-input:hover,
+.economy-dashboard textarea:hover {
+  border-color: #6854a5 !important;
+}
+.economy-dashboard .economy-field input:focus,
+.economy-dashboard .economy-field select:focus,
+.economy-dashboard .economy-filter-input:focus,
+.economy-dashboard textarea:focus {
+  outline: none;
+  border-color: #a17aff !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, .18) !important;
+}
+.economy-dashboard input[type="checkbox"],
+.economy-dashboard input[type="radio"] {
+  color-scheme: dark;
+  accent-color: #956bff;
+}
+.economy-dashboard input[type="color"] {
+  min-height: 43px;
+  padding: 5px;
+  background: #0b1020 !important;
+  border: 1px solid #39456e !important;
+  border-radius: 10px;
+}
+.economy-dashboard input[type="file"] {
+  color: #dcd6f5 !important;
+  background: #0b1020 !important;
+}
