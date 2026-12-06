@@ -225,6 +225,7 @@ returnButton.addEventListener('click', () => {
 (async function checkDiscordSession() {
   const accountView = document.getElementById('account-view');
   const welcome = document.querySelector('.welcome');
+  const publicFeatures = document.querySelector('.public-features');
   const avatarButton = document.getElementById('account-avatar-button');
   const avatar = document.getElementById('account-avatar');
   const accountMenu = document.getElementById('account-menu');
@@ -2131,6 +2132,7 @@ returnButton.addEventListener('click', () => {
       : 'https://cdn.discordapp.com/embed/avatars/0.png';
     accountName.textContent = user.username || 'Cuenta de Discord';
     welcome.hidden = true;
+    if (publicFeatures) publicFeatures.hidden = true;
     accountView.hidden = false;
 
     avatarButton.addEventListener('click', () => {
