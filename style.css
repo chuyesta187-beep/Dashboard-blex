@@ -418,3 +418,6 @@ body {
 #minigame-content.blast-max-level .blast-board{background:#000;border-color:#555;box-shadow:inset 0 0 30px #000,0 0 20px #000}
 #minigame-content.blast-max-level .blast-cell:not(.filled){background:#080808;border-color:#292929}
 #minigame-content.blast-max-level .blast-piece{background:#050505;border-color:#444}
+
+/* Control separado para la música ambiental relajante. */
+.blast-controls{flex-wrap:wrap;gap:9px}.blast-music{border-color:#8b5cf6;color:#e9d5ff;background:linear-gradient(120deg,#17102e,#101b36)}.blast-music[aria-pressed="true"]{border-color:#67e8f9;color:#cffafe;box-shadow:0 0 14px #22d3ee22}
