@@ -1057,7 +1057,9 @@ returnButton.addEventListener('click', () => {
     document.getElementById('welcome-editor-title').textContent=joining?'Mensaje de bienvenida':'Mensaje de salida';
     document.getElementById('welcome-editor-description').textContent=joining?'Personaliza lo que verá cada persona al entrar.':'Configura el mensaje que se publicará cuando alguien salga.';
     document.getElementById('welcome-enabled-label').textContent=joining?'Activar mensajes de bienvenida':'Activar mensajes de salida';
+    document.getElementById('welcome-identity-label').textContent=joining?'Mostrar nombre, avatar y servidor':'Mostrar nombre del usuario que salió';
     document.querySelectorAll('.welcome-join-only').forEach(el=>el.hidden=!joining);
+    document.querySelectorAll('.welcome-image-field').forEach(el=>el.hidden=false);
     document.querySelectorAll('.welcome-leave-only').forEach(el=>el.hidden=joining);
     document.getElementById('welcome-reset-button').textContent=joining?'Restablecer bienvenida':'Restablecer salida';
     welcomeUpdatePreview();
