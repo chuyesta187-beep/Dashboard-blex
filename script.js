@@ -130,6 +130,69 @@ returnButton.addEventListener('click', () => {
       'Tiempo activo':'Disponibilidade','Disponibilidad de muestra':'Disponibilidade ilustrativa','Información del bot':'Informações do bot',
       'Detalles generales de BLEX IA':'Detalhes gerais do BLEX IA','Nombre':'Nome','Plataforma':'Plataforma',
       'Cerrar sesión':'Sair'
+    },
+    fr: {
+      'language-title':'Langue de la page','language-description':'Choisissez la langue du tableau de bord BLEX IA.',
+      'Inicio':'Accueil','Servidores':'Serveurs','Web Soporte':'Assistance web','Staff':'Équipe','Mini juegos':'Mini-jeux',
+      'Estadísticas del bot':'Statistiques du bot','Información general y estado del servicio.':'Informations générales et état du service.',
+      'DATOS DE MUESTRA':'DONNÉES DE DÉMONSTRATION','Estado del bot':'État du bot','Online':'En ligne','Estado ilustrativo':'État indicatif',
+      'Miembros actuales':'Membres actuels','En todos los servidores':'Sur tous les serveurs','Servidores conectados':'Serveurs connectés',
+      'Tiempo activo':'Disponibilité','Disponibilidad de muestra':'Disponibilité indicative','Información del bot':'Informations sur le bot',
+      'Detalles generales de BLEX IA':'Informations générales sur BLEX IA','Nombre':'Nom','Plataforma':'Plateforme','Cerrar sesión':'Déconnexion'
+    },
+    de: {
+      'language-title':'Seitensprache','language-description':'Wähle die Sprache des BLEX IA Dashboards.',
+      'Inicio':'Startseite','Servidores':'Server','Web Soporte':'Web-Support','Staff':'Team','Mini juegos':'Minispiele',
+      'Estadísticas del bot':'Bot-Statistiken','Información general y estado del servicio.':'Allgemeine Informationen und Dienststatus.',
+      'DATOS DE MUESTRA':'BEISPIELDATEN','Estado del bot':'Bot-Status','Online':'Online','Estado ilustrativo':'Beispielstatus',
+      'Miembros actuales':'Aktuelle Mitglieder','En todos los servidores':'Auf allen Servern','Servidores conectados':'Verbundene Server',
+      'Tiempo activo':'Betriebszeit','Disponibilidad de muestra':'Beispielverfügbarkeit','Información del bot':'Bot-Informationen',
+      'Detalles generales de BLEX IA':'Allgemeine BLEX IA-Details','Nombre':'Name','Plataforma':'Plattform','Cerrar sesión':'Abmelden'
+    },
+    it: {
+      'language-title':'Lingua della pagina','language-description':'Scegli la lingua della dashboard BLEX IA.',
+      'Inicio':'Home','Servidores':'Server','Web Soporte':'Supporto web','Staff':'Staff','Mini juegos':'Minigiochi',
+      'Estadísticas del bot':'Statistiche del bot','Información general y estado del servicio.':'Informazioni generali e stato del servizio.',
+      'DATOS DE MUESTRA':'DATI DIMOSTRATIVI','Estado del bot':'Stato del bot','Online':'Online','Estado ilustrativo':'Stato dimostrativo',
+      'Miembros actuales':'Membri attuali','En todos los servidores':'Su tutti i server','Servidores conectados':'Server connessi',
+      'Tiempo activo':'Tempo di attività','Disponibilidad de muestra':'Disponibilità dimostrativa','Información del bot':'Informazioni sul bot',
+      'Detalles generales de BLEX IA':'Dettagli generali di BLEX IA','Nombre':'Nome','Plataforma':'Piattaforma','Cerrar sesión':'Esci'
+    },
+    ja: {
+      'language-title':'ページの言語','language-description':'BLEX IAダッシュボードの言語を選択してください。',
+      'Inicio':'ホーム','Servidores':'サーバー','Web Soporte':'ウェブサポート','Staff':'スタッフ','Mini juegos':'ミニゲーム',
+      'Estadísticas del bot':'ボットの統計','Información general y estado del servicio.':'サービスの概要と状態。',
+      'DATOS DE MUESTRA':'サンプルデータ','Estado del bot':'ボットの状態','Online':'オンライン','Estado ilustrativo':'参考ステータス',
+      'Miembros actuales':'現在のメンバー','En todos los servidores':'全サーバー合計','Servidores conectados':'接続中のサーバー',
+      'Tiempo activo':'稼働時間','Disponibilidad de muestra':'参考稼働率','Información del bot':'ボット情報',
+      'Detalles generales de BLEX IA':'BLEX IAの基本情報','Nombre':'名前','Plataforma':'プラットフォーム','Cerrar sesión':'ログアウト'
+    },
+    ko: {
+      'language-title':'페이지 언어','language-description':'BLEX IA 대시보드의 언어를 선택하세요.',
+      'Inicio':'홈','Servidores':'서버','Web Soporte':'웹 지원','Staff':'팀','Mini juegos':'미니 게임',
+      'Estadísticas del bot':'봇 통계','Información general y estado del servicio.':'서비스 일반 정보 및 상태.',
+      'DATOS DE MUESTRA':'샘플 데이터','Estado del bot':'봇 상태','Online':'온라인','Estado ilustrativo':'예시 상태',
+      'Miembros actuales':'현재 멤버','En todos los servidores':'전체 서버','Servidores conectados':'연결된 서버',
+      'Tiempo activo':'가동 시간','Disponibilidad de muestra':'예시 가용성','Información del bot':'봇 정보',
+      'Detalles generales de BLEX IA':'BLEX IA 일반 정보','Nombre':'이름','Plataforma':'플랫폼','Cerrar sesión':'로그아웃'
+    },
+    zh: {
+      'language-title':'页面语言','language-description':'选择 BLEX IA 控制面板的语言。',
+      'Inicio':'首页','Servidores':'服务器','Web Soporte':'网页支持','Staff':'团队','Mini juegos':'小游戏',
+      'Estadísticas del bot':'机器人统计','Información general y estado del servicio.':'服务概况和状态。',
+      'DATOS DE MUESTRA':'示例数据','Estado del bot':'机器人状态','Online':'在线','Estado ilustrativo':'示例状态',
+      'Miembros actuales':'当前成员','En todos los servidores':'所有服务器','Servidores conectados':'已连接服务器',
+      'Tiempo activo':'运行时间','Disponibilidad de muestra':'示例可用性','Información del bot':'机器人信息',
+      'Detalles generales de BLEX IA':'BLEX IA 基本信息','Nombre':'名称','Plataforma':'平台','Cerrar sesión':'退出登录'
+    },
+    ar: {
+      'language-title':'لغة الصفحة','language-description':'اختر لغة لوحة تحكم BLEX IA.',
+      'Inicio':'الرئيسية','Servidores':'الخوادم','Web Soporte':'الدعم عبر الويب','Staff':'الفريق','Mini juegos':'ألعاب صغيرة',
+      'Estadísticas del bot':'إحصائيات البوت','Información general y estado del servicio.':'معلومات عامة وحالة الخدمة.',
+      'DATOS DE MUESTRA':'بيانات تجريبية','Estado del bot':'حالة البوت','Online':'متصل','Estado ilustrativo':'حالة توضيحية',
+      'Miembros actuales':'الأعضاء الحاليون','En todos los servidores':'في جميع الخوادم','Servidores conectados':'الخوادم المتصلة',
+      'Tiempo activo':'مدة التشغيل','Disponibilidad de muestra':'توفر تجريبي','Información del bot':'معلومات البوت',
+      'Detalles generales de BLEX IA':'تفاصيل BLEX IA العامة','Nombre':'الاسم','Plataforma':'المنصة','Cerrar sesión':'تسجيل الخروج'
     }
   };
   const translatableSelectors = [
