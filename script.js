@@ -22,10 +22,9 @@ function animateRain() {
 window.addEventListener('resize', resizeRain);
 resizeRain(); animateRain();
 
-// Notificaciones globales reutilizables para todos los módulos del dashboard.
+// Notificaciones globales con apariencia de notificación móvil para todos los módulos.
 window.blexNotify = function(title='Cambio guardado', message='Los cambios se guardaron correctamente.', type='success') {
-  const host = document.body;
-  if (!host) return;
+  if (!document.body) return;
   let stack = document.getElementById('blex-toast-stack');
   if (!stack) {
     stack = document.createElement('div');
@@ -33,34 +32,47 @@ window.blexNotify = function(title='Cambio guardado', message='Los cambios se gu
     stack.className = 'blex-toast-stack';
     stack.setAttribute('aria-live', 'polite');
     stack.setAttribute('aria-relevant', 'additions');
-    host.appendChild(stack);
+    document.body.appendChild(stack);
   }
-  const toast = document.createElement('div');
+  const toast = document.createElement('article');
   toast.className = 'blex-toast blex-toast-' + (type === 'error' ? 'error' : 'success');
-  const mark = document.createElement('span');
-  mark.className = 'blex-toast-mark';
-  mark.textContent = type === 'error' ? '!' : '✓';
-  const copy = document.createElement('div');
-  copy.className = 'blex-toast-copy';
-  const heading = document.createElement('strong');
-  heading.textContent = title;
-  const detail = document.createElement('span');
-  detail.textContent = message;
+  const top = document.createElement('div');
+  top.className = 'blex-toast-top';
+  const app = document.createElement('div');
+  app.className = 'blex-toast-app';
+  const logo = document.createElement('img');
+  logo.src = 'blex-ia-icon.png';
+  logo.alt = '';
+  const brand = document.createElement('strong');
+  brand.textContent = 'BLEX IA';
+  const time = document.createElement('span');
+  time.className = 'blex-toast-time';
+  time.textContent = 'ahora';
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'blex-toast-close';
   close.setAttribute('aria-label', 'Cerrar notificación');
   close.textContent = '×';
-  copy.append(heading, detail);
-  toast.append(mark, copy, close);
+  app.append(logo, brand);
+  top.append(app, time, close);
+  const heading = document.createElement('strong');
+  heading.className = 'blex-toast-title';
+  heading.textContent = title;
+  const detail = document.createElement('p');
+  detail.className = 'blex-toast-message';
+  detail.textContent = message;
+  const status = document.createElement('span');
+  status.className = 'blex-toast-status';
+  status.textContent = type === 'error' ? 'No se pudo completar' : 'Guardado correctamente';
+  toast.append(top, heading, detail, status);
   stack.appendChild(toast);
   const dismiss = () => {
-    if (!toast.isConnected) return;
+    if (!toast.isConnected || toast.classList.contains('blex-toast-leaving')) return;
     toast.classList.add('blex-toast-leaving');
-    setTimeout(() => toast.remove(), 220);
+    setTimeout(() => toast.remove(), 240);
   };
   close.addEventListener('click', dismiss);
-  setTimeout(dismiss, 3200);
+  setTimeout(dismiss, 3600);
 };
 
 
