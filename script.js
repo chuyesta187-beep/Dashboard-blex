@@ -696,6 +696,7 @@ returnButton.addEventListener('click', () => {
     const founderUserId = '1574644219820253266';
     const hasAwayExemption = String(user.id) === founderUserId;
     let sessionExpiredByAway = false;
+    let sessionLogoutStarted = false;
 
     if (hasAwayExemption) {
       try { sessionStorage.removeItem(awayKey); } catch (_) {}
@@ -707,7 +708,8 @@ returnButton.addEventListener('click', () => {
       } catch (_) {}
 
       async function closeSessionAfterAway() {
-        if (sessionExpiredByAway) return;
+        if (sessionLogoutStarted) return;
+        sessionLogoutStarted = true;
         sessionExpiredByAway = true;
         try { sessionStorage.removeItem(awayKey); } catch (_) {}
         try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
