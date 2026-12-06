@@ -172,7 +172,13 @@
         <div class="blast-board" id="blast-board" role="group" aria-label="Tablero Block Blast"></div>
         <p class="blast-hint" id="blast-hint" aria-live="polite">Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!</p>
         <div class="blast-pieces" id="blast-pieces" aria-label="Piezas disponibles"></div>
-        <div class="blast-controls"><button class="blast-sound" id="blast-sound" type="button">♫ Sonido: activado</button><button class="blast-sound blast-music" id="blast-music" type="button" aria-pressed="false">♫ Música: desactivada</button></div>
+        <div class="blast-controls"><button class="blast-sound" id="blast-sound" type="button">♫ Efectos: activados</button></div>
+        <section class="blast-music-panel" aria-label="Música del juego">
+          <div class="blast-music-heading"><span>BLEX MUSIC</span><strong id="blast-music-title">Elige una canción</strong></div>
+          <div class="blast-music-player"><iframe id="blast-music-frame" title="Reproductor de música" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+          <div class="blast-playlist" id="blast-playlist"></div>
+          <p class="blast-music-note">Videos reproducidos desde YouTube. Babuni y Karon GG se abren en YouTube para elegir sus canciones.</p>
+        </section>
         <div class="blast-gameover" id="blast-gameover" hidden role="dialog" aria-live="polite">
           <span>PARTIDA TERMINADA</span><h2>¡Buen intento!</h2><p>Puntuación final: <strong id="blast-final-score">0</strong></p>
           <button class="blast-reset" id="blast-play-again" type="button">Volver a jugar</button>
