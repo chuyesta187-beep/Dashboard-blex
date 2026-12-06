@@ -428,19 +428,19 @@
                     <div class="economy-fields-grid">
                       <label class="economy-field">Canal de Discord (ID)<input name="channelId" inputmode="numeric" placeholder="ID del canal"></label>
                       <label class="economy-field">Mensaje personalizado<input name="message" maxlength="1800" value="¡Bienvenido/a {user} a {server}!" placeholder="Escribe tu mensaje"></label>
-                      <label class="economy-field welcome-join-only">Imagen personalizada (URL)<input name="imageUrl" type="url" placeholder="https://..."></label>
+                      <label class="economy-field welcome-image-field">Imagen personalizada (URL)<input name="imageUrl" type="url" placeholder="https://..."></label>
                       <label class="economy-field welcome-join-only">Roles automáticos (IDs separados por coma)<input name="roleIds" placeholder="ID1, ID2"></label>
                       <label class="economy-field welcome-join-only">Texto del botón (opcional)<input name="buttonLabel" maxlength="80" placeholder="Visita nuestra comunidad"></label>
                       <label class="economy-field welcome-join-only">Enlace del botón (opcional)<input name="buttonUrl" type="url" placeholder="https://..."></label>
                       <label class="economy-field welcome-join-only">Color de la tarjeta<input name="cardColor" type="color" value="#7650d8"></label>
-                      <label class="economy-field welcome-leave-only" hidden>Imagen de despedida (URL)<input name="imageUrl" type="url" placeholder="https://..."></label>
+                      
                     </div>
                     <div class="welcome-options welcome-join-only">
                       <label class="economy-check-field"><span>Mencionar al usuario al entrar</span><input type="checkbox" name="mention"></label>
-                      <label class="economy-check-field"><span>Mostrar nombre, avatar y servidor</span><input type="checkbox" name="showIdentity" checked></label>
+                      <label class="economy-check-field"><span id="welcome-identity-label">Mostrar nombre, avatar y servidor</span><input type="checkbox" name="showIdentity" checked></label>
                     </div>
                     <div class="welcome-options welcome-leave-only" hidden>
-                      <label class="economy-check-field"><span>Mostrar nombre del usuario que salió</span><input type="checkbox" name="showIdentity" checked></label>
+                      
                       <label class="economy-check-field"><span>Mostrar cantidad actualizada de miembros</span><input type="checkbox" name="showMemberCount" checked></label>
                     </div>
                     <div class="economy-form-heading"><h4>Variables disponibles</h4><p>Incluye estas variables en tu mensaje y BLEX IA las reemplazará cuando publique el evento.</p></div>
