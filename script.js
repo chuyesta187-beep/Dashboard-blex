@@ -1052,8 +1052,12 @@ returnButton.addEventListener('click', () => {
         }
         if (economyEditorNode) economyEditorNode.replaceChildren();
       }
+      const otherModulePanel = document.getElementById('other-module-construction');
       economyDashboard.hidden = !isEconomy;
-      document.getElementById('other-module-construction').hidden = isEconomy;
+      otherModulePanel.hidden = isEconomy;
+      // Fuerza el estado visual incluso si otra regla CSS del módulo define display.
+      economyDashboard.style.setProperty('display', isEconomy ? 'grid' : 'none', 'important');
+      otherModulePanel.style.setProperty('display', isEconomy ? 'none' : 'block', 'important');
       // Al volver a Economía se reconstruye solo la sección que estaba seleccionada.
       if (isEconomy) renderEconomySection(economyCurrentKey);
     });
