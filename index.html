@@ -176,8 +176,15 @@
         <section class="blast-music-panel" aria-label="Música del juego">
           <div class="blast-music-heading"><span>BLEX MUSIC</span><strong id="blast-music-title">Elige una canción</strong></div>
           <div class="blast-music-player"><iframe id="blast-music-frame" title="Reproductor de música" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+          <div class="blast-music-featured-label">CANCIONES PRINCIPALES</div>
           <div class="blast-playlist" id="blast-playlist"></div>
-          <p class="blast-music-note">Videos reproducidos desde YouTube. Babuni y Karon GG se abren en YouTube para elegir sus canciones.</p>
+          <form class="blast-music-search" id="blast-music-search">
+            <input id="blast-music-query" type="search" maxlength="100" placeholder="Busca cualquier canción o artista…" aria-label="Buscar canciones" required>
+            <button type="submit">Buscar</button>
+          </form>
+          <p class="blast-music-status" id="blast-music-status" aria-live="polite">Busca música y reprodúcela sin salir del dashboard.</p>
+          <div class="blast-search-results" id="blast-search-results"></div>
+          <p class="blast-music-note">Resultados de búsqueda de YouTube.</p>
         </section>
         <div class="blast-gameover" id="blast-gameover" hidden role="dialog" aria-live="polite">
           <span>PARTIDA TERMINADA</span><h2>¡Buen intento!</h2><p>Puntuación final: <strong id="blast-final-score">0</strong></p>
