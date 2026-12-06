@@ -1622,7 +1622,6 @@ returnButton.addEventListener('click', () => {
         if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
       } else if (isLevels) {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
-        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
@@ -1643,6 +1642,7 @@ returnButton.addEventListener('click', () => {
         economyDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
