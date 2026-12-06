@@ -54,8 +54,7 @@ module.exports = async (req, res) => {
 
   try {
     const url = "https://www.youtube.com/results?" + new URLSearchParams({
-      search_query: query,
-      sp: "EgIQAQ%253D%253D"
+      search_query: query
     });
     const response = await fetch(url, {
       headers: {
