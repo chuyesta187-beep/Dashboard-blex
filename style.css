@@ -808,103 +808,56 @@ body {
 }
 
 
-/* Notificaciones globales reutilizables en todos los módulos de BLEX. */
+/* Notificaciones tipo teléfono, compartidas por todos los módulos de BLEX. */
 .blex-toast-stack {
   position: fixed;
-  top: max(18px, env(safe-area-inset-top));
-  right: max(18px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
   z-index: 10000;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  width: min(380px, calc(100vw - 28px));
+  width: min(390px, calc(100vw - 24px));
   pointer-events: none;
 }
 .blex-toast {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 15px;
+  padding: 13px 15px 12px;
   color: #f5f3ff;
-  background: linear-gradient(145deg, rgba(20, 24, 43, .98), rgba(11, 14, 29, .98));
-  border: 1px solid rgba(139, 92, 246, .58);
-  border-radius: 14px;
-  box-shadow: 0 14px 42px rgba(0, 0, 0, .42), 0 0 22px rgba(124, 58, 237, .14);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: linear-gradient(145deg, rgba(29, 31, 45, .98), rgba(13, 15, 27, .985));
+  border: 1px solid rgba(157, 125, 230, .48);
+  border-radius: 19px;
+  box-shadow: 0 12px 38px rgba(0,0,0,.48), 0 3px 12px rgba(124,58,237,.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   pointer-events: auto;
-  animation: blex-toast-enter .24s ease-out both;
+  animation: blex-toast-enter .28s cubic-bezier(.2,.8,.2,1) both;
 }
-.blex-toast-mark {
-  display: grid;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  color: #86efac;
-  background: rgba(34, 197, 94, .13);
-  border: 1px solid rgba(74, 222, 128, .35);
-  border-radius: 50%;
-  font-size: 17px;
-  font-weight: 800;
-}
-.blex-toast-error .blex-toast-mark {
-  color: #fca5a5;
-  background: rgba(239, 68, 68, .13);
-  border-color: rgba(248, 113, 113, .38);
-}
-.blex-toast-copy {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-.blex-toast-copy strong {
-  color: #fff;
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: .01em;
-}
-.blex-toast-copy span {
-  color: #b9bfd3;
-  font-size: 11px;
-  line-height: 1.45;
-}
+.blex-toast-top { display:flex; align-items:center; gap:8px; min-height:25px; }
+.blex-toast-app { display:flex; align-items:center; gap:8px; min-width:0; margin-right:auto; }
+.blex-toast-app img { width:23px; height:23px; border-radius:7px; object-fit:cover; }
+.blex-toast-app strong { color:#e8e4f5; font-size:11px; font-weight:750; letter-spacing:.035em; }
+.blex-toast-time { color:#9294a6; font-size:10px; }
 .blex-toast-close {
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  color: #a8aec2;
-  background: transparent;
-  border: 0;
-  border-radius: 7px;
-  font-size: 21px;
-  line-height: 1;
-  cursor: pointer;
+  display:grid; place-items:center; flex:0 0 24px; width:24px; height:24px;
+  padding:0; color:#a8aec2; background:rgba(255,255,255,.055);
+  border:0; border-radius:50%; font-size:19px; line-height:1; cursor:pointer;
 }
-.blex-toast-close:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .08);
-}
-.blex-toast-leaving {
-  animation: blex-toast-exit .2s ease-in forwards;
-}
-@keyframes blex-toast-enter {
-  from { opacity: 0; transform: translate3d(18px, -8px, 0) scale(.98); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes blex-toast-exit {
-  to { opacity: 0; transform: translate3d(14px, -5px, 0); }
-}
-@media (max-width: 520px) {
-  .blex-toast-stack {
-    top: max(12px, env(safe-area-inset-top));
-    right: 12px;
-    width: calc(100vw - 24px);
-  }
+.blex-toast-close:hover { color:#fff; background:rgba(255,255,255,.12); }
+.blex-toast-title { color:#fff; font-size:14px; font-weight:760; line-height:1.25; }
+.blex-toast-message { margin:0; color:#c2c5d3; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.blex-toast-status { align-self:flex-start; margin-top:1px; padding:4px 8px; color:#a7f3c5; background:rgba(34,197,94,.10); border:1px solid rgba(74,222,128,.18); border-radius:20px; font-size:9px; font-weight:650; }
+.blex-toast-error { border-color:rgba(248,113,113,.5); }
+.blex-toast-error .blex-toast-status { color:#fecaca; background:rgba(239,68,68,.1); border-color:rgba(248,113,113,.2); }
+.blex-toast-leaving { animation:blex-toast-exit .22s ease-in forwards; }
+@keyframes blex-toast-enter { from { opacity:0; transform:translate3d(0,-18px,0) scale(.97); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
+@keyframes blex-toast-exit { to { opacity:0; transform:translate3d(0,-10px,0) scale(.98); } }
+@media (max-width:520px) {
+  .blex-toast-stack { top:max(10px,env(safe-area-inset-top)); right:10px; width:calc(100vw - 20px); }
+  .blex-toast { border-radius:17px; padding:12px 13px 11px; }
 }
