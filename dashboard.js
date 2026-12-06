@@ -707,6 +707,99 @@ returnButton.addEventListener('click', () => {
       serversGrid.dataset.loaded = '';
     }
   }
+  const ticketsSectionInfo = {
+    panels:{icon:'🎫',title:'Paneles de tickets',description:'Crea y personaliza diferentes paneles de soporte.'},
+    categories:{icon:'🗂️',title:'Categorías',description:'Organiza solicitudes y asigna equipos de atención.'},
+    opening:{icon:'🔓',title:'Configuración de apertura',description:'Controla límites, permisos y creación de canales.'},
+    staff:{icon:'🧑‍💼',title:'Personal de soporte',description:'Define quién puede atender, reclamar y transferir tickets.'},
+    management:{icon:'🛠️',title:'Gestión de tickets',description:'Configura las herramientas disponibles durante una atención.'},
+    messages:{icon:'💬',title:'Mensajes y personalización',description:'Personaliza mensajes, embeds, colores y botones.'},
+    transcripts:{icon:'📄',title:'Transcripciones',description:'Guarda conversaciones y define dónde se archivan.'},
+    logs:{icon:'📊',title:'Registros y estadísticas',description:'Supervisa tickets, tiempos de atención y actividad.'},
+    surveys:{icon:'⭐',title:'Encuestas de satisfacción',description:'Recoge valoraciones y comentarios al cerrar tickets.'},
+    admin:{icon:'⚙️',title:'Administración',description:'Activa el sistema y administra permisos y configuración.'}
+  };
+  const ticketsSchemas = {
+    panels:{fields:[['ticketsEnabled','Activar sistema de tickets','checkbox',true],['ticketPanelName','Nombre del panel','text','Centro de soporte'],['ticketPanelTitle','Título del panel','text','¿Necesitas ayuda?'],['ticketPanelDescription','Descripción','text','Abre un ticket y nuestro equipo te atenderá.'],['ticketPanelImage','URL de imagen del panel','text','https://'],['ticketPanelColor','Color del panel (HEX)','text','#6D4AFF'],['ticketPanelChannel','Canal donde publicar (ID)','text','ID del canal'],['ticketPanelButton','Texto del botón','text','Abrir ticket'],['ticketPanelEmoji','Emoji del botón','text','🎫'],['ticketPanelButtonStyle','Estilo del botón','select',['Primario','Secundario','Éxito','Peligro']]],collection:'ticketPanels',addLabel:'Crear panel'},
+    categories:{fields:[['ticketCategoryName','Nombre de categoría','text','Soporte general'],['ticketCategoryDescription','Descripción','text','Ayuda y consultas generales'],['ticketCategoryDiscord','Categoría de Discord (ID)','text','ID de categoría'],['ticketCategoryRoles','Roles de atención (IDs separados por coma)','text','IDs de roles'],['ticketCategoryWelcome','Mensaje de bienvenida','text','Gracias por abrir un ticket.'],['ticketCategoryEnabled','Categoría activa','checkbox',true]],collection:'ticketCategories',addLabel:'Crear categoría'},
+    opening:{fields:[['ticketMaxOpen','Máximo de tickets abiertos por usuario','number','1'],['ticketAllowDuplicates','Permitir tickets duplicados','checkbox',false],['ticketPrivateAccess','Acceso privado para usuario y soporte','checkbox',true],['ticketCreateCategory','Categoría de Discord para crear tickets (ID)','text','ID de categoría'],['ticketChannelFormat','Formato del nombre del canal','text','ticket-{username}'],['ticketInitialMessage','Mensaje inicial del ticket','text','Describe tu solicitud para que podamos ayudarte.']]},
+    staff:{fields:[['ticketStaffRoles','Roles autorizados (IDs separados por coma)','text','IDs de roles'],['ticketStaffMembers','Miembros autorizados (IDs separados por coma)','text','IDs de usuarios'],['ticketClaimEnabled','Permitir reclamar tickets','checkbox',true],['ticketShowAssignee','Mostrar quién atiende','checkbox',true],['ticketTransferEnabled','Permitir transferir atención','checkbox',true],['ticketStaffManagePermissions','Permitir gestionar permisos','checkbox',false]]},
+    management:{fields:[['ticketCanClaim','Botón Reclamar','checkbox',true],['ticketCanClose','Botón Cerrar','checkbox',true],['ticketCanReopen','Permitir reabrir','checkbox',true],['ticketCanAddUsers','Permitir añadir usuarios','checkbox',true],['ticketCanRemoveUsers','Permitir retirar usuarios','checkbox',true],['ticketCanChangeCategory','Permitir cambiar categoría','checkbox',true],['ticketCanRename','Permitir cambiar nombre','checkbox',true],['ticketCanLock','Permitir bloquear y desbloquear','checkbox',true]]},
+    messages:{fields:[['ticketWelcomeMessage','Mensaje de bienvenida','text','Hola {user}, cuéntanos cómo podemos ayudarte.'],['ticketClaimMessage','Mensaje al reclamar','text','{staff} se encargará de tu solicitud.'],['ticketCloseMessage','Mensaje al cerrar','text','Este ticket ha sido cerrado.'],['ticketAutoMentionRoles','Mencionar roles automáticamente (IDs)','text','IDs de roles'],['ticketEmbedTitle','Título del embed','text','Centro de soporte'],['ticketEmbedDescription','Descripción del embed','text','Nuestro equipo está aquí para ayudarte.'],['ticketEmbedColor','Color del embed (HEX)','text','#6D4AFF'],['ticketCustomButtons','Texto de botones personalizados','text','Reclamar, Cerrar']]},
+    transcripts:{fields:[['ticketTranscriptEnabled','Generar transcripción al cerrar','checkbox',true],['ticketTranscriptAuthors','Incluir autores','checkbox',true],['ticketTranscriptTimestamps','Incluir fecha y hora','checkbox',true],['ticketTranscriptChannel','Canal de transcripciones (ID)','text','ID del canal'],['ticketTranscriptHistory','Guardar historial de tickets','checkbox',true]]},
+    logs:{fields:[['ticketLogsChannel','Canal de registros (ID)','text','ID del canal'],['ticketLogOpened','Registrar tickets abiertos','checkbox',true],['ticketLogClosed','Registrar tickets cerrados','checkbox',true],['ticketLogClaimed','Registrar quién atiende','checkbox',true],['ticketLogStats','Activar estadísticas','checkbox',true],['ticketLogResponseTime','Calcular tiempo de atención','checkbox',true]]},
+    surveys:{fields:[['ticketSurveyEnabled','Enviar encuesta al cerrar','checkbox',true],['ticketSurveyScale','Escala de calificación','select',['1 a 5 estrellas','1 a 10 puntos']],['ticketSurveyComments','Permitir comentarios opcionales','checkbox',true],['ticketSurveyChannel','Canal de resultados (ID)','text','ID del canal'],['ticketSurveyHistory','Guardar historial de valoraciones','checkbox',true]]},
+    admin:{fields:[['ticketSystemActive','Sistema activo','checkbox',true],['ticketAdminRoles','Roles administradores (IDs separados por coma)','text','IDs de roles'],['ticketLogChannelAdmin','Canal general de registros (ID)','text','ID del canal'],['ticketConfirmReset','Confirmar antes de reiniciar','checkbox',true],['ticketResetAction','Acción de administración','select',['Consultar estado','Reiniciar configuración']]]}
+  };
+  let ticketsCurrentKey='panels';
+  let ticketsData={};
+  const ticketsEditor=document.getElementById('tickets-editor');
+  const ticketsSaveStatus=document.getElementById('tickets-save-status');
+  function ticketsStorageKey(){return 'blex-tickets-draft:'+(window.__blexCurrentGuildId||'server');}
+  function loadTicketsDraft(){try{ticketsData=JSON.parse(localStorage.getItem(ticketsStorageKey())||'{}')||{};}catch(_){ticketsData={};}}
+  function saveTicketsDraft(){
+    try{localStorage.setItem(ticketsStorageKey(),JSON.stringify(ticketsData));ticketsSaveStatus.textContent='Borrador guardado en este navegador. Aún no se ha aplicado al bot.';ticketsSaveStatus.dataset.state='saved';window.blexNotify('Cambio guardado','Los cambios de Tickets se guardaron correctamente.');}
+    catch(_){ticketsSaveStatus.textContent='No se pudo guardar el borrador en este navegador.';ticketsSaveStatus.dataset.state='error';window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');}
+  }
+  function renderTicketsSection(key){
+    const section=ticketsSectionInfo[key],schema=ticketsSchemas[key];if(!section||!schema||!ticketsEditor)return;
+    ticketsCurrentKey=key;const saved=ticketsData[key]||{};ticketsEditor.replaceChildren();
+    const head=document.createElement('div');head.className='economy-panel-heading';
+    const ico=document.createElement('span');ico.className='economy-panel-icon';ico.textContent=section.icon;
+    const copy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='CENTRO DE SOPORTE';
+    const title=document.createElement('h4');title.textContent=section.title;const desc=document.createElement('p');desc.textContent=section.description;
+    copy.append(eyebrow,title,desc);head.append(ico,copy);ticketsEditor.append(head);
+    const form=document.createElement('form');form.className='economy-settings-form';
+    const formHead=document.createElement('div');formHead.className='economy-form-heading';const formTitle=document.createElement('h4');formTitle.textContent='Configuración principal';
+    const hint=document.createElement('p');hint.textContent='Los cambios se guardan automáticamente como borrador para este servidor.';
+    formHead.append(formTitle,hint);form.append(formHead);
+    const grid=document.createElement('div');grid.className='economy-fields-grid';schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));form.append(grid);
+    const read=()=>economyReadForm(form);let timer;
+    const autosave=()=>{ticketsData[key]={...(ticketsData[key]||{}),...read()};ticketsSaveStatus.textContent='Guardando cambios…';clearTimeout(timer);timer=setTimeout(saveTicketsDraft,800);};
+    form.addEventListener('input',autosave);form.addEventListener('change',()=>{autosave();clearTimeout(timer);saveTicketsDraft();});
+    form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
+    form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);ticketsData[key]={...(ticketsData[key]||{}),...read()};saveTicketsDraft();});
+    ticketsEditor.append(form);
+    if(schema.collection){
+      const card=economyCard('Elementos creados','Registros guardados en el borrador de este servidor.');
+      const list=document.createElement('div');list.className='economy-record-list';
+      const records=Array.isArray(ticketsData[schema.collection])?ticketsData[schema.collection]:[];
+      if(!records.length){const empty=document.createElement('p');empty.className='economy-empty';empty.textContent='Todavía no has creado elementos.';list.append(empty);}
+      records.forEach((record,index)=>{const row=document.createElement('article');row.className='economy-record';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=record.name;const meta=document.createElement('small');meta.textContent=record.detail;info.append(name,meta);const remove=economyButton('Eliminar',()=>{ticketsData[schema.collection].splice(index,1);saveTicketsDraft();renderTicketsSection(key);},true);remove.classList.add('economy-remove');row.append(info,remove);list.append(row);});
+      const add=economyButton(schema.addLabel,()=>{
+        const values=read();const name=values.ticketPanelName||values.ticketCategoryName;
+        if(!name){ticketsSaveStatus.textContent='Escribe un nombre antes de crear el elemento.';return;}
+        const detail=key==='panels'?(values.ticketPanelTitle||'Panel de soporte')+' · '+(values.ticketPanelChannel||'Canal sin asignar'):(values.ticketCategoryDescription||'Categoría de soporte');
+        ticketsData[schema.collection]=[...(ticketsData[schema.collection]||[]),{name,detail,values}];saveTicketsDraft();renderTicketsSection(key);
+      },true);
+      card.append(list,add);ticketsEditor.append(card);
+    }
+    if(key==='admin'){
+      const card=economyCard('Administración del sistema','Las operaciones reales necesitan conexión segura con el bot.');
+      const action=economyButton('Registrar acción',()=>{
+        const values=read();
+        if(values.ticketResetAction==='Reiniciar configuración'){
+          if(!window.confirm('¿Confirmas reiniciar toda la configuración de Tickets de este servidor?'))return;
+          ticketsData={};saveTicketsDraft();renderTicketsSection('admin');return;
+        }
+        ticketsData.adminLog=[...(ticketsData.adminLog||[]),{action:values.ticketResetAction,createdAt:new Date().toLocaleString('es-CO')}];saveTicketsDraft();renderTicketsSection('admin');
+      });
+      card.append(action);ticketsEditor.append(card);
+    }
+    const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Importante: este dashboard conserva la configuración localmente. La creación de canales privados, permisos, botones, transcripciones y encuestas reales requiere integrar estos ajustes con la API y la base de datos del bot BLEX IA.';
+    ticketsEditor.append(note);
+  }
+  function selectTicketsSection(key,button){
+    const section=ticketsSectionInfo[key];if(!section)return;
+    document.querySelectorAll('[data-tickets-section]').forEach(item=>item.classList.toggle('active',item===button));
+    document.getElementById('tickets-detail-icon').textContent=section.icon;
+    document.getElementById('tickets-detail-title').textContent=section.title;
+    document.getElementById('tickets-detail-description').textContent=section.description;
+    renderTicketsSection(key);
+  }
+  loadTicketsDraft();
+  renderTicketsSection('panels');
+  document.querySelectorAll('[data-tickets-section]').forEach(button=>button.addEventListener('click',()=>selectTicketsSection(button.dataset.ticketsSection,button)));
   const serverModuleInfo = {
     economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
@@ -1148,15 +1241,30 @@ returnButton.addEventListener('click', () => {
       document.getElementById('server-module-description').textContent = module.description;
       const isEconomy = button.dataset.serverModule === 'economy';
       const isLevels = button.dataset.serverModule === 'levels';
+      const isTickets = button.dataset.serverModule === 'tickets';
       const economyDashboard = document.getElementById('economy-dashboard');
       const levelsDashboard = document.getElementById('levels-dashboard');
+      const ticketsDashboard = document.getElementById('tickets-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
       const otherModulePanel = document.getElementById('other-module-construction');
       const moduleStatus = document.querySelector('.server-module-panel .module-status');
 
       // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
-      if (isLevels) {
+      if (isTickets) {
+        economyDashboard.hidden = true;
+        economyDashboard.style.setProperty('display', 'none', 'important');
+        levelsDashboard.hidden = true;
+        levelsDashboard.style.setProperty('display', 'none', 'important');
+        otherModulePanel.hidden = true;
+        otherModulePanel.style.setProperty('display', 'none', 'important');
+        ticketsDashboard.hidden = false;
+        ticketsDashboard.removeAttribute('hidden');
+        ticketsDashboard.style.setProperty('display', 'grid', 'important');
+        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+      } else if (isLevels) {
+        ticketsDashboard.hidden = true;
+        ticketsDashboard.style.setProperty('display', 'none', 'important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
         otherModulePanel.hidden = true;
@@ -1166,6 +1274,8 @@ returnButton.addEventListener('click', () => {
         levelsDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else if (isEconomy) {
+        ticketsDashboard.hidden = true;
+        ticketsDashboard.style.setProperty('display', 'none', 'important');
         levelsDashboard.hidden = true;
         levelsDashboard.style.setProperty('display', 'none', 'important');
         otherModulePanel.hidden = true;
@@ -1174,6 +1284,8 @@ returnButton.addEventListener('click', () => {
         economyDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else {
+        ticketsDashboard.hidden = true;
+        ticketsDashboard.style.setProperty('display', 'none', 'important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
         levelsDashboard.hidden = true;
@@ -1212,6 +1324,7 @@ returnButton.addEventListener('click', () => {
       }
       if (isEconomy) renderEconomySection(economyCurrentKey);
       if (isLevels) renderLevelsSection(levelsCurrentKey);
+      if (isTickets) renderTicketsSection(ticketsCurrentKey);
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
