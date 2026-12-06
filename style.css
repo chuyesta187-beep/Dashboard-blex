@@ -438,3 +438,18 @@ body {
 .blast-artist-link{display:flex;align-items:center;font-size:10px;color:#d8c3ff}
 .blast-music-note{margin:9px 0 0;color:#8590ad;font-size:9px;line-height:1.5}
 @media(max-width:420px){.blast-music-panel{padding:10px}.blast-playlist{grid-template-columns:1fr 1fr}}
+
+/* Buscador musical integrado */
+.blast-music-featured-label{margin:12px 0 7px;color:#b99aff;font-size:9px;font-weight:900;letter-spacing:.18em}
+.blast-music-search{display:flex;gap:8px;margin-top:14px}
+.blast-music-search input{flex:1;min-width:0;padding:11px 12px;border:1px solid #ffffff24;border-radius:8px;outline:none;background:#080d20;color:#fff;font:inherit;font-size:12px}
+.blast-music-search input:focus{border-color:#9b6bff;box-shadow:0 0 0 2px #8b5cf633}
+.blast-music-search button{padding:0 16px;border:1px solid #8b5cf6;border-radius:8px;background:linear-gradient(120deg,#5130a3,#273c91);color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.blast-music-search button:disabled{opacity:.55;cursor:wait}
+.blast-music-status{min-height:18px;margin:9px 0;color:#9da9c8;font-size:10px;line-height:1.5}
+.blast-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.blast-search-result{display:grid;gap:5px;min-width:0;padding:10px;border:1px solid #ffffff1b;border-radius:8px;background:#10162b;color:#e9eaff;text-align:left;font:inherit;cursor:pointer}
+.blast-search-result strong{font-size:11px;line-height:1.4}
+.blast-search-result span{overflow:hidden;color:#aeb6d3;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.blast-search-result.is-playing,.blast-track.is-playing{border-color:#a855f7;background:#261044;box-shadow:0 0 12px #8b5cf633}
+@media(max-width:420px){.blast-search-results{grid-template-columns:1fr}}
