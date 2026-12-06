@@ -864,3 +864,5 @@ body {
   .blex-toast-stack { top:max(10px,env(safe-area-inset-top)); right:10px; width:calc(100vw - 20px); }
   .blex-toast { border-radius:17px; padding:12px 13px 11px; }
 }
+
+#tickets-dashboard[hidden] { display: none !important; }
