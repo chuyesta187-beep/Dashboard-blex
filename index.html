@@ -473,6 +473,50 @@
               </div>
             </div>
           </section>
+          <section class="economy-dashboard studio-module-dashboard" id="suggestions-dashboard" hidden>
+            <div class="economy-intro"><div><p class="dashboard-eyebrow">SISTEMA DE COMUNIDAD</p><h2>Sugerencias</h2><p>Configura el sistema de /suggestions y revisa las propuestas de tu comunidad.</p></div><span class="construction-tag">/suggestions</span></div>
+            <div class="economy-sections">
+              <nav class="economy-submenu" aria-label="Apartados de Sugerencias">
+                <button class="economy-submenu-link active" type="button" data-suggestions-section="settings">⚙️ Configuración</button>
+                <button class="economy-submenu-link" type="button" data-suggestions-section="proposals">💡 Propuestas</button>
+              </nav>
+              <div class="economy-detail-card" id="suggestions-settings-view">
+                <div class="economy-detail-heading"><div class="economy-detail-icon">💡</div><div><h3>Configuración de sugerencias</h3><p>Opciones del sistema existente /suggestions.</p></div></div>
+                <form class="economy-settings-form" id="suggestions-form">
+                  <label class="economy-check-field"><span>Activar sistema de sugerencias</span><input type="checkbox" name="enabled"></label>
+                  <label class="economy-field">Canal donde se publicarán las sugerencias
+                    <input name="channelId" type="text" data-resource-select="channels" autocomplete="off" placeholder="Buscar canal por nombre..." required>
+                  </label>
+                  <button class="economy-primary-action" type="submit">Guardar configuración</button>
+                  <p class="economy-inline-note" id="suggestions-status">La configuración se guardará como borrador hasta conectar el guardado del bot.</p>
+                </form>
+              </div>
+              <div class="economy-detail-card" id="suggestions-proposals-view" hidden>
+                <div class="economy-detail-heading"><div class="economy-detail-icon">📋</div><div><h3>Propuestas recibidas</h3><p>Revisión de sugerencias de la comunidad.</p></div></div>
+                <div class="studio-empty-state"><strong>Conexión con Discord pendiente</strong><p>Cuando se conecte el módulo /suggestions del bot, aquí aparecerán las propuestas reales para revisarlas.</p></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="economy-dashboard studio-module-dashboard" id="moderation-dashboard" hidden>
+            <div class="economy-intro"><div><p class="dashboard-eyebrow">HERRAMIENTAS DEL SERVIDOR</p><h2>Moderación</h2><p>Configura únicamente los sistemas existentes de BLEX IA.</p></div><span class="construction-tag">4 SISTEMAS</span></div>
+            <div class="economy-sections">
+              <nav class="economy-submenu" aria-label="Apartados de Moderación">
+                <button class="economy-submenu-link active" type="button" data-moderation-section="antispam">🛡️ Anti-Spam</button>
+                <button class="economy-submenu-link" type="button" data-moderation-section="antimention">📣 Anti-Menciones</button>
+                <button class="economy-submenu-link" type="button" data-moderation-section="audit">📜 Auditoría</button>
+                <button class="economy-submenu-link" type="button" data-moderation-section="permissions">🔐 Permisos</button>
+              </nav>
+              <div class="economy-detail-card" id="moderation-editor-view">
+                <div class="economy-detail-heading"><div class="economy-detail-icon" id="moderation-icon">🛡️</div><div><h3 id="moderation-title">Anti-Spam</h3><p id="moderation-description">Configuración de /anti-spam.</p></div></div>
+                <form class="economy-settings-form" id="moderation-form">
+                  <div id="moderation-fields"></div>
+                  <button class="economy-primary-action" type="submit">Guardar configuración</button>
+                  <p class="economy-inline-note" id="moderation-status">Los cambios se guardan como borrador en este navegador. Para aplicarlos, falta conectar la API del bot.</p>
+                </form>
+              </div>
+            </div>
+          </section>
           <div class="server-admin-construction" id="other-module-construction" hidden>
             <span class="construction-tag">EN CONSTRUCCIÓN</span>
             <h2>Estamos preparando este módulo</h2>
