@@ -1152,22 +1152,7 @@ returnButton.addEventListener('click', () => {
       const levelsDashboard = document.getElementById('levels-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
-      // Al cambiar de módulo, conserva inmediatamente lo editado y cierra el panel anterior.
-      if (!isEconomy && !economyDashboard.hidden) {
-        if (activeEconomyForm) {
-          economyData[economyCurrentKey] = {
-            ...(economyData[economyCurrentKey] || {}),
-            ...economyReadForm(activeEconomyForm)
-          };
-          saveEconomyDraft();
-        }
-        if (economyEditorNode) economyEditorNode.replaceChildren();
-      }
-      if (!isLevels && !levelsDashboard.hidden) {
-        const levelsForm = levelsEditor && levelsEditor.querySelector('form');
-        if (levelsForm) { levelsData[levelsCurrentKey] = { ...(levelsData[levelsCurrentKey] || {}), ...economyReadForm(levelsForm) }; saveLevelsDraft(); }
-        if (levelsEditor) levelsEditor.replaceChildren();
-      }
+      // Cambia primero la vista: un error al guardar el módulo anterior nunca debe bloquear el nuevo.
       const otherModulePanel = document.getElementById('other-module-construction');
       economyDashboard.hidden = !isEconomy;
       levelsDashboard.hidden = !isLevels;
@@ -1175,6 +1160,34 @@ returnButton.addEventListener('click', () => {
       economyDashboard.style.setProperty('display', isEconomy ? 'grid' : 'none', 'important');
       levelsDashboard.style.setProperty('display', isLevels ? 'grid' : 'none', 'important');
       otherModulePanel.style.setProperty('display', (isEconomy || isLevels) ? 'none' : 'block', 'important');
+
+      // Guarda el borrador anterior de forma segura, sin interrumpir la navegación.
+      if (!isEconomy && !economyDashboard.hidden) {
+        try {
+          if (activeEconomyForm) {
+            economyData[economyCurrentKey] = {
+              ...(economyData[economyCurrentKey] || {}),
+              ...economyReadForm(activeEconomyForm)
+            };
+            saveEconomyDraft();
+          }
+        } catch (error) {
+          console.warn('No se pudo guardar el borrador de Economía al cambiar de módulo:', error);
+        }
+        if (economyEditorNode) economyEditorNode.replaceChildren();
+      }
+      if (!isLevels && !levelsDashboard.hidden) {
+        try {
+          const levelsForm = levelsEditor && levelsEditor.querySelector('form');
+          if (levelsForm) {
+            levelsData[levelsCurrentKey] = { ...(levelsData[levelsCurrentKey] || {}), ...economyReadForm(levelsForm) };
+            saveLevelsDraft();
+          }
+        } catch (error) {
+          console.warn('No se pudo guardar el borrador de Niveles al cambiar de módulo:', error);
+        }
+        if (levelsEditor) levelsEditor.replaceChildren();
+      }
       if (isEconomy) renderEconomySection(economyCurrentKey);
       if (isLevels) renderLevelsSection(levelsCurrentKey);
     });
