@@ -30,11 +30,11 @@ module.exports = async (req, res) => {
     const apiUrl = String(process.env.BLEX_API_URL || '').replace(/\/$/, '');
     const apiKey = process.env.BLEX_DASHBOARD_API_KEY;
     if (!apiUrl || !apiKey) return res.status(503).json({ error: 'Faltan BLEX_API_URL o BLEX_DASHBOARD_API_KEY en Vercel.' });
-    const url = apiUrl + '/guilds/' + encodeURIComponent(guildId) + '/config' + (req.method === 'GET' && req.query.module ? '?module=' + encodeURIComponent(req.query.module) : '');
+    const url = apiUrl + '/api/dashboard/guild/' + encodeURIComponent(guildId);
     const upstream = await fetch(url, {
       method: req.method,
       headers: { 'x-blex-api-key': apiKey, ...(req.method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
-      body: req.method === 'POST' ? JSON.stringify({ module: body.module, config: body.config }) : undefined
+      body: req.method === 'POST' ? JSON.stringify({ module: body.module, settings: body.settings || body.config }) : undefined
     });
     const result = await upstream.json().catch(()=>({}));
     return res.status(upstream.status).json(result);
