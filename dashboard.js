@@ -1715,6 +1715,15 @@ returnButton.addEventListener('click', () => {
         economyDashboard.hidden = false;
         economyDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+      } else if (isWelcome) {
+        // Bienvenida ya se mostró arriba; evita que caiga en el aviso genérico.
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
+        economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
+        welcomeDashboard.hidden = false; welcomeDashboard.removeAttribute('hidden'); welcomeDashboard.style.setProperty('display','grid','important');
+        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
