@@ -10,7 +10,7 @@
   <link rel="icon" type="image/webp" href="blex-ia-icon.png?v=blex-favicon-webp-20261206">
   <link rel="shortcut icon" type="image/webp" href="blex-ia-icon.png?v=blex-favicon-webp-20261206">
   <title>BLEX IA · Bienvenida</title>
-  <link rel="stylesheet" href="style.css?v=reactionroles-fix-20261206c">
+  <link rel="stylesheet" href="style.css?v=giveaways-dashboard-20261206a">
 </head>
 <body>
   <canvas id="rain" aria-hidden="true"></canvas>
@@ -373,6 +373,43 @@
               </div>
             </div>
           </section>
+          <section class="economy-dashboard levels-dashboard" id="giveaways-dashboard" hidden>
+            <div class="economy-intro">
+              <div><p class="dashboard-eyebrow">BLEX STUDIO · COMUNIDAD</p><h2>Giveaways</h2><p>Crea y administra sorteos para tu servidor desde un solo panel.</p></div>
+              <span class="construction-tag">GESTIÓN DE SORTEOS</span>
+            </div>
+            <div class="economy-sections">
+              <nav class="economy-submenu" aria-label="Secciones de Giveaways">
+                <button class="economy-submenu-link active" type="button" data-giveaway-section="create">🎁 Crear sorteo</button>
+                <button class="economy-submenu-link" type="button" data-giveaway-section="active">🟢 Activos</button>
+                <button class="economy-submenu-link" type="button" data-giveaway-section="finished">🏁 Finalizados</button>
+                <button class="economy-submenu-link" type="button" data-giveaway-section="history">🏆 Historial</button>
+              </nav>
+              <div class="economy-detail-card" id="giveaway-create-view">
+                <div class="economy-detail-heading"><div class="economy-detail-icon">🎁</div><div><h3 id="giveaway-form-heading">Crear un sorteo</h3><p>Configura el premio, las condiciones y el cierre.</p></div></div>
+                <form id="giveaway-form" class="economy-editor-grid">
+                  <label class="economy-field">Nombre o premio<input name="prize" maxlength="100" required placeholder="Ej. Nitro por 1 mes"></label>
+                  <label class="economy-field">Canal de Discord (ID)<input name="channelId" inputmode="numeric" required placeholder="ID del canal"></label>
+                  <label class="economy-field economy-field-wide">Descripción<textarea name="description" rows="3" maxlength="1000" placeholder="Describe el premio y las condiciones"></textarea></label>
+                  <label class="economy-field economy-field-wide">Imagen del premio (URL opcional)<input name="imageUrl" type="url" placeholder="https://..."></label>
+                  <label class="economy-field">Fecha y hora de finalización<input name="endsAt" type="datetime-local" required></label>
+                  <label class="economy-field">Cantidad de ganadores<input name="winners" type="number" min="1" max="20" value="1" required></label>
+                  <label class="economy-field">Duración (referencia)<input name="duration" maxlength="60" placeholder="Ej. 3 días"></label>
+                  <label class="economy-field">Roles obligatorios (IDs separados por coma)<input name="requiredRoles" placeholder="ID1, ID2"></label>
+                  <label class="economy-field">Roles excluidos (IDs separados por coma)<input name="excludedRoles" placeholder="ID1, ID2"></label>
+                  <label class="economy-field economy-field-wide">Mensaje al anunciar ganadores<textarea name="winnerMessage" rows="2" maxlength="1000" placeholder="¡Felicidades {winners}! Has ganado {prize}."></textarea></label>
+                  <label class="economy-field economy-field-wide giveaway-check"><input name="allowExtra" type="checkbox"> Permitir participaciones adicionales</label>
+                  <div class="economy-form-actions economy-field-wide"><button class="support-submit" type="submit" id="giveaway-save-button">Guardar sorteo</button><button class="server-action" type="button" id="giveaway-reset-button">Limpiar</button></div>
+                </form>
+                <p class="economy-save-status" id="giveaway-form-status" role="status">Los sorteos se guardan como borradores en este navegador. La publicación y participación real requieren conectar el bot.</p>
+              </div>
+              <div class="economy-detail-card" id="giveaway-list-view" hidden>
+                <div class="economy-detail-heading"><div class="economy-detail-icon" id="giveaway-list-icon">🟢</div><div><h3 id="giveaway-list-heading">Sorteos activos</h3><p id="giveaway-list-description">Consulta y administra tus sorteos guardados.</p></div></div>
+                <div class="giveaway-list" id="giveaway-list"></div>
+              </div>
+              <div class="economy-detail-note economy-storage-note"><span>CONEXIÓN CON DISCORD</span><p id="giveaway-connection-status">Esta pantalla permite preparar y guardar la configuración. Para publicar mensajes, validar roles, registrar participantes y elegir ganadores reales, falta conectar los endpoints del bot BLEX IA.</p></div>
+            </div>
+          </section>
           <div class="server-admin-construction" id="other-module-construction" hidden>
             <span class="construction-tag">EN CONSTRUCCIÓN</span>
             <h2>Estamos preparando este módulo</h2>
@@ -393,6 +430,6 @@
     </footer>
   </section>
 
-  <script src="dashboard.js?v=reactionroles-fix-20261206c"></script>
+  <script src="dashboard.js?v=giveaways-dashboard-20261206a"></script>
 </body>
 </html>
