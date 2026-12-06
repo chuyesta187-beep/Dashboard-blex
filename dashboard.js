@@ -1,0 +1,1513 @@
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let drops = [], width = 0, height = 0;
+function resizeRain() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth; height = window.innerHeight;
+  canvas.width = width * ratio; canvas.height = height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  drops = Array.from({ length: Math.ceil(width / 14) }, () => Math.random() * -height);
+}
+function animateRain() {
+  ctx.clearRect(0, 0, width, height); ctx.lineWidth = 1;
+  for (let i = 0; i < drops.length; i++) {
+    const y = drops[i], x = i * 14;
+    ctx.strokeStyle = i % 5 === 0 ? 'rgba(174, 35, 255, .38)' : 'rgba(0, 195, 255, .34)';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 15); ctx.stroke();
+    drops[i] += 3.5 + Math.random() * 2.5;
+    if (y > height + 18) drops[i] = -18;
+  }
+  requestAnimationFrame(animateRain);
+}
+window.addEventListener('resize', resizeRain);
+resizeRain(); animateRain();
+
+// Notificaciones globales con apariencia de notificación móvil para todos los módulos.
+window.blexNotify = function(title='Cambio guardado', message='Los cambios se guardaron correctamente.', type='success') {
+  if (!document.body) return;
+  let stack = document.getElementById('blex-toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'blex-toast-stack';
+    stack.className = 'blex-toast-stack';
+    stack.setAttribute('aria-live', 'polite');
+    stack.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(stack);
+  }
+  const toast = document.createElement('article');
+  toast.className = 'blex-toast blex-toast-' + (type === 'error' ? 'error' : 'success');
+  const top = document.createElement('div');
+  top.className = 'blex-toast-top';
+  const app = document.createElement('div');
+  app.className = 'blex-toast-app';
+  const logo = document.createElement('img');
+  logo.src = 'blex-ia-icon.png';
+  logo.alt = '';
+  const brand = document.createElement('strong');
+  brand.textContent = 'BLEX IA';
+  const time = document.createElement('span');
+  time.className = 'blex-toast-time';
+  time.textContent = 'ahora';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'blex-toast-close';
+  close.setAttribute('aria-label', 'Cerrar notificación');
+  close.textContent = '×';
+  app.append(logo, brand);
+  top.append(app, time, close);
+  const heading = document.createElement('strong');
+  heading.className = 'blex-toast-title';
+  heading.textContent = title;
+  const detail = document.createElement('p');
+  detail.className = 'blex-toast-message';
+  detail.textContent = message;
+  const status = document.createElement('span');
+  status.className = 'blex-toast-status';
+  status.textContent = type === 'error' ? 'No se pudo completar' : 'Guardado correctamente';
+  toast.append(top, heading, detail, status);
+  stack.appendChild(toast);
+  const dismiss = () => {
+    if (!toast.isConnected || toast.classList.contains('blex-toast-leaving')) return;
+    toast.classList.add('blex-toast-leaving');
+    setTimeout(() => toast.remove(), 240);
+  };
+  close.addEventListener('click', dismiss);
+  setTimeout(dismiss, 3600);
+};
+
+
+
+// Selector de idioma disponible desde la pantalla de bienvenida, antes de iniciar sesión.
+(() => {
+  const select = document.getElementById('welcome-language-select');
+  if (!select) return;
+  const copy = {
+    es: ['🌐 Idioma','¡Bienvenido a BLEX IA!','Tu asistente inteligente para ayudarte dentro de Discord. Explora el servidor o accede al panel web desde los botones de abajo.','Servidor','Panel web'],
+    en: ['🌐 Language','Welcome to BLEX IA!','Your smart assistant to help you inside Discord. Explore the server or access the web dashboard using the buttons below.','Support server','Web dashboard'],
+    pt: ['🌐 Idioma','Boas-vindas ao BLEX IA!','Seu assistente inteligente para ajudar você no Discord. Explore o servidor ou acesse o painel web pelos botões abaixo.','Servidor','Painel web'],
+    fr: ['🌐 Langue','Bienvenue sur BLEX IA !','Votre assistant intelligent pour vous aider sur Discord. Explorez le serveur ou accédez au tableau de bord avec les boutons ci-dessous.','Serveur','Tableau de bord'],
+    de: ['🌐 Sprache','Willkommen bei BLEX IA!','Dein intelligenter Assistent für Discord. Besuche den Server oder öffne über die Schaltflächen das Web-Dashboard.','Server','Web-Dashboard'],
+    it: ['🌐 Lingua','Benvenuto su BLEX IA!','Il tuo assistente intelligente per aiutarti su Discord. Esplora il server o accedi alla dashboard web dai pulsanti qui sotto.','Server','Dashboard web'],
+    ja: ['🌐 言語','BLEX IAへようこそ！','Discordであなたをサポートするスマートアシスタントです。サーバーを確認するか、下のボタンからウェブダッシュボードにアクセスしてください。','サーバー','ウェブダッシュボード'],
+    ko: ['🌐 언어','BLEX IA에 오신 것을 환영합니다!','Discord에서 도움을 주는 스마트 어시스턴트입니다. 서버를 둘러보거나 아래 버튼으로 웹 대시보드에 접속하세요.','서버','웹 대시보드'],
+    zh: ['🌐 语言','欢迎使用 BLEX IA！','这是帮助你使用 Discord 的智能助手。你可以访问服务器，或通过下方按钮打开网页控制面板。','服务器','网页面板'],
+    ar: ['🌐 اللغة','مرحبًا بك في BLEX IA!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب'],
+
+    nl: ['🌐 Taal','Welkom bij BLEX IA!','Je slimme assistent voor hulp binnen Discord. Ontdek de server of open het webdashboard met de knoppen hieronder.','Server','Webdashboard'],
+    ru: ['🌐 Язык','Добро пожаловать в BLEX IA!','Умный помощник для Discord. Посетите сервер или откройте веб-панель с помощью кнопок ниже.','Сервер','Веб-панель'],
+    tr: ['🌐 Dil','BLEX IA’ya hoş geldiniz!','Discord içinde size yardımcı olan akıllı asistanınız. Sunucuyu keşfedin veya aşağıdaki düğmelerle web panelini açın.','Sunucu','Web paneli'],
+    pl: ['🌐 Język','Witamy w BLEX IA!','Twój inteligentny asystent Discord. Odwiedź serwer lub otwórz panel internetowy za pomocą przycisków poniżej.','Serwer','Panel WWW'],
+    uk: ['🌐 Мова','Ласкаво просимо до BLEX IA!','Ваш розумний помічник у Discord. Відвідайте сервер або відкрийте вебпанель кнопками нижче.','Сервер','Вебпанель'],
+    hi: ['🌐 भाषा','BLEX IA में आपका स्वागत है!','Discord में आपकी मदद करने वाला स्मार्ट सहायक। सर्वर देखें या नीचे दिए गए बटनों से वेब डैशबोर्ड खोलें।','सर्वर','वेब डैशबोर्ड'],
+    id: ['🌐 Bahasa','Selamat datang di BLEX IA!','Asisten pintar untuk membantu Anda di Discord. Jelajahi server atau buka dashboard web melalui tombol di bawah.','Server','Dashboard web'],
+    vi: ['🌐 Ngôn ngữ','Chào mừng đến với BLEX IA!','Trợ lý thông minh giúp bạn trên Discord. Khám phá máy chủ hoặc mở bảng điều khiển web bằng các nút bên dưới.','Máy chủ','Bảng điều khiển web'],
+    th: ['🌐 ภาษา','ยินดีต้อนรับสู่ BLEX IA!','ผู้ช่วยอัจฉริยะสำหรับ Discord สำรวจเซิร์ฟเวอร์หรือเปิดแดชบอร์ดเว็บด้วยปุ่มด้านล่าง','เซิร์ฟเวอร์','แดชบอร์ดเว็บ'],
+    sv: ['🌐 Språk','Välkommen till BLEX IA!','Din smarta assistent för Discord. Besök servern eller öppna webbpanelen med knapparna nedan.','Server','Webbpanel'],
+    da: ['🌐 Sprog','Velkommen til BLEX IA!','Din smarte assistent til Discord. Besøg serveren eller åbn webdashboardet med knapperne nedenfor.','Server','Webdashboard'],
+    no: ['🌐 Språk','Velkommen til BLEX IA!','Din smarte assistent for Discord. Besøk serveren eller åpne webpanelet med knappene nedenfor.','Server','Webpanel'],
+    el: ['🌐 Γλώσσα','Καλώς ήρθατε στο BLEX IA!','Ο έξυπνος βοηθός σας για το Discord. Επισκεφθείτε τον διακομιστή ή ανοίξτε τον πίνακα web από τα παρακάτω κουμπιά.','Διακομιστής','Πίνακας web'],
+    fi: ["🌐 Kieli","Tervetuloa BLEX IA:han!","Älykäs Discord-avustajasi. Tutustu palvelimeen tai avaa verkkohallintapaneeli alla olevilla painikkeilla.","Palvelin","Verkkopaneeli"],
+    ro: ["🌐 Limbă","Bun venit la BLEX IA!","Asistentul tău inteligent pentru Discord. Explorează serverul sau deschide panoul web folosind butoanele de mai jos.","Server","Panou web"],
+    hu: ["🌐 Nyelv","Üdvözlünk a BLEX IA-ban!","Intelligens Discord-segéded. Fedezd fel a szervert, vagy nyisd meg a webes vezérlőpultot az alábbi gombokkal.","Szerver","Webes vezérlőpult"],
+    cs: ["🌐 Jazyk","Vítejte v BLEX IA!","Váš chytrý asistent pro Discord. Prozkoumejte server nebo otevřete webový panel pomocí tlačítek níže.","Server","Webový panel"],
+    he: ["🌐 שפה","ברוכים הבאים ל‑BLEX IA!","העוזר החכם שלכם ל‑Discord. גלו את השרת או פתחו את לוח הבקרה באמצעות הכפתורים למטה.","שרת","לוח בקרה"],
+    bn: ["🌐 ভাষা","BLEX IA-তে স্বাগতম!","Discord-এ সাহায্যের জন্য আপনার স্মার্ট সহকারী। সার্ভার ঘুরে দেখুন অথবা নিচের বোতাম দিয়ে ওয়েব ড্যাশবোর্ড খুলুন।","সার্ভার","ওয়েব ড্যাশবোর্ড"],
+    ms: ["🌐 Bahasa","Selamat datang ke BLEX IA!","Pembantu pintar anda untuk Discord. Terokai pelayan atau buka papan pemuka web menggunakan butang di bawah.","Pelayan","Papan pemuka web"],
+    fil: ["🌐 Wika","Maligayang pagdating sa BLEX IA!","Ang matalinong assistant mo para sa Discord. Bisitahin ang server o buksan ang web dashboard gamit ang mga button sa ibaba.","Server","Web dashboard"],
+    fa: ["🌐 زبان","به BLEX IA خوش آمدید!","دستیار هوشمند شما برای Discord. سرور را ببینید یا با دکمه‌های زیر داشبورد وب را باز کنید.","سرور","داشبورد وب"],
+    sw: ["🌐 Lugha","Karibu kwenye BLEX IA!","Msaidizi wako mahiri wa Discord. Tembelea seva au fungua dashibodi ya wavuti kwa kutumia vitufe vilivyo hapa chini.","Seva","Dashibodi ya wavuti"]
+  };
+  const nodes = {
+    label: document.getElementById('welcome-language-label'),
+    title: document.getElementById('welcome-title'),
+    description: document.querySelector('.embed[aria-labelledby="welcome-title"] p'),
+    server: document.querySelector('.button-server'),
+    panel: document.getElementById('panel-button')
+  };
+  function apply(lang) {
+    const t = copy[lang] || copy.es;
+    nodes.label.textContent = t[0];
+    nodes.title.textContent = t[1];
+    nodes.description.textContent = t[2];
+    nodes.server.lastChild.textContent = t[3];
+    nodes.panel.lastChild.textContent = t[4];
+    document.documentElement.lang = lang;
+    select.value = lang;
+    try { localStorage.setItem('blex-dashboard-language', lang); } catch (_) {}
+  }
+  let saved = 'es';
+  try { saved = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
+  apply(saved);
+  select.addEventListener('change', () => apply(select.value));
+})();
+
+// Abre una pantalla de carga de 60 segundos al pulsar Panel web.
+const panelButton = document.getElementById('panel-button');
+const loadingScreen = document.getElementById('loading-screen');
+const progressFill = document.getElementById('progress-fill');
+const loadingTime = document.getElementById('loading-time');
+const loadingTitle = document.getElementById('loading-title');
+const loadingMessage = document.getElementById('loading-message');
+const returnButton = document.getElementById('return-button');
+let loadingInterval = null;
+
+panelButton.addEventListener('click', () => {
+  let remaining = 60;
+  clearInterval(loadingInterval);
+  progressFill.style.width = '0%';
+  loadingTitle.textContent = 'Preparando el panel web';
+  loadingMessage.textContent = 'Estamos iniciando todo. Esto puede tardar un momento.';
+  loadingTime.textContent = '60 segundos restantes';
+  returnButton.hidden = true;
+  loadingScreen.classList.add('is-visible');
+  loadingScreen.setAttribute('aria-hidden', 'false');
+
+  loadingInterval = setInterval(() => {
+    remaining -= 1;
+    progressFill.style.width = `${((60 - remaining) / 60) * 100}%`;
+    loadingTime.textContent = `${remaining} ${remaining === 1 ? 'segundo restante' : 'segundos restantes'}`;
+    if (remaining <= 0) {
+      clearInterval(loadingInterval);
+      loadingTitle.textContent = 'Conectando con Discord';
+      loadingMessage.textContent = 'La carga terminó. Te estamos redirigiendo al inicio de sesión de Discord.';
+      loadingTime.textContent = 'Redirigiendo…';
+      window.location.assign('/api/auth/login');
+    }
+  }, 1000);
+});
+
+returnButton.addEventListener('click', () => {
+  clearInterval(loadingInterval);
+  loadingScreen.classList.remove('is-visible');
+  loadingScreen.setAttribute('aria-hidden', 'true');
+});
+
+
+// Si la sesión de Discord ya existe, mostrar el panel en construcción.
+(async function checkDiscordSession() {
+  const accountView = document.getElementById('account-view');
+  const welcome = document.querySelector('.welcome');
+  const avatarButton = document.getElementById('account-avatar-button');
+  const avatar = document.getElementById('account-avatar');
+  const accountMenu = document.getElementById('account-menu');
+  const accountName = document.getElementById('account-name');
+  const logoutButton = document.getElementById('logout-button');
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const sidebar = document.getElementById('dashboard-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const dashboard = document.querySelector('.dashboard-content');
+  const serversContent = document.getElementById('servers-content');
+  const serversGrid = document.getElementById('servers-grid');
+  const serversNote = document.getElementById('servers-note');
+  const adminView = document.getElementById('server-admin-view');
+  const navHome = document.getElementById('nav-home');
+  const navServers = document.getElementById('nav-servers');
+  const navSupport = document.getElementById('nav-support');
+  const navStaff = document.getElementById('nav-staff');
+  const navMiniGame = document.getElementById('nav-minigame');
+  const miniGameContent = document.getElementById('minigame-content');
+  const staffContent = document.getElementById('staff-content');
+  const staffGrid = document.getElementById('staff-grid');
+  const supportContent = document.getElementById('support-content');
+  const supportForm = document.getElementById('support-form');
+  const supportInbox = document.getElementById('support-inbox');
+  const supportTicketList = document.getElementById('support-ticket-list');
+  const supportFeedback = document.getElementById('support-feedback');
+  const supportAttachments = document.getElementById('support-attachments');
+  const supportImagePreview = document.getElementById('support-image-preview');
+
+  // Idioma del dashboard: preferencia guardada en este navegador.
+  const languageSelect = document.getElementById('language-select');
+  const languageText = {
+    es: {
+      'language-title':'Idioma de la página','language-description':'Elige el idioma de BLEX IA Dashboard.',
+      'Inicio':'Inicio','Servidores':'Servidores','Web Soporte':'Web Soporte','Staff':'Staff','Mini juegos':'Mini juegos',
+      'Estadísticas del bot':'Estadísticas del bot','Información general y estado del servicio.':'Información general y estado del servicio.',
+      'DATOS DE MUESTRA':'DATOS DE MUESTRA','Estado del bot':'Estado del bot','Online':'Online','Estado ilustrativo':'Estado ilustrativo',
+      'Miembros actuales':'Miembros actuales','En todos los servidores':'En todos los servidores','Servidores conectados':'Servidores conectados',
+      'Tiempo activo':'Tiempo activo','Disponibilidad de muestra':'Disponibilidad de muestra','Información del bot':'Información del bot',
+      'Detalles generales de BLEX IA':'Detalles generales de BLEX IA','Nombre':'Nombre','Plataforma':'Plataforma',
+      'Cerrar sesión':'Cerrar sesión','Idioma de la página':'Idioma de la página'
+    },
+    en: {
+      'language-title':'Page language','language-description':'Choose the language for BLEX IA Dashboard.',
+      'Inicio':'Home','Servidores':'Servers','Web Soporte':'Web Support','Staff':'Staff','Mini juegos':'Mini Games',
+      'Estadísticas del bot':'Bot statistics','Información general y estado del servicio.':'General information and service status.',
+      'DATOS DE MUESTRA':'SAMPLE DATA','Estado del bot':'Bot status','Online':'Online','Estado ilustrativo':'Illustrative status',
+      'Miembros actuales':'Current members','En todos los servidores':'Across all servers','Servidores conectados':'Connected servers',
+      'Tiempo activo':'Uptime','Disponibilidad de muestra':'Sample availability','Información del bot':'Bot information',
+      'Detalles generales de BLEX IA':'General BLEX IA details','Nombre':'Name','Plataforma':'Platform',
+      'Cerrar sesión':'Log out'
+    },
+    pt: {
+      'language-title':'Idioma da página','language-description':'Escolha o idioma do BLEX IA Dashboard.',
+      'Inicio':'Início','Servidores':'Servidores','Web Soporte':'Suporte Web','Staff':'Equipe','Mini juegos':'Minijogos',
+      'Estadísticas del bot':'Estatísticas do bot','Información general y estado del servicio.':'Informações gerais e status do serviço.',
+      'DATOS DE MUESTRA':'DADOS DE EXEMPLO','Estado del bot':'Status do bot','Online':'Online','Estado ilustrativo':'Status ilustrativo',
+      'Miembros actuales':'Membros atuais','En todos los servidores':'Em todos os servidores','Servidores conectados':'Servidores conectados',
+      'Tiempo activo':'Disponibilidade','Disponibilidad de muestra':'Disponibilidade ilustrativa','Información del bot':'Informações do bot',
+      'Detalles generales de BLEX IA':'Detalhes gerais do BLEX IA','Nombre':'Nome','Plataforma':'Plataforma',
+      'Cerrar sesión':'Sair'
+    },
+    fr: {
+      'language-title':'Langue de la page','language-description':'Choisissez la langue du tableau de bord BLEX IA.',
+      'Inicio':'Accueil','Servidores':'Serveurs','Web Soporte':'Assistance web','Staff':'Équipe','Mini juegos':'Mini-jeux',
+      'Estadísticas del bot':'Statistiques du bot','Información general y estado del servicio.':'Informations générales et état du service.',
+      'DATOS DE MUESTRA':'DONNÉES DE DÉMONSTRATION','Estado del bot':'État du bot','Online':'En ligne','Estado ilustrativo':'État indicatif',
+      'Miembros actuales':'Membres actuels','En todos los servidores':'Sur tous les serveurs','Servidores conectados':'Serveurs connectés',
+      'Tiempo activo':'Disponibilité','Disponibilidad de muestra':'Disponibilité indicative','Información del bot':'Informations sur le bot',
+      'Detalles generales de BLEX IA':'Informations générales sur BLEX IA','Nombre':'Nom','Plataforma':'Plateforme','Cerrar sesión':'Déconnexion'
+    },
+    de: {
+      'language-title':'Seitensprache','language-description':'Wähle die Sprache des BLEX IA Dashboards.',
+      'Inicio':'Startseite','Servidores':'Server','Web Soporte':'Web-Support','Staff':'Team','Mini juegos':'Minispiele',
+      'Estadísticas del bot':'Bot-Statistiken','Información general y estado del servicio.':'Allgemeine Informationen und Dienststatus.',
+      'DATOS DE MUESTRA':'BEISPIELDATEN','Estado del bot':'Bot-Status','Online':'Online','Estado ilustrativo':'Beispielstatus',
+      'Miembros actuales':'Aktuelle Mitglieder','En todos los servidores':'Auf allen Servern','Servidores conectados':'Verbundene Server',
+      'Tiempo activo':'Betriebszeit','Disponibilidad de muestra':'Beispielverfügbarkeit','Información del bot':'Bot-Informationen',
+      'Detalles generales de BLEX IA':'Allgemeine BLEX IA-Details','Nombre':'Name','Plataforma':'Plattform','Cerrar sesión':'Abmelden'
+    },
+    it: {
+      'language-title':'Lingua della pagina','language-description':'Scegli la lingua della dashboard BLEX IA.',
+      'Inicio':'Home','Servidores':'Server','Web Soporte':'Supporto web','Staff':'Staff','Mini juegos':'Minigiochi',
+      'Estadísticas del bot':'Statistiche del bot','Información general y estado del servicio.':'Informazioni generali e stato del servizio.',
+      'DATOS DE MUESTRA':'DATI DIMOSTRATIVI','Estado del bot':'Stato del bot','Online':'Online','Estado ilustrativo':'Stato dimostrativo',
+      'Miembros actuales':'Membri attuali','En todos los servidores':'Su tutti i server','Servidores conectados':'Server connessi',
+      'Tiempo activo':'Tempo di attività','Disponibilidad de muestra':'Disponibilità dimostrativa','Información del bot':'Informazioni sul bot',
+      'Detalles generales de BLEX IA':'Dettagli generali di BLEX IA','Nombre':'Nome','Plataforma':'Piattaforma','Cerrar sesión':'Esci'
+    },
+    ja: {
+      'language-title':'ページの言語','language-description':'BLEX IAダッシュボードの言語を選択してください。',
+      'Inicio':'ホーム','Servidores':'サーバー','Web Soporte':'ウェブサポート','Staff':'スタッフ','Mini juegos':'ミニゲーム',
+      'Estadísticas del bot':'ボットの統計','Información general y estado del servicio.':'サービスの概要と状態。',
+      'DATOS DE MUESTRA':'サンプルデータ','Estado del bot':'ボットの状態','Online':'オンライン','Estado ilustrativo':'参考ステータス',
+      'Miembros actuales':'現在のメンバー','En todos los servidores':'全サーバー合計','Servidores conectados':'接続中のサーバー',
+      'Tiempo activo':'稼働時間','Disponibilidad de muestra':'参考稼働率','Información del bot':'ボット情報',
+      'Detalles generales de BLEX IA':'BLEX IAの基本情報','Nombre':'名前','Plataforma':'プラットフォーム','Cerrar sesión':'ログアウト'
+    },
+    ko: {
+      'language-title':'페이지 언어','language-description':'BLEX IA 대시보드의 언어를 선택하세요.',
+      'Inicio':'홈','Servidores':'서버','Web Soporte':'웹 지원','Staff':'팀','Mini juegos':'미니 게임',
+      'Estadísticas del bot':'봇 통계','Información general y estado del servicio.':'서비스 일반 정보 및 상태.',
+      'DATOS DE MUESTRA':'샘플 데이터','Estado del bot':'봇 상태','Online':'온라인','Estado ilustrativo':'예시 상태',
+      'Miembros actuales':'현재 멤버','En todos los servidores':'전체 서버','Servidores conectados':'연결된 서버',
+      'Tiempo activo':'가동 시간','Disponibilidad de muestra':'예시 가용성','Información del bot':'봇 정보',
+      'Detalles generales de BLEX IA':'BLEX IA 일반 정보','Nombre':'이름','Plataforma':'플랫폼','Cerrar sesión':'로그아웃'
+    },
+    zh: {
+      'language-title':'页面语言','language-description':'选择 BLEX IA 控制面板的语言。',
+      'Inicio':'首页','Servidores':'服务器','Web Soporte':'网页支持','Staff':'团队','Mini juegos':'小游戏',
+      'Estadísticas del bot':'机器人统计','Información general y estado del servicio.':'服务概况和状态。',
+      'DATOS DE MUESTRA':'示例数据','Estado del bot':'机器人状态','Online':'在线','Estado ilustrativo':'示例状态',
+      'Miembros actuales':'当前成员','En todos los servidores':'所有服务器','Servidores conectados':'已连接服务器',
+      'Tiempo activo':'运行时间','Disponibilidad de muestra':'示例可用性','Información del bot':'机器人信息',
+      'Detalles generales de BLEX IA':'BLEX IA 基本信息','Nombre':'名称','Plataforma':'平台','Cerrar sesión':'退出登录'
+    },
+    ar: {
+      'language-title':'لغة الصفحة','language-description':'اختر لغة لوحة تحكم BLEX IA.',
+      'Inicio':'الرئيسية','Servidores':'الخوادم','Web Soporte':'الدعم عبر الويب','Staff':'الفريق','Mini juegos':'ألعاب صغيرة',
+      'Estadísticas del bot':'إحصائيات البوت','Información general y estado del servicio.':'معلومات عامة وحالة الخدمة.',
+      'DATOS DE MUESTRA':'بيانات تجريبية','Estado del bot':'حالة البوت','Online':'متصل','Estado ilustrativo':'حالة توضيحية',
+      'Miembros actuales':'الأعضاء الحاليون','En todos los servidores':'في جميع الخوادم','Servidores conectados':'الخوادم المتصلة',
+      'Tiempo activo':'مدة التشغيل','Disponibilidad de muestra':'توفر تجريبي','Información del bot':'معلومات البوت',
+      'Detalles generales de BLEX IA':'تفاصيل BLEX IA العامة','Nombre':'الاسم','Plataforma':'المنصة','Cerrar sesión':'تسجيل الخروج'
+    }
+  };
+
+  const extraLanguageText = {
+    fi: {"language-title":"Sivun kieli","language-description":"Valitse BLEX IA Dashboardin kieli.","Inicio":"Etusivu","Servidores":"Palvelimet","Web Soporte":"Verkkotuki","Staff":"Tiimi","Mini juegos":"Minipelit","Estadísticas del bot":"Botin tilastot","Información general y estado del servicio.":"Yleiset tiedot ja palvelun tila.","DATOS DE MUESTRA":"ESIMERKKITIEDOT","Estado del bot":"Botin tila","Online":"Paikalla","Estado ilustrativo":"Esimerkkitila","Miembros actuales":"Nykyiset jäsenet","En todos los servidores":"Kaikilla palvelimilla","Servidores conectados":"Yhdistetyt palvelimet","Tiempo activo":"Käyntiaika","Disponibilidad de muestra":"Esimerkkisaatavuus","Información del bot":"Botin tiedot","Detalles generales de BLEX IA":"BLEX IA:n yleistiedot","Nombre":"Nimi","Plataforma":"Alusta","Cerrar sesión":"Kirjaudu ulos","Idioma de la página":"Sivun kieli"},
+    ro: {"language-title":"Limba paginii","language-description":"Alege limba tabloului BLEX IA.","Inicio":"Acasă","Servidores":"Servere","Web Soporte":"Asistență web","Staff":"Echipă","Mini juegos":"Mini-jocuri","Estadísticas del bot":"Statistici bot","Información general y estado del servicio.":"Informații generale și starea serviciului.","DATOS DE MUESTRA":"DATE DEMONSTRATIVE","Estado del bot":"Starea botului","Online":"Online","Estado ilustrativo":"Stare demonstrativă","Miembros actuales":"Membri actuali","En todos los servidores":"Pe toate serverele","Servidores conectados":"Servere conectate","Tiempo activo":"Timp de funcționare","Disponibilidad de muestra":"Disponibilitate demonstrativă","Información del bot":"Informații bot","Detalles generales de BLEX IA":"Detalii generale BLEX IA","Nombre":"Nume","Plataforma":"Platformă","Cerrar sesión":"Deconectare","Idioma de la página":"Limba paginii"},
+    hu: {"language-title":"Oldal nyelve","language-description":"Válaszd ki a BLEX IA vezérlőpult nyelvét.","Inicio":"Kezdőlap","Servidores":"Szerverek","Web Soporte":"Webes támogatás","Staff":"Csapat","Mini juegos":"Minijátékok","Estadísticas del bot":"Botstatisztikák","Información general y estado del servicio.":"Általános információk és szolgáltatásállapot.","DATOS DE MUESTRA":"MINTAADATOK","Estado del bot":"Bot állapota","Online":"Online","Estado ilustrativo":"Példaállapot","Miembros actuales":"Jelenlegi tagok","En todos los servidores":"Minden szerveren","Servidores conectados":"Csatlakoztatott szerverek","Tiempo activo":"Üzemidő","Disponibilidad de muestra":"Példaelérhetőség","Información del bot":"Botinformáció","Detalles generales de BLEX IA":"BLEX IA általános adatai","Nombre":"Név","Plataforma":"Platform","Cerrar sesión":"Kijelentkezés","Idioma de la página":"Oldal nyelve"},
+    cs: {"language-title":"Jazyk stránky","language-description":"Vyberte jazyk panelu BLEX IA.","Inicio":"Domů","Servidores":"Servery","Web Soporte":"Webová podpora","Staff":"Tým","Mini juegos":"Min hry","Estadísticas del bot":"Statistiky bota","Información general y estado del servicio.":"Obecné informace a stav služby.","DATOS DE MUESTRA":"UKÁZKOVÁ DATA","Estado del bot":"Stav bota","Online":"Online","Estado ilustrativo":"Ukázkový stav","Miembros actuales":"Aktuální členové","En todos los servidores":"Na všech serverech","Servidores conectados":"Připojené servery","Tiempo activo":"Doba provozu","Disponibilidad de muestra":"Ukázková dostupnost","Información del bot":"Informace o botovi","Detalles generales de BLEX IA":"Obecné informace o BLEX IA","Nombre":"Název","Plataforma":"Platforma","Cerrar sesión":"Odhlásit se","Idioma de la página":"Jazyk stránky"},
+    he: {"language-title":"שפת העמוד","language-description":"בחרו את שפת לוח הבקרה של BLEX IA.","Inicio":"ראשי","Servidores":"שרתים","Web Soporte":"תמיכה באתר","Staff":"צוות","Mini juegos":"משחקים קטנים","Estadísticas del bot":"סטטיסטיקות הבוט","Información general y estado del servicio.":"מידע כללי ומצב השירות.","DATOS DE MUESTRA":"נתוני דוגמה","Estado del bot":"מצב הבוט","Online":"מקוון","Estado ilustrativo":"מצב להמחשה","Miembros actuales":"חברים נוכחיים","En todos los servidores":"בכל השרתים","Servidores conectados":"שרתים מחוברים","Tiempo activo":"זמן פעילות","Disponibilidad de muestra":"זמינות לדוגמה","Información del bot":"מידע על הבוט","Detalles generales de BLEX IA":"פרטים כלליים על BLEX IA","Nombre":"שם","Plataforma":"פלטפורמה","Cerrar sesión":"התנתקות","Idioma de la página":"שפת העמוד"},
+    bn: {"language-title":"পৃষ্ঠার ভাষা","language-description":"BLEX IA ড্যাশবোর্ডের ভাষা বেছে নিন।","Inicio":"হোম","Servidores":"সার্ভার","Web Soporte":"ওয়েব সহায়তা","Staff":"টিম","Mini juegos":"মিনি গেম","Estadísticas del bot":"বট পরিসংখ্যান","Información general y estado del servicio.":"সাধারণ তথ্য ও পরিষেবার অবস্থা।","DATOS DE MUESTRA":"নমুনা তথ্য","Estado del bot":"বটের অবস্থা","Online":"অনলাইন","Estado ilustrativo":"নমুনা অবস্থা","Miembros actuales":"বর্তমান সদস্য","En todos los servidores":"সব সার্ভারে","Servidores conectados":"সংযুক্ত সার্ভার","Tiempo activo":"চালু থাকার সময়","Disponibilidad de muestra":"নমুনা প্রাপ্যতা","Información del bot":"বটের তথ্য","Detalles generales de BLEX IA":"BLEX IA-এর সাধারণ বিবরণ","Nombre":"নাম","Plataforma":"প্ল্যাটফর্ম","Cerrar sesión":"লগ আউট","Idioma de la página":"পৃষ্ঠার ভাষা"},
+    ms: {"language-title":"Bahasa halaman","language-description":"Pilih bahasa Dashboard BLEX IA.","Inicio":"Laman utama","Servidores":"Pelayan","Web Soporte":"Sokongan web","Staff":"Pasukan","Mini juegos":"Permainan mini","Estadísticas del bot":"Statistik bot","Información general y estado del servicio.":"Maklumat umum dan status perkhidmatan.","DATOS DE MUESTRA":"DATA CONTOH","Estado del bot":"Status bot","Online":"Dalam talian","Estado ilustrativo":"Status contoh","Miembros actuales":"Ahli semasa","En todos los servidores":"Di semua pelayan","Servidores conectados":"Pelayan disambungkan","Tiempo activo":"Masa aktif","Disponibilidad de muestra":"Ketersediaan contoh","Información del bot":"Maklumat bot","Detalles generales de BLEX IA":"Butiran umum BLEX IA","Nombre":"Nama","Plataforma":"Platform","Cerrar sesión":"Log keluar","Idioma de la página":"Bahasa halaman"},
+    fil: {"language-title":"Wika ng pahina","language-description":"Piliin ang wika ng BLEX IA Dashboard.","Inicio":"Home","Servidores":"Mga server","Web Soporte":"Suporta sa web","Staff":"Staff","Mini juegos":"Mini games","Estadísticas del bot":"Estadistika ng bot","Información general y estado del servicio.":"Pangkalahatang impormasyon at estado ng serbisyo.","DATOS DE MUESTRA":"SAMPLE DATA","Estado del bot":"Estado ng bot","Online":"Online","Estado ilustrativo":"Halimbawang estado","Miembros actuales":"Kasalukuyang miyembro","En todos los servidores":"Sa lahat ng server","Servidores conectados":"Mga nakakonektang server","Tiempo activo":"Uptime","Disponibilidad de muestra":"Halimbawang availability","Información del bot":"Impormasyon ng bot","Detalles generales de BLEX IA":"Pangkalahatang detalye ng BLEX IA","Nombre":"Pangalan","Plataforma":"Platform","Cerrar sesión":"Mag-log out","Idioma de la página":"Wika ng pahina"},
+    fa: {"language-title":"زبان صفحه","language-description":"زبان داشبورد BLEX IA را انتخاب کنید.","Inicio":"خانه","Servidores":"سرورها","Web Soporte":"پشتیبانی وب","Staff":"تیم","Mini juegos":"بازی‌های کوچک","Estadísticas del bot":"آمار ربات","Información general y estado del servicio.":"اطلاعات کلی و وضعیت سرویس.","DATOS DE MUESTRA":"داده‌های نمونه","Estado del bot":"وضعیت ربات","Online":"آنلاین","Estado ilustrativo":"وضعیت نمایشی","Miembros actuales":"اعضای فعلی","En todos los servidores":"در همه سرورها","Servidores conectados":"سرورهای متصل","Tiempo activo":"مدت فعالیت","Disponibilidad de muestra":"دسترس‌پذیری نمونه","Información del bot":"اطلاعات ربات","Detalles generales de BLEX IA":"جزئیات کلی BLEX IA","Nombre":"نام","Plataforma":"پلتفرم","Cerrar sesión":"خروج","Idioma de la página":"زبان صفحه"},
+    sw: {"language-title":"Lugha ya ukurasa","language-description":"Chagua lugha ya Dashibodi ya BLEX IA.","Inicio":"Mwanzo","Servidores":"Seva","Web Soporte":"Usaidizi wa wavuti","Staff":"Timu","Mini juegos":"Michezo midogo","Estadísticas del bot":"Takwimu za roboti","Información general y estado del servicio.":"Taarifa za jumla na hali ya huduma.","DATOS DE MUESTRA":"DATA ZA MFANO","Estado del bot":"Hali ya roboti","Online":"Mtandaoni","Estado ilustrativo":"Hali ya mfano","Miembros actuales":"Wanachama wa sasa","En todos los servidores":"Katika seva zote","Servidores conectados":"Seva zilizounganishwa","Tiempo activo":"Muda wa kufanya kazi","Disponibilidad de muestra":"Upatikanaji wa mfano","Información del bot":"Taarifa za roboti","Detalles generales de BLEX IA":"Maelezo ya jumla ya BLEX IA","Nombre":"Jina","Plataforma":"Jukwaa","Cerrar sesión":"Ondoka","Idioma de la página":"Lugha ya ukurasa"}
+  };
+  Object.assign(languageText, extraLanguageText);
+
+  const translatableSelectors = [
+    '.sidebar-link span','.dashboard-heading h1','.dashboard-subtitle','.sample-badge',
+    '.stat-top span:first-child','.stat-card small','.bot-info-heading h2','.bot-info-heading p',
+    '.bot-info-grid div span','#logout-button'
+  ];
+  function applyLanguage(lang) {
+    const dict = languageText[lang] || languageText.es;
+    translatableSelectors.forEach(selector => document.querySelectorAll(selector).forEach(node => {
+      const original = node.dataset.originalText || node.textContent.trim();
+      if (!node.dataset.originalText) node.dataset.originalText = original;
+      if (dict[original]) node.textContent = dict[original];
+    }));
+    document.getElementById('language-title').textContent = dict['language-title'];
+    document.getElementById('language-description').textContent = dict['language-description'];
+    document.documentElement.lang = lang;
+    if (languageSelect) languageSelect.value = lang;
+    try { localStorage.setItem('blex-dashboard-language', lang); } catch (_) {}
+  }
+  if (languageSelect) {
+    let savedLanguage = 'es';
+    try { savedLanguage = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
+    applyLanguage(savedLanguage);
+    languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
+  }
+
+  function closeSidebar() {
+    sidebar.hidden = true;
+    backdrop.hidden = true;
+    sidebarToggle.setAttribute('aria-expanded', 'false');
+  }
+  function showSection(section) {
+    dashboard.hidden = section !== 'home';
+    serversContent.hidden = section !== 'servers';
+    adminView.hidden = true;
+    supportContent.hidden = section !== 'support';
+    staffContent.hidden = section !== 'staff';
+    miniGameContent.hidden = section !== 'minigame';
+    navHome.classList.toggle('active', section === 'home');
+    navServers.classList.toggle('active', section === 'servers');
+    navSupport.classList.toggle('active', section === 'support');
+    navStaff.classList.toggle('active', section === 'staff');
+    navMiniGame.classList.toggle('active', section === 'minigame');
+    closeSidebar();
+    if (section === 'servers') loadServers();
+    if (section === 'support') loadSupportInbox();
+    if (section === 'staff') loadStaff();
+  }
+  sidebarToggle.addEventListener('click', () => {
+    const opening = sidebar.hidden;
+    sidebar.hidden = !opening;
+    backdrop.hidden = !opening;
+    sidebarToggle.setAttribute('aria-expanded', String(opening));
+  });
+  backdrop.addEventListener('click', closeSidebar);
+  navHome.addEventListener('click', () => showSection('home'));
+  navServers.addEventListener('click', () => showSection('servers'));
+  navSupport.addEventListener('click', () => {
+    document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+    showSection('support');
+  });
+  navStaff.addEventListener('click', () => showSection('staff'));
+  navMiniGame.addEventListener('click', () => showSection('minigame'));
+  document.querySelectorAll('[data-footer-section]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      const section = link.dataset.footerSection;
+      if (section === 'support') {
+        document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+      }
+      showSection(section);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  let staffLoaded = false;
+  async function loadStaff() {
+    if (staffLoaded) return;
+    staffGrid.textContent = 'Cargando perfil...';
+    try {
+      const response = await fetch('/api/staff', { credentials: 'same-origin' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el equipo.');
+      staffGrid.replaceChildren();
+      for (const member of data.staff || []) {
+        const card = document.createElement('article');
+        card.className = 'staff-card';
+        const image = document.createElement('img');
+        image.className = 'staff-avatar';
+        image.alt = 'Avatar de ' + member.username;
+        image.src = member.avatar
+          ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(member.id)}/${encodeURIComponent(member.avatar)}.png?size=256`
+          : 'https://cdn.discordapp.com/embed/avatars/0.png';
+        const details = document.createElement('div');
+        details.className = 'staff-details';
+        const name = document.createElement('h2');
+        name.textContent = member.globalName || member.username;
+        const username = document.createElement('p');
+        username.textContent = '@' + member.username;
+        const role = document.createElement('span');
+        role.className = 'staff-role';
+        role.textContent = 'FOUNDER';
+        details.append(name, username, role);
+        card.append(image, details);
+        staffGrid.append(card);
+      }
+      if (!staffGrid.children.length) staffGrid.textContent = 'No hay perfiles disponibles.';
+      staffLoaded = true;
+    } catch (error) {
+      staffGrid.textContent = error.message || 'No se pudo cargar el perfil del equipo.';
+    }
+  }
+
+  const supportDetailModal = document.getElementById('support-detail-modal');
+  const supportDetailBody = document.getElementById('support-detail-body');
+  let supportTicketsCache = [];
+
+  function showSupportTicket(ticket) {
+    supportDetailBody.replaceChildren();
+    const heading = document.createElement('div');
+    heading.className = 'support-detail-heading';
+    const title = document.createElement('h2');
+    title.id = 'support-detail-title';
+    title.textContent = ticket.subject + ' · #' + ticket.ticket_code;
+    const status = document.createElement('span');
+    status.className = 'support-ticket-status';
+    status.textContent = ticket.status || 'Pendiente';
+    heading.append(title, status);
+    supportDetailBody.appendChild(heading);
+
+    const fields = [
+      ['Solicitante', ticket.name], ['Correo', ticket.email],
+      ['Discord', ticket.discord_username], ['Tipo', ticket.type],
+      ['Servicio', ticket.service], ['Prioridad', ticket.priority],
+      ['Fecha', new Date(ticket.created_at).toLocaleString('es-CO')],
+      ['Cuándo comenzó', ticket.started_at], ['Qué intentaba hacer', ticket.attempted],
+      ['Pasos para reproducir', ticket.steps], ['Descripción', ticket.description],
+      ['Mensaje de error', ticket.error_message], ['Dispositivo / navegador', ticket.environment]
+    ];
+    const grid = document.createElement('div');
+    grid.className = 'support-detail-fields';
+    fields.forEach(([label, value]) => {
+      if (!value) return;
+      const item = document.createElement('section');
+      const name = document.createElement('strong');
+      name.textContent = label;
+      const content = document.createElement('p');
+      content.textContent = value;
+      item.append(name, content);
+      grid.appendChild(item);
+    });
+    supportDetailBody.appendChild(grid);
+
+    if (Array.isArray(ticket.attachments) && ticket.attachments.length) {
+      const imagesTitle = document.createElement('h3');
+      imagesTitle.textContent = 'Imágenes adjuntas';
+      supportDetailBody.appendChild(imagesTitle);
+      const images = document.createElement('div');
+      images.className = 'support-detail-images';
+      ticket.attachments.forEach(file => {
+        if (!file || !/^data:image\/(png|jpeg|webp);base64,/.test(file.data || '')) return;
+        const img = document.createElement('img');
+        img.src = file.data;
+        img.alt = file.name || 'Imagen adjunta';
+        img.loading = 'lazy';
+        img.addEventListener('click', () => window.open(file.data, '_blank', 'noopener'));
+        images.appendChild(img);
+      });
+      supportDetailBody.appendChild(images);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'support-detail-actions';
+    [['Respondida', 'Marcar respondida'], ['Cerrada', 'Cerrar solicitud']].forEach(([value, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'server-action';
+      button.textContent = label;
+      button.disabled = ticket.status === value;
+      button.addEventListener('click', () => updateSupportStatus(ticket.ticket_code, value));
+      actions.appendChild(button);
+    });
+    supportDetailBody.appendChild(actions);
+    supportDetailModal.hidden = false;
+  }
+
+  async function updateSupportStatus(ticketCode, status) {
+    try {
+      const response = await fetch('/api/support', {
+        method: 'PATCH', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticketCode, status })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el ticket.');
+      supportDetailModal.hidden = true;
+      await loadSupportInbox();
+    } catch (error) {
+      alert(error.message || 'Error al actualizar la solicitud.');
+    }
+  }
+
+  document.getElementById('support-detail-close').addEventListener('click', () => { supportDetailModal.hidden = true; });
+  supportDetailModal.addEventListener('click', event => { if (event.target === supportDetailModal) supportDetailModal.hidden = true; });
+
+  async function loadSupportInbox() {
+    try {
+      const response = await fetch('/api/support', { credentials: 'same-origin', cache: 'no-store' });
+      if (response.status === 403) { supportInbox.hidden = true; return; }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el soporte');
+      supportInbox.hidden = false;
+      supportTicketsCache = data.tickets || [];
+      supportTicketList.replaceChildren();
+      if (!supportTicketsCache.length) {
+        const empty = document.createElement('p');
+        empty.className = 'servers-state';
+        empty.textContent = 'Todavía no hay solicitudes recibidas.';
+        supportTicketList.appendChild(empty);
+      }
+      supportTicketsCache.forEach(ticket => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'support-ticket support-ticket-open';
+        card.dataset.ticketIndex = String(supportTicketsCache.indexOf(ticket));
+        const heading = document.createElement('div');
+        heading.className = 'support-ticket-heading';
+        const title = document.createElement('strong');
+        title.textContent = (ticket.subject || ticket.type || 'Solicitud') + ' · #' + ticket.ticket_code;
+        const status = document.createElement('span');
+        status.className = 'support-ticket-status';
+        status.textContent = ticket.status || 'Pendiente';
+        heading.append(title, status);
+        const details = document.createElement('p');
+        details.textContent = ticket.name + ' · ' + ticket.email + ' · Discord: ' + ticket.discord_username;
+        const description = document.createElement('p');
+        description.textContent = ticket.description;
+        const meta = document.createElement('small');
+        meta.textContent = ticket.type + ' · ' + ticket.service + ' · Prioridad ' + ticket.priority + ' · ' + new Date(ticket.created_at).toLocaleString('es-CO');
+        const hint = document.createElement('small');
+        hint.textContent = 'Toca para ver la solicitud completa';
+        card.append(heading, details, description, meta, hint);
+        supportTicketList.appendChild(card);
+      });
+    } catch (error) {
+      supportInbox.hidden = false;
+      supportTicketList.textContent = error.message || 'Error al cargar solicitudes.';
+    }
+  }
+  supportTicketList.addEventListener('click', event => {
+    const card = event.target.closest('[data-ticket-index]');
+    if (!card || !supportTicketList.contains(card)) return;
+    const ticket = supportTicketsCache[Number(card.dataset.ticketIndex)];
+    if (ticket) showSupportTicket(ticket);
+  });
+  document.getElementById('support-refresh').addEventListener('click', loadSupportInbox);
+  supportAttachments.addEventListener('change', () => {
+    const files = Array.from(supportAttachments.files || []);
+    if (!files.length) { supportImagePreview.textContent = 'Ninguna imagen seleccionada'; return; }
+    supportImagePreview.textContent = files.map(file => file.name + ' (' + Math.ceil(file.size / 1024) + ' KB)').join(' · ');
+  });
+
+  supportForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const submit = supportForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    supportFeedback.textContent = 'Enviando solicitud...';
+    try {
+      const formData = new FormData(supportForm);
+      const payload = Object.fromEntries(formData.entries());
+      payload.privacyAccepted = formData.has('privacyAccepted');
+      const files = Array.from(document.getElementById('support-attachments').files || []);
+      if (files.length > 3) throw new Error('Puedes adjuntar un máximo de 3 imágenes.');
+      payload.attachments = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 700 * 1024) {
+          reject(new Error('Cada imagen debe ser PNG, JPG o WEBP y pesar máximo 700 KB.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name.slice(0, 100), data: reader.result });
+        reader.onerror = () => reject(new Error('No se pudo leer una imagen adjunta.'));
+        reader.readAsDataURL(file);
+      })));
+      const response = await fetch('/api/support', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo enviar la solicitud');
+      supportFeedback.textContent = 'Solicitud enviada. Tu número de ticket es #' + data.ticketCode + '.';
+      supportForm.reset();
+      supportImagePreview.textContent = 'Ninguna imagen seleccionada';
+      document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
+    } catch (error) {
+      supportFeedback.textContent = error.message || 'Ocurrió un error al enviar la solicitud.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  async function loadServers() {
+    serversGrid.textContent = 'Cargando tus servidores...';
+    try {
+      const response = await fetch('/api/guilds', { credentials: 'same-origin' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudieron cargar los servidores');
+      serversGrid.replaceChildren();
+      serversGrid.dataset.loaded = 'true';
+      if (!data.guilds.length) {
+        const empty = document.createElement('p');
+        empty.className = 'servers-state';
+        empty.textContent = 'Tu cuenta no tiene servidores disponibles.';
+        serversGrid.appendChild(empty);
+      }
+      data.guilds.forEach(guild => {
+        const card = document.createElement('article');
+        card.className = 'server-card';
+        const icon = document.createElement('div');
+        icon.className = 'server-icon';
+        if (guild.icon) {
+          const img = document.createElement('img');
+          img.src = 'https://cdn.discordapp.com/icons/' + encodeURIComponent(guild.id) + '/' + encodeURIComponent(guild.icon) + '.png?size=96';
+          img.alt = '';
+          icon.appendChild(img);
+        } else {
+          icon.textContent = (guild.name || '?').slice(0, 1).toUpperCase();
+        }
+        const details = document.createElement('div');
+        details.className = 'server-details';
+        const name = document.createElement('strong');
+        name.textContent = guild.name;
+        const status = document.createElement('span');
+        status.className = 'server-status';
+        status.textContent = guild.botPresent ? 'BLEX IA está en este servidor' : 'BLEX IA no está en este servidor';
+        details.append(name, status);
+        const action = document.createElement('button');
+        action.className = 'server-action';
+        action.type = 'button';
+        if (guild.botPresent) {
+          action.textContent = 'Administración';
+          action.addEventListener('click', () => {
+            window.__blexCurrentGuildId = guild.id;
+            serversContent.hidden = true;
+            adminView.hidden = false;
+            document.getElementById('admin-server-name').textContent = guild.name;
+            loadEconomyDraft();
+            renderEconomySection(economyCurrentKey);
+          });
+        } else {
+          action.textContent = 'Invitar';
+          action.addEventListener('click', () => {
+            const invite = 'https://discord.com/oauth2/authorize?client_id=1578505592585191585&scope=bot%20applications.commands&permissions=0&guild_id=' + encodeURIComponent(guild.id) + '&disable_guild_select=true';
+            const inviteWindow = window.open(invite, '_blank', 'noopener,noreferrer');
+            // Al volver de Discord, actualizar la lista para detectar la incorporación del bot.
+            if (inviteWindow) {
+              const refreshOnReturn = () => {
+                if (!inviteWindow.closed) return;
+                window.removeEventListener('focus', refreshOnReturn);
+                loadServers();
+              };
+              window.addEventListener('focus', refreshOnReturn);
+            }
+            setTimeout(loadServers, 5000);
+          });
+        }
+        card.append(icon, details, action);
+        serversGrid.appendChild(card);
+      });
+      serversNote.textContent = data.botCheckAvailable
+        ? 'La presencia de BLEX IA se comprueba con el bot.'
+        : 'Configura DISCORD_BOT_TOKEN en Vercel para detectar en qué servidores está BLEX IA.';
+    } catch (error) {
+      serversGrid.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'servers-state';
+      message.textContent = error.message || 'Error al cargar los servidores.';
+      serversGrid.appendChild(message);
+      serversGrid.dataset.loaded = '';
+    }
+  }
+  const serverModuleInfo = {
+    economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
+    levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
+    tickets: { icon: '🎫', title: 'Tickets', description: 'Sistema de soporte mediante paneles.' },
+    reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
+    giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
+    welcome: { icon: '👋', title: 'Bienvenida', description: 'Configuración de mensajes de entrada.' },
+    suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
+    moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
+  };
+  const economySectionInfo = {
+    coins: { icon: '🪙', title: 'Monedas', description: 'Configura la moneda del servidor: nombre, símbolo y saldo inicial de los miembros.' },
+    bank: { icon: '🏦', title: 'Banco', description: 'Gestiona depósitos, retiros y fondos bancarios de los miembros.' },
+    payments: { icon: '💸', title: 'Pagos', description: 'Permite transferencias de monedas entre miembros y define sus condiciones.' },
+    rewards: { icon: '🎁', title: 'Recompensas', description: 'Configura premios periódicos: recompensas diarias, semanales y mensuales.' },
+    jobs: { icon: '💼', title: 'Trabajos', description: 'Crea trabajos, establece requisitos y define las recompensas por actividad.' },
+    shop: { icon: '🛍️', title: 'Tienda', description: 'Crea artículos, establece precios y administra el catálogo de la comunidad.' },
+    inventory: { icon: '🎒', title: 'Inventario', description: 'Consulta y administra los artículos que pertenecen a cada usuario.' },
+    transactions: { icon: '📜', title: 'Transacciones', description: 'Revisa el historial de movimientos y operaciones económicas.' },
+    ranking: { icon: '🏆', title: 'Clasificación', description: 'Consulta la tabla de miembros con mayor riqueza en el servidor.' },
+    settings: { icon: '⚙️', title: 'Administración', description: 'Ajusta las opciones generales y el funcionamiento del sistema económico.' }
+  };
+  const economyEditor = document.getElementById('economy-editor');
+  const economySaveStatus = document.getElementById('economy-save-status');
+  const economySchemas = {
+    coins: {
+      fields: [
+        ['currencyName','Nombre de la moneda','text','Monedas'],['currencySymbol','Símbolo','text','🪙'],
+        ['initialBalance','Saldo inicial','number','100'],['maxCoins','Cantidad máxima por usuario','number','1000000'],
+        ['economyEnabled','Activar economía','checkbox',true]
+      ],
+      actions: [['memberId','ID del usuario','text','ID de Discord'],['memberAmount','Cantidad','number','0'],['memberAction','Operación','select',['Añadir','Retirar','Establecer saldo']]]
+    },
+    bank: {fields:[
+      ['bankEnabled','Activar banco','checkbox',true],['depositMin','Depósito mínimo','number','1'],
+      ['depositMax','Depósito máximo','number','10000'],['withdrawMin','Retiro mínimo','number','1'],
+      ['withdrawMax','Retiro máximo','number','10000'],['bankCapacity','Capacidad máxima del banco','number','50000']
+    ]},
+    payments:{fields:[
+      ['paymentsEnabled','Activar transferencias','checkbox',true],['paymentMin','Cantidad mínima','number','1'],
+      ['paymentMax','Cantidad máxima','number','10000'],['paymentTax','Impuesto por transferencia (%)','number','0']
+    ]},
+    rewards:{fields:[
+      ['dailyReward','Recompensa diaria','number','100'],['weeklyReward','Recompensa semanal','number','500'],
+      ['monthlyReward','Recompensa mensual','number','2000'],['rewardCooldown','Tiempo de espera (horas)','number','24'],
+      ['randomRewards','Activar recompensas aleatorias','checkbox',false],['randomMin','Recompensa aleatoria mínima','number','10'],
+      ['randomMax','Recompensa aleatoria máxima','number','250']
+    ]},
+    jobs:{fields:[
+      ['jobName','Nombre del trabajo','text','Minero'],['jobDescription','Descripción','text','Extrae recursos para la comunidad'],
+      ['jobSalary','Salario','number','150'],['jobCooldown','Tiempo de espera (minutos)','number','60'],
+      ['jobRequirement','Requisito para acceder','text','Ninguno'],['jobEnabled','Trabajo activo','checkbox',true]
+    ],collection:'jobs',addLabel:'Crear trabajo'},
+    shop:{fields:[
+      ['itemName','Nombre del artículo','text','Caja misteriosa'],['itemDescription','Descripción','text','Artículo especial'],
+      ['itemPrice','Precio','number','250'],['itemStock','Existencias (−1 = ilimitadas)','number','-1'],
+      ['itemPurchaseLimit','Límite de compra por usuario','number','1'],['itemEnabled','Artículo activo','checkbox',true]
+    ],collection:'items',addLabel:'Crear artículo'},
+    inventory:{fields:[
+      ['inventoryUser','ID del usuario','text','ID de Discord'],['inventoryItem','Artículo','text','Nombre del artículo'],
+      ['inventoryAmount','Cantidad','number','1'],['inventoryAction','Operación','select',['Consultar','Añadir','Retirar']]
+    ]},
+    transactions:{fields:[
+      ['transactionUser','Filtrar por ID de usuario','text','ID de Discord'],
+      ['transactionType','Tipo de movimiento','select',['Todos','Transferencias','Depósitos','Retiros','Compras','Ventas','Recompensas']]
+    ]},
+    ranking:{fields:[
+      ['rankingLimit','Usuarios en clasificación','select',['10','25','50','100']],
+      ['rankingShowBank','Mostrar dinero del banco','checkbox',true],['rankingAuto','Actualizar automáticamente','checkbox',true]
+    ]},
+    settings:{fields:[
+      ['adminRole','Rol administrador (ID)','text','ID del rol de Discord'],
+      ['allowManagers','Permitir gestión a administradores del servidor','checkbox',true],
+      ['confirmReset','Exigir confirmación para reiniciar saldos','checkbox',true]
+    ],actions:[['adminUser','ID del usuario','text','ID de Discord'],['adminAmount','Cantidad','number','0'],['adminAction','Operación','select',['Añadir monedas','Retirar monedas','Modificar saldo','Reiniciar saldo']]]}
+  };
+  let economyCurrentKey = 'coins';
+  let economyData = {};
+  function economyStorageKey() {
+    return 'blex-economy-draft:' + (window.__blexCurrentGuildId || 'server');
+  }
+  function loadEconomyDraft() {
+    try { economyData = JSON.parse(localStorage.getItem(economyStorageKey()) || '{}') || {}; }
+    catch (_) { economyData = {}; }
+  }
+  function saveEconomyDraft() {
+    try {
+      localStorage.setItem(economyStorageKey(), JSON.stringify(economyData));
+      economySaveStatus.textContent = 'Borrador guardado en este navegador. Aún no se ha enviado ni aplicado al bot.';
+      economySaveStatus.dataset.state = 'saved';
+      window.blexNotify('Cambio guardado', 'Los cambios de este módulo se guardaron correctamente.');
+    } catch (_) {
+      economySaveStatus.textContent = 'No se pudo guardar. Comprueba el espacio disponible del navegador.';
+      economySaveStatus.dataset.state = 'error';
+      window.blexNotify('No se pudo guardar', 'Comprueba el espacio disponible del navegador.', 'error');
+    }
+  }
+  function makeEconomyField(field, saved) {
+    const [key,label,type,placeholder] = field;
+    const wrap = document.createElement('label');
+    wrap.className = 'economy-field' + (type === 'checkbox' ? ' economy-check-field' : '');
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    let input;
+    if (type === 'select') {
+      input = document.createElement('select');
+      placeholder.forEach(option => {
+        const opt = document.createElement('option'); opt.value = option; opt.textContent = option; input.appendChild(opt);
+      });
+    } else {
+      input = document.createElement('input'); input.type = type;
+      if (type === 'number') { input.min = '0'; input.step = '1'; }
+      if (type === 'checkbox') input.checked = saved ?? Boolean(placeholder);
+      else input.placeholder = placeholder;
+    }
+    input.dataset.economyField = key;
+    if (type !== 'checkbox') input.value = saved ?? (type === 'select' ? placeholder[0] : placeholder);
+    // Fuerza el tema oscuro desde el propio control para evitar fondos blancos del navegador.
+    if (type !== 'checkbox') {
+      input.style.setProperty('color-scheme', 'dark');
+      input.style.setProperty('background-color', '#0b1020', 'important');
+      input.style.setProperty('background-image', 'linear-gradient(180deg,#10172e,#090e1e)', 'important');
+      input.style.setProperty('color', '#f5f3ff', 'important');
+      input.style.setProperty('border', '1px solid #594786', 'important');
+      input.style.setProperty('border-radius', '10px');
+      input.style.setProperty('min-height', '43px');
+      input.style.setProperty('padding', '10px 12px');
+      input.style.setProperty('width', '100%');
+      input.style.setProperty('box-sizing', 'border-box');
+      input.style.setProperty('-webkit-text-fill-color', '#f5f3ff');
+      if (type === 'select') {
+        input.querySelectorAll('option').forEach(option => {
+          option.style.setProperty('background-color', '#0b1020', 'important');
+          option.style.setProperty('color', '#f5f3ff', 'important');
+        });
+      }
+    }
+    wrap.append(caption,input);
+    return wrap;
+  }
+  function renderEconomyCollection(key) {
+    const list = document.createElement('div'); list.className = 'economy-record-list';
+    const records = Array.isArray(economyData[key]) ? economyData[key] : [];
+    if (!records.length) {
+      const empty = document.createElement('p'); empty.className = 'economy-empty'; empty.textContent = 'Todavía no hay registros creados.'; list.appendChild(empty);
+    }
+    records.forEach((record,index) => {
+      const row = document.createElement('article'); row.className = 'economy-record';
+      const info = document.createElement('div');
+      const name = document.createElement('strong'); name.textContent = record.name || 'Sin nombre';
+      const meta = document.createElement('small'); meta.textContent = record.detail || '';
+      info.append(name,meta);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'economy-remove'; remove.textContent = 'Eliminar';
+      remove.addEventListener('click',()=>{ economyData[key].splice(index,1); saveEconomyDraft(); renderEconomySection(economyCurrentKey); });
+      row.append(info,remove); list.appendChild(row);
+    });
+    return list;
+  }
+  function economyReadForm(form) {
+    const values={};
+    form.querySelectorAll('[data-economy-field]').forEach(input=>{
+      values[input.dataset.economyField]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value||0):input.value;
+    });
+    return values;
+  }
+  function economyCard(title,description) {
+    const card=document.createElement('section');card.className='economy-action-form economy-action-card';
+    const head=document.createElement('div');head.className='economy-form-heading';
+    const h=document.createElement('h4');h.textContent=title;
+    const p=document.createElement('p');p.textContent=description;
+    head.append(h,p);card.append(head);return card;
+  }
+  function economyButton(label,handler,secondary=false) {
+    const b=document.createElement('button');b.type='button';b.className=secondary?'economy-secondary-action':'economy-primary-action';b.textContent=label;b.addEventListener('click',handler);return b;
+  }
+  function economyRows(key,emptyText) {
+    const list=document.createElement('div');list.className='economy-record-list';
+    const records=Array.isArray(economyData[key])?economyData[key]:[];
+    if(!records.length){const p=document.createElement('p');p.className='economy-empty';p.textContent=emptyText;list.append(p);}
+    records.forEach((record,index)=>{
+      const row=document.createElement('article');row.className='economy-record';
+      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=record.name||record.user||record.type||'Registro';
+      const meta=document.createElement('small');meta.textContent=record.detail||record.description||record.createdAt||'';
+      info.append(name,meta);
+      const remove=economyButton('Eliminar',()=>{economyData[key].splice(index,1);saveEconomyDraft();renderEconomySection(economyCurrentKey);},true);remove.classList.add('economy-remove');
+      row.append(info,remove);list.append(row);
+    });
+    return list;
+  }
+  function renderEconomySection(key) {
+    const section=economySectionInfo[key],schema=economySchemas[key];
+    if(!section||!schema||!economyEditor)return;
+    economyCurrentKey=key;
+    const saved=economyData[key]||{};
+    economyEditor.replaceChildren();
+    const panelHead=document.createElement('div');panelHead.className='economy-panel-heading';
+    const panelIcon=document.createElement('span');panelIcon.className='economy-panel-icon';panelIcon.textContent=section.icon;
+    const panelCopy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='CONTROL DE ECONOMÍA';
+    const panelTitle=document.createElement('h4');panelTitle.textContent=section.title;
+    const panelDesc=document.createElement('p');panelDesc.textContent=section.description;
+    panelCopy.append(eyebrow,panelTitle,panelDesc);panelHead.append(panelIcon,panelCopy);economyEditor.append(panelHead);
+
+    const form=document.createElement('form');form.className='economy-settings-form';
+    const formHead=document.createElement('div');formHead.className='economy-form-heading';
+    const formTitle=document.createElement('h4');formTitle.textContent='Configuración principal';
+    const formHint=document.createElement('p');formHint.textContent='Define las reglas y límites de este sistema para tu servidor.';
+    formHead.append(formTitle,formHint);form.append(formHead);
+    const grid=document.createElement('div');grid.className='economy-fields-grid';
+    schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));
+    form.append(grid);
+    // Autoguardado local: conserva los cambios mientras el usuario edita los campos.
+    let economyAutosaveTimer;
+    const autosaveForm = () => {
+      economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};
+      economySaveStatus.textContent='Guardando cambios…';
+      economySaveStatus.dataset.state='saving';
+      clearTimeout(economyAutosaveTimer);
+      economyAutosaveTimer=setTimeout(saveEconomyDraft,800);
+    };
+    form.addEventListener('input',autosaveForm);
+    form.addEventListener('change',()=>{
+      autosaveForm();
+      clearTimeout(economyAutosaveTimer);
+      saveEconomyDraft();
+    });
+    form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      clearTimeout(economyAutosaveTimer);
+      economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};
+      saveEconomyDraft();
+      economySaveStatus.textContent='Configuración guardada automáticamente en este navegador. Todavía no se aplica al bot.';
+    });
+    economyEditor.append(form);
+
+    if(schema.actions){
+      const action=economyCard(key==='coins'?'Gestión manual de saldo':key==='settings'?'Operaciones administrativas':'Registrar operación',
+        key==='coins'?'Añade, retira o establece el saldo de un miembro. Se guardará como registro local.':'Prepara una operación administrativa para revisión. No modifica datos reales de Discord.');
+      const actionForm=document.createElement('form');actionForm.className='economy-fields-grid';
+      schema.actions.forEach(field=>actionForm.append(makeEconomyField(field)));
+      const submit=economyButton('Registrar operación',()=>actionForm.requestSubmit());action.append(actionForm,submit);
+      actionForm.addEventListener('submit',event=>{
+        event.preventDefault();const values=economyReadForm(actionForm);
+        const user=values.memberId||values.adminUser||'Usuario sin ID';
+        if((key==='coins'||key==='settings')&&(!values.memberId&&!values.adminUser)){economySaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(Number(values.memberAmount??values.adminAmount??0)<0){economySaveStatus.textContent='La cantidad no puede ser negativa.';return;}
+        if(key==='settings'&&values.adminAction==='Reiniciar saldo'&&!window.confirm('¿Confirmas registrar esta solicitud de reinicio?'))return;
+        const logKey='economyOperations';
+        economyData[logKey]=[...(economyData[logKey]||[]),{user,type:values.memberAction||values.adminAction||'Operación',detail:'Cantidad: '+(values.memberAmount??values.adminAmount??0),...values,createdAt:new Date().toLocaleString('es-CO')}];
+        saveEconomyDraft();actionForm.reset();renderEconomySection(key);
+      });
+      economyEditor.append(action);
+    }
+
+    if(schema.collection){
+      const title=document.createElement('h4');title.textContent=key==='jobs'?'Trabajos disponibles':'Catálogo de la tienda';economyEditor.append(title);
+      const list=economyRows(schema.collection,'Todavía no has creado registros.');
+      const add=economyButton(schema.addLabel,()=>{
+        const values=economyReadForm(form);const name=key==='jobs'?values.jobName:values.itemName;
+        if(!name){economySaveStatus.textContent='Escribe un nombre antes de crear el registro.';return;}
+        const detail=key==='jobs'?'Salario: '+values.jobSalary+' · '+(values.jobDescription||''): 'Precio: '+values.itemPrice+' · Stock: '+values.itemStock;
+        economyData[schema.collection]=[...(economyData[schema.collection]||[]),{name,detail,values}];saveEconomyDraft();renderEconomySection(key);
+      },true);
+      economyEditor.append(list,add);
+    }
+
+    if(key==='inventory'){
+      const card=economyCard('Administrar inventario','Consulta, añade o retira artículos en el registro local de este panel.');
+      const invForm=document.createElement('form');invForm.className='economy-fields-grid';
+      schema.fields.forEach(field=>invForm.append(makeEconomyField(field)));
+      const run=economyButton('Ejecutar operación',()=>invForm.requestSubmit());card.append(invForm,run);
+      invForm.addEventListener('submit',event=>{
+        event.preventDefault();const v=economyReadForm(invForm);
+        if(!v.inventoryUser||!v.inventoryItem||v.inventoryAmount<1){economySaveStatus.textContent='Completa usuario, artículo y una cantidad válida.';return;}
+        const rows=economyData.inventoryRecords||[];const found=rows.find(x=>x.user===v.inventoryUser&&x.name===v.inventoryItem);
+        if(v.inventoryAction==='Añadir'){if(found)found.amount+=v.inventoryAmount;else rows.push({user:v.inventoryUser,name:v.inventoryItem,amount:v.inventoryAmount});}
+        if(v.inventoryAction==='Retirar'&&found){found.amount=Math.max(0,found.amount-v.inventoryAmount);}
+        if(v.inventoryAction==='Consultar'){economySaveStatus.textContent=found?'Cantidad registrada: '+found.amount:'No hay registro para ese usuario y artículo.';return;}
+        economyData.inventoryRecords=rows.filter(x=>x.amount>0);saveEconomyDraft();renderEconomySection(key);
+      });
+      card.append(economyRows('inventoryRecords','No hay artículos registrados en este borrador.'));economyEditor.append(card);
+    }
+    if(key==='transactions'){
+      const card=economyCard('Historial de movimientos','Movimientos generados desde las operaciones de este panel.');
+      const filter=document.createElement('input');filter.type='search';filter.placeholder='Filtrar por ID de usuario';filter.className='economy-filter-input';
+      const results=document.createElement('div');results.className='economy-record-list';
+      const render=()=>{results.replaceChildren();const query=filter.value.trim().toLowerCase();const rows=(economyData.economyOperations||[]).filter(x=>!query||String(x.user||'').toLowerCase().includes(query));
+        if(!rows.length){const p=document.createElement('p');p.className='economy-empty';p.textContent='No hay movimientos locales que coincidan.';results.append(p);}
+        rows.slice().reverse().forEach(x=>{const row=document.createElement('article');row.className='economy-record';const d=document.createElement('div');const h=document.createElement('strong');h.textContent=x.type+' · '+x.user;const sm=document.createElement('small');sm.textContent=(x.detail||'')+' · '+(x.createdAt||'');d.append(h,sm);row.append(d);results.append(row);});
+      };filter.addEventListener('input',render);render();card.append(filter,results);economyEditor.append(card);
+    }
+    if(key==='ranking'){
+      const card=economyCard('Vista previa de clasificación','La tabla real se calculará cuando el bot comparta los saldos del servidor.');
+      const p=document.createElement('p');p.className='economy-inline-note';p.textContent='La configuración de cantidad de puestos y visualización del banco queda guardada. No se inventan posiciones ni saldos.';card.append(p);economyEditor.append(card);
+    }
+    if(key==='settings'){
+      const card=economyCard('Resumen de administración','Actividad registrada en este navegador para este servidor.');
+      const operations=economyData.economyOperations||[];
+      const p=document.createElement('p');p.className='economy-inline-note';p.textContent='Operaciones locales registradas: '+operations.length+'. Reinicios y cambios de saldo requieren validación del bot y permisos en Discord.';card.append(p);
+      card.append(economyRows('economyOperations','Aún no hay operaciones registradas.'));economyEditor.append(card);
+    }
+    if(key==='bank'||key==='payments'||key==='rewards'){
+      const keyName=key==='bank'?'Operaciones bancarias':key==='payments'?'Registro de transferencias':'Recompensas configuradas';
+      const desc=key==='bank'?'Configura límites; los depósitos y retiros reales se ejecutarán desde el bot.':key==='payments'?'Los límites e impuestos se guardan como reglas pendientes de conexión.':'Define cantidades y tiempos de entrega para el sistema de recompensas.';
+      const card=economyCard(keyName,desc);
+      const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Este panel conserva los ajustes localmente. La ejecución y consulta de datos reales requiere conectar la API de BLEX IA.';card.append(note);economyEditor.append(card);
+    }
+  }
+  function selectEconomySection(key, button) {
+    const section = economySectionInfo[key];
+    if (!section) return;
+    document.querySelectorAll('[data-economy-section]').forEach(item => item.classList.toggle('active', item === button));
+    document.getElementById('economy-detail-icon').textContent = section.icon;
+    document.getElementById('economy-detail-title').textContent = section.title;
+    document.getElementById('economy-detail-description').textContent = section.description;
+    renderEconomySection(key);
+  }
+  const levelsSectionInfo = {
+    xp:{icon:'✨',title:'Experiencia XP',description:'Controla cómo los miembros consiguen experiencia en tu servidor.'},
+    levels:{icon:'📈',title:'Niveles',description:'Personaliza la progresión, dificultad y administración de niveles.'},
+    ranks:{icon:'🏅',title:'Rangos',description:'Crea rangos con nombres, colores e insignias personalizadas.'},
+    rewards:{icon:'🎁',title:'Recompensas por nivel',description:'Define premios que se entregan al alcanzar niveles concretos.'},
+    roles:{icon:'🎭',title:'Roles por nivel',description:'Configura roles automáticos según el nivel de cada miembro.'},
+    card:{icon:'🪪',title:'Tarjeta de perfil',description:'Personaliza la apariencia de la tarjeta de progreso.'},
+    leaderboard:{icon:'🏆',title:'Clasificación',description:'Configura el ranking de los miembros más activos.'},
+    achievements:{icon:'🌟',title:'Logros',description:'Crea objetivos y recompensas para los miembros.'},
+    notifications:{icon:'🔔',title:'Canales y notificaciones',description:'Configura los anuncios de subida de nivel.'},
+    admin:{icon:'⚙️',title:'Administración',description:'Gestiona el progreso y las herramientas administrativas.'}
+  };
+  const levelsSchemas = {
+    xp:{fields:[
+      ['xpEnabled','Activar sistema XP','checkbox',true],['xpMin','XP mínimo por mensaje','number','15'],['xpMax','XP máximo por mensaje','number','25'],
+      ['xpCooldown','Espera entre ganancias (segundos)','number','60'],['xpMessagesEnabled','XP por mensajes','checkbox',true],
+      ['xpVoiceEnabled','XP por actividad de voz','checkbox',false],['xpVoiceAmount','XP por intervalo de voz','number','10'],
+      ['xpVoiceInterval','Intervalo de voz (minutos)','number','5'],['xpExcludedChannels','Canales excluidos (IDs separados por coma)','text','IDs de canales'],
+      ['xpExcludedRoles','Roles excluidos (IDs separados por coma)','text','IDs de roles'],['xpAntiSpam','Protección contra XP por spam','checkbox',true]
+    ]},
+    levels:{fields:[
+      ['xpBase','XP necesaria para el primer nivel','number','100'],['xpCurve','Curva de dificultad','select',['Lineal','Progresiva','Exponencial','Personalizada']],
+      ['xpCurveFactor','Factor de dificultad','number','1.5'],['xpMaxLevel','Nivel máximo','number','1000'],
+      ['levelLookupUser','Consultar usuario (ID)','text','ID de Discord'],['levelManualAction','Operación manual','select',['Consultar','Añadir XP','Retirar XP','Establecer XP','Establecer nivel']],
+      ['levelManualAmount','Cantidad de XP o nivel','number','0']
+    ]},
+    ranks:{fields:[['rankName','Nombre del rango','text','Novato'],['rankLevel','Nivel requerido','number','5'],['rankColor','Color del rango (HEX)','text','#8B5CF6'],['rankBadge','Insignia / emoji','text','⭐']],collection:'levelRanks',addLabel:'Crear rango'},
+    rewards:{fields:[['rewardLevel','Nivel requerido','number','10'],['rewardType','Tipo de recompensa','select',['Monedas','Rol de Discord','Texto / beneficio']],['rewardAmount','Cantidad de monedas','number','100'],['rewardRoleId','ID del rol (si corresponde)','text','ID de Discord'],['rewardDescription','Descripción','text','Recompensa por alcanzar el nivel'],['rewardUnique','Entregar una sola vez','checkbox',true]],collection:'levelRewards',addLabel:'Crear recompensa'},
+    roles:{fields:[['levelRoleLevel','Nivel requerido','number','10'],['levelRoleId','ID del rol de Discord','text','ID del rol'],['levelRoleRemovePrevious','Retirar roles de niveles anteriores','checkbox',true],['levelRoleEnabled','Asignación automática activa','checkbox',true]],collection:'levelRoles',addLabel:'Añadir regla de rol'},
+    card:{fields:[['rankCardBackground','URL de imagen de fondo','text','https://...'],['rankCardBarColor','Color de barra XP (HEX)','text','#8B5CF6'],['rankCardTextColor','Color del texto (HEX)','text','#FFFFFF'],['rankCardShowAvatar','Mostrar avatar','checkbox',true],['rankCardShowLevel','Mostrar nivel actual','checkbox',true],['rankCardShowXP','Mostrar XP acumulada','checkbox',true],['rankCardShowPosition','Mostrar posición en ranking','checkbox',true]]},
+    leaderboard:{fields:[['leaderboardType','Ordenar clasificación por','select',['Nivel','XP total']],['leaderboardLimit','Cantidad de miembros','select',['10','25','50','100']],['leaderboardAuto','Actualizar automáticamente','checkbox',true],['leaderboardShowXP','Mostrar XP junto al nivel','checkbox',true]]},
+    achievements:{fields:[['achievementName','Nombre del logro','text','Constancia'],['achievementDescription','Descripción','text','Participa en la comunidad'],['achievementRequirement','Requisito','select',['Mensajes enviados','Nivel alcanzado','Tiempo en voz','XP acumulada']],['achievementTarget','Cantidad requerida','number','100'],['achievementReward','Recompensa','text','Insignia especial'],['achievementEnabled','Logro activo','checkbox',true]],collection:'levelAchievements',addLabel:'Crear logro'},
+    notifications:{fields:[['levelUpEnabled','Activar notificaciones de nivel','checkbox',true],['levelUpChannel','Canal de anuncios (ID)','text','ID del canal'],['levelUpMessage','Mensaje personalizado','text','¡{user} ha alcanzado el nivel {level}!'],['levelUpMention','Mencionar al usuario','checkbox',true],['levelUpExcludedChannels','Excluir canales (IDs separados por coma)','text','IDs de canales']]},
+    admin:{fields:[['levelsAdminRole','Rol con permisos de administración (ID)','text','ID del rol'],['levelsAllowAdmins','Permitir administradores del servidor','checkbox',true],['levelsConfirmReset','Pedir confirmación antes de reiniciar','checkbox',true],['levelsAdminUser','Usuario para consultar o modificar (ID)','text','ID de Discord'],['levelsAdminAction','Operación administrativa','select',['Consultar progreso','Añadir XP','Retirar XP','Establecer nivel','Reiniciar progreso']],['levelsAdminAmount','Cantidad / nivel','number','0']]}
+  };
+  let levelsCurrentKey='xp';
+  let levelsData={};
+  const levelsEditor=document.getElementById('levels-editor');
+  const levelsSaveStatus=document.getElementById('levels-save-status');
+  function levelsStorageKey(){return 'blex-levels-draft:'+(window.__blexCurrentGuildId||'server');}
+  function loadLevelsDraft(){try{levelsData=JSON.parse(localStorage.getItem(levelsStorageKey())||'{}')||{};}catch(_){levelsData={};}}
+  function saveLevelsDraft(){
+    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Borrador guardado en este navegador. Aún no se ha aplicado al bot.';levelsSaveStatus.dataset.state='saved';window.blexNotify('Cambio guardado','Los cambios de Niveles y experiencia se guardaron correctamente.');}
+    catch(_){levelsSaveStatus.textContent='No se pudo guardar el borrador en este navegador.';levelsSaveStatus.dataset.state='error';window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');}
+  }
+  function renderLevelsSection(key){
+    const section=levelsSectionInfo[key],schema=levelsSchemas[key];if(!section||!schema||!levelsEditor)return;
+    levelsCurrentKey=key;const saved=levelsData[key]||{};levelsEditor.replaceChildren();
+    const head=document.createElement('div');head.className='economy-panel-heading';
+    const ico=document.createElement('span');ico.className='economy-panel-icon';ico.textContent=section.icon;
+    const copy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='CONTROL DE PROGRESIÓN';
+    const title=document.createElement('h4');title.textContent=section.title;const desc=document.createElement('p');desc.textContent=section.description;
+    copy.append(eyebrow,title,desc);head.append(ico,copy);levelsEditor.append(head);
+    const form=document.createElement('form');form.className='economy-settings-form';
+    const formHead=document.createElement('div');formHead.className='economy-form-heading';const formTitle=document.createElement('h4');formTitle.textContent='Configuración principal';
+    const hint=document.createElement('p');hint.textContent='Los campos se guardan automáticamente como borrador para este servidor.';
+    formHead.append(formTitle,hint);form.append(formHead);
+    const grid=document.createElement('div');grid.className='economy-fields-grid';schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));form.append(grid);
+    const read=()=>economyReadForm(form);
+    let timer;const autosave=()=>{levelsData[key]={...(levelsData[key]||{}),...read()};levelsSaveStatus.textContent='Guardando cambios…';clearTimeout(timer);timer=setTimeout(saveLevelsDraft,800);};
+    form.addEventListener('input',autosave);form.addEventListener('change',()=>{autosave();clearTimeout(timer);saveLevelsDraft();});
+    form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
+    form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);levelsData[key]={...(levelsData[key]||{}),...read()};saveLevelsDraft();});
+    levelsEditor.append(form);
+    if(schema.collection){
+      const card=economyCard('Registros configurados','Elementos guardados en el borrador de este servidor.');
+      const list=document.createElement('div');list.className='economy-record-list';
+      const levelRecords=Array.isArray(levelsData[schema.collection])?levelsData[schema.collection]:[];
+      if(!levelRecords.length){const empty=document.createElement('p');empty.className='economy-empty';empty.textContent='Todavía no has creado elementos.';list.append(empty);}
+      levelRecords.forEach((record,index)=>{const row=document.createElement('article');row.className='economy-record';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=record.name||'Registro';const meta=document.createElement('small');meta.textContent=record.detail||'';info.append(name,meta);const remove=economyButton('Eliminar',()=>{levelsData[schema.collection].splice(index,1);saveLevelsDraft();renderLevelsSection(key);},true);remove.classList.add('economy-remove');row.append(info,remove);list.append(row);});
+      const add=economyButton(schema.addLabel,()=>{
+        const values=read();
+        const name=values.rankName||values.rewardDescription||values.levelRoleId||values.achievementName||'Registro';
+        if((key==='ranks'&&!values.rankName)||(key==='roles'&&!values.levelRoleId)||(key==='achievements'&&!values.achievementName)){levelsSaveStatus.textContent='Completa el nombre o ID requerido antes de añadir.';return;}
+        const detail=key==='ranks'?'Nivel '+values.rankLevel+' · '+values.rankColor:key==='rewards'?'Nivel '+values.rewardLevel+' · '+values.rewardType:key==='roles'?'Nivel '+values.levelRoleLevel+' · Rol '+values.levelRoleId:'Requisito: '+values.achievementTarget+' · '+values.achievementRequirement;
+        levelsData[schema.collection]=[...(levelsData[schema.collection]||[]),{name,detail,values}];saveLevelsDraft();renderLevelsSection(key);
+      },true);
+      card.append(list,add);levelsEditor.append(card);
+    }
+    if(key==='levels'||key==='admin'){
+      const card=economyCard(key==='levels'?'Consulta y ajustes manuales':'Herramientas administrativas','Estas acciones se registran como solicitudes locales; no modifican usuarios reales de Discord.');
+      const note=document.createElement('p');note.className='economy-inline-note';
+      note.textContent=key==='levels'?'Introduce un ID de usuario y selecciona una operación para preparar una consulta o ajuste.':'Las consultas, modificaciones y reinicios requieren conexión con el bot y permisos verificados.';
+      card.append(note);
+      const action=economyButton('Registrar solicitud',()=>{
+        const values=read();if(key==='levels'&&!values.levelLookupUser){levelsSaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(key==='admin'&&!values.levelsAdminUser){levelsSaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(key==='admin'&&values.levelsAdminAction==='Reiniciar progreso'&& !window.confirm('¿Confirmas registrar la solicitud de reinicio de progreso?'))return;
+        levelsData.levelAdminLog=[...(levelsData.levelAdminLog||[]),{user:values.levelLookupUser||values.levelsAdminUser,action:values.levelManualAction||values.levelsAdminAction,amount:values.levelManualAmount??values.levelsAdminAmount??0,createdAt:new Date().toLocaleString('es-CO')}];
+        saveLevelsDraft();renderLevelsSection(key);
+      });
+      card.append(action);levelsEditor.append(card);
+      if(key==='admin'){const summary=document.createElement('p');summary.className='economy-inline-note';summary.textContent='Solicitudes registradas en este navegador: '+(levelsData.levelAdminLog||[]).length;card.append(summary);}
+    }
+    const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Importante: este dashboard prepara y conserva la configuración localmente. La entrega real de XP, roles, recompensas, logros y rankings necesita integración con la API y la base de datos del bot BLEX IA.';
+    levelsEditor.append(note);
+  }
+  function selectLevelsSection(key,button){
+    const section=levelsSectionInfo[key];if(!section)return;
+    document.querySelectorAll('[data-levels-section]').forEach(item=>item.classList.toggle('active',item===button));
+    document.getElementById('levels-detail-icon').textContent=section.icon;
+    document.getElementById('levels-detail-title').textContent=section.title;
+    document.getElementById('levels-detail-description').textContent=section.description;
+    renderLevelsSection(key);
+  }
+  loadLevelsDraft();
+  renderLevelsSection('xp');
+  document.querySelectorAll('[data-levels-section]').forEach(button=>button.addEventListener('click',()=>selectLevelsSection(button.dataset.levelsSection,button)));
+
+  loadEconomyDraft();
+  renderEconomySection('coins');
+  document.querySelectorAll('[data-economy-section]').forEach(button => {
+    button.addEventListener('click', () => selectEconomySection(button.dataset.economySection, button));
+  });
+  document.querySelectorAll('[data-server-module]').forEach(button => {
+    button.addEventListener('click', () => {
+      const module = serverModuleInfo[button.dataset.serverModule];
+      if (!module) return;
+      document.querySelectorAll('[data-server-module]').forEach(item => item.classList.toggle('active', item === button));
+      document.getElementById('server-module-icon').textContent = module.icon;
+      document.getElementById('server-module-title').textContent = module.title;
+      document.getElementById('server-module-description').textContent = module.description;
+      const isEconomy = button.dataset.serverModule === 'economy';
+      const isLevels = button.dataset.serverModule === 'levels';
+      const economyDashboard = document.getElementById('economy-dashboard');
+      const levelsDashboard = document.getElementById('levels-dashboard');
+      const economyEditorNode = document.getElementById('economy-editor');
+      const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
+      // Cambia primero la vista: un error al guardar el módulo anterior nunca debe bloquear el nuevo.
+      const otherModulePanel = document.getElementById('other-module-construction');
+      economyDashboard.hidden = !isEconomy;
+      levelsDashboard.hidden = !isLevels;
+      otherModulePanel.hidden = isEconomy || isLevels;
+      economyDashboard.style.setProperty('display', isEconomy ? 'grid' : 'none', 'important');
+      levelsDashboard.style.setProperty('display', isLevels ? 'grid' : 'none', 'important');
+      otherModulePanel.style.setProperty('display', (isEconomy || isLevels) ? 'none' : 'block', 'important');
+
+      // Guarda el borrador anterior de forma segura, sin interrumpir la navegación.
+      if (!isEconomy && !economyDashboard.hidden) {
+        try {
+          if (activeEconomyForm) {
+            economyData[economyCurrentKey] = {
+              ...(economyData[economyCurrentKey] || {}),
+              ...economyReadForm(activeEconomyForm)
+            };
+            saveEconomyDraft();
+          }
+        } catch (error) {
+          console.warn('No se pudo guardar el borrador de Economía al cambiar de módulo:', error);
+        }
+        if (economyEditorNode) economyEditorNode.replaceChildren();
+      }
+      if (!isLevels && !levelsDashboard.hidden) {
+        try {
+          const levelsForm = levelsEditor && levelsEditor.querySelector('form');
+          if (levelsForm) {
+            levelsData[levelsCurrentKey] = { ...(levelsData[levelsCurrentKey] || {}), ...economyReadForm(levelsForm) };
+            saveLevelsDraft();
+          }
+        } catch (error) {
+          console.warn('No se pudo guardar el borrador de Niveles al cambiar de módulo:', error);
+        }
+        if (levelsEditor) levelsEditor.replaceChildren();
+      }
+      if (isEconomy) renderEconomySection(economyCurrentKey);
+      if (isLevels) renderLevelsSection(levelsCurrentKey);
+    });
+  });
+    document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
+  // Refrescar al volver a la pestaña y periódicamente mientras se consulta Servidores.
+  window.addEventListener('focus', () => {
+    if (!serversContent.hidden) loadServers();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !serversContent.hidden) loadServers();
+  });
+  setInterval(() => {
+    if (!document.hidden && !serversContent.hidden) loadServers();
+  }, 15000);
+
+
+  try {
+    const response = await fetch('/api/me', { credentials: 'same-origin' });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data.authenticated || !data.user) return;
+
+    const user = data.user;
+
+    // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
+    const awayKey = 'blex-dashboard-away-since';
+    const founderUserId = '1574644219820253266';
+    const hasAwayExemption = String(user.id) === founderUserId;
+    let sessionExpiredByAway = false;
+    let sessionLogoutStarted = false;
+
+    if (hasAwayExemption) {
+      try { sessionStorage.removeItem(awayKey); } catch (_) {}
+    } else {
+      try {
+        const awaySince = Number(sessionStorage.getItem(awayKey) || 0);
+        if (awaySince && Date.now() - awaySince > 30 * 60 * 1000) sessionExpiredByAway = true;
+        sessionStorage.removeItem(awayKey);
+      } catch (_) {}
+
+      async function closeSessionAfterAway() {
+        if (sessionLogoutStarted) return;
+        sessionLogoutStarted = true;
+        sessionExpiredByAway = true;
+        try { sessionStorage.removeItem(awayKey); } catch (_) {}
+        try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+        finally { window.location.replace('/'); }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+          return;
+        }
+        let awaySince = 0;
+        try { awaySince = Number(sessionStorage.getItem(awayKey) || 0); } catch (_) {}
+        if (awaySince && Date.now() - awaySince > 30 * 60 * 1000) closeSessionAfterAway();
+        else { try { sessionStorage.removeItem(awayKey); } catch (_) {} }
+      });
+
+      window.addEventListener('pagehide', () => {
+        try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+      });
+
+      if (sessionExpiredByAway) {
+        await closeSessionAfterAway();
+        return;
+      }
+    }
+
+    window.__blexDiscordUserId = user.id;
+    window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
+    avatar.src = user.avatar
+      ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
+      : 'https://cdn.discordapp.com/embed/avatars/0.png';
+    accountName.textContent = user.username || 'Cuenta de Discord';
+    welcome.hidden = true;
+    accountView.hidden = false;
+
+    avatarButton.addEventListener('click', () => {
+      accountMenu.hidden = !accountMenu.hidden;
+    });
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+      finally { window.location.replace('/'); }
+    });
+    document.addEventListener('click', (event) => {
+      if (!accountMenu.contains(event.target) && !avatarButton.contains(event.target)) {
+        accountMenu.hidden = true;
+      }
+    });
+  } catch (error) {
+    console.error('No se pudo comprobar la sesión de Discord:', error);
+  }
+})();
+
+
+// Block Blast: efectos, progresión, pantalla final y sonidos generados.
+(() => {
+  const boardEl=document.getElementById('blast-board');
+  if(!boardEl)return;
+  const scoreEl=document.getElementById('blast-score'),bestEl=document.getElementById('blast-best');
+  const piecesEl=document.getElementById('blast-pieces'),hintEl=document.getElementById('blast-hint');
+  const resetEl=document.getElementById('blast-reset'),soundBtn=document.getElementById('blast-sound');
+  const overlay=document.getElementById('blast-gameover'),finalScore=document.getElementById('blast-final-score');
+  const leaderboardEl=document.getElementById('blast-leaderboard');
+  const leaderboardKey='blex-blockblast-top10-v1';
+  const SIZE=8,COLORS=['#20c7ff','#a855f7','#ff4d8d','#ffad32','#35d68a','#5578ff','#f05bd5'];
+  const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[1,0],[1,1],[2,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0],[4,0]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]];
+  let grid,score,pieces,best=0,storageKey='blex-blockblast-best-guest',drag=null,gameOver=false,combo=0,level=1,soundOn=true,audioCtx=null;
+  function tone(freq=440,duration=.09,type='sine',volume=.045){
+    if(!soundOn)return;
+    try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+      osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
+    }catch(_){}
+  }
+  function sound(kind){
+    if(kind==='place')tone(390,.07,'triangle');
+    if(kind==='clear'){tone(540,.12,'sine');setTimeout(()=>tone(760,.16,'sine'),75);}
+    if(kind==='combo'){[520,660,820].forEach((n,i)=>setTimeout(()=>tone(n,.19,'triangle'),i*85));}
+    if(kind==='level'){[440,554,659,880].forEach((n,i)=>setTimeout(()=>tone(n,.22,'sine'),i*95));}
+    if(kind==='record'){[660,880,1100].forEach((n,i)=>setTimeout(()=>tone(n,.2,'triangle'),i*100));}
+    if(kind==='lose'){tone(330,.2,'sawtooth',.025);setTimeout(()=>tone(220,.35,'sawtooth',.025),180);}
+  }
+  if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
+
+  // Canciones destacadas y buscador de YouTube sin API key.
+  const musicFrame=document.getElementById('blast-music-frame');
+  const musicTitle=document.getElementById('blast-music-title');
+  const playlistEl=document.getElementById('blast-playlist');
+  const searchForm=document.getElementById('blast-music-search');
+  const searchInput=document.getElementById('blast-music-query');
+  const searchStatus=document.getElementById('blast-music-status');
+  const searchResults=document.getElementById('blast-search-results');
+  const tracks=[
+    {title:'Una Noche en Medellín',artist:'Cris MJ',id:'tgB5Iw6rVvM'},
+    {title:'M.A.I',artist:'Milo J',id:'MldGX_mbS-o'},
+    {title:'Rara Vez',artist:'Milo J',id:'sxPcobu7qbo'}
+  ];
+  function playYouTube(video){
+    if(!video||!video.id||!musicFrame)return;
+    musicFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(video.id)+'?autoplay=1&rel=0';
+    musicTitle.textContent=(video.title||'Video de YouTube')+(video.artist?' · '+video.artist:'');
+    document.querySelectorAll('.blast-track,.blast-search-result').forEach(button=>button.classList.toggle('is-playing',button.dataset.videoId===video.id));
+  }
+  function addMusicResult(video,container,featured){
+    const button=document.createElement('button');button.type='button';button.className=featured?'blast-track':'blast-search-result';button.dataset.videoId=video.id;
+    const title=document.createElement('strong');title.textContent=video.title||'Video de YouTube';
+    const artist=document.createElement('span');artist.textContent=video.artist||video.channel||'YouTube';
+    button.append(title,artist);button.addEventListener('click',()=>playYouTube(video));container.appendChild(button);
+  }
+  if(playlistEl)tracks.forEach(track=>addMusicResult(track,playlistEl,true));
+  if(searchForm)searchForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const query=(searchInput.value||'').trim();
+    if(query.length<2){searchStatus.textContent='Escribe al menos 2 caracteres.';return;}
+    const submit=searchForm.querySelector('button[type="submit"]');
+    submit.disabled=true;searchStatus.textContent='Buscando canciones…';searchResults.replaceChildren();
+    try{
+      const response=await fetch('/api/youtube-search?q='+encodeURIComponent(query));
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'No se pudo buscar en YouTube.');
+      if(!data.items.length){searchStatus.textContent='No encontramos resultados. Prueba con otro nombre.';return;}
+      data.items.forEach(video=>addMusicResult(video,searchResults,false));
+      searchStatus.textContent='Resultados encontrados: '+data.items.length+'. Pulsa una canción para reproducirla aquí.';
+    }catch(error){searchStatus.textContent=error.message||'No se pudo completar la búsqueda.';}
+    finally{submit.disabled=false;}
+  });
+
+  function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
+  function readLeaderboard(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(leaderboardKey)||'[]');
+      if(!Array.isArray(raw))return[];
+      const byPlayer=new Map();
+      raw.filter(x=>x&&Number.isFinite(Number(x.score))).forEach(entry=>{
+        const name=String(entry.name||'').trim().toLocaleLowerCase('es');
+        const id=String(entry.playerId||'');
+        // Discord username identifica la misma cuenta aunque una partida se guardara como invitado.
+        const key=name?'name:'+name:'id:'+id;
+        const current=byPlayer.get(key);
+        if(current){
+          current.score=Math.max(Number(current.score)||0,Number(entry.score)||0);
+          current.at=Math.max(Number(current.at)||0,Number(entry.at)||0);
+          if(id&&id!=='guest')current.playerId=id;
+          if(entry.name)current.name=entry.name;
+        }else{
+          byPlayer.set(key,{...entry,playerId:id||'guest',score:Number(entry.score)||0});
+        }
+      });
+      return [...byPlayer.values()].sort((a,b)=>b.score-a.score||a.at-b.at);
+    }catch(_){return[];}
+  }
+  function renderLeaderboard(){
+    if(!leaderboardEl)return;
+    const list=readLeaderboard();leaderboardEl.replaceChildren();
+    if(!list.length){const empty=document.createElement('p');empty.className='blast-leader-empty';empty.textContent='Todavía no hay puntuaciones. ¡Sé el primero en entrar!';leaderboardEl.appendChild(empty);return;}
+    list.forEach((entry,index)=>{const row=document.createElement('div');row.className='blast-rank-row'+(index===0?' is-first':'');
+      const rank=document.createElement('span');rank.className='blast-rank-position';rank.textContent=String(index+1).padStart(2,'0');
+      const name=document.createElement('strong');name.className='blast-rank-name';name.textContent=entry.name||'Jugador';
+      const points=document.createElement('b');points.className='blast-rank-score';points.textContent=Number(entry.score).toLocaleString('es-CO')+' pts';
+      row.append(rank,name,points);leaderboardEl.appendChild(row);
+    });
+  }
+  function saveLeaderboard(){
+    const playerId=window.__blexDiscordUserId||'guest';
+    const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
+    const record=best; // Guardar siempre el récord personal, nunca la última partida.
+    const list=readLeaderboard();
+    const normalizedName=(name||'Jugador').toLocaleLowerCase('es');
+    const matches=list.filter(entry=>entry.playerId===playerId||String(entry.name||'').trim().toLocaleLowerCase('es')===normalizedName);
+    const previous=matches.shift();
+    if(previous){
+      previous.playerId=playerId;
+      previous.name=name||previous.name||'Jugador';
+      previous.score=Math.max(Number(previous.score)||0,record,...matches.map(entry=>Number(entry.score)||0));
+      previous.at=Date.now();
+      matches.forEach(entry=>{const index=list.indexOf(entry);if(index>=0)list.splice(index,1);});
+    }else{
+      list.push({playerId,name:name||'Jugador',score:record,at:Date.now()});
+    }
+    list.sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at));
+    const top=list.slice(0,10);try{localStorage.setItem(leaderboardKey,JSON.stringify(top));}catch(_){}
+    renderLeaderboard();
+  }
+  function setPlayer(id){
+    storageKey='blex-blockblast-best-'+(id||'guest');
+    readBest();
+    if(id){
+      const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
+      const list=readLeaderboard();
+      const guestRows=list.filter(entry=>entry.playerId==='guest'&&String(entry.name||'').toLowerCase()===name.toLowerCase());
+      const own=list.find(entry=>entry.playerId===String(id));
+      guestRows.forEach(entry=>{
+        if(own)own.score=Math.max(Number(own.score)||0,Number(entry.score)||0);
+        else{list.push({...entry,playerId:String(id),name});}
+        const index=list.indexOf(entry);if(index>=0)list.splice(index,1);
+      });
+      const deduped=new Map();
+      list.forEach(entry=>{
+        const key=String(entry.playerId||'');
+        const prev=deduped.get(key);
+        if(prev)prev.score=Math.max(Number(prev.score)||0,Number(entry.score)||0);
+        else deduped.set(key,entry);
+      });
+      const clean=[...deduped.values()].sort((a,b)=>Number(b.score)-Number(a.score)||Number(a.at)-Number(b.at)).slice(0,10);
+      try{localStorage.setItem(leaderboardKey,JSON.stringify(clean));}catch(_){}
+    }
+    renderLeaderboard();
+  }
+  function updateScore(value){
+    score=value;scoreEl.textContent=score.toLocaleString('es-CO');
+    const nextLevel=Math.floor(score/100)+1;
+    if(nextLevel>level){level=nextLevel;applyLevelTheme();boardEl.classList.remove('level-flash');void boardEl.offsetWidth;boardEl.classList.add('level-flash');hintEl.textContent='¡NIVEL '+level+'! ¡Nuevo color desbloqueado!';sound('level');}
+    if(score>best){best=score;bestEl.textContent=best.toLocaleString('es-CO');try{localStorage.setItem(storageKey,String(best));}catch(_){}}
+  }
+  const levelPalettes=[
+    ['#25104b','#6d28d9','#c084fc'],['#082f49','#0891b2','#67e8f9'],['#3b1028','#be185d','#f9a8d4'],
+    ['#352006','#b45309','#fcd34d'],['#082d22','#059669','#6ee7b7'],['#172554','#2563eb','#93c5fd'],
+    ['#3b1020','#e11d48','#fda4af'],['#292044','#7c3aed','#ddd6fe'],['#26320a','#65a30d','#bef264'],
+    ['#3a1708','#c2410c','#fdba74'],['#102a43','#0f766e','#5eead4'],['#32104b','#a21caf','#f0abfc']
+  ];
+  let activePalette=0;
+  function applyLevelTheme(){
+    // Paletas aleatorias, pero el nivel 1000 siempre es negro.
+    activePalette=level>=1000?-1:Math.floor(Math.random()*levelPalettes.length);
+    const card=document.querySelector('.blast-card');
+    const palette=activePalette<0?['#000000','#050505','#242424']:levelPalettes[activePalette];
+    const root=document.getElementById('minigame-content');
+    root.style.setProperty('--blast-level-a',palette[0]);
+    root.style.setProperty('--blast-level-b',palette[1]);
+    root.style.setProperty('--blast-level-glow',palette[2]);
+    root.dataset.level=String(level);
+    root.classList.toggle('blast-max-level',level>=1000);
+    if(card)card.dataset.level=String(level);
+  }
+  function randomPiece(){return{cells:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)]};}
+  function fits(piece,row,col){return piece.cells.every(([r,c])=>row+r>=0&&col+c>=0&&row+r<SIZE&&col+c<SIZE&&!grid[row+r][col+c]);}
+  function hasAnyMove(){return pieces.some(piece=>piece&&grid.some((line,r)=>line.some((_,c)=>fits(piece,r,c))));}
+  function boardPosition(x,y){const rect=boardEl.getBoundingClientRect(),style=getComputedStyle(boardEl),gap=parseFloat(style.gap)||0,pad=parseFloat(style.paddingLeft)||0,inner=rect.width-pad*2,cell=(inner-gap*(SIZE-1))/SIZE,px=x-rect.left-pad,py=y-rect.top-pad;if(px<0||py<0||px>inner||py>inner)return null;const col=Math.floor(px/(cell+gap)),row=Math.floor(py/(cell+gap));return row<SIZE&&col<SIZE?{row,col}:null;}
+  function clearPreview(){boardEl.querySelectorAll('.blast-cell').forEach(c=>c.classList.remove('preview-valid','preview-invalid'));}
+  function updatePreview(pos){clearPreview();if(!drag||!pos)return;const valid=fits(drag.piece,pos.row,pos.col);drag.piece.cells.forEach(([r,c])=>{const y=pos.row+r,x=pos.col+c;if(y<0||x<0||y>=SIZE||x>=SIZE)return;const cell=boardEl.children[y*SIZE+x];cell.classList.add(valid?'preview-valid':'preview-invalid');cell.style.setProperty('--preview-color',drag.piece.color);});drag.position=valid?pos:null;}
+  function draw(){
+    boardEl.replaceChildren();
+    grid.forEach((line,r)=>line.forEach((value,c)=>{const cell=document.createElement('div');cell.className='blast-cell'+(value?' filled':'');if(value)cell.style.setProperty('--block-color',value);cell.setAttribute('aria-label','Fila '+(r+1)+', columna '+(c+1));boardEl.appendChild(cell);}));
+    piecesEl.replaceChildren();
+    pieces.forEach((piece,index)=>{const slot=document.createElement('div');slot.className='blast-piece'+(!piece?' used':'');if(piece){const mr=Math.max(...piece.cells.map(p=>p[0]))+1,mc=Math.max(...piece.cells.map(p=>p[1]))+1;slot.style.setProperty('--piece-rows',mr);slot.style.setProperty('--piece-cols',mc);piece.cells.forEach(([r,c])=>{const b=document.createElement('i');b.style.gridRow=String(r+1);b.style.gridColumn=String(c+1);b.style.setProperty('--block-color',piece.color);slot.appendChild(b);});slot.addEventListener('pointerdown',e=>{if(drag||gameOver)return;e.preventDefault();const rect=slot.getBoundingClientRect();drag={index,piece,pointerId:e.pointerId};slot.classList.add('dragging');try{slot.setPointerCapture(e.pointerId);}catch(_){}hintEl.textContent='Suelta la ficha en una zona libre del tablero.';updatePreview(boardPosition(e.clientX,e.clientY));});}piecesEl.appendChild(slot);});
+  }
+  function endGame(){gameOver=true;piecesEl.classList.add('game-over');finalScore.textContent=score.toLocaleString('es-CO');saveLeaderboard();overlay.hidden=false;hintEl.textContent='¡Buen intento! No quedan movimientos.';sound('lose');}
+  function place(row,col){
+    const piece=pieces[drag.index];if(!piece||!fits(piece,row,col))return false;
+    piece.cells.forEach(([r,c])=>grid[row+r][col+c]=piece.color);
+    const rows=grid.map((line,i)=>line.every(Boolean)?i:-1).filter(i=>i>=0),cols=Array.from({length:SIZE},(_,c)=>grid.every(line=>line[c])?c:-1).filter(c=>c>=0);
+    const cleared=rows.length+cols.length;
+    rows.forEach(r=>grid[r].fill(0));cols.forEach(c=>grid.forEach(line=>line[c]=0));
+    pieces[drag.index]=null;drag=null;
+    if(cleared){combo++;boardEl.classList.remove('clear-flash');void boardEl.offsetWidth;boardEl.classList.add('clear-flash');sound(combo>1?'combo':'clear');}
+    else{combo=0;sound('place');}
+    const oldBest=best;updateScore(score+piece.cells.length+cleared*10+Math.max(0,combo-1)*5);
+    if(score>oldBest&&score===best&&score>0){hintEl.textContent='¡NUEVO RÉCORD!';sound('record');}
+    else if(cleared>1){hintEl.textContent='¡Increíble! '+cleared+' líneas · ¡COMBO x'+combo+'!';}
+    else if(cleared===1){hintEl.textContent='¡Excelente! Línea completada.';}
+    else if(level>1){hintEl.textContent='¡Bien hecho! Nivel '+level+' alcanzado.';}
+    else hintEl.textContent='¡Bien hecho! Ficha colocada.';
+    if(pieces.every(p=>!p))pieces=[randomPiece(),randomPiece(),randomPiece()];
+    draw();
+    if(!hasAnyMove())endGame();
+    return true;
+  }
+  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointerId)return;updatePreview(boardPosition(e.clientX,e.clientY));},{passive:true});
+  function finishDrag(e){if(!drag||e.pointerId!==drag.pointerId)return;const target=drag.position;clearPreview();if(target)place(target.row,target.col);else{drag=null;draw();hintEl.textContent='No se colocó. Prueba otra zona del tablero.';}}
+  document.addEventListener('pointerup',finishDrag);
+  document.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag=null;clearPreview();draw();});
+  function newGame(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));pieces=[randomPiece(),randomPiece(),randomPiece()];drag=null;gameOver=false;combo=0;level=1;overlay.hidden=true;piecesEl.classList.remove('game-over');boardEl.classList.remove('clear-flash','level-flash');applyLevelTheme();updateScore(0);hintEl.textContent='Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!';draw();}
+  resetEl.addEventListener('click',newGame);
+  const again=document.getElementById('blast-play-again');if(again)again.addEventListener('click',newGame);
+  readBest();renderLeaderboard();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
+  const check=setInterval(()=>{if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(check);}},400);setTimeout(()=>clearInterval(check),10000);
+})();
