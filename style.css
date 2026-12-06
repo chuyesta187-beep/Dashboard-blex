@@ -421,3 +421,20 @@ body {
 
 /* Control separado para la música ambiental relajante. */
 .blast-controls{flex-wrap:wrap;gap:9px}.blast-music{border-color:#8b5cf6;color:#e9d5ff;background:linear-gradient(120deg,#17102e,#101b36)}.blast-music[aria-pressed="true"]{border-color:#67e8f9;color:#cffafe;box-shadow:0 0 14px #22d3ee22}
+
+/* Reproductor musical integrado en Block Blast */
+.blast-music-panel{margin-top:16px;padding:14px;border:1px solid #8b5cf655;border-radius:13px;background:linear-gradient(145deg,#090d20,#170d2c)}
+.blast-music-heading{display:grid;gap:5px;margin-bottom:10px}
+.blast-music-heading span{font-size:9px;letter-spacing:.2em;font-weight:900;color:#b99aff}
+.blast-music-heading strong{font-size:13px;color:#f1edff}
+.blast-music-player{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#050711}
+.blast-music-player iframe{width:100%;height:100%;border:0}
+.blast-playlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.blast-track,.blast-artist-link{min-width:0;padding:10px;border:1px solid #ffffff1b;border-radius:8px;background:#10162b;color:#e9eaff;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.blast-track{display:grid;gap:4px}
+.blast-track strong{font-size:11px}
+.blast-track span{font-size:10px;color:#aeb6d3}
+.blast-track.is-playing{border-color:#a855f7;background:#261044;box-shadow:0 0 12px #8b5cf633}
+.blast-artist-link{display:flex;align-items:center;font-size:10px;color:#d8c3ff}
+.blast-music-note{margin:9px 0 0;color:#8590ad;font-size:9px;line-height:1.5}
+@media(max-width:420px){.blast-music-panel{padding:10px}.blast-playlist{grid-template-columns:1fr 1fr}}
