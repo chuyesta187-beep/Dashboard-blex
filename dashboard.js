@@ -1242,7 +1242,7 @@ returnButton.addEventListener('click', () => {
   }
   function studioEnhanceResourceFields(root=document) {
     const scope = root.querySelectorAll ? root : document;
-    scope.querySelectorAll('#server-admin-view input:not([type=checkbox]):not([type=hidden])').forEach(input => {
+    scope.querySelectorAll('#server-admin-view input:not([type=checkbox]):not([type=hidden]):not(.studio-resource-search):not(.studio-resource-original)').forEach(input => {
       if (input.dataset.resourceEnhanced === 'true') return;
       const kind = studioResourceKind(input);
       if (!kind) return;
@@ -1316,6 +1316,11 @@ returnButton.addEventListener('click', () => {
     });
   }
 
+  const studioAdminRoot=document.getElementById('server-admin-view');
+  if(studioAdminRoot&&typeof MutationObserver!=='undefined'){
+    const studioResourceObserver=new MutationObserver(()=>studioEnhanceResourceFields(studioAdminRoot));
+    studioResourceObserver.observe(studioAdminRoot,{childList:true,subtree:true});
+  }
   const suggestionsDashboard=document.getElementById('suggestions-dashboard');
   const suggestionsForm=document.getElementById('suggestions-form');
   const suggestionsDataKey=()=> 'blex-suggestions:'+ (window.__blexCurrentGuildId||'server');
@@ -1410,7 +1415,7 @@ returnButton.addEventListener('click', () => {
       label.append(control);fields.append(label);
     });
     fields.querySelectorAll('input,select').forEach(control=>{control.addEventListener('input',moderationSaveCurrent);control.addEventListener('change',moderationSaveCurrent);});
-    studioEnhanceResourceFields(moderationForm);
+    studioEnhanceResourceFields(document.getElementById('server-admin-view'));
   }
   function moderationSaveCurrent(){
     if(!moderationForm)return;
