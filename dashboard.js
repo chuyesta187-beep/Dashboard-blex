@@ -980,6 +980,58 @@ returnButton.addEventListener('click', () => {
   loadTicketsDraft();
   renderTicketsSection('create');
   document.querySelectorAll('[data-tickets-section]').forEach(button=>button.addEventListener('click',()=>renderTicketsSection(button.dataset.ticketsSection)));
+  // Reaction Roles: creación y edición de paneles en borrador local.
+  const reactionRolesEditor=document.getElementById('reactionroles-editor');
+  const reactionRolesStatus=document.getElementById('reactionroles-save-status');
+  const reactionRolesInfo={
+    create:{icon:'🎭',title:'Crear panel',description:'Diseña un panel y añade las opciones de roles.'},
+    edit:{icon:'✏️',title:'Editar panel',description:'Selecciona un panel guardado para modificarlo o eliminarlo.'}
+  };
+  let reactionRolesPanels=[];
+  let reactionRolesCurrent='create';
+  let reactionRolesSelectedId='';
+  function reactionRolesStorageKey(){return 'blex-reactionroles-panels:'+(window.__blexCurrentGuildId||'server');}
+  function reactionRolesLoad(){try{const v=JSON.parse(localStorage.getItem(reactionRolesStorageKey())||'[]');reactionRolesPanels=Array.isArray(v)?v:[];}catch(_){reactionRolesPanels=[];}}
+  function reactionRolesSave(){try{localStorage.setItem(reactionRolesStorageKey(),JSON.stringify(reactionRolesPanels));if(reactionRolesStatus)reactionRolesStatus.textContent='Borrador guardado en este navegador. Aún no se ha publicado en Discord.';if(window.blexNotify)window.blexNotify('Cambio guardado','El panel de Reaction Roles se guardó correctamente.');}catch(_){if(reactionRolesStatus)reactionRolesStatus.textContent='No se pudo guardar el borrador.';}}
+  function rrField(label,name,value,placeholder,type='text'){const wrap=document.createElement('label');wrap.className='economy-field';const caption=document.createElement('span');caption.textContent=label;const input=document.createElement('input');input.className='economy-filter-input';input.name=name;input.type=type;input.value=value||'';input.placeholder=placeholder||'';wrap.append(caption,input);return wrap;}
+  function rrSelect(label,name,options,value){const wrap=document.createElement('label');wrap.className='economy-field';const caption=document.createElement('span');caption.textContent=label;const select=document.createElement('select');select.className='economy-filter-input';select.name=name;options.forEach(option=>{const o=document.createElement('option');o.value=option;o.textContent=option;select.append(o);});select.value=value||options[0];wrap.append(caption,select);return wrap;}
+  function rrCheck(label,name,checked){const wrap=document.createElement('label');wrap.className='economy-field';const input=document.createElement('input');input.type='checkbox';input.name=name;input.checked=!!checked;const text=document.createElement('span');text.textContent=label;wrap.append(input,text);return wrap;}
+  function rrBuildForm(data={}){
+    const form=document.createElement('form');form.className='economy-config-form';form.addEventListener('submit',e=>e.preventDefault());
+    const grid=document.createElement('div');grid.className='economy-fields-grid';
+    grid.append(rrField('Nombre del panel','name',data.name,'Ej. Roles de la comunidad'),rrField('Título','title',data.title,'Elige tus roles'),rrField('Descripción','description',data.description,'Selecciona los roles que quieras'),rrField('Canal de publicación · ID','channelId',data.channelId,'ID del canal de Discord'),rrSelect('Tipo de panel','type',['Reacciones','Botones','Menú desplegable'],data.type),rrSelect('Selección de roles','selection',['Múltiple','Única'],data.selection),rrCheck('Retirar el rol al deseleccionar','removeOnDeselect',data.removeOnDeselect!==false));
+    form.append(grid);
+    const rolesCard=document.createElement('section');rolesCard.className='economy-action-form';
+    const rolesTitle=document.createElement('h4');rolesTitle.textContent='Roles del panel';
+    const rolesHint=document.createElement('p');rolesHint.className='economy-inline-note';rolesHint.textContent='Añade el nombre, ID del rol y emoji. El selector real de roles de Discord estará disponible al conectar la API del bot.';
+    const roleGrid=document.createElement('div');roleGrid.className='economy-fields-grid';
+    const roleName=rrField('Nombre del rol','roleName','','Ej. Miembro');
+    const roleId=rrField('ID del rol','roleId','','ID de Discord');
+    const roleEmoji=rrField('Emoji','roleEmoji','','⭐');
+    const add=document.createElement('button');add.type='button';add.className='server-action';add.textContent='＋ Añadir rol';
+    const list=document.createElement('div');list.className='economy-record-list';
+    let roles=Array.isArray(data.roles)?data.roles.map(x=>({...x})):[];
+    function renderRoles(){list.replaceChildren();roles.forEach((role,index)=>{const row=document.createElement('div');row.className='economy-record';const label=document.createElement('strong');label.textContent=(role.emoji||'🎭')+' '+role.name+' · '+role.roleId;const remove=document.createElement('button');remove.type='button';remove.className='server-action';remove.textContent='Eliminar';remove.addEventListener('click',()=>{roles.splice(index,1);renderRoles();});row.append(label,remove);list.append(row);});}
+    add.addEventListener('click',()=>{const name=roleName.querySelector('input').value.trim(),roleIdValue=roleId.querySelector('input').value.trim(),emoji=roleEmoji.querySelector('input').value.trim();if(!name||!roleIdValue){if(window.blexNotify)window.blexNotify('Faltan datos','Escribe el nombre y el ID del rol.','error');return;}if(roles.length>=25){if(window.blexNotify)window.blexNotify('Límite alcanzado','Puedes añadir hasta 25 roles por panel.','error');return;}roles.push({name,roleId:roleIdValue,emoji});roleName.querySelector('input').value='';roleId.querySelector('input').value='';roleEmoji.querySelector('input').value='';renderRoles();});
+    roleGrid.append(roleName,roleId,roleEmoji);rolesCard.append(rolesTitle,rolesHint,roleGrid,add,list);form.append(rolesCard);
+    const preview=document.createElement('section');preview.className='economy-action-form';const previewTitle=document.createElement('h4');previewTitle.textContent='Vista previa';const previewBody=document.createElement('div');previewBody.className='economy-record-list';
+    function renderPreview(){previewBody.replaceChildren();const title=document.createElement('strong');title.textContent=form.elements.title.value||'Elige tus roles';const desc=document.createElement('p');desc.textContent=form.elements.description.value||'Selecciona los roles que quieras';previewBody.append(title,desc);roles.forEach(role=>{const item=document.createElement('div');item.className='economy-record';item.textContent=(role.emoji||'🎭')+' '+role.name;previewBody.append(item);});}
+    form.addEventListener('input',renderPreview);preview.append(previewTitle,previewBody);form.append(preview);
+    const actions=document.createElement('div');actions.className='economy-form-actions';
+    const save=document.createElement('button');save.type='button';save.className='server-action';save.textContent=data.id?'Guardar cambios':'Guardar panel';
+    save.addEventListener('click',()=>{const values={id:data.id||('rr-'+Date.now()),name:form.elements.name.value.trim(),title:form.elements.title.value.trim(),description:form.elements.description.value.trim(),channelId:form.elements.channelId.value.trim(),type:form.elements.type.value,selection:form.elements.selection.value,removeOnDeselect:form.elements.removeOnDeselect.checked,roles};if(!values.name){if(window.blexNotify)window.blexNotify('Falta el nombre','Escribe un nombre para el panel.','error');return;}const index=reactionRolesPanels.findIndex(x=>x.id===values.id);if(index>=0)reactionRolesPanels[index]=values;else reactionRolesPanels.push(values);reactionRolesSelectedId=values.id;reactionRolesSave();if(reactionRolesCurrent==='create')renderReactionRolesSection('edit');});
+    const publish=document.createElement('button');publish.type='button';publish.className='server-action';publish.textContent='Publicar en Discord';publish.addEventListener('click',()=>{if(window.blexNotify)window.blexNotify('Conexión pendiente','El panel está diseñado, pero publicar y asignar roles requiere conectar la API de Discord.','error');});
+    actions.append(save,publish);form.append(actions);renderRoles();renderPreview();return form;
+  }
+  function renderReactionRolesSection(key){const info=reactionRolesInfo[key];if(!info||!reactionRolesEditor)return;reactionRolesCurrent=key;document.querySelectorAll('[data-reactionroles-section]').forEach(b=>b.classList.toggle('active',b.dataset.reactionrolesSection===key));document.getElementById('reactionroles-detail-icon').textContent=info.icon;document.getElementById('reactionroles-detail-title').textContent=info.title;document.getElementById('reactionroles-detail-description').textContent=info.description;reactionRolesEditor.replaceChildren();const head=document.createElement('div');head.className='economy-panel-heading';const icon=document.createElement('span');icon.className='economy-panel-icon';icon.textContent=info.icon;const title=document.createElement('h4');title.textContent=info.title;head.append(icon,title);reactionRolesEditor.append(head);
+    if(key==='create'){reactionRolesEditor.append(rrBuildForm());return;}
+    const select=document.createElement('select');select.className='economy-filter-input';select.innerHTML='<option value="">Selecciona un panel guardado</option>';reactionRolesPanels.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.append(o);});select.value=reactionRolesSelectedId;reactionRolesEditor.append(select);
+    const editor=document.createElement('div');reactionRolesEditor.append(editor);
+    function loadSelected(){editor.replaceChildren();const panel=reactionRolesPanels.find(p=>p.id===select.value);if(!panel)return;reactionRolesSelectedId=panel.id;editor.append(rrBuildForm(panel));const del=document.createElement('button');del.type='button';del.className='server-action';del.textContent='Eliminar panel';del.addEventListener('click',()=>{reactionRolesPanels=reactionRolesPanels.filter(p=>p.id!==panel.id);reactionRolesSelectedId='';reactionRolesSave();renderReactionRolesSection('edit');});editor.append(del);}
+    select.addEventListener('change',loadSelected);if(select.value)loadSelected();
+  }
+  reactionRolesLoad();renderReactionRolesSection('create');document.querySelectorAll('[data-reactionroles-section]').forEach(b=>b.addEventListener('click',()=>renderReactionRolesSection(b.dataset.reactionrolesSection)));
+
   const serverModuleInfo = {
     economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
@@ -1421,30 +1473,24 @@ returnButton.addEventListener('click', () => {
       document.getElementById('server-module-description').textContent = module.description;
       const isEconomy = button.dataset.serverModule === 'economy';
       const isLevels = button.dataset.serverModule === 'levels';
-      const isTickets = button.dataset.serverModule === 'tickets';
+      const isReactionRoles = button.dataset.serverModule === 'reactionroles';
+      const reactionRolesDashboard = document.getElementById('reactionroles-dashboard');
       const economyDashboard = document.getElementById('economy-dashboard');
       const levelsDashboard = document.getElementById('levels-dashboard');
-      const ticketsDashboard = document.getElementById('tickets-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
       const otherModulePanel = document.getElementById('other-module-construction');
       const moduleStatus = document.querySelector('.server-module-panel .module-status');
 
       // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
-      if (isTickets) {
-        economyDashboard.hidden = true;
-        economyDashboard.style.setProperty('display', 'none', 'important');
-        levelsDashboard.hidden = true;
-        levelsDashboard.style.setProperty('display', 'none', 'important');
-        otherModulePanel.hidden = true;
-        otherModulePanel.style.setProperty('display', 'none', 'important');
-        ticketsDashboard.hidden = false;
-        ticketsDashboard.removeAttribute('hidden');
-        ticketsDashboard.style.setProperty('display', 'grid', 'important');
-        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+      if (isReactionRoles) {
+        economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden = false; reactionRolesDashboard.removeAttribute('hidden'); reactionRolesDashboard.style.setProperty('display','grid','important');
+        if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
       } else if (isLevels) {
-        ticketsDashboard.hidden = true;
-        ticketsDashboard.style.setProperty('display', 'none', 'important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
         otherModulePanel.hidden = true;
@@ -1454,8 +1500,7 @@ returnButton.addEventListener('click', () => {
         levelsDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else if (isEconomy) {
-        ticketsDashboard.hidden = true;
-        ticketsDashboard.style.setProperty('display', 'none', 'important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true;
         levelsDashboard.style.setProperty('display', 'none', 'important');
         otherModulePanel.hidden = true;
@@ -1464,8 +1509,7 @@ returnButton.addEventListener('click', () => {
         economyDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else {
-        ticketsDashboard.hidden = true;
-        ticketsDashboard.style.setProperty('display', 'none', 'important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
         levelsDashboard.hidden = true;
@@ -1504,7 +1548,6 @@ returnButton.addEventListener('click', () => {
       }
       if (isEconomy) renderEconomySection(economyCurrentKey);
       if (isLevels) renderLevelsSection(levelsCurrentKey);
-      if (isTickets) renderTicketsSection(ticketsCurrentKey);
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
