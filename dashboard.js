@@ -1152,14 +1152,36 @@ returnButton.addEventListener('click', () => {
       const levelsDashboard = document.getElementById('levels-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
-      // Cambia primero la vista: un error al guardar el módulo anterior nunca debe bloquear el nuevo.
       const otherModulePanel = document.getElementById('other-module-construction');
-      economyDashboard.hidden = !isEconomy;
-      levelsDashboard.hidden = !isLevels;
-      otherModulePanel.hidden = isEconomy || isLevels;
-      economyDashboard.style.setProperty('display', isEconomy ? 'grid' : 'none', 'important');
-      levelsDashboard.style.setProperty('display', isLevels ? 'grid' : 'none', 'important');
-      otherModulePanel.style.setProperty('display', (isEconomy || isLevels) ? 'none' : 'block', 'important');
+      const moduleStatus = document.querySelector('.server-module-panel .module-status');
+
+      // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
+      if (isLevels) {
+        economyDashboard.hidden = true;
+        economyDashboard.style.setProperty('display', 'none', 'important');
+        otherModulePanel.hidden = true;
+        otherModulePanel.style.setProperty('display', 'none', 'important');
+        levelsDashboard.hidden = false;
+        levelsDashboard.removeAttribute('hidden');
+        levelsDashboard.style.setProperty('display', 'grid', 'important');
+        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+      } else if (isEconomy) {
+        levelsDashboard.hidden = true;
+        levelsDashboard.style.setProperty('display', 'none', 'important');
+        otherModulePanel.hidden = true;
+        otherModulePanel.style.setProperty('display', 'none', 'important');
+        economyDashboard.hidden = false;
+        economyDashboard.style.setProperty('display', 'grid', 'important');
+        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+      } else {
+        economyDashboard.hidden = true;
+        economyDashboard.style.setProperty('display', 'none', 'important');
+        levelsDashboard.hidden = true;
+        levelsDashboard.style.setProperty('display', 'none', 'important');
+        otherModulePanel.hidden = false;
+        otherModulePanel.style.setProperty('display', 'block', 'important');
+        if (moduleStatus) moduleStatus.textContent = 'PRÓXIMAMENTE';
+      }
 
       // Guarda el borrador anterior de forma segura, sin interrumpir la navegación.
       if (!isEconomy && !economyDashboard.hidden) {
