@@ -767,7 +767,7 @@ returnButton.addEventListener('click', () => {
       else input.placeholder = placeholder;
     }
     input.dataset.economyField = key;
-    if (type !== 'checkbox') input.value = saved ?? (type === 'select' ? placeholder[0] : '');
+    if (type !== 'checkbox') input.value = saved ?? (type === 'select' ? placeholder[0] : placeholder);
     wrap.append(caption,input);
     return wrap;
   }
@@ -795,7 +795,18 @@ returnButton.addEventListener('click', () => {
     economyCurrentKey = key;
     const saved = economyData[key] || {};
     economyEditor.replaceChildren();
+    const panelHead = document.createElement('div'); panelHead.className = 'economy-panel-heading';
+    const panelIcon = document.createElement('span'); panelIcon.className = 'economy-panel-icon'; panelIcon.textContent = section.icon;
+    const panelCopy = document.createElement('div');
+    const panelEyebrow = document.createElement('span'); panelEyebrow.textContent = 'CONFIGURACIÓN DEL SERVIDOR';
+    const panelTitle = document.createElement('h4'); panelTitle.textContent = section.title;
+    const panelDesc = document.createElement('p'); panelDesc.textContent = section.description;
+    panelCopy.append(panelEyebrow,panelTitle,panelDesc); panelHead.append(panelIcon,panelCopy); economyEditor.appendChild(panelHead);
     const form = document.createElement('form'); form.className = 'economy-settings-form';
+    const formHead = document.createElement('div'); formHead.className = 'economy-form-heading';
+    const formTitle = document.createElement('h4'); formTitle.textContent = 'Ajustes principales';
+    const formHint = document.createElement('p'); formHint.textContent = 'Personaliza cómo funcionará este apartado en tu servidor.';
+    formHead.append(formTitle,formHint); form.appendChild(formHead);
     const grid = document.createElement('div'); grid.className = 'economy-fields-grid';
     schema.fields.forEach(field => grid.appendChild(makeEconomyField(field,saved[field[0]])));
     form.appendChild(grid);
@@ -811,8 +822,11 @@ returnButton.addEventListener('click', () => {
     economyEditor.appendChild(form);
     if (schema.actions) {
       const actionForm = document.createElement('form'); actionForm.className = 'economy-action-form';
+      actionForm.classList.add('economy-action-card');
+      const actionHead = document.createElement('div'); actionHead.className = 'economy-form-heading';
       const title = document.createElement('h4'); title.textContent = key==='coins'?'Gestión manual de saldo':'Operaciones administrativas';
-      actionForm.appendChild(title);
+      const actionHint = document.createElement('p'); actionHint.textContent = key==='coins'?'Registra una operación para un miembro del servidor.':'Administra los movimientos de los miembros con los permisos correspondientes.';
+      actionHead.append(title,actionHint); actionForm.appendChild(actionHead);
       const actionGrid = document.createElement('div'); actionGrid.className = 'economy-fields-grid';
       schema.actions.forEach(field=>actionGrid.appendChild(makeEconomyField(field,undefined)));
       actionForm.appendChild(actionGrid);
