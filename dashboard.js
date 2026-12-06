@@ -1248,7 +1248,7 @@ returnButton.addEventListener('click', () => {
       if (!kind) return;
       input.dataset.resourceEnhanced = 'true';
       input.classList.add('studio-resource-original');
-      const multiple = kind === 'roles' && /separados por coma|varios|m[uú]ltiples/i.test((input.closest('label')?.textContent || '') + ' ' + input.placeholder);
+      const multiple = input.dataset.resourceMultiple === 'true' || (kind === 'roles' && /separados por coma|varios|m[uú]ltiples/i.test((input.closest('label')?.textContent || '') + ' ' + input.placeholder));
       const wrap = document.createElement('div');
       wrap.className = 'studio-resource-picker';
       const search = document.createElement('input');
@@ -1857,6 +1857,8 @@ returnButton.addEventListener('click', () => {
       const isReactionRoles = button.dataset.serverModule === 'reactionroles';
       const isGiveaways = button.dataset.serverModule === 'giveaways';
       const isWelcome = button.dataset.serverModule === 'welcome';
+      const isSuggestions = button.dataset.serverModule === 'suggestions';
+      const isModeration = button.dataset.serverModule === 'moderation';
       const reactionRolesDashboard = document.getElementById('reactionroles-dashboard');
       const giveawaysDashboard = document.getElementById('giveaways-dashboard');
       const welcomeDashboard = document.getElementById('welcome-dashboard');
@@ -1867,9 +1869,33 @@ returnButton.addEventListener('click', () => {
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
       const otherModulePanel = document.getElementById('other-module-construction');
       const moduleStatus = document.querySelector('.server-module-panel .module-status');
+      const suggestionsDashboard = document.getElementById('suggestions-dashboard');
+      const moderationDashboard = document.getElementById('moderation-dashboard');
+      suggestionsDashboard.hidden = true; suggestionsDashboard.style.setProperty('display','none','important');
+      moderationDashboard.hidden = true; moderationDashboard.style.setProperty('display','none','important');
 
-      // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
-      if (isWelcome) {
+      // Primero se selecciona una única vista. Cada módulo abre su propio editor.
+      if (isSuggestions) {
+        giveawaysDashboard.hidden=true; giveawaysDashboard.style.setProperty('display','none','important');
+        economyDashboard.hidden=true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden=true; levelsDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden=true; reactionRolesDashboard.style.setProperty('display','none','important');
+        welcomeDashboard.hidden=true; welcomeDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden=true; otherModulePanel.style.setProperty('display','none','important');
+        suggestionsDashboard.hidden=false; suggestionsDashboard.removeAttribute('hidden'); suggestionsDashboard.style.setProperty('display','grid','important');
+        if(moduleStatus)moduleStatus.textContent='CONFIGURACIÓN';
+        suggestionsLoad();suggestionsShowSection('settings');
+      } else if (isModeration) {
+        giveawaysDashboard.hidden=true; giveawaysDashboard.style.setProperty('display','none','important');
+        economyDashboard.hidden=true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden=true; levelsDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden=true; reactionRolesDashboard.style.setProperty('display','none','important');
+        welcomeDashboard.hidden=true; welcomeDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden=true; otherModulePanel.style.setProperty('display','none','important');
+        moderationDashboard.hidden=false; moderationDashboard.removeAttribute('hidden'); moderationDashboard.style.setProperty('display','grid','important');
+        if(moduleStatus)moduleStatus.textContent='CONFIGURACIÓN';
+        moderationLoad();
+      } else if (isWelcome) {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
@@ -1964,6 +1990,7 @@ returnButton.addEventListener('click', () => {
       }
       if (isEconomy) renderEconomySection(economyCurrentKey);
       if (isLevels) renderLevelsSection(levelsCurrentKey);
+      studioEnhanceResourceFields(adminView);
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
