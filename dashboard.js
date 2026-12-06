@@ -1032,6 +1032,127 @@ returnButton.addEventListener('click', () => {
   }
   reactionRolesLoad();renderReactionRolesSection('create');document.querySelectorAll('[data-reactionroles-section]').forEach(b=>b.addEventListener('click',()=>renderReactionRolesSection(b.dataset.reactionrolesSection)));
 
+  // Giveaways: gestión de borradores del módulo BLEX STUDIO.
+  const giveawayDashboard = document.getElementById('giveaways-dashboard');
+  const giveawayForm = document.getElementById('giveaway-form');
+  const giveawayList = document.getElementById('giveaway-list');
+  const giveawayFormStatus = document.getElementById('giveaway-form-status');
+  let giveawayItems = [];
+  let giveawayEditingId = '';
+  let giveawayCurrentSection = 'create';
+  const giveawaySectionMeta = {
+    create: { icon: '🎁', title: 'Crear un sorteo', description: 'Configura un nuevo sorteo para tu comunidad.' },
+    active: { icon: '🟢', title: 'Sorteos activos', description: 'Sorteos que todavía no han terminado ni se han cancelado.' },
+    finished: { icon: '🏁', title: 'Sorteos finalizados', description: 'Sorteos cerrados o cancelados.' },
+    history: { icon: '🏆', title: 'Historial de ganadores', description: 'Registro de sorteos finalizados y sus resultados.' }
+  };
+  function giveawayStorageKey(){ return 'blex-giveaways:'+(window.__blexCurrentGuildId||'server'); }
+  function giveawayLoad(){ try { const value=JSON.parse(localStorage.getItem(giveawayStorageKey())||'[]'); giveawayItems=Array.isArray(value)?value:[]; } catch(_){ giveawayItems=[]; } }
+  function giveawayPersist(){ try { localStorage.setItem(giveawayStorageKey(),JSON.stringify(giveawayItems)); return true; } catch(_){ if(giveawayFormStatus)giveawayFormStatus.textContent='No se pudo guardar. Revisa el espacio disponible del navegador.'; return false; } }
+  function giveawayNotify(title,message,type='success'){ if(window.blexNotify)window.blexNotify(title,message,type); }
+  function giveawayShowSection(section){
+    if(!giveawaySectionMeta[section])return;
+    giveawayCurrentSection=section;
+    document.querySelectorAll('[data-giveaway-section]').forEach(button=>button.classList.toggle('active',button.dataset.giveawaySection===section));
+    const create=section==='create';
+    document.getElementById('giveaway-create-view').hidden=!create;
+    document.getElementById('giveaway-list-view').hidden=create;
+    if(!create){
+      const meta=giveawaySectionMeta[section];
+      document.getElementById('giveaway-list-icon').textContent=meta.icon;
+      document.getElementById('giveaway-list-heading').textContent=meta.title;
+      document.getElementById('giveaway-list-description').textContent=meta.description;
+      giveawayRenderList(section);
+    }
+  }
+  function giveawayReadForm(){
+    const data=Object.fromEntries(new FormData(giveawayForm).entries());
+    return {
+      id: giveawayEditingId || ('gw_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)),
+      prize:String(data.prize||'').trim(), channelId:String(data.channelId||'').trim(),
+      description:String(data.description||'').trim(), imageUrl:String(data.imageUrl||'').trim(),
+      endsAt:String(data.endsAt||''), winners:Math.max(1,Math.min(20,Number(data.winners)||1)),
+      duration:String(data.duration||'').trim(),
+      requiredRoles:String(data.requiredRoles||'').split(',').map(x=>x.trim()).filter(Boolean),
+      excludedRoles:String(data.excludedRoles||'').split(',').map(x=>x.trim()).filter(Boolean),
+      winnerMessage:String(data.winnerMessage||'').trim(), allowExtra:giveawayForm.elements.allowExtra.checked,
+      status:'active', participants:[], winnerIds:[], createdAt:Date.now(), updatedAt:Date.now()
+    };
+  }
+  function giveawayFillForm(item){
+    giveawayEditingId=item.id;
+    for(const [key,value] of Object.entries({
+      prize:item.prize,channelId:item.channelId,description:item.description,imageUrl:item.imageUrl,
+      endsAt:item.endsAt,winners:item.winners,duration:item.duration,
+      requiredRoles:(item.requiredRoles||[]).join(', '),excludedRoles:(item.excludedRoles||[]).join(', '),
+      winnerMessage:item.winnerMessage
+    })){ if(giveawayForm.elements[key])giveawayForm.elements[key].value=value||''; }
+    giveawayForm.elements.allowExtra.checked=Boolean(item.allowExtra);
+    document.getElementById('giveaway-form-heading').textContent='Editar sorteo';
+    document.getElementById('giveaway-save-button').textContent='Guardar cambios';
+    giveawayFormStatus.textContent='Editando borrador. Los cambios todavía no se envían a Discord.';
+    giveawayShowSection('create');
+    giveawayForm.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function giveawayResetForm(){
+    giveawayEditingId=''; giveawayForm.reset();
+    giveawayForm.elements.winners.value='1';
+    document.getElementById('giveaway-form-heading').textContent='Crear un sorteo';
+    document.getElementById('giveaway-save-button').textContent='Guardar sorteo';
+    giveawayFormStatus.textContent='Completa los datos para guardar un borrador.';
+  }
+  function giveawayRenderList(section){
+    if(!giveawayList)return;
+    giveawayList.replaceChildren();
+    const now=Date.now();
+    const rows=giveawayItems.filter(item=>{
+      const ended=item.status==='finished'||item.status==='cancelled'||(item.endsAt&&new Date(item.endsAt).getTime()<=now);
+      if(section==='active')return !ended&&item.status!=='cancelled';
+      if(section==='finished')return ended;
+      return ended&&(item.winnerIds||[]).length>0;
+    }).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    if(!rows.length){const empty=document.createElement('p');empty.className='economy-empty-state';empty.textContent=section==='history'?'Todavía no hay ganadores registrados.':'No hay sorteos en esta sección.';giveawayList.appendChild(empty);return;}
+    rows.forEach(item=>{
+      const card=document.createElement('article');card.className='giveaway-item';
+      const head=document.createElement('div');head.className='giveaway-item-head';
+      const title=document.createElement('strong');title.textContent='🎁 '+(item.prize||'Sorteo sin nombre');
+      const status=document.createElement('span');status.className='giveaway-item-status';status.textContent=item.status==='cancelled'?'Cancelado':((item.status==='finished'||new Date(item.endsAt).getTime()<=now)?'Finalizado':'Activo');
+      head.append(title,status);
+      const details=document.createElement('p');details.textContent=(item.description||'Sin descripción')+' · '+(item.winners||1)+' ganador(es) · '+(item.participants||[]).length+' participantes guardados';
+      const end=document.createElement('small');end.textContent='Finalización: '+(item.endsAt?new Date(item.endsAt).toLocaleString('es-CO'):'Sin fecha');
+      const actions=document.createElement('div');actions.className='giveaway-item-actions';
+      const edit=document.createElement('button');edit.type='button';edit.className='server-action';edit.textContent='Editar';edit.addEventListener('click',()=>giveawayFillForm(item));
+      const participants=document.createElement('button');participants.type='button';participants.className='server-action';participants.textContent='Participantes';participants.addEventListener('click',()=>giveawayNotify('Participantes','La lista real aparecerá cuando el bot esté conectado a Discord.','error'));
+      actions.append(edit,participants);
+      if(item.status!=='cancelled'&&item.status!=='finished'){
+        const finish=document.createElement('button');finish.type='button';finish.className='server-action';finish.textContent='Finalizar';finish.addEventListener('click',()=>{item.status='finished';item.updatedAt=Date.now();giveawayPersist();giveawayRenderList(section);giveawayNotify('Sorteo finalizado','Se actualizó el estado del borrador.');});
+        const cancel=document.createElement('button');cancel.type='button';cancel.className='server-action';cancel.textContent='Cancelar';cancel.addEventListener('click',()=>{if(!confirm('¿Cancelar este sorteo guardado?'))return;item.status='cancelled';item.updatedAt=Date.now();giveawayPersist();giveawayRenderList(section);giveawayNotify('Sorteo cancelado','El borrador quedó cancelado.');});
+        actions.append(finish,cancel);
+      }
+      card.append(head,details,end,actions);giveawayList.appendChild(card);
+    });
+  }
+  if(giveawayDashboard&&giveawayForm){
+    giveawayLoad();
+    document.querySelectorAll('[data-giveaway-section]').forEach(button=>button.addEventListener('click',()=>giveawayShowSection(button.dataset.giveawaySection)));
+    giveawayForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      const channel=giveawayForm.elements.channelId.value.trim();
+      if(!/^\d{17,20}$/.test(channel)){giveawayFormStatus.textContent='Introduce un ID de canal de Discord válido (17–20 números).';return;}
+      const ends=new Date(giveawayForm.elements.endsAt.value);
+      if(!Number.isFinite(ends.getTime())||ends.getTime()<=Date.now()){giveawayFormStatus.textContent='La fecha de finalización debe ser futura.';return;}
+      const item=giveawayReadForm();
+      if(giveawayEditingId){
+        const index=giveawayItems.findIndex(x=>x.id===giveawayEditingId);
+        if(index>=0)giveawayItems[index]={...giveawayItems[index],...item,id:giveawayEditingId,createdAt:giveawayItems[index].createdAt,participants:giveawayItems[index].participants||[],winnerIds:giveawayItems[index].winnerIds||[],status:giveawayItems[index].status==='cancelled'?'cancelled':'active'};
+      }else giveawayItems.unshift(item);
+      if(!giveawayPersist())return;
+      giveawayResetForm();giveawayFormStatus.textContent='Borrador guardado en este navegador. Aún no se ha publicado en Discord.';
+      giveawayNotify('Sorteo guardado','La configuración quedó guardada como borrador.');
+    });
+    document.getElementById('giveaway-reset-button').addEventListener('click',giveawayResetForm);
+  }
+
   const serverModuleInfo = {
     economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
@@ -1473,7 +1594,9 @@ returnButton.addEventListener('click', () => {
       const isEconomy = button.dataset.serverModule === 'economy';
       const isLevels = button.dataset.serverModule === 'levels';
       const isReactionRoles = button.dataset.serverModule === 'reactionroles';
+      const isGiveaways = button.dataset.serverModule === 'giveaways';
       const reactionRolesDashboard = document.getElementById('reactionroles-dashboard');
+      const giveawaysDashboard = document.getElementById('giveaways-dashboard');
       const economyDashboard = document.getElementById('economy-dashboard');
       const levelsDashboard = document.getElementById('levels-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
@@ -1482,13 +1605,24 @@ returnButton.addEventListener('click', () => {
       const moduleStatus = document.querySelector('.server-module-panel .module-status');
 
       // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
-      if (isReactionRoles) {
+      if (isGiveaways) {
+        economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
+        giveawaysDashboard.hidden = false; giveawaysDashboard.removeAttribute('hidden'); giveawaysDashboard.style.setProperty('display','grid','important');
+        if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
+        giveawayLoad(); giveawayShowSection('create');
+      } else if (isReactionRoles) {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
         otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = false; reactionRolesDashboard.removeAttribute('hidden'); reactionRolesDashboard.style.setProperty('display','grid','important');
         if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
       } else if (isLevels) {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true;
         economyDashboard.style.setProperty('display', 'none', 'important');
@@ -1499,6 +1633,7 @@ returnButton.addEventListener('click', () => {
         levelsDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
       } else if (isEconomy) {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true;
         levelsDashboard.style.setProperty('display', 'none', 'important');
