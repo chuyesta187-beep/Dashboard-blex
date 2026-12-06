@@ -302,7 +302,32 @@
             </div>
             <span class="module-status">PRÓXIMAMENTE</span>
           </div>
-          <div class="server-admin-construction">
+          <section class="economy-dashboard" id="economy-dashboard">
+            <div class="economy-intro">
+              <div><p class="dashboard-eyebrow">SISTEMA ECONÓMICO</p><h2>Economía del servidor</h2><p>Administra monedas, bancos, transferencias, recompensas, trabajos, tiendas e inventarios desde un solo lugar.</p></div>
+              <span class="construction-tag">EN CONSTRUCCIÓN</span>
+            </div>
+            <div class="economy-sections">
+              <nav class="economy-submenu" aria-label="Secciones de Economía">
+                <button class="economy-submenu-link active" type="button" data-economy-section="coins">🪙 Monedas</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="bank">🏦 Banco</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="payments">💸 Pagos</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="rewards">🎁 Recompensas</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="jobs">💼 Trabajos</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="shop">🛍️ Tienda</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="inventory">🎒 Inventario</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="transactions">📜 Transacciones</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="ranking">🏆 Clasificación</button>
+                <button class="economy-submenu-link" type="button" data-economy-section="settings">⚙️ Administración</button>
+              </nav>
+              <div class="economy-detail-card">
+                <div class="economy-detail-heading"><div class="economy-detail-icon" id="economy-detail-icon">🪙</div><div><p class="dashboard-eyebrow">ECONOMÍA</p><h3 id="economy-detail-title">Monedas</h3></div><span class="module-status">PRÓXIMAMENTE</span></div>
+                <p id="economy-detail-description">Configura la moneda del servidor: nombre, símbolo y saldo inicial de los miembros.</p>
+                <div class="economy-detail-note"><span>EN CONSTRUCCIÓN</span><p>Esta sección es una vista previa. Los controles y cambios reales se conectarán cuando implementemos el sistema económico del bot.</p></div>
+              </div>
+            </div>
+          </section>
+          <div class="server-admin-construction" id="other-module-construction" hidden>
             <span class="construction-tag">EN CONSTRUCCIÓN</span>
             <h2>Estamos preparando este módulo</h2>
             <p>La configuración de este apartado estará disponible próximamente. Por ahora, este menú es informativo y todavía no modifica los ajustes del servidor.</p>
