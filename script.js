@@ -528,34 +528,48 @@ returnButton.addEventListener('click', () => {
   }
   if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
 
-  // Playlist en español con videos oficiales incrustados de YouTube.
+  // Canciones destacadas y buscador de YouTube sin API key.
   const musicFrame=document.getElementById('blast-music-frame');
   const musicTitle=document.getElementById('blast-music-title');
   const playlistEl=document.getElementById('blast-playlist');
+  const searchForm=document.getElementById('blast-music-search');
+  const searchInput=document.getElementById('blast-music-query');
+  const searchStatus=document.getElementById('blast-music-status');
+  const searchResults=document.getElementById('blast-search-results');
   const tracks=[
     {title:'Una Noche en Medellín',artist:'Cris MJ',id:'tgB5Iw6rVvM'},
     {title:'M.A.I',artist:'Milo J',id:'MldGX_mbS-o'},
     {title:'Rara Vez',artist:'Milo J',id:'sxPcobu7qbo'}
   ];
-  function playTrack(index){
-    const track=tracks[index];if(!track||!musicFrame)return;
-    musicFrame.src='https://www.youtube-nocookie.com/embed/'+track.id+'?autoplay=1&rel=0';
-    musicTitle.textContent=track.title+' · '+track.artist;
-    playlistEl.querySelectorAll('[data-track]').forEach((button,i)=>button.classList.toggle('is-playing',i===index));
+  function playYouTube(video){
+    if(!video||!video.id||!musicFrame)return;
+    musicFrame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(video.id)+'?autoplay=1&rel=0';
+    musicTitle.textContent=(video.title||'Video de YouTube')+(video.artist?' · '+video.artist:'');
+    document.querySelectorAll('.blast-track,.blast-search-result').forEach(button=>button.classList.toggle('is-playing',button.dataset.videoId===video.id));
   }
-  if(playlistEl){
-    tracks.forEach((track,index)=>{
-      const button=document.createElement('button');button.type='button';button.className='blast-track';button.dataset.track=String(index);
-      const title=document.createElement('strong');title.textContent=track.title;
-      const artist=document.createElement('span');artist.textContent=track.artist;
-      button.append(title,artist);button.addEventListener('click',()=>playTrack(index));playlistEl.appendChild(button);
-    });
-    const artists=[['Babuni','Babuni música'],['Karon GG','Karon GG música']];
-    artists.forEach(([name,query])=>{
-      const link=document.createElement('a');link.className='blast-artist-link';link.href='https://www.youtube.com/results?search_query='+encodeURIComponent(query+' español');link.target='_blank';link.rel='noopener noreferrer';link.textContent='Buscar '+name+' en YouTube';playlistEl.appendChild(link);
-    });
+  function addMusicResult(video,container,featured){
+    const button=document.createElement('button');button.type='button';button.className=featured?'blast-track':'blast-search-result';button.dataset.videoId=video.id;
+    const title=document.createElement('strong');title.textContent=video.title||'Video de YouTube';
+    const artist=document.createElement('span');artist.textContent=video.artist||video.channel||'YouTube';
+    button.append(title,artist);button.addEventListener('click',()=>playYouTube(video));container.appendChild(button);
   }
-
+  if(playlistEl)tracks.forEach(track=>addMusicResult(track,playlistEl,true));
+  if(searchForm)searchForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const query=(searchInput.value||'').trim();
+    if(query.length<2){searchStatus.textContent='Escribe al menos 2 caracteres.';return;}
+    const submit=searchForm.querySelector('button[type="submit"]');
+    submit.disabled=true;searchStatus.textContent='Buscando canciones…';searchResults.replaceChildren();
+    try{
+      const response=await fetch('/api/youtube-search?q='+encodeURIComponent(query));
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'No se pudo buscar en YouTube.');
+      if(!data.items.length){searchStatus.textContent='No encontramos resultados. Prueba con otro nombre.';return;}
+      data.items.forEach(video=>addMusicResult(video,searchResults,false));
+      searchStatus.textContent='Resultados encontrados: '+data.items.length+'. Pulsa una canción para reproducirla aquí.';
+    }catch(error){searchStatus.textContent=error.message||'No se pudo completar la búsqueda.';}
+    finally{submit.disabled=false;}
+  });
 
   function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
   function readLeaderboard(){
