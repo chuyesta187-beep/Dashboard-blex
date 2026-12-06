@@ -37,7 +37,21 @@ resizeRain(); animateRain();
     ja: ['🌐 言語','BLEX IAへようこそ！','Discordであなたをサポートするスマートアシスタントです。サーバーを確認するか、下のボタンからウェブダッシュボードにアクセスしてください。','サーバー','ウェブダッシュボード'],
     ko: ['🌐 언어','BLEX IA에 오신 것을 환영합니다!','Discord에서 도움을 주는 스마트 어시스턴트입니다. 서버를 둘러보거나 아래 버튼으로 웹 대시보드에 접속하세요.','서버','웹 대시보드'],
     zh: ['🌐 语言','欢迎使用 BLEX IA！','这是帮助你使用 Discord 的智能助手。你可以访问服务器，或通过下方按钮打开网页控制面板。','服务器','网页面板'],
-    ar: ['🌐 اللغة','مرحبًا بك في BLEX IA!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب']
+    ar: ['🌐 اللغة','مرحبًا بك في BLEX IA!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب'],
+
+    nl: ['🌐 Taal','Welkom bij BLEX IA!','Je slimme assistent voor hulp binnen Discord. Ontdek de server of open het webdashboard met de knoppen hieronder.','Server','Webdashboard'],
+    ru: ['🌐 Язык','Добро пожаловать в BLEX IA!','Умный помощник для Discord. Посетите сервер или откройте веб-панель с помощью кнопок ниже.','Сервер','Веб-панель'],
+    tr: ['🌐 Dil','BLEX IA’ya hoş geldiniz!','Discord içinde size yardımcı olan akıllı asistanınız. Sunucuyu keşfedin veya aşağıdaki düğmelerle web panelini açın.','Sunucu','Web paneli'],
+    pl: ['🌐 Język','Witamy w BLEX IA!','Twój inteligentny asystent Discord. Odwiedź serwer lub otwórz panel internetowy za pomocą przycisków poniżej.','Serwer','Panel WWW'],
+    uk: ['🌐 Мова','Ласкаво просимо до BLEX IA!','Ваш розумний помічник у Discord. Відвідайте сервер або відкрийте вебпанель кнопками нижче.','Сервер','Вебпанель'],
+    hi: ['🌐 भाषा','BLEX IA में आपका स्वागत है!','Discord में आपकी मदद करने वाला स्मार्ट सहायक। सर्वर देखें या नीचे दिए गए बटनों से वेब डैशबोर्ड खोलें।','सर्वर','वेब डैशबोर्ड'],
+    id: ['🌐 Bahasa','Selamat datang di BLEX IA!','Asisten pintar untuk membantu Anda di Discord. Jelajahi server atau buka dashboard web melalui tombol di bawah.','Server','Dashboard web'],
+    vi: ['🌐 Ngôn ngữ','Chào mừng đến với BLEX IA!','Trợ lý thông minh giúp bạn trên Discord. Khám phá máy chủ hoặc mở bảng điều khiển web bằng các nút bên dưới.','Máy chủ','Bảng điều khiển web'],
+    th: ['🌐 ภาษา','ยินดีต้อนรับสู่ BLEX IA!','ผู้ช่วยอัจฉริยะสำหรับ Discord สำรวจเซิร์ฟเวอร์หรือเปิดแดชบอร์ดเว็บด้วยปุ่มด้านล่าง','เซิร์ฟเวอร์','แดชบอร์ดเว็บ'],
+    sv: ['🌐 Språk','Välkommen till BLEX IA!','Din smarta assistent för Discord. Besök servern eller öppna webbpanelen med knapparna nedan.','Server','Webbpanel'],
+    da: ['🌐 Sprog','Velkommen til BLEX IA!','Din smarte assistent til Discord. Besøg serveren eller åbn webdashboardet med knapperne nedenfor.','Server','Webdashboard'],
+    no: ['🌐 Språk','Velkommen til BLEX IA!','Din smarte assistent for Discord. Besøk serveren eller åpne webpanelet med knappene nedenfor.','Server','Webpanel'],
+    el: ['🌐 Γλώσσα','Καλώς ήρθατε στο BLEX IA!','Ο έξυπνος βοηθός σας για το Discord. Επισκεφθείτε τον διακομιστή ή ανοίξτε τον πίνακα web από τα παρακάτω κουμπιά.','Διακομιστής','Πίνακας web']
   };
   const nodes = {
     label: document.getElementById('welcome-language-label'),
@@ -235,6 +249,24 @@ returnButton.addEventListener('click', () => {
       'Detalles generales de BLEX IA':'تفاصيل BLEX IA العامة','Nombre':'الاسم','Plataforma':'المنصة','Cerrar sesión':'تسجيل الخروج'
     }
   };
+
+  const extraLanguageText = {
+    nl: {'language-title':'Paginataal','language-description':'Kies de taal van BLEX IA Dashboard.','Inicio':'Startpagina','Servidores':'Servers','Web Soporte':'Webondersteuning','Staff':'Team','Mini juegos':'Minigames','Estadísticas del bot':'Botstatistieken','Cerrar sesión':'Uitloggen'},
+    ru: {'language-title':'Язык страницы','language-description':'Выберите язык панели BLEX IA.','Inicio':'Главная','Servidores':'Серверы','Web Soporte':'Веб-поддержка','Staff':'Команда','Mini juegos':'Мини-игры','Estadísticas del bot':'Статистика бота','Cerrar sesión':'Выйти'},
+    tr: {'language-title':'Sayfa dili','language-description':'BLEX IA panelinin dilini seçin.','Inicio':'Ana sayfa','Servidores':'Sunucular','Web Soporte':'Web desteği','Staff':'Ekip','Mini juegos':'Mini oyunlar','Estadísticas del bot':'Bot istatistikleri','Cerrar sesión':'Çıkış yap'},
+    pl: {'language-title':'Język strony','language-description':'Wybierz język panelu BLEX IA.','Inicio':'Strona główna','Servidores':'Serwery','Web Soporte':'Pomoc online','Staff':'Zespół','Mini juegos':'Minigry','Estadísticas del bot':'Statystyki bota','Cerrar sesión':'Wyloguj'},
+    uk: {'language-title':'Мова сторінки','language-description':'Виберіть мову панелі BLEX IA.','Inicio':'Головна','Servidores':'Сервери','Web Soporte':'Вебпідтримка','Staff':'Команда','Mini juegos':'Мініігри','Estadísticas del bot':'Статистика бота','Cerrar sesión':'Вийти'},
+    hi: {'language-title':'पेज की भाषा','language-description':'BLEX IA डैशबोर्ड की भाषा चुनें।','Inicio':'होम','Servidores':'सर्वर','Web Soporte':'वेब सहायता','Staff':'टीम','Mini juegos':'मिनी गेम','Estadísticas del bot':'बॉट आँकड़े','Cerrar sesión':'लॉग आउट'},
+    id: {'language-title':'Bahasa halaman','language-description':'Pilih bahasa Dashboard BLEX IA.','Inicio':'Beranda','Servidores':'Server','Web Soporte':'Dukungan web','Staff':'Tim','Mini juegos':'Mini game','Estadísticas del bot':'Statistik bot','Cerrar sesión':'Keluar'},
+    vi: {'language-title':'Ngôn ngữ trang','language-description':'Chọn ngôn ngữ BLEX IA Dashboard.','Inicio':'Trang chủ','Servidores':'Máy chủ','Web Soporte':'Hỗ trợ web','Staff':'Đội ngũ','Mini juegos':'Trò chơi nhỏ','Estadísticas del bot':'Thống kê bot','Cerrar sesión':'Đăng xuất'},
+    th: {'language-title':'ภาษาของหน้าเว็บ','language-description':'เลือกภาษาของ BLEX IA Dashboard','Inicio':'หน้าแรก','Servidores':'เซิร์ฟเวอร์','Web Soporte':'ฝ่ายสนับสนุนเว็บ','Staff':'ทีมงาน','Mini juegos':'มินิเกม','Estadísticas del bot':'สถิติบอต','Cerrar sesión':'ออกจากระบบ'},
+    sv: {'language-title':'Sidans språk','language-description':'Välj språk för BLEX IA Dashboard.','Inicio':'Hem','Servidores':'Servrar','Web Soporte':'Webbsupport','Staff':'Personal','Mini juegos':'Minispel','Estadísticas del bot':'Botstatistik','Cerrar sesión':'Logga ut'},
+    da: {'language-title':'Sidens sprog','language-description':'Vælg sprog til BLEX IA Dashboard.','Inicio':'Hjem','Servidores':'Servere','Web Soporte':'Websupport','Staff':'Team','Mini juegos':'Minispil','Estadísticas del bot':'Botstatistik','Cerrar sesión':'Log ud'},
+    no: {'language-title':'Sidespråk','language-description':'Velg språk for BLEX IA Dashboard.','Inicio':'Hjem','Servidores':'Servere','Web Soporte':'Webstøtte','Staff':'Team','Mini juegos':'Minispill','Estadísticas del bot':'Botstatistikk','Cerrar sesión':'Logg ut'},
+    el: {'language-title':'Γλώσσα σελίδας','language-description':'Επιλέξτε τη γλώσσα του BLEX IA Dashboard.','Inicio':'Αρχική','Servidores':'Διακομιστές','Web Soporte':'Υποστήριξη web','Staff':'Ομάδα','Mini juegos':'Μίνι παιχνίδια','Estadísticas del bot':'Στατιστικά bot','Cerrar sesión':'Αποσύνδεση'}
+  };
+  Object.assign(languageText, extraLanguageText);
+
   const translatableSelectors = [
     '.sidebar-link span','.dashboard-heading h1','.dashboard-subtitle','.sample-badge',
     '.stat-top span:first-child','.stat-card small','.bot-info-heading h2','.bot-info-heading p',
