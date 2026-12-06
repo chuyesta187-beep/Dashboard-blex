@@ -406,3 +406,15 @@ body {
 .blast-rank-score{color:#67dfff;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .blast-leader-empty{margin:0;padding:18px;text-align:center;color:#aeb6d3;font-size:12px}
 @media(max-width:420px){.blast-leaderboard-card{padding:13px}.blast-rank-row{grid-template-columns:30px minmax(0,1fr) auto;padding:10px 9px;gap:7px}.blast-rank-score{font-size:11px}}
+
+/* Tema dinámico de Block Blast: cambia toda la zona de juego al subir de nivel. */
+.minigame-content{--blast-level-a:#25104b;--blast-level-b:#6d28d9;--blast-level-glow:#c084fc}
+.blast-card{padding:16px;border:1px solid color-mix(in srgb,var(--blast-level-glow),transparent 35%);border-radius:18px;background:linear-gradient(135deg,var(--blast-level-a),var(--blast-level-b));box-shadow:0 12px 38px color-mix(in srgb,var(--blast-level-glow),transparent 72%);transition:background .5s,border-color .5s,box-shadow .5s}
+.blast-board{background:linear-gradient(145deg,color-mix(in srgb,var(--blast-level-a),#000 35%),color-mix(in srgb,var(--blast-level-b),#000 55%));border-color:color-mix(in srgb,var(--blast-level-glow),transparent 30%);box-shadow:inset 0 0 22px color-mix(in srgb,var(--blast-level-glow),transparent 82%),0 0 18px color-mix(in srgb,var(--blast-level-glow),transparent 75%);transition:background .5s,border-color .5s,box-shadow .5s}
+.blast-cell:not(.filled){background:color-mix(in srgb,var(--blast-level-a),#111827 55%);border-color:color-mix(in srgb,var(--blast-level-glow),transparent 76%)}
+.blast-piece{background:color-mix(in srgb,var(--blast-level-a),#080d20 42%);border-color:color-mix(in srgb,var(--blast-level-glow),transparent 65%);transition:background .5s,border-color .5s}
+.blast-hint{color:#fff;text-shadow:0 1px 8px #0009}
+#minigame-content.blast-max-level .blast-card{background:linear-gradient(135deg,#000,#171717,#000);border-color:#777;box-shadow:0 0 34px #000,0 0 16px #ffffff22}
+#minigame-content.blast-max-level .blast-board{background:#000;border-color:#555;box-shadow:inset 0 0 30px #000,0 0 20px #000}
+#minigame-content.blast-max-level .blast-cell:not(.filled){background:#080808;border-color:#292929}
+#minigame-content.blast-max-level .blast-piece{background:#050505;border-color:#444}
