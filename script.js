@@ -98,6 +98,65 @@ returnButton.addEventListener('click', () => {
   const supportAttachments = document.getElementById('support-attachments');
   const supportImagePreview = document.getElementById('support-image-preview');
 
+  // Idioma del dashboard: preferencia guardada en este navegador.
+  const languageSelect = document.getElementById('language-select');
+  const languageText = {
+    es: {
+      'language-title':'Idioma de la página','language-description':'Elige el idioma de BLEX IA Dashboard.',
+      'Inicio':'Inicio','Servidores':'Servidores','Web Soporte':'Web Soporte','Staff':'Staff','Mini juegos':'Mini juegos',
+      'Estadísticas del bot':'Estadísticas del bot','Información general y estado del servicio.':'Información general y estado del servicio.',
+      'DATOS DE MUESTRA':'DATOS DE MUESTRA','Estado del bot':'Estado del bot','Online':'Online','Estado ilustrativo':'Estado ilustrativo',
+      'Miembros actuales':'Miembros actuales','En todos los servidores':'En todos los servidores','Servidores conectados':'Servidores conectados',
+      'Tiempo activo':'Tiempo activo','Disponibilidad de muestra':'Disponibilidad de muestra','Información del bot':'Información del bot',
+      'Detalles generales de BLEX IA':'Detalles generales de BLEX IA','Nombre':'Nombre','Plataforma':'Plataforma',
+      'Cerrar sesión':'Cerrar sesión','Idioma de la página':'Idioma de la página'
+    },
+    en: {
+      'language-title':'Page language','language-description':'Choose the language for BLEX IA Dashboard.',
+      'Inicio':'Home','Servidores':'Servers','Web Soporte':'Web Support','Staff':'Staff','Mini juegos':'Mini Games',
+      'Estadísticas del bot':'Bot statistics','Información general y estado del servicio.':'General information and service status.',
+      'DATOS DE MUESTRA':'SAMPLE DATA','Estado del bot':'Bot status','Online':'Online','Estado ilustrativo':'Illustrative status',
+      'Miembros actuales':'Current members','En todos los servidores':'Across all servers','Servidores conectados':'Connected servers',
+      'Tiempo activo':'Uptime','Disponibilidad de muestra':'Sample availability','Información del bot':'Bot information',
+      'Detalles generales de BLEX IA':'General BLEX IA details','Nombre':'Name','Plataforma':'Platform',
+      'Cerrar sesión':'Log out'
+    },
+    pt: {
+      'language-title':'Idioma da página','language-description':'Escolha o idioma do BLEX IA Dashboard.',
+      'Inicio':'Início','Servidores':'Servidores','Web Soporte':'Suporte Web','Staff':'Equipe','Mini juegos':'Minijogos',
+      'Estadísticas del bot':'Estatísticas do bot','Información general y estado del servicio.':'Informações gerais e status do serviço.',
+      'DATOS DE MUESTRA':'DADOS DE EXEMPLO','Estado del bot':'Status do bot','Online':'Online','Estado ilustrativo':'Status ilustrativo',
+      'Miembros actuales':'Membros atuais','En todos los servidores':'Em todos os servidores','Servidores conectados':'Servidores conectados',
+      'Tiempo activo':'Disponibilidade','Disponibilidad de muestra':'Disponibilidade ilustrativa','Información del bot':'Informações do bot',
+      'Detalles generales de BLEX IA':'Detalhes gerais do BLEX IA','Nombre':'Nome','Plataforma':'Plataforma',
+      'Cerrar sesión':'Sair'
+    }
+  };
+  const translatableSelectors = [
+    '.sidebar-link span','.dashboard-heading h1','.dashboard-subtitle','.sample-badge',
+    '.stat-top span:first-child','.stat-card small','.bot-info-heading h2','.bot-info-heading p',
+    '.bot-info-grid div span','#logout-button'
+  ];
+  function applyLanguage(lang) {
+    const dict = languageText[lang] || languageText.es;
+    translatableSelectors.forEach(selector => document.querySelectorAll(selector).forEach(node => {
+      const original = node.dataset.originalText || node.textContent.trim();
+      if (!node.dataset.originalText) node.dataset.originalText = original;
+      if (dict[original]) node.textContent = dict[original];
+    }));
+    document.getElementById('language-title').textContent = dict['language-title'];
+    document.getElementById('language-description').textContent = dict['language-description'];
+    document.documentElement.lang = lang;
+    if (languageSelect) languageSelect.value = lang;
+    try { localStorage.setItem('blex-dashboard-language', lang); } catch (_) {}
+  }
+  if (languageSelect) {
+    let savedLanguage = 'es';
+    try { savedLanguage = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
+    applyLanguage(savedLanguage);
+    languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
+  }
+
   function closeSidebar() {
     sidebar.hidden = true;
     backdrop.hidden = true;
