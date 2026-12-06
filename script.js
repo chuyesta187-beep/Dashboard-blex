@@ -469,6 +469,44 @@ returnButton.addEventListener('click', () => {
     if (!data.authenticated || !data.user) return;
 
     const user = data.user;
+
+    // Cerrar la sesión si la página permanece fuera de vista más de 30 segundos.
+    const awayKey = 'blex-dashboard-away-since';
+    let sessionExpiredByAway = false;
+    try {
+      const awaySince = Number(sessionStorage.getItem(awayKey) || 0);
+      if (awaySince && Date.now() - awaySince > 30000) sessionExpiredByAway = true;
+      sessionStorage.removeItem(awayKey);
+    } catch (_) {}
+
+    async function closeSessionAfterAway() {
+      if (sessionExpiredByAway) return;
+      sessionExpiredByAway = true;
+      try { sessionStorage.removeItem(awayKey); } catch (_) {}
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+      finally { window.location.replace('/'); }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+        return;
+      }
+      let awaySince = 0;
+      try { awaySince = Number(sessionStorage.getItem(awayKey) || 0); } catch (_) {}
+      if (awaySince && Date.now() - awaySince > 30000) closeSessionAfterAway();
+      else { try { sessionStorage.removeItem(awayKey); } catch (_) {} }
+    });
+
+    window.addEventListener('pagehide', () => {
+      try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+    });
+
+    if (sessionExpiredByAway) {
+      await closeSessionAfterAway();
+      return;
+    }
+
     window.__blexDiscordUserId = user.id;
     window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
     avatar.src = user.avatar
