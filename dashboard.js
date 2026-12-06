@@ -23,6 +23,7 @@ window.blexLoadGuildConfig = async function() {
   if (!response.ok) throw new Error(result.error || 'No se pudo leer la configuración de BLEX IA.');
   const c = result.modules || {};
   const put = (key,value) => localStorage.setItem(key,JSON.stringify(value));
+  if (Array.isArray(result.giveawayItems)) put('blex-giveaways:'+guildId,result.giveawayItems);
   if (c.welcome) put('blex-welcome:'+guildId,{join:{channelId:c.welcome.welcomeChannel||'',message:c.welcome.welcomeText||''},leave:{channelId:c.welcome.goodbyeChannel||'',message:c.welcome.goodbyeText||''}});
   if (c.suggestions) put('blex-suggestions:'+guildId,{enabled:true,channelId:c.suggestions.channelId||''});
   else put('blex-suggestions:'+guildId,{enabled:false,channelId:''});
@@ -1246,20 +1247,27 @@ returnButton.addEventListener('click', () => {
   if(giveawayDashboard&&giveawayForm){
     giveawayLoad();
     document.querySelectorAll('[data-giveaway-section]').forEach(button=>button.addEventListener('click',()=>giveawayShowSection(button.dataset.giveawaySection)));
-    giveawayForm.addEventListener('submit',event=>{
+    giveawayForm.addEventListener('submit',async event=>{
       event.preventDefault();
       const channel=giveawayForm.elements.channelId.value.trim();
       if(!/^\d{17,20}$/.test(channel)){giveawayFormStatus.textContent='Introduce un ID de canal de Discord válido (17–20 números).';return;}
       const ends=new Date(giveawayForm.elements.endsAt.value);
       if(!Number.isFinite(ends.getTime())||ends.getTime()<=Date.now()){giveawayFormStatus.textContent='La fecha de finalización debe ser futura.';return;}
+      if(giveawayEditingId){giveawayFormStatus.textContent='La edición de sorteos ya publicados se habilitará después; crea uno nuevo para publicarlo.';return;}
       const item=giveawayReadForm();
-      if(giveawayEditingId){
-        const index=giveawayItems.findIndex(x=>x.id===giveawayEditingId);
-        if(index>=0)giveawayItems[index]={...giveawayItems[index],...item,id:giveawayEditingId,createdAt:giveawayItems[index].createdAt,participants:giveawayItems[index].participants||[],winnerIds:giveawayItems[index].winnerIds||[],status:giveawayItems[index].status==='cancelled'?'cancelled':'active'};
-      }else giveawayItems.unshift(item);
-      if(!giveawayPersist())return;
-      giveawayResetForm();giveawayFormStatus.textContent='Borrador guardado en este navegador. Aún no se ha publicado en Discord.';
-      giveawayNotify('Sorteo guardado','La configuración quedó guardada como borrador.');
+      giveawayFormStatus.textContent='Publicando sorteo en Discord…';
+      try{
+        const result=await window.blexSyncModule('giveaways',{action:'create',...item});
+        const published=result.item||item;
+        giveawayItems.unshift(published);
+        giveawayPersist();
+        giveawayResetForm();
+        giveawayFormStatus.textContent='✓ Sorteo publicado correctamente en Discord.';
+        giveawayNotify('Sorteo publicado','El sorteo ya está activo en el canal de Discord.');
+      }catch(error){
+        giveawayFormStatus.textContent='No se pudo publicar: '+error.message;
+        giveawayNotify('No se pudo publicar el sorteo',error.message,'error');
+      }
     });
     document.getElementById('giveaway-reset-button').addEventListener('click',giveawayResetForm);
   }
