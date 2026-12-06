@@ -617,6 +617,8 @@ body {
 
 /* Panel de Economía y navegación de sus diez apartados */
 .economy-dashboard{display:grid;gap:15px;min-width:0}
+/* Respeta el atributo hidden al cambiar entre módulos del servidor. */
+#economy-dashboard[hidden], #other-module-construction[hidden] { display: none !important; }
 .economy-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:19px;border:1px solid #7451bd66;border-radius:15px;background:linear-gradient(135deg,rgba(7,17,43,.97),rgba(24,9,43,.97));box-shadow:0 10px 30px #0004}
 .economy-intro h2{margin:3px 0 7px;color:#f4f3ff;font-size:19px}
 .economy-intro p:last-child{max-width:620px;margin:0;color:#aeb6d3;font-size:12px;line-height:1.65}
