@@ -1035,7 +1035,6 @@ returnButton.addEventListener('click', () => {
   const serverModuleInfo = {
     economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
-    tickets: { icon: '🎫', title: 'Tickets', description: 'Sistema de soporte mediante paneles.' },
     reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
     giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
     welcome: { icon: '👋', title: 'Bienvenida', description: 'Configuración de mensajes de entrada.' },
