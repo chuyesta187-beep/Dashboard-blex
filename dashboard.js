@@ -1959,6 +1959,13 @@ returnButton.addEventListener('click', () => {
         if (moduleStatus) moduleStatus.textContent = 'PRÓXIMAMENTE';
       }
 
+      // Asegura que Reaction Roles solo aparezca al seleccionar su módulo.
+      // Evita que quede una segunda vista visible debajo de cualquier otro módulo.
+      if (!isReactionRoles) {
+        reactionRolesDashboard.hidden = true;
+        reactionRolesDashboard.style.setProperty('display', 'none', 'important');
+      }
+
       // Guarda el borrador anterior de forma segura, sin interrumpir la navegación.
       if (!isEconomy && !economyDashboard.hidden) {
         try {
