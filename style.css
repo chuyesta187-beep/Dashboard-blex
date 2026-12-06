@@ -613,3 +613,28 @@ body {
 .server-module-workspace .server-admin-construction{margin:0;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px}
 @media(max-width:760px){.server-admin-layout{grid-template-columns:1fr}.server-module-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.server-menu-label{grid-column:1/-1}.server-module-link{font-size:11px;padding:9px 7px}.server-module-panel{grid-template-columns:46px minmax(0,1fr);padding:15px}.server-module-panel-icon{width:44px;height:44px;font-size:22px}.server-module-panel .module-status{grid-column:2;justify-self:start}}
 @media(max-width:420px){.server-module-menu{grid-template-columns:1fr 1fr}.server-module-link{gap:7px}.server-module-panel-copy h2{font-size:16px}}
+
+
+/* Panel de Economía y navegación de sus diez apartados */
+.economy-dashboard{display:grid;gap:15px;min-width:0}
+.economy-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:19px;border:1px solid #7451bd66;border-radius:15px;background:linear-gradient(135deg,rgba(7,17,43,.97),rgba(24,9,43,.97));box-shadow:0 10px 30px #0004}
+.economy-intro h2{margin:3px 0 7px;color:#f4f3ff;font-size:19px}
+.economy-intro p:last-child{max-width:620px;margin:0;color:#aeb6d3;font-size:12px;line-height:1.65}
+.economy-sections{display:grid;grid-template-columns:190px minmax(0,1fr);gap:13px;align-items:start}
+.economy-submenu{display:grid;gap:5px;padding:10px;border:1px solid #7451bd55;border-radius:13px;background:rgba(8,13,32,.9)}
+.economy-submenu-link{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#bfc7e2;text-align:left;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.economy-submenu-link:hover{background:#ffffff08;color:#fff}
+.economy-submenu-link.active{border-color:#8054d766;background:linear-gradient(100deg,#48217a66,#142d5666);color:#fff;box-shadow:inset 2px 0 #9b6bff}
+.economy-detail-card{min-height:230px;padding:19px;border:1px solid #7451bd55;border-radius:13px;background:linear-gradient(150deg,rgba(8,16,39,.97),rgba(18,10,34,.97))}
+.economy-detail-heading{display:flex;align-items:center;gap:12px}
+.economy-detail-icon{display:grid;place-items:center;width:45px;height:45px;border:1px solid #8b5cf655;border-radius:12px;background:#17112d;font-size:22px}
+.economy-detail-heading>div:nth-child(2){min-width:0;flex:1}
+.economy-detail-heading .dashboard-eyebrow{margin:0 0 4px}
+.economy-detail-heading h3{margin:0;color:#f4f3ff;font-size:17px}
+.economy-detail-heading .module-status{margin:0;white-space:nowrap}
+#economy-detail-description{margin:17px 0;color:#c0c8df;font-size:12px;line-height:1.7}
+.economy-detail-note{margin-top:23px;padding:13px 14px;border:1px solid #8061b944;border-radius:10px;background:#17112b88}
+.economy-detail-note>span{color:#c5a7ff;font-size:9px;font-weight:900;letter-spacing:.12em}
+.economy-detail-note p{margin:6px 0 0;color:#aeb6d3;font-size:11px;line-height:1.6}
+@media(max-width:760px){.economy-sections{grid-template-columns:1fr}.economy-submenu{grid-template-columns:repeat(2,minmax(0,1fr))}.economy-intro{flex-direction:column}.economy-detail-heading{flex-wrap:wrap}}
+@media(max-width:420px){.economy-submenu-link{font-size:10px;padding:8px}.economy-detail-card{padding:15px}.economy-detail-heading .module-status{font-size:9px}}
