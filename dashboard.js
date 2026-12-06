@@ -798,7 +798,11 @@ returnButton.addEventListener('click', () => {
       window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');
     }
   }
-  function ticketsReadForm(form){return economyReadForm(form);}
+  function ticketsReadForm(form){
+    const values=economyReadForm(form);
+    try{values.ticketCategories=JSON.parse(form.dataset.ticketCategories||'[]');}catch(_){values.ticketCategories=[];}
+    return values;
+  }
   function ticketsBuildForm(values,mode){
     const form=document.createElement('form');form.className='economy-settings-form';
     ticketsFieldGroups.forEach(group=>{
