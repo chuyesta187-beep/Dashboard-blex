@@ -1038,8 +1038,24 @@ returnButton.addEventListener('click', () => {
       document.getElementById('server-module-title').textContent = module.title;
       document.getElementById('server-module-description').textContent = module.description;
       const isEconomy = button.dataset.serverModule === 'economy';
-      document.getElementById('economy-dashboard').hidden = !isEconomy;
+      const economyDashboard = document.getElementById('economy-dashboard');
+      const economyEditorNode = document.getElementById('economy-editor');
+      const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
+      // Al cambiar de módulo, conserva inmediatamente lo editado y cierra el panel anterior.
+      if (!isEconomy && !economyDashboard.hidden) {
+        if (activeEconomyForm) {
+          economyData[economyCurrentKey] = {
+            ...(economyData[economyCurrentKey] || {}),
+            ...economyReadForm(activeEconomyForm)
+          };
+          saveEconomyDraft();
+        }
+        if (economyEditorNode) economyEditorNode.replaceChildren();
+      }
+      economyDashboard.hidden = !isEconomy;
       document.getElementById('other-module-construction').hidden = isEconomy;
+      // Al volver a Economía se reconstruye solo la sección que estaba seleccionada.
+      if (isEconomy) renderEconomySection(economyCurrentKey);
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
