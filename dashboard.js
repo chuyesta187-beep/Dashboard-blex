@@ -1047,9 +1047,9 @@ returnButton.addEventListener('click', () => {
   function welcomeReadForm(){const out={};for(const [key,value] of Object.entries(welcomeDefaults[welcomeCurrentSection])){const field=welcomeForm.elements[key];if(field)out[key]=field.type==='checkbox'?field.checked:field.value.trim();}return out;}
   function welcomeSaveCurrent(){if(!welcomeForm)return;welcomeData[welcomeCurrentSection]={...welcomeData[welcomeCurrentSection],...welcomeReadForm()};welcomePersist();}
   function welcomeFillForm(){const values=welcomeData[welcomeCurrentSection];for(const [key,value] of Object.entries(values)){const field=welcomeForm.elements[key];if(field){if(field.type==='checkbox')field.checked=Boolean(value);else field.value=value??'';}}}
-  function welcomeShowSection(section){
+  function welcomeShowSection(section,savePrevious=true){
     if(!['join','leave'].includes(section))return;
-    if(welcomeForm&&welcomeDashboard&&!welcomeDashboard.hidden)welcomeSaveCurrent();
+    if(savePrevious&&welcomeForm&&welcomeDashboard&&!welcomeDashboard.hidden)welcomeSaveCurrent();
     welcomeCurrentSection=section;welcomeFillForm();
     document.querySelectorAll('[data-welcome-section]').forEach(b=>b.classList.toggle('active',b.dataset.welcomeSection===section));
     const joining=section==='join';
@@ -1220,7 +1220,7 @@ returnButton.addEventListener('click', () => {
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
     reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
     giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
-    welcome: { icon: '👋', title: 'Bienvenida', description: 'Mensajes de entrada y salida, tarjetas y roles automáticos.' },
+    welcome: { icon: '👋', title: 'Bienvenida y salida', description: 'Mensajes de entrada y despedida, tarjetas y roles automáticos.' },
     suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
     moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
   };
@@ -1678,7 +1678,7 @@ returnButton.addEventListener('click', () => {
         otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
         welcomeDashboard.hidden = false; welcomeDashboard.removeAttribute('hidden'); welcomeDashboard.style.setProperty('display','grid','important');
         if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
-        welcomeLoad(); welcomeShowSection(welcomeCurrentSection);
+        welcomeLoad(); welcomeShowSection(welcomeCurrentSection,false);
       } else if (isGiveaways) {
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
