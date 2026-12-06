@@ -10,7 +10,7 @@
   <link rel="icon" type="image/webp" href="blex-ia-icon.png?v=blex-favicon-webp-20261206">
   <link rel="shortcut icon" type="image/webp" href="blex-ia-icon.png?v=blex-favicon-webp-20261206">
   <title>BLEX IA · Bienvenida</title>
-  <link rel="stylesheet" href="style.css?v=giveaways-fix-20261205b">
+  <link rel="stylesheet" href="style.css?v=welcome-module-20261206">
 </head>
 <body>
   <canvas id="rain" aria-hidden="true"></canvas>
@@ -410,6 +410,69 @@
               <div class="economy-detail-note economy-storage-note"><span>CONEXIÓN CON DISCORD</span><p id="giveaway-connection-status">Esta pantalla permite preparar y guardar la configuración. Para publicar mensajes, validar roles, registrar participantes y elegir ganadores reales, falta conectar los endpoints del bot BLEX IA.</p></div>
             </div>
           </section>
+          <section class="economy-dashboard levels-dashboard" id="welcome-dashboard" hidden>
+            <div class="economy-intro">
+              <div><p class="dashboard-eyebrow">BLEX STUDIO · COMUNIDAD</p><h2>Bienvenida</h2><p>Configura en un mismo lugar los mensajes que se envían cuando alguien entra o sale de tu servidor.</p></div>
+              <span class="construction-tag">ENTRADAS Y SALIDAS</span>
+            </div>
+            <div class="economy-sections">
+              <nav class="economy-submenu" aria-label="Apartados de Bienvenida">
+                <button class="economy-submenu-link active" type="button" data-welcome-section="join">👋 Bienvenida</button>
+                <button class="economy-submenu-link" type="button" data-welcome-section="leave">🚪 Salida</button>
+              </nav>
+              <div class="economy-detail-card" id="welcome-editor-view">
+                <div class="economy-detail-heading"><div class="economy-detail-icon" id="welcome-editor-icon">👋</div><div><h3 id="welcome-editor-title">Mensaje de bienvenida</h3><p id="welcome-editor-description">Personaliza lo que verá cada persona al entrar.</p></div></div>
+                <div class="welcome-editor">
+                  <form id="welcome-settings-form" class="economy-settings-form">
+                    <label class="economy-check-field"><span id="welcome-enabled-label">Activar mensajes de bienvenida</span><input type="checkbox" name="enabled" checked></label>
+                    <div class="economy-fields-grid">
+                      <label class="economy-field">Canal de Discord (ID)<input name="channelId" inputmode="numeric" placeholder="ID del canal"></label>
+                      <label class="economy-field">Mensaje personalizado<input name="message" maxlength="1800" value="¡Bienvenido/a {user} a {server}!" placeholder="Escribe tu mensaje"></label>
+                      <label class="economy-field welcome-join-only">Imagen personalizada (URL)<input name="imageUrl" type="url" placeholder="https://..."></label>
+                      <label class="economy-field welcome-join-only">Roles automáticos (IDs separados por coma)<input name="roleIds" placeholder="ID1, ID2"></label>
+                      <label class="economy-field welcome-join-only">Texto del botón (opcional)<input name="buttonLabel" maxlength="80" placeholder="Visita nuestra comunidad"></label>
+                      <label class="economy-field welcome-join-only">Enlace del botón (opcional)<input name="buttonUrl" type="url" placeholder="https://..."></label>
+                      <label class="economy-field welcome-join-only">Color de la tarjeta<input name="cardColor" type="color" value="#7650d8"></label>
+                      <label class="economy-field welcome-leave-only" hidden>Imagen de despedida (URL)<input name="imageUrl" type="url" placeholder="https://..."></label>
+                    </div>
+                    <div class="welcome-options welcome-join-only">
+                      <label class="economy-check-field"><span>Mencionar al usuario al entrar</span><input type="checkbox" name="mention"></label>
+                      <label class="economy-check-field"><span>Mostrar nombre, avatar y servidor</span><input type="checkbox" name="showIdentity" checked></label>
+                    </div>
+                    <div class="welcome-options welcome-leave-only" hidden>
+                      <label class="economy-check-field"><span>Mostrar nombre del usuario que salió</span><input type="checkbox" name="showIdentity" checked></label>
+                      <label class="economy-check-field"><span>Mostrar cantidad actualizada de miembros</span><input type="checkbox" name="showMemberCount" checked></label>
+                    </div>
+                    <div class="economy-form-heading"><h4>Variables disponibles</h4><p>Incluye estas variables en tu mensaje y BLEX IA las reemplazará cuando publique el evento.</p></div>
+                    <div class="welcome-variables">
+                      <button type="button" data-welcome-variable="{user}"><code>{user}</code><span>Usuario</span></button>
+                      <button type="button" data-welcome-variable="{username}"><code>{username}</code><span>Nombre de usuario</span></button>
+                      <button type="button" data-welcome-variable="{server}"><code>{server}</code><span>Servidor</span></button>
+                      <button type="button" data-welcome-variable="{membercount}"><code>{membercount}</code><span>Miembros</span></button>
+                      <button type="button" data-welcome-variable="{avatar}"><code>{avatar}</code><span>Avatar</span></button>
+                    </div>
+                    <div class="economy-form-actions"><button class="support-submit" type="submit">Guardar configuración</button><button class="server-action" type="button" id="welcome-reset-button">Restablecer apartado</button></div>
+                    <p class="economy-save-status" id="welcome-save-status" role="status">Guardado automático activado. Los cambios se guardan como borrador en este navegador.</p>
+                  </form>
+                  <section class="welcome-preview-wrap">
+                    <div class="economy-form-heading"><h4>Vista previa en tiempo real</h4><p>Ejemplo visual del mensaje que recibirá la comunidad.</p></div>
+                    <article class="welcome-preview-card" id="welcome-preview-card">
+                      <div class="welcome-preview-banner" id="welcome-preview-banner"></div>
+                      <div class="welcome-preview-content">
+                        <img id="welcome-preview-avatar" src="blex-ia-icon.png" alt="Avatar de ejemplo">
+                        <div><strong id="welcome-preview-name">Usuario de ejemplo</strong><small id="welcome-preview-server">En BLEX Studio</small></div>
+                      </div>
+                      <p id="welcome-preview-message">¡Bienvenido/a Usuario de ejemplo a BLEX Studio!</p>
+                      <img id="welcome-preview-image" class="welcome-preview-image" alt="Imagen configurada" hidden>
+                      <a id="welcome-preview-button" class="welcome-preview-button" href="#" target="_blank" rel="noopener" hidden>Visita nuestra comunidad</a>
+                      <small id="welcome-preview-count" class="welcome-preview-count" hidden>👥 128 miembros</small>
+                    </article>
+                    <p class="welcome-connection-note">La vista previa y los borradores funcionan en el dashboard. Para enviar mensajes, resolver canales y asignar roles automáticamente en Discord, falta conectar este módulo con la API del bot.</p>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </section>
           <div class="server-admin-construction" id="other-module-construction" hidden>
             <span class="construction-tag">EN CONSTRUCCIÓN</span>
             <h2>Estamos preparando este módulo</h2>
@@ -430,6 +493,6 @@
     </footer>
   </section>
 
-  <script src="dashboard.js?v=loading-10s-20261205"></script>
+  <script src="dashboard.js?v=welcome-module-20261206"></script>
 </body>
 </html>
