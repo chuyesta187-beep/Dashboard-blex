@@ -1032,6 +1032,66 @@ returnButton.addEventListener('click', () => {
   }
   reactionRolesLoad();renderReactionRolesSection('create');document.querySelectorAll('[data-reactionroles-section]').forEach(b=>b.addEventListener('click',()=>renderReactionRolesSection(b.dataset.reactionrolesSection)));
 
+  // Bienvenida y salida: configuración independiente y borradores por servidor.
+  const welcomeDashboard=document.getElementById('welcome-dashboard');
+  const welcomeForm=document.getElementById('welcome-settings-form');
+  let welcomeCurrentSection='join';
+  const welcomeDefaults={
+    join:{enabled:true,channelId:'',message:'¡Bienvenido/a {user} a {server}!',imageUrl:'',roleIds:'',buttonLabel:'',buttonUrl:'',cardColor:'#7650d8',mention:false,showIdentity:true,showMemberCount:true},
+    leave:{enabled:false,channelId:'',message:'{username} ha salido de {server}. Ahora somos {membercount} miembros.',imageUrl:'',roleIds:'',buttonLabel:'',buttonUrl:'',cardColor:'#7650d8',mention:false,showIdentity:true,showMemberCount:true}
+  };
+  let welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};
+  function welcomeStorageKey(){return 'blex-welcome:'+ (window.__blexCurrentGuildId||'server');}
+  function welcomeLoad(){try{const saved=JSON.parse(localStorage.getItem(welcomeStorageKey())||'{}');welcomeData={join:{...welcomeDefaults.join,...(saved.join||{})},leave:{...welcomeDefaults.leave,...(saved.leave||{})}};}catch(_){welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};}}
+  function welcomePersist(){try{localStorage.setItem(welcomeStorageKey(),JSON.stringify(welcomeData));const status=document.getElementById('welcome-save-status');if(status)status.textContent='✓ Cambios guardados automáticamente en este navegador. Para aplicarlos en Discord, conecta la API del bot.';return true;}catch(_){const status=document.getElementById('welcome-save-status');if(status)status.textContent='No se pudo guardar el borrador en este navegador.';return false;}}
+  function welcomeReadForm(){const out={};for(const [key,value] of Object.entries(welcomeDefaults[welcomeCurrentSection])){const field=welcomeForm.elements[key];if(field)out[key]=field.type==='checkbox'?field.checked:field.value.trim();}return out;}
+  function welcomeSaveCurrent(){if(!welcomeForm)return;welcomeData[welcomeCurrentSection]={...welcomeData[welcomeCurrentSection],...welcomeReadForm()};welcomePersist();}
+  function welcomeFillForm(){const values=welcomeData[welcomeCurrentSection];for(const [key,value] of Object.entries(values)){const field=welcomeForm.elements[key];if(field){if(field.type==='checkbox')field.checked=Boolean(value);else field.value=value??'';}}}
+  function welcomeShowSection(section){
+    if(!['join','leave'].includes(section))return;
+    if(welcomeForm&&welcomeDashboard&&!welcomeDashboard.hidden)welcomeSaveCurrent();
+    welcomeCurrentSection=section;welcomeFillForm();
+    document.querySelectorAll('[data-welcome-section]').forEach(b=>b.classList.toggle('active',b.dataset.welcomeSection===section));
+    const joining=section==='join';
+    document.getElementById('welcome-editor-icon').textContent=joining?'👋':'🚪';
+    document.getElementById('welcome-editor-title').textContent=joining?'Mensaje de bienvenida':'Mensaje de salida';
+    document.getElementById('welcome-editor-description').textContent=joining?'Personaliza lo que verá cada persona al entrar.':'Configura el mensaje que se publicará cuando alguien salga.';
+    document.getElementById('welcome-enabled-label').textContent=joining?'Activar mensajes de bienvenida':'Activar mensajes de salida';
+    document.querySelectorAll('.welcome-join-only').forEach(el=>el.hidden=!joining);
+    document.querySelectorAll('.welcome-leave-only').forEach(el=>el.hidden=joining);
+    document.getElementById('welcome-reset-button').textContent=joining?'Restablecer bienvenida':'Restablecer salida';
+    welcomeUpdatePreview();
+  }
+  function welcomeUpdatePreview(){
+    if(!welcomeForm)return;
+    const values=welcomeReadForm(),joining=welcomeCurrentSection==='join';
+    const sample={user:'@Usuario',username:'UsuarioEjemplo',server:'BLEX Studio',membercount:'128',avatar:'https://cdn.discordapp.com/embed/avatars/0.png'};
+    let message=String(values.message||'').replace(/\{(user|username|server|membercount|avatar)\}/g,(_,key)=>sample[key]);
+    if(joining&&values.mention)message='@Usuario '+message.replace(/^@Usuario\s*/,'');
+    document.getElementById('welcome-preview-message').textContent=message;
+    document.getElementById('welcome-preview-name').textContent=joining?'Usuario de ejemplo':'Usuario que salió';
+    document.getElementById('welcome-preview-server').textContent='En '+sample.server;
+    document.getElementById('welcome-preview-card').style.setProperty('--welcome-card-color',values.cardColor||'#7650d8');
+    const image=document.getElementById('welcome-preview-image');
+    if(values.imageUrl){image.src=values.imageUrl;image.hidden=false;}else{image.removeAttribute('src');image.hidden=true;}
+    const avatar=document.getElementById('welcome-preview-avatar');avatar.src=sample.avatar;avatar.hidden=joining?!values.showIdentity:!values.showIdentity;
+    const button=document.getElementById('welcome-preview-button');
+    if(joining&&values.buttonLabel&&values.buttonUrl){button.textContent=values.buttonLabel;button.href=values.buttonUrl;button.hidden=false;}else button.hidden=true;
+    const count=document.getElementById('welcome-preview-count');count.hidden=joining||!values.showMemberCount;
+    document.getElementById('welcome-preview-banner').hidden=!joining;
+    document.getElementById('welcome-preview-count').textContent='👥 '+sample.membercount+' miembros';
+  }
+  if(welcomeDashboard&&welcomeForm){
+    welcomeLoad();
+    document.querySelectorAll('[data-welcome-section]').forEach(b=>b.addEventListener('click',()=>welcomeShowSection(b.dataset.welcomeSection)));
+    welcomeForm.addEventListener('input',()=>{welcomeUpdatePreview();welcomeSaveCurrent();});
+    welcomeForm.addEventListener('change',()=>{welcomeUpdatePreview();welcomeSaveCurrent();});
+    welcomeForm.addEventListener('submit',event=>{event.preventDefault();welcomeSaveCurrent();if(window.blexNotify)window.blexNotify('Configuración guardada','El borrador de '+(welcomeCurrentSection==='join'?'bienvenida':'salida')+' quedó guardado.','success');});
+    document.getElementById('welcome-reset-button').addEventListener('click',()=>{welcomeData[welcomeCurrentSection]={...welcomeDefaults[welcomeCurrentSection]};welcomeFillForm();welcomePersist();welcomeUpdatePreview();});
+    document.querySelectorAll('[data-welcome-variable]').forEach(button=>button.addEventListener('click',()=>{const field=welcomeForm.elements.message;const start=field.selectionStart??field.value.length;const end=field.selectionEnd??start;const token=button.dataset.welcomeVariable;field.value=field.value.slice(0,start)+token+field.value.slice(end);field.focus();field.setSelectionRange(start+token.length,start+token.length);welcomeUpdatePreview();welcomeSaveCurrent();}));
+    welcomeShowSection('join');
+  }
+
   // Giveaways: gestión de borradores del módulo BLEX STUDIO.
   const giveawayDashboard = document.getElementById('giveaways-dashboard');
   const giveawayForm = document.getElementById('giveaway-form');
@@ -1158,7 +1218,7 @@ returnButton.addEventListener('click', () => {
     levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
     reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
     giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
-    welcome: { icon: '👋', title: 'Bienvenida', description: 'Configuración de mensajes de entrada.' },
+    welcome: { icon: '👋', title: 'Bienvenida', description: 'Mensajes de entrada y salida, tarjetas y roles automáticos.' },
     suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
     moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
   };
@@ -1595,8 +1655,11 @@ returnButton.addEventListener('click', () => {
       const isLevels = button.dataset.serverModule === 'levels';
       const isReactionRoles = button.dataset.serverModule === 'reactionroles';
       const isGiveaways = button.dataset.serverModule === 'giveaways';
+      const isWelcome = button.dataset.serverModule === 'welcome';
       const reactionRolesDashboard = document.getElementById('reactionroles-dashboard');
       const giveawaysDashboard = document.getElementById('giveaways-dashboard');
+      const welcomeDashboard = document.getElementById('welcome-dashboard');
+      welcomeDashboard.hidden = true; welcomeDashboard.style.setProperty('display','none','important');
       const economyDashboard = document.getElementById('economy-dashboard');
       const levelsDashboard = document.getElementById('levels-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
@@ -1605,7 +1668,16 @@ returnButton.addEventListener('click', () => {
       const moduleStatus = document.querySelector('.server-module-panel .module-status');
 
       // Primero se selecciona una única vista. Niveles tiene prioridad sobre el aviso genérico.
-      if (isGiveaways) {
+      if (isWelcome) {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
+        economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
+        welcomeDashboard.hidden = false; welcomeDashboard.removeAttribute('hidden'); welcomeDashboard.style.setProperty('display','grid','important');
+        if (moduleStatus) moduleStatus.textContent='CONFIGURACIÓN';
+        welcomeLoad(); welcomeShowSection(welcomeCurrentSection);
+      } else if (isGiveaways) {
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
