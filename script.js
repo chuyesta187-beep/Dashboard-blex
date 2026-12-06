@@ -534,14 +534,18 @@ returnButton.addEventListener('click', () => {
       if(!Array.isArray(raw))return[];
       const byPlayer=new Map();
       raw.filter(x=>x&&Number.isFinite(Number(x.score))).forEach(entry=>{
-        const id=String(entry.playerId||('legacy:'+String(entry.name||'Jugador').toLowerCase()));
-        const current=byPlayer.get(id);
+        const name=String(entry.name||'').trim().toLocaleLowerCase('es');
+        const id=String(entry.playerId||'');
+        // Discord username identifica la misma cuenta aunque una partida se guardara como invitado.
+        const key=name?'name:'+name:'id:'+id;
+        const current=byPlayer.get(key);
         if(current){
           current.score=Math.max(Number(current.score)||0,Number(entry.score)||0);
           current.at=Math.max(Number(current.at)||0,Number(entry.at)||0);
-          if(!current.name&&entry.name)current.name=entry.name;
+          if(id&&id!=='guest')current.playerId=id;
+          if(entry.name)current.name=entry.name;
         }else{
-          byPlayer.set(id,{...entry,playerId:id,score:Number(entry.score)||0});
+          byPlayer.set(key,{...entry,playerId:id||'guest',score:Number(entry.score)||0});
         }
       });
       return [...byPlayer.values()].sort((a,b)=>b.score-a.score||a.at-b.at);
@@ -563,11 +567,15 @@ returnButton.addEventListener('click', () => {
     const name=(document.getElementById('account-name')?.textContent||'Jugador').trim().slice(0,32);
     const record=best; // Guardar siempre el récord personal, nunca la última partida.
     const list=readLeaderboard();
-    const previous=list.find(entry=>entry.playerId===playerId);
+    const normalizedName=(name||'Jugador').toLocaleLowerCase('es');
+    const matches=list.filter(entry=>entry.playerId===playerId||String(entry.name||'').trim().toLocaleLowerCase('es')===normalizedName);
+    const previous=matches.shift();
     if(previous){
+      previous.playerId=playerId;
       previous.name=name||previous.name||'Jugador';
-      previous.score=Math.max(Number(previous.score)||0,record);
+      previous.score=Math.max(Number(previous.score)||0,record,...matches.map(entry=>Number(entry.score)||0));
       previous.at=Date.now();
+      matches.forEach(entry=>{const index=list.indexOf(entry);if(index>=0)list.splice(index,1);});
     }else{
       list.push({playerId,name:name||'Jugador',score:record,at:Date.now()});
     }
@@ -602,9 +610,29 @@ returnButton.addEventListener('click', () => {
   }
   function updateScore(value){
     score=value;scoreEl.textContent=score.toLocaleString('es-CO');
-    const nextLevel=Math.floor(score/250)+1;
-    if(nextLevel>level){level=nextLevel;boardEl.classList.remove('level-flash');void boardEl.offsetWidth;boardEl.classList.add('level-flash');hintEl.textContent='¡NIVEL '+level+'! ¡Sigue así!';sound('level');}
+    const nextLevel=Math.floor(score/100)+1;
+    if(nextLevel>level){level=nextLevel;applyLevelTheme();boardEl.classList.remove('level-flash');void boardEl.offsetWidth;boardEl.classList.add('level-flash');hintEl.textContent='¡NIVEL '+level+'! ¡Nuevo color desbloqueado!';sound('level');}
     if(score>best){best=score;bestEl.textContent=best.toLocaleString('es-CO');try{localStorage.setItem(storageKey,String(best));}catch(_){}}
+  }
+  const levelPalettes=[
+    ['#25104b','#6d28d9','#c084fc'],['#082f49','#0891b2','#67e8f9'],['#3b1028','#be185d','#f9a8d4'],
+    ['#352006','#b45309','#fcd34d'],['#082d22','#059669','#6ee7b7'],['#172554','#2563eb','#93c5fd'],
+    ['#3b1020','#e11d48','#fda4af'],['#292044','#7c3aed','#ddd6fe'],['#26320a','#65a30d','#bef264'],
+    ['#3a1708','#c2410c','#fdba74'],['#102a43','#0f766e','#5eead4'],['#32104b','#a21caf','#f0abfc']
+  ];
+  let activePalette=0;
+  function applyLevelTheme(){
+    // Paletas aleatorias, pero el nivel 1000 siempre es negro.
+    activePalette=level>=1000?-1:Math.floor(Math.random()*levelPalettes.length);
+    const card=document.querySelector('.blast-card');
+    const palette=activePalette<0?['#000000','#050505','#242424']:levelPalettes[activePalette];
+    const root=document.getElementById('minigame-content');
+    root.style.setProperty('--blast-level-a',palette[0]);
+    root.style.setProperty('--blast-level-b',palette[1]);
+    root.style.setProperty('--blast-level-glow',palette[2]);
+    root.dataset.level=String(level);
+    root.classList.toggle('blast-max-level',level>=1000);
+    if(card)card.dataset.level=String(level);
   }
   function randomPiece(){return{cells:SHAPES[Math.floor(Math.random()*SHAPES.length)],color:COLORS[Math.floor(Math.random()*COLORS.length)]};}
   function fits(piece,row,col){return piece.cells.every(([r,c])=>row+r>=0&&col+c>=0&&row+r<SIZE&&col+c<SIZE&&!grid[row+r][col+c]);}
@@ -643,7 +671,7 @@ returnButton.addEventListener('click', () => {
   function finishDrag(e){if(!drag||e.pointerId!==drag.pointerId)return;const target=drag.position;clearPreview();if(target)place(target.row,target.col);else{drag=null;draw();hintEl.textContent='No se colocó. Prueba otra zona del tablero.';}}
   document.addEventListener('pointerup',finishDrag);
   document.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.pointerId)return;drag=null;clearPreview();draw();});
-  function newGame(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));pieces=[randomPiece(),randomPiece(),randomPiece()];drag=null;gameOver=false;combo=0;level=1;overlay.hidden=true;piecesEl.classList.remove('game-over');boardEl.classList.remove('clear-flash','level-flash');updateScore(0);hintEl.textContent='Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!';draw();}
+  function newGame(){grid=Array.from({length:SIZE},()=>Array(SIZE).fill(0));pieces=[randomPiece(),randomPiece(),randomPiece()];drag=null;gameOver=false;combo=0;level=1;overlay.hidden=true;piecesEl.classList.remove('game-over');boardEl.classList.remove('clear-flash','level-flash');applyLevelTheme();updateScore(0);hintEl.textContent='Arrastra las fichas al tablero. ¡Completa líneas y consigue combos!';draw();}
   resetEl.addEventListener('click',newGame);
   const again=document.getElementById('blast-play-again');if(again)again.addEventListener('click',newGame);
   readBest();renderLeaderboard();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
