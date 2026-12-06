@@ -861,10 +861,28 @@ returnButton.addEventListener('click', () => {
     const grid=document.createElement('div');grid.className='economy-fields-grid';
     schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));
     form.append(grid);
+    // Autoguardado local: conserva los cambios mientras el usuario edita los campos.
+    let economyAutosaveTimer;
+    const autosaveForm = () => {
+      economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};
+      economySaveStatus.textContent='Guardando cambios…';
+      economySaveStatus.dataset.state='saving';
+      clearTimeout(economyAutosaveTimer);
+      economyAutosaveTimer=setTimeout(saveEconomyDraft,350);
+    };
+    form.addEventListener('input',autosaveForm);
+    form.addEventListener('change',()=>{
+      autosaveForm();
+      clearTimeout(economyAutosaveTimer);
+      saveEconomyDraft();
+    });
     form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
     form.addEventListener('submit',event=>{
-      event.preventDefault();economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};saveEconomyDraft();
-      economySaveStatus.textContent='Configuración guardada como borrador local. Todavía no se aplica al bot.';
+      event.preventDefault();
+      clearTimeout(economyAutosaveTimer);
+      economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};
+      saveEconomyDraft();
+      economySaveStatus.textContent='Configuración guardada automáticamente en este navegador. Todavía no se aplica al bot.';
     });
     economyEditor.append(form);
 
