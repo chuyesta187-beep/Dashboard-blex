@@ -789,78 +789,136 @@ returnButton.addEventListener('click', () => {
     });
     return list;
   }
-  function renderEconomySection(key) {
-    const section = economySectionInfo[key], schema = economySchemas[key];
-    if (!section || !schema || !economyEditor) return;
-    economyCurrentKey = key;
-    const saved = economyData[key] || {};
-    economyEditor.replaceChildren();
-    const panelHead = document.createElement('div'); panelHead.className = 'economy-panel-heading';
-    const panelIcon = document.createElement('span'); panelIcon.className = 'economy-panel-icon'; panelIcon.textContent = section.icon;
-    const panelCopy = document.createElement('div');
-    const panelEyebrow = document.createElement('span'); panelEyebrow.textContent = 'CONFIGURACIÓN DEL SERVIDOR';
-    const panelTitle = document.createElement('h4'); panelTitle.textContent = section.title;
-    const panelDesc = document.createElement('p'); panelDesc.textContent = section.description;
-    panelCopy.append(panelEyebrow,panelTitle,panelDesc); panelHead.append(panelIcon,panelCopy); economyEditor.appendChild(panelHead);
-    const form = document.createElement('form'); form.className = 'economy-settings-form';
-    const formHead = document.createElement('div'); formHead.className = 'economy-form-heading';
-    const formTitle = document.createElement('h4'); formTitle.textContent = 'Ajustes principales';
-    const formHint = document.createElement('p'); formHint.textContent = 'Personaliza cómo funcionará este apartado en tu servidor.';
-    formHead.append(formTitle,formHint); form.appendChild(formHead);
-    const grid = document.createElement('div'); grid.className = 'economy-fields-grid';
-    schema.fields.forEach(field => grid.appendChild(makeEconomyField(field,saved[field[0]])));
-    form.appendChild(grid);
-    const save = document.createElement('button'); save.type = 'submit'; save.className = 'economy-primary-action'; save.textContent = 'Guardar configuración';
-    form.appendChild(save);
-    form.addEventListener('submit',event=>{
-      event.preventDefault();
-      const values = {};
-      form.querySelectorAll('[data-economy-field]').forEach(input=>{values[input.dataset.economyField]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value||0):input.value;});
-      economyData[key] = {...(economyData[key]||{}),...values};
-      saveEconomyDraft();
+  function economyReadForm(form) {
+    const values={};
+    form.querySelectorAll('[data-economy-field]').forEach(input=>{
+      values[input.dataset.economyField]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value||0):input.value;
     });
-    economyEditor.appendChild(form);
-    if (schema.actions) {
-      const actionForm = document.createElement('form'); actionForm.className = 'economy-action-form';
-      actionForm.classList.add('economy-action-card');
-      const actionHead = document.createElement('div'); actionHead.className = 'economy-form-heading';
-      const title = document.createElement('h4'); title.textContent = key==='coins'?'Gestión manual de saldo':'Operaciones administrativas';
-      const actionHint = document.createElement('p'); actionHint.textContent = key==='coins'?'Registra una operación para un miembro del servidor.':'Administra los movimientos de los miembros con los permisos correspondientes.';
-      actionHead.append(title,actionHint); actionForm.appendChild(actionHead);
-      const actionGrid = document.createElement('div'); actionGrid.className = 'economy-fields-grid';
-      schema.actions.forEach(field=>actionGrid.appendChild(makeEconomyField(field,undefined)));
-      actionForm.appendChild(actionGrid);
-      const run = document.createElement('button'); run.type='submit'; run.className='economy-secondary-action'; run.textContent='Registrar operación';
-      actionForm.appendChild(run);
+    return values;
+  }
+  function economyCard(title,description) {
+    const card=document.createElement('section');card.className='economy-action-form economy-action-card';
+    const head=document.createElement('div');head.className='economy-form-heading';
+    const h=document.createElement('h4');h.textContent=title;
+    const p=document.createElement('p');p.textContent=description;
+    head.append(h,p);card.append(head);return card;
+  }
+  function economyButton(label,handler,secondary=false) {
+    const b=document.createElement('button');b.type='button';b.className=secondary?'economy-secondary-action':'economy-primary-action';b.textContent=label;b.addEventListener('click',handler);return b;
+  }
+  function economyRows(key,emptyText) {
+    const list=document.createElement('div');list.className='economy-record-list';
+    const records=Array.isArray(economyData[key])?economyData[key]:[];
+    if(!records.length){const p=document.createElement('p');p.className='economy-empty';p.textContent=emptyText;list.append(p);}
+    records.forEach((record,index)=>{
+      const row=document.createElement('article');row.className='economy-record';
+      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=record.name||record.user||record.type||'Registro';
+      const meta=document.createElement('small');meta.textContent=record.detail||record.description||record.createdAt||'';
+      info.append(name,meta);
+      const remove=economyButton('Eliminar',()=>{economyData[key].splice(index,1);saveEconomyDraft();renderEconomySection(economyCurrentKey);},true);remove.classList.add('economy-remove');
+      row.append(info,remove);list.append(row);
+    });
+    return list;
+  }
+  function renderEconomySection(key) {
+    const section=economySectionInfo[key],schema=economySchemas[key];
+    if(!section||!schema||!economyEditor)return;
+    economyCurrentKey=key;
+    const saved=economyData[key]||{};
+    economyEditor.replaceChildren();
+    const panelHead=document.createElement('div');panelHead.className='economy-panel-heading';
+    const panelIcon=document.createElement('span');panelIcon.className='economy-panel-icon';panelIcon.textContent=section.icon;
+    const panelCopy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='CONTROL DE ECONOMÍA';
+    const panelTitle=document.createElement('h4');panelTitle.textContent=section.title;
+    const panelDesc=document.createElement('p');panelDesc.textContent=section.description;
+    panelCopy.append(eyebrow,panelTitle,panelDesc);panelHead.append(panelIcon,panelCopy);economyEditor.append(panelHead);
+
+    const form=document.createElement('form');form.className='economy-settings-form';
+    const formHead=document.createElement('div');formHead.className='economy-form-heading';
+    const formTitle=document.createElement('h4');formTitle.textContent='Configuración principal';
+    const formHint=document.createElement('p');formHint.textContent='Define las reglas y límites de este sistema para tu servidor.';
+    formHead.append(formTitle,formHint);form.append(formHead);
+    const grid=document.createElement('div');grid.className='economy-fields-grid';
+    schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));
+    form.append(grid);
+    form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();economyData[key]={...(economyData[key]||{}),...economyReadForm(form)};saveEconomyDraft();
+      economySaveStatus.textContent='Configuración guardada como borrador local. Todavía no se aplica al bot.';
+    });
+    economyEditor.append(form);
+
+    if(schema.actions){
+      const action=economyCard(key==='coins'?'Gestión manual de saldo':key==='settings'?'Operaciones administrativas':'Registrar operación',
+        key==='coins'?'Añade, retira o establece el saldo de un miembro. Se guardará como registro local.':'Prepara una operación administrativa para revisión. No modifica datos reales de Discord.');
+      const actionForm=document.createElement('form');actionForm.className='economy-fields-grid';
+      schema.actions.forEach(field=>actionForm.append(makeEconomyField(field)));
+      const submit=economyButton('Registrar operación',()=>actionForm.requestSubmit());action.append(actionForm,submit);
       actionForm.addEventListener('submit',event=>{
-        event.preventDefault();
-        const values={};actionForm.querySelectorAll('[data-economy-field]').forEach(input=>values[input.dataset.economyField]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value||0):input.value);
-        if ((key==='coins' || key==='settings') && !values.memberId && !values.adminUser) { economySaveStatus.textContent='Introduce el ID del usuario para continuar.'; return; }
-        if (key==='settings' && values.adminAction==='Reiniciar saldo' && !window.confirm('¿Confirmas reiniciar el saldo? Esta acción debe conectarse y validarse en el bot antes de aplicarse.')) return;
-        economyData[key+'_operations'] = [...(economyData[key+'_operations']||[]),{...values,createdAt:new Date().toISOString()}];
-        saveEconomyDraft(); actionForm.reset();
+        event.preventDefault();const values=economyReadForm(actionForm);
+        const user=values.memberId||values.adminUser||'Usuario sin ID';
+        if((key==='coins'||key==='settings')&&(!values.memberId&&!values.adminUser)){economySaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(Number(values.memberAmount??values.adminAmount??0)<0){economySaveStatus.textContent='La cantidad no puede ser negativa.';return;}
+        if(key==='settings'&&values.adminAction==='Reiniciar saldo'&&!window.confirm('¿Confirmas registrar esta solicitud de reinicio?'))return;
+        const logKey='economyOperations';
+        economyData[logKey]=[...(economyData[logKey]||[]),{user,type:values.memberAction||values.adminAction||'Operación',detail:'Cantidad: '+(values.memberAmount??values.adminAmount??0),...values,createdAt:new Date().toLocaleString('es-CO')}];
+        saveEconomyDraft();actionForm.reset();renderEconomySection(key);
       });
-      economyEditor.appendChild(actionForm);
+      economyEditor.append(action);
     }
-    if (schema.collection) {
-      const collectionTitle=document.createElement('h4');collectionTitle.textContent=key==='jobs'?'Trabajos creados':'Artículos de la tienda';
-      economyEditor.appendChild(collectionTitle);
-      const collection=economyData[schema.collection]||[];
-      const list=renderEconomyCollection(schema.collection);economyEditor.appendChild(list);
-      const add=document.createElement('button');add.type='button';add.className='economy-secondary-action';add.textContent=schema.addLabel;
-      add.addEventListener('click',()=>{
-        const values={};form.querySelectorAll('[data-economy-field]').forEach(input=>values[input.dataset.economyField]=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value||0):input.value);
-        const name=key==='jobs'?values.jobName:values.itemName;
+
+    if(schema.collection){
+      const title=document.createElement('h4');title.textContent=key==='jobs'?'Trabajos disponibles':'Catálogo de la tienda';economyEditor.append(title);
+      const list=economyRows(schema.collection,'Todavía no has creado registros.');
+      const add=economyButton(schema.addLabel,()=>{
+        const values=economyReadForm(form);const name=key==='jobs'?values.jobName:values.itemName;
         if(!name){economySaveStatus.textContent='Escribe un nombre antes de crear el registro.';return;}
-        economyData[schema.collection]=[...collection,{name,detail:key==='jobs'?('Salario: '+values.jobSalary+' · '+values.jobDescription):('Precio: '+values.itemPrice+' · Existencias: '+values.itemStock),values}];
-        saveEconomyDraft();renderEconomySection(key);
-      });
-      economyEditor.appendChild(add);
+        const detail=key==='jobs'?'Salario: '+values.jobSalary+' · '+(values.jobDescription||''): 'Precio: '+values.itemPrice+' · Stock: '+values.itemStock;
+        economyData[schema.collection]=[...(economyData[schema.collection]||[]),{name,detail,values}];saveEconomyDraft();renderEconomySection(key);
+      },true);
+      economyEditor.append(list,add);
     }
-    if (key==='inventory' || key==='transactions' || key==='ranking' || key==='settings') {
-      const note=document.createElement('p');note.className='economy-inline-note';
-      note.textContent=key==='inventory'?'La consulta y edición de inventarios aparecerá aquí cuando se conecte la API del bot.':key==='transactions'?'El historial real necesita recibir los movimientos registrados por BLEX IA.':key==='ranking'?'La clasificación se calculará con los saldos reales del servidor al conectar el bot.':'Las estadísticas, permisos y registros reales se cargarán desde el servicio de economía.';
-      economyEditor.appendChild(note);
+
+    if(key==='inventory'){
+      const card=economyCard('Administrar inventario','Consulta, añade o retira artículos en el registro local de este panel.');
+      const invForm=document.createElement('form');invForm.className='economy-fields-grid';
+      schema.fields.forEach(field=>invForm.append(makeEconomyField(field)));
+      const run=economyButton('Ejecutar operación',()=>invForm.requestSubmit());card.append(invForm,run);
+      invForm.addEventListener('submit',event=>{
+        event.preventDefault();const v=economyReadForm(invForm);
+        if(!v.inventoryUser||!v.inventoryItem||v.inventoryAmount<1){economySaveStatus.textContent='Completa usuario, artículo y una cantidad válida.';return;}
+        const rows=economyData.inventoryRecords||[];const found=rows.find(x=>x.user===v.inventoryUser&&x.name===v.inventoryItem);
+        if(v.inventoryAction==='Añadir'){if(found)found.amount+=v.inventoryAmount;else rows.push({user:v.inventoryUser,name:v.inventoryItem,amount:v.inventoryAmount});}
+        if(v.inventoryAction==='Retirar'&&found){found.amount=Math.max(0,found.amount-v.inventoryAmount);}
+        if(v.inventoryAction==='Consultar'){economySaveStatus.textContent=found?'Cantidad registrada: '+found.amount:'No hay registro para ese usuario y artículo.';return;}
+        economyData.inventoryRecords=rows.filter(x=>x.amount>0);saveEconomyDraft();renderEconomySection(key);
+      });
+      card.append(economyRows('inventoryRecords','No hay artículos registrados en este borrador.'));economyEditor.append(card);
+    }
+    if(key==='transactions'){
+      const card=economyCard('Historial de movimientos','Movimientos generados desde las operaciones de este panel.');
+      const filter=document.createElement('input');filter.type='search';filter.placeholder='Filtrar por ID de usuario';filter.className='economy-filter-input';
+      const results=document.createElement('div');results.className='economy-record-list';
+      const render=()=>{results.replaceChildren();const query=filter.value.trim().toLowerCase();const rows=(economyData.economyOperations||[]).filter(x=>!query||String(x.user||'').toLowerCase().includes(query));
+        if(!rows.length){const p=document.createElement('p');p.className='economy-empty';p.textContent='No hay movimientos locales que coincidan.';results.append(p);}
+        rows.slice().reverse().forEach(x=>{const row=document.createElement('article');row.className='economy-record';const d=document.createElement('div');const h=document.createElement('strong');h.textContent=x.type+' · '+x.user;const sm=document.createElement('small');sm.textContent=(x.detail||'')+' · '+(x.createdAt||'');d.append(h,sm);row.append(d);results.append(row);});
+      };filter.addEventListener('input',render);render();card.append(filter,results);economyEditor.append(card);
+    }
+    if(key==='ranking'){
+      const card=economyCard('Vista previa de clasificación','La tabla real se calculará cuando el bot comparta los saldos del servidor.');
+      const p=document.createElement('p');p.className='economy-inline-note';p.textContent='La configuración de cantidad de puestos y visualización del banco queda guardada. No se inventan posiciones ni saldos.';card.append(p);economyEditor.append(card);
+    }
+    if(key==='settings'){
+      const card=economyCard('Resumen de administración','Actividad registrada en este navegador para este servidor.');
+      const operations=economyData.economyOperations||[];
+      const p=document.createElement('p');p.className='economy-inline-note';p.textContent='Operaciones locales registradas: '+operations.length+'. Reinicios y cambios de saldo requieren validación del bot y permisos en Discord.';card.append(p);
+      card.append(economyRows('economyOperations','Aún no hay operaciones registradas.'));economyEditor.append(card);
+    }
+    if(key==='bank'||key==='payments'||key==='rewards'){
+      const keyName=key==='bank'?'Operaciones bancarias':key==='payments'?'Registro de transferencias':'Recompensas configuradas';
+      const desc=key==='bank'?'Configura límites; los depósitos y retiros reales se ejecutarán desde el bot.':key==='payments'?'Los límites e impuestos se guardan como reglas pendientes de conexión.':'Define cantidades y tiempos de entrega para el sistema de recompensas.';
+      const card=economyCard(keyName,desc);
+      const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Este panel conserva los ajustes localmente. La ejecución y consulta de datos reales requiere conectar la API de BLEX IA.';card.append(note);economyEditor.append(card);
     }
   }
   function selectEconomySection(key, button) {
