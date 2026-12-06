@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
     const data = await response.json();
     let items = [];
     if (type === "channels" || type === "categories") {
-      items = (Array.isArray(data) ? data : []).filter(c => type === "categories" ? c.type === 4 : [0, 5, 15,  announcementType()].includes(c.type))
+      items = (Array.isArray(data) ? data : []).filter(c => type === "categories" ? c.type === 4 : [0, 5, 15].includes(c.type))
         .map(c => ({ id: c.id, name: c.name, kind: c.type === 4 ? "Categoría" : c.type === 5 ? "Anuncios" : c.type === 15 ? "Foro" : "Canal" }));
     } else if (type === "roles") {
       items = (Array.isArray(data) ? data : []).filter(r => r.name !== "@everyone" && !r.managed)
@@ -89,5 +89,3 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: "No se pudieron consultar los recursos de Discord." });
   }
 };
-
-function announcementType() { return 5; }
