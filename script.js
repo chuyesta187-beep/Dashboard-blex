@@ -528,50 +528,34 @@ returnButton.addEventListener('click', () => {
   }
   if(soundBtn)soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'♫ Sonido: activado':'♪ Sonido: desactivado';if(soundOn)tone(660,.1);});
 
-  // Música ambiental original, generada con Web Audio (sin archivos externos).
-  const musicBtn=document.getElementById('blast-music');
-  let musicOn=false,musicTimer=null,musicNodes=[],musicStep=0;
-  const ambientChords=[
-    [261.63,329.63,392.00,493.88],
-    [220.00,261.63,329.63,392.00],
-    [174.61,220.00,261.63,349.23],
-    [196.00,246.94,293.66,392.00]
+  // Playlist en español con videos oficiales incrustados de YouTube.
+  const musicFrame=document.getElementById('blast-music-frame');
+  const musicTitle=document.getElementById('blast-music-title');
+  const playlistEl=document.getElementById('blast-playlist');
+  const tracks=[
+    {title:'Una Noche en Medellín',artist:'Cris MJ',id:'tgB5Iw6rVvM'},
+    {title:'M.A.I',artist:'Milo J',id:'MldGX_mbS-o'},
+    {title:'Rara Vez',artist:'Milo J',id:'sxPcobu7qbo'}
   ];
-  function playAmbientChord(){
-    if(!musicOn||!audioCtx)return;
-    const now=audioCtx.currentTime,chord=ambientChords[musicStep%ambientChords.length];
-    musicNodes.forEach(node=>{try{node.stop(now+.9);}catch(_){}});
-    musicNodes=[];
-    chord.forEach((frequency,index)=>{
-      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
-      osc.type=index===0?'sine':'triangle';
-      osc.frequency.value=frequency;
-      filter.type='lowpass';filter.frequency.value=850;
-      gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(index===0?.014:.006,now+2.8);
-      gain.gain.setValueAtTime(index===0?.014:.006,now+6.2);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+8);
-      osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
-      osc.start(now);osc.stop(now+8.1);musicNodes.push(osc);
+  function playTrack(index){
+    const track=tracks[index];if(!track||!musicFrame)return;
+    musicFrame.src='https://www.youtube-nocookie.com/embed/'+track.id+'?autoplay=1&rel=0';
+    musicTitle.textContent=track.title+' · '+track.artist;
+    playlistEl.querySelectorAll('[data-track]').forEach((button,i)=>button.classList.toggle('is-playing',i===index));
+  }
+  if(playlistEl){
+    tracks.forEach((track,index)=>{
+      const button=document.createElement('button');button.type='button';button.className='blast-track';button.dataset.track=String(index);
+      const title=document.createElement('strong');title.textContent=track.title;
+      const artist=document.createElement('span');artist.textContent=track.artist;
+      button.append(title,artist);button.addEventListener('click',()=>playTrack(index));playlistEl.appendChild(button);
     });
-    musicStep++;
+    const artists=[['Babuni','Babuni música'],['Karon GG','Karon GG música']];
+    artists.forEach(([name,query])=>{
+      const link=document.createElement('a');link.className='blast-artist-link';link.href='https://www.youtube.com/results?search_query='+encodeURIComponent(query+' español');link.target='_blank';link.rel='noopener noreferrer';link.textContent='Buscar '+name+' en YouTube';playlistEl.appendChild(link);
+    });
   }
-  async function startAmbientMusic(){
-    try{
-      audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state==='suspended')await audioCtx.resume();
-      musicOn=true;musicStep=0;playAmbientChord();
-      musicTimer=setInterval(playAmbientChord,8000);
-      musicBtn.textContent='♫ Música: activada';
-      musicBtn.setAttribute('aria-pressed','true');
-    }catch(_){musicOn=false;musicBtn.textContent='♫ Música no disponible';}
-  }
-  function stopAmbientMusic(){
-    musicOn=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
-    musicNodes.forEach(node=>{try{node.stop();}catch(_){}});musicNodes=[];
-    if(musicBtn){musicBtn.textContent='♫ Música: desactivada';musicBtn.setAttribute('aria-pressed','false');}
-  }
-  if(musicBtn)musicBtn.addEventListener('click',()=>musicOn?stopAmbientMusic():startAmbientMusic());
+
 
   function readBest(){try{best=Number(localStorage.getItem(storageKey))||0;}catch(_){best=0;}bestEl.textContent=best.toLocaleString('es-CO');}
   function readLeaderboard(){
