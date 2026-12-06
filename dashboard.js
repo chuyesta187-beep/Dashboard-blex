@@ -2,7 +2,15 @@
 window.blexSyncModule = async function(module, config) {
   const guildId = window.__blexCurrentGuildId;
   if (!guildId) throw new Error('Selecciona un servidor antes de guardar.');
-  const response = await fetch('/api/dashboard-config', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({guildId,module,config}) });
+  let settings = config || {};
+  if (module === 'welcome') settings = {welcomeChannel:config.join?.channelId||null,goodbyeChannel:config.leave?.channelId||null,welcomeText:config.join?.message||'',goodbyeText:config.leave?.message||''};
+  if (module === 'moderation') {
+    const convert = (v, kind) => ({threshold:Number(kind==='spam'?v?.messageLimit:v?.mentionLimit)||5,seconds:Number(v?.timeWindow)||5,action:({'Avisar':'advertir','Eliminar mensajes':'eliminar','Timeout':'timeout'}[v?.action]||v?.action||'advertir'),logChannelId:v?.logChannel||null,alertChannelId:v?.alertChannel||null});
+    settings = {spam:convert(config.antispam,'spam'),mention:convert(config.antimention,'mention')};
+  }
+  if (module === 'economy') settings = {enabled:config.coins?.economyEnabled!==false,currencyName:config.coins?.currencyName||'Monedas',symbol:config.coins?.currencySymbol||'🪙',startingBalance:Number(config.coins?.initialBalance)||0,dailyReward:Number(config.rewards?.dailyReward)||0,weeklyReward:Number(config.rewards?.weeklyReward)||0,monthlyReward:Number(config.rewards?.monthlyReward)||0,bankEnabled:config.bank?.bankEnabled!==false,transferLimit:Number(config.payments?.paymentMax)||1000000};
+  if (module === 'levels') settings = {enabled:config.xp?.xpEnabled!==false,xpEnabled:config.xp?.xpEnabled!==false,minXp:Number(config.xp?.xpMin)||15,maxXp:Number(config.xp?.xpMax)||25,cooldown:(Number(config.xp?.xpCooldown)||60)*1000,maxLevel:Number(config.levels?.xpMaxLevel)||100,announcementChannel:config.notifications?.levelUpChannel||null,messageTemplate:config.notifications?.levelUpMessage||undefined,excludedChannels:String(config.xp?.xpExcludedChannels||'').split(',').map(x=>x.trim()).filter(Boolean),excludedRoles:String(config.xp?.xpExcludedRoles||'').split(',').map(x=>x.trim()).filter(Boolean)};
+  const response = await fetch('/api/dashboard-config', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({guildId,module,settings}) });
   const result = await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(result.error || 'No se pudo guardar en BLEX IA.');
   return result;
@@ -13,7 +21,7 @@ window.blexLoadGuildConfig = async function() {
   const response = await fetch('/api/dashboard-config?guildId='+encodeURIComponent(guildId), {credentials:'same-origin'});
   const result = await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(result.error || 'No se pudo leer la configuración de BLEX IA.');
-  const c = result.config || {};
+  const c = result.modules || {};
   const put = (key,value) => localStorage.setItem(key,JSON.stringify(value));
   if (c.welcome) put('blex-welcome:'+guildId,{join:{channelId:c.welcome.welcomeChannel||'',message:c.welcome.welcomeText||''},leave:{channelId:c.welcome.goodbyeChannel||'',message:c.welcome.goodbyeText||''}});
   if (c.suggestions) put('blex-suggestions:'+guildId,{enabled:true,channelId:c.suggestions.channelId||''});
@@ -22,7 +30,7 @@ window.blexLoadGuildConfig = async function() {
     const convert = item => item ? {enabled:true,messageLimit:item.threshold,mentionLimit:item.threshold,timeWindow:item.seconds,action:item.action==='advertir'?'Avisar':item.action==='eliminar'?'Eliminar mensajes':'Timeout',logChannel:item.logChannelId||item.alertChannelId||''} : {enabled:false};
     put('blex-moderation:'+guildId,{antispam:convert(c.moderation.spam),antimention:convert(c.moderation.mention)});
   }
-  if (c.economy) put('blex-economy-draft:'+guildId,{coins:{currencyName:c.economy.currencyName,currencySymbol:c.economy.symbol,initialBalance:c.economy.startingBalance,economyEnabled:c.economy.enabled},bank:{bankEnabled:c.economy.bankEnabled},rewards:{dailyReward:c.economy.dailyReward,weeklyReward:c.economy.weeklyReward,monthlyReward:c.economy.monthlyReward}});
+  if (c.economy) { const e=c.economy.config||c.economy; put('blex-economy-draft:'+guildId,{coins:{currencyName:e.currencyName,currencySymbol:e.symbol,initialBalance:e.startingBalance,economyEnabled:e.enabled},bank:{bankEnabled:e.bankEnabled},rewards:{dailyReward:e.dailyReward,weeklyReward:e.weeklyReward,monthlyReward:e.monthlyReward},payments:{paymentMax:e.transferLimit}}); }
   if (c.levels) put('blex-levels-draft:'+guildId,{xp:{xpEnabled:c.levels.xpEnabled,xpMin:c.levels.minXp,xpMax:c.levels.maxXp,xpCooldown:Math.round((c.levels.cooldown||60000)/1000),xpExcludedChannels:(c.levels.excludedChannels||[]).join(','),xpExcludedRoles:(c.levels.excludedRoles||[]).join(',')},levels:{xpMaxLevel:c.levels.maxLevel},notifications:{levelUpChannel:c.levels.announcementChannel||'',levelUpMessage:c.levels.messageTemplate||''}});
   return c;
 };
