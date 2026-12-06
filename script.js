@@ -23,6 +23,46 @@ window.addEventListener('resize', resizeRain);
 resizeRain(); animateRain();
 
 
+// Selector de idioma disponible desde la pantalla de bienvenida, antes de iniciar sesión.
+(() => {
+  const select = document.getElementById('welcome-language-select');
+  if (!select) return;
+  const copy = {
+    es: ['🌐 Idioma','¡Bienvenido a BLEX IA!','Tu asistente inteligente para ayudarte dentro de Discord. Explora el servidor o accede al panel web desde los botones de abajo.','Servidor','Panel web'],
+    en: ['🌐 Language','Welcome to BLEX IA!','Your smart assistant to help you inside Discord. Explore the server or access the web dashboard using the buttons below.','Support server','Web dashboard'],
+    pt: ['🌐 Idioma','Boas-vindas ao BLEX IA!','Seu assistente inteligente para ajudar você no Discord. Explore o servidor ou acesse o painel web pelos botões abaixo.','Servidor','Painel web'],
+    fr: ['🌐 Langue','Bienvenue sur BLEX IA !','Votre assistant intelligent pour vous aider sur Discord. Explorez le serveur ou accédez au tableau de bord avec les boutons ci-dessous.','Serveur','Tableau de bord'],
+    de: ['🌐 Sprache','Willkommen bei BLEX IA!','Dein intelligenter Assistent für Discord. Besuche den Server oder öffne über die Schaltflächen das Web-Dashboard.','Server','Web-Dashboard'],
+    it: ['🌐 Lingua','Benvenuto su BLEX IA!','Il tuo assistente intelligente per aiutarti su Discord. Esplora il server o accedi alla dashboard web dai pulsanti qui sotto.','Server','Dashboard web'],
+    ja: ['🌐 言語','BLEX IAへようこそ！','Discordであなたをサポートするスマートアシスタントです。サーバーを確認するか、下のボタンからウェブダッシュボードにアクセスしてください。','サーバー','ウェブダッシュボード'],
+    ko: ['🌐 언어','BLEX IA에 오신 것을 환영합니다!','Discord에서 도움을 주는 스마트 어시스턴트입니다. 서버를 둘러보거나 아래 버튼으로 웹 대시보드에 접속하세요.','서버','웹 대시보드'],
+    zh: ['🌐 语言','欢迎使用 BLEX IA！','这是帮助你使用 Discord 的智能助手。你可以访问服务器，或通过下方按钮打开网页控制面板。','服务器','网页面板'],
+    ar: ['🌐 اللغة','مرحبًا بك في BLEX IA!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب']
+  };
+  const nodes = {
+    label: document.getElementById('welcome-language-label'),
+    title: document.getElementById('welcome-title'),
+    description: document.querySelector('.embed[aria-labelledby="welcome-title"] p'),
+    server: document.querySelector('.button-server'),
+    panel: document.getElementById('panel-button')
+  };
+  function apply(lang) {
+    const t = copy[lang] || copy.es;
+    nodes.label.textContent = t[0];
+    nodes.title.textContent = t[1];
+    nodes.description.textContent = t[2];
+    nodes.server.lastChild.textContent = t[3];
+    nodes.panel.lastChild.textContent = t[4];
+    document.documentElement.lang = lang;
+    select.value = lang;
+    try { localStorage.setItem('blex-dashboard-language', lang); } catch (_) {}
+  }
+  let saved = 'es';
+  try { saved = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
+  apply(saved);
+  select.addEventListener('change', () => apply(select.value));
+})();
+
 // Abre una pantalla de carga de 60 segundos al pulsar Panel web.
 const panelButton = document.getElementById('panel-button');
 const loadingScreen = document.getElementById('loading-screen');
