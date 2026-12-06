@@ -290,7 +290,6 @@
           <p class="server-menu-label">CONFIGURACIÓN</p>
           <button class="server-module-link active" type="button" data-server-module="economy"><span>🪙</span> Economía</button>
           <button class="server-module-link" type="button" data-server-module="levels"><span>📈</span> Niveles y experiencia</button>
-          <button class="server-module-link" type="button" data-server-module="tickets" onclick="var p=document.getElementById('tickets-dashboard'),e=document.getElementById('economy-dashboard'),l=document.getElementById('levels-dashboard'),o=document.getElementById('other-module-construction'),s=document.querySelector('.server-module-panel .module-status');[e,l,o].forEach(function(n){if(n){n.hidden=true;n.style.setProperty('display','none','important')}});if(p){p.hidden=false;p.removeAttribute('hidden');p.style.setProperty('display','grid','important')}if(s)s.textContent='CONFIGURACIÓN';document.querySelectorAll('[data-server-module]').forEach(function(b){b.classList.toggle('active',b===this)}.bind(this));document.getElementById('server-module-icon').textContent='🎫';document.getElementById('server-module-title').textContent='Tickets';document.getElementById('server-module-description').textContent='Sistema de soporte mediante paneles.';"><span>🎫</span> Tickets</button>
           <button class="server-module-link" type="button" data-server-module="reactionroles"><span>🎭</span> Reaction Roles</button>
           <button class="server-module-link" type="button" data-server-module="giveaways"><span>🎁</span> Giveaways</button>
           <button class="server-module-link" type="button" data-server-module="welcome"><span>👋</span> Bienvenida</button>
@@ -359,22 +358,6 @@
               </div>
             </div>
           </section>
-          <section class="economy-dashboard levels-dashboard tickets-dashboard" id="tickets-dashboard" hidden>
-            <div class="economy-intro"><div><p class="dashboard-eyebrow">SISTEMA DE SOPORTE</p><h2>Tickets del servidor</h2><p>Diseña paneles de soporte, organiza categorías y administra la atención privada de tu comunidad.</p></div><span class="construction-tag">CONFIGURACIÓN</span></div>
-            <div class="economy-sections">
-              <nav class="economy-submenu tickets-submenu" aria-label="Secciones de Tickets">
-                <button class="economy-submenu-link active" type="button" data-tickets-section="create">🎫 Crear panel</button>
-                <button class="economy-submenu-link" type="button" data-tickets-section="edit">✏️ Editar panel</button>
-                <button class="economy-submenu-link" type="button" data-tickets-section="stats">📊 Estadísticas</button>
-              </nav>
-              <div class="economy-detail-card">
-                <div class="economy-detail-heading"><div class="economy-detail-icon" id="tickets-detail-icon">🎫</div><div><p class="dashboard-eyebrow">TICKETS</p><h3 id="tickets-detail-title">Crear panel</h3></div><span class="module-status">CONFIGURACIÓN</span></div>
-                <p id="tickets-detail-description">Crea y configura un panel completo de soporte para tu servidor.</p>
-                <div class="economy-editor" id="tickets-editor"></div>
-                <div class="economy-detail-note economy-storage-note"><span>ESTADO DE CONFIGURACIÓN</span><p id="tickets-save-status">Los ajustes se guardan como borrador en este navegador. Para crear canales y atender tickets en Discord hay que conectar la API del bot.</p></div>
-              </div>
-            </div>
-          </section>
           <div class="server-admin-construction" id="other-module-construction" hidden>
             <span class="construction-tag">EN CONSTRUCCIÓN</span>
             <h2>Estamos preparando este módulo</h2>
@@ -396,39 +379,5 @@
   </section>
 
   <script src="dashboard.js?v=tickets-layout-refresh-20261206b"></script>
-<script>
-(function () {
-  function activateTicketsFallback() {
-    var panel = document.getElementById('tickets-dashboard');
-    var economy = document.getElementById('economy-dashboard');
-    var levels = document.getElementById('levels-dashboard');
-    var placeholder = document.getElementById('other-module-construction');
-    var status = document.querySelector('.server-module-panel .module-status');
-    if (!panel) return;
-    [economy, levels, placeholder].forEach(function (node) {
-      if (!node) return;
-      node.hidden = true;
-      node.style.setProperty('display', 'none', 'important');
-    });
-    panel.hidden = false;
-    panel.removeAttribute('hidden');
-    panel.style.setProperty('display', 'grid', 'important');
-    if (status) status.textContent = 'CONFIGURACIÓN';
-    document.querySelectorAll('[data-server-module]').forEach(function (button) {
-      button.classList.toggle('active', button.getAttribute('data-server-module') === 'tickets');
-    });
-    var icon = document.getElementById('server-module-icon');
-    var title = document.getElementById('server-module-title');
-    var description = document.getElementById('server-module-description');
-    if (icon) icon.textContent = '🎫';
-    if (title) title.textContent = 'Tickets';
-    if (description) description.textContent = 'Sistema de soporte mediante paneles.';
-  }
-  document.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-server-module="tickets"]');
-    if (button) activateTicketsFallback();
-  });
-})();
-</script>
 </body>
 </html>
