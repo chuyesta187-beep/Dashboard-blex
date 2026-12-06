@@ -1024,6 +1024,112 @@ returnButton.addEventListener('click', () => {
     document.getElementById('economy-detail-description').textContent = section.description;
     renderEconomySection(key);
   }
+  const levelsSectionInfo = {
+    xp:{icon:'✨',title:'Experiencia XP',description:'Controla cómo los miembros consiguen experiencia en tu servidor.'},
+    levels:{icon:'📈',title:'Niveles',description:'Personaliza la progresión, dificultad y administración de niveles.'},
+    ranks:{icon:'🏅',title:'Rangos',description:'Crea rangos con nombres, colores e insignias personalizadas.'},
+    rewards:{icon:'🎁',title:'Recompensas por nivel',description:'Define premios que se entregan al alcanzar niveles concretos.'},
+    roles:{icon:'🎭',title:'Roles por nivel',description:'Configura roles automáticos según el nivel de cada miembro.'},
+    card:{icon:'🪪',title:'Tarjeta de perfil',description:'Personaliza la apariencia de la tarjeta de progreso.'},
+    leaderboard:{icon:'🏆',title:'Clasificación',description:'Configura el ranking de los miembros más activos.'},
+    achievements:{icon:'🌟',title:'Logros',description:'Crea objetivos y recompensas para los miembros.'},
+    notifications:{icon:'🔔',title:'Canales y notificaciones',description:'Configura los anuncios de subida de nivel.'},
+    admin:{icon:'⚙️',title:'Administración',description:'Gestiona el progreso y las herramientas administrativas.'}
+  };
+  const levelsSchemas = {
+    xp:{fields:[
+      ['xpEnabled','Activar sistema XP','checkbox',true],['xpMin','XP mínimo por mensaje','number','15'],['xpMax','XP máximo por mensaje','number','25'],
+      ['xpCooldown','Espera entre ganancias (segundos)','number','60'],['xpMessagesEnabled','XP por mensajes','checkbox',true],
+      ['xpVoiceEnabled','XP por actividad de voz','checkbox',false],['xpVoiceAmount','XP por intervalo de voz','number','10'],
+      ['xpVoiceInterval','Intervalo de voz (minutos)','number','5'],['xpExcludedChannels','Canales excluidos (IDs separados por coma)','text','IDs de canales'],
+      ['xpExcludedRoles','Roles excluidos (IDs separados por coma)','text','IDs de roles'],['xpAntiSpam','Protección contra XP por spam','checkbox',true]
+    ]},
+    levels:{fields:[
+      ['xpBase','XP necesaria para el primer nivel','number','100'],['xpCurve','Curva de dificultad','select',['Lineal','Progresiva','Exponencial','Personalizada']],
+      ['xpCurveFactor','Factor de dificultad','number','1.5'],['xpMaxLevel','Nivel máximo','number','1000'],
+      ['levelLookupUser','Consultar usuario (ID)','text','ID de Discord'],['levelManualAction','Operación manual','select',['Consultar','Añadir XP','Retirar XP','Establecer XP','Establecer nivel']],
+      ['levelManualAmount','Cantidad de XP o nivel','number','0']
+    ]},
+    ranks:{fields:[['rankName','Nombre del rango','text','Novato'],['rankLevel','Nivel requerido','number','5'],['rankColor','Color del rango (HEX)','text','#8B5CF6'],['rankBadge','Insignia / emoji','text','⭐']],collection:'levelRanks',addLabel:'Crear rango'},
+    rewards:{fields:[['rewardLevel','Nivel requerido','number','10'],['rewardType','Tipo de recompensa','select',['Monedas','Rol de Discord','Texto / beneficio']],['rewardAmount','Cantidad de monedas','number','100'],['rewardRoleId','ID del rol (si corresponde)','text','ID de Discord'],['rewardDescription','Descripción','text','Recompensa por alcanzar el nivel'],['rewardUnique','Entregar una sola vez','checkbox',true]],collection:'levelRewards',addLabel:'Crear recompensa'},
+    roles:{fields:[['levelRoleLevel','Nivel requerido','number','10'],['levelRoleId','ID del rol de Discord','text','ID del rol'],['levelRoleRemovePrevious','Retirar roles de niveles anteriores','checkbox',true],['levelRoleEnabled','Asignación automática activa','checkbox',true]],collection:'levelRoles',addLabel:'Añadir regla de rol'},
+    card:{fields:[['rankCardBackground','URL de imagen de fondo','text','https://...'],['rankCardBarColor','Color de barra XP (HEX)','text','#8B5CF6'],['rankCardTextColor','Color del texto (HEX)','text','#FFFFFF'],['rankCardShowAvatar','Mostrar avatar','checkbox',true],['rankCardShowLevel','Mostrar nivel actual','checkbox',true],['rankCardShowXP','Mostrar XP acumulada','checkbox',true],['rankCardShowPosition','Mostrar posición en ranking','checkbox',true]]},
+    leaderboard:{fields:[['leaderboardType','Ordenar clasificación por','select',['Nivel','XP total']],['leaderboardLimit','Cantidad de miembros','select',['10','25','50','100']],['leaderboardAuto','Actualizar automáticamente','checkbox',true],['leaderboardShowXP','Mostrar XP junto al nivel','checkbox',true]]},
+    achievements:{fields:[['achievementName','Nombre del logro','text','Constancia'],['achievementDescription','Descripción','text','Participa en la comunidad'],['achievementRequirement','Requisito','select',['Mensajes enviados','Nivel alcanzado','Tiempo en voz','XP acumulada']],['achievementTarget','Cantidad requerida','number','100'],['achievementReward','Recompensa','text','Insignia especial'],['achievementEnabled','Logro activo','checkbox',true]],collection:'levelAchievements',addLabel:'Crear logro'},
+    notifications:{fields:[['levelUpEnabled','Activar notificaciones de nivel','checkbox',true],['levelUpChannel','Canal de anuncios (ID)','text','ID del canal'],['levelUpMessage','Mensaje personalizado','text','¡{user} ha alcanzado el nivel {level}!'],['levelUpMention','Mencionar al usuario','checkbox',true],['levelUpExcludedChannels','Excluir canales (IDs separados por coma)','text','IDs de canales']]},
+    admin:{fields:[['levelsAdminRole','Rol con permisos de administración (ID)','text','ID del rol'],['levelsAllowAdmins','Permitir administradores del servidor','checkbox',true],['levelsConfirmReset','Pedir confirmación antes de reiniciar','checkbox',true],['levelsAdminUser','Usuario para consultar o modificar (ID)','text','ID de Discord'],['levelsAdminAction','Operación administrativa','select',['Consultar progreso','Añadir XP','Retirar XP','Establecer nivel','Reiniciar progreso']],['levelsAdminAmount','Cantidad / nivel','number','0']]}
+  };
+  let levelsCurrentKey='xp';
+  let levelsData={};
+  const levelsEditor=document.getElementById('levels-editor');
+  const levelsSaveStatus=document.getElementById('levels-save-status');
+  function levelsStorageKey(){return 'blex-levels-draft:'+(window.__blexCurrentGuildId||'server');}
+  function loadLevelsDraft(){try{levelsData=JSON.parse(localStorage.getItem(levelsStorageKey())||'{}')||{};}catch(_){levelsData={};}}
+  function saveLevelsDraft(){
+    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Borrador guardado en este navegador. Aún no se ha aplicado al bot.';levelsSaveStatus.dataset.state='saved';window.blexNotify('Cambio guardado','Los cambios de Niveles y experiencia se guardaron correctamente.');}
+    catch(_){levelsSaveStatus.textContent='No se pudo guardar el borrador en este navegador.';levelsSaveStatus.dataset.state='error';window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');}
+  }
+  function renderLevelsSection(key){
+    const section=levelsSectionInfo[key],schema=levelsSchemas[key];if(!section||!schema||!levelsEditor)return;
+    levelsCurrentKey=key;const saved=levelsData[key]||{};levelsEditor.replaceChildren();
+    const head=document.createElement('div');head.className='economy-panel-heading';
+    const ico=document.createElement('span');ico.className='economy-panel-icon';ico.textContent=section.icon;
+    const copy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='CONTROL DE PROGRESIÓN';
+    const title=document.createElement('h4');title.textContent=section.title;const desc=document.createElement('p');desc.textContent=section.description;
+    copy.append(eyebrow,title,desc);head.append(ico,copy);levelsEditor.append(head);
+    const form=document.createElement('form');form.className='economy-settings-form';
+    const formHead=document.createElement('div');formHead.className='economy-form-heading';const formTitle=document.createElement('h4');formTitle.textContent='Configuración principal';
+    const hint=document.createElement('p');hint.textContent='Los campos se guardan automáticamente como borrador para este servidor.';
+    formHead.append(formTitle,hint);form.append(formHead);
+    const grid=document.createElement('div');grid.className='economy-fields-grid';schema.fields.forEach(field=>grid.append(makeEconomyField(field,saved[field[0]])));form.append(grid);
+    const read=()=>economyReadForm(form);
+    let timer;const autosave=()=>{levelsData[key]={...(levelsData[key]||{}),...read()};levelsSaveStatus.textContent='Guardando cambios…';clearTimeout(timer);timer=setTimeout(saveLevelsDraft,800);};
+    form.addEventListener('input',autosave);form.addEventListener('change',()=>{autosave();clearTimeout(timer);saveLevelsDraft();});
+    form.append(economyButton('Guardar configuración',()=>form.requestSubmit()));
+    form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);levelsData[key]={...(levelsData[key]||{}),...read()};saveLevelsDraft();});
+    levelsEditor.append(form);
+    if(schema.collection){
+      const card=economyCard('Registros configurados','Elementos guardados en el borrador de este servidor.');
+      const list=economyRows(schema.collection,'Todavía no has creado elementos.');
+      const add=economyButton(schema.addLabel,()=>{
+        const values=read();
+        const name=values.rankName||values.rewardDescription||values.levelRoleId||values.achievementName||'Registro';
+        if((key==='ranks'&&!values.rankName)||(key==='roles'&&!values.levelRoleId)||(key==='achievements'&&!values.achievementName)){levelsSaveStatus.textContent='Completa el nombre o ID requerido antes de añadir.';return;}
+        const detail=key==='ranks'?'Nivel '+values.rankLevel+' · '+values.rankColor:key==='rewards'?'Nivel '+values.rewardLevel+' · '+values.rewardType:key==='roles'?'Nivel '+values.levelRoleLevel+' · Rol '+values.levelRoleId:'Requisito: '+values.achievementTarget+' · '+values.achievementRequirement;
+        levelsData[schema.collection]=[...(levelsData[schema.collection]||[]),{name,detail,values}];saveLevelsDraft();renderLevelsSection(key);
+      },true);
+      card.append(list,add);levelsEditor.append(card);
+    }
+    if(key==='levels'||key==='admin'){
+      const card=economyCard(key==='levels'?'Consulta y ajustes manuales':'Herramientas administrativas','Estas acciones se registran como solicitudes locales; no modifican usuarios reales de Discord.');
+      const note=document.createElement('p');note.className='economy-inline-note';
+      note.textContent=key==='levels'?'Introduce un ID de usuario y selecciona una operación para preparar una consulta o ajuste.':'Las consultas, modificaciones y reinicios requieren conexión con el bot y permisos verificados.';
+      card.append(note);
+      const action=economyButton('Registrar solicitud',()=>{
+        const values=read();if(key==='levels'&&!values.levelLookupUser){levelsSaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(key==='admin'&&!values.levelsAdminUser){levelsSaveStatus.textContent='Introduce el ID del usuario.';return;}
+        if(key==='admin'&&values.levelsAdminAction==='Reiniciar progreso'&& !window.confirm('¿Confirmas registrar la solicitud de reinicio de progreso?'))return;
+        levelsData.levelAdminLog=[...(levelsData.levelAdminLog||[]),{user:values.levelLookupUser||values.levelsAdminUser,action:values.levelManualAction||values.levelsAdminAction,amount:values.levelManualAmount??values.levelsAdminAmount??0,createdAt:new Date().toLocaleString('es-CO')}];
+        saveLevelsDraft();renderLevelsSection(key);
+      });
+      card.append(action);levelsEditor.append(card);
+      if(key==='admin'){const summary=document.createElement('p');summary.className='economy-inline-note';summary.textContent='Solicitudes registradas en este navegador: '+(levelsData.levelAdminLog||[]).length;card.append(summary);}
+    }
+    const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Importante: este dashboard prepara y conserva la configuración localmente. La entrega real de XP, roles, recompensas, logros y rankings necesita integración con la API y la base de datos del bot BLEX IA.';
+    levelsEditor.append(note);
+  }
+  function selectLevelsSection(key,button){
+    const section=levelsSectionInfo[key];if(!section)return;
+    document.querySelectorAll('[data-levels-section]').forEach(item=>item.classList.toggle('active',item===button));
+    document.getElementById('levels-detail-icon').textContent=section.icon;
+    document.getElementById('levels-detail-title').textContent=section.title;
+    document.getElementById('levels-detail-description').textContent=section.description;
+    renderLevelsSection(key);
+  }
+  loadLevelsDraft();
+  renderLevelsSection('xp');
+  document.querySelectorAll('[data-levels-section]').forEach(button=>button.addEventListener('click',()=>selectLevelsSection(button.dataset.levelsSection,button)));
+
   loadEconomyDraft();
   renderEconomySection('coins');
   document.querySelectorAll('[data-economy-section]').forEach(button => {
@@ -1038,7 +1144,9 @@ returnButton.addEventListener('click', () => {
       document.getElementById('server-module-title').textContent = module.title;
       document.getElementById('server-module-description').textContent = module.description;
       const isEconomy = button.dataset.serverModule === 'economy';
+      const isLevels = button.dataset.serverModule === 'levels';
       const economyDashboard = document.getElementById('economy-dashboard');
+      const levelsDashboard = document.getElementById('levels-dashboard');
       const economyEditorNode = document.getElementById('economy-editor');
       const activeEconomyForm = economyEditorNode && economyEditorNode.querySelector('form');
       // Al cambiar de módulo, conserva inmediatamente lo editado y cierra el panel anterior.
@@ -1052,14 +1160,20 @@ returnButton.addEventListener('click', () => {
         }
         if (economyEditorNode) economyEditorNode.replaceChildren();
       }
+      if (!isLevels && !levelsDashboard.hidden) {
+        const levelsForm = levelsEditor && levelsEditor.querySelector('form');
+        if (levelsForm) { levelsData[levelsCurrentKey] = { ...(levelsData[levelsCurrentKey] || {}), ...economyReadForm(levelsForm) }; saveLevelsDraft(); }
+        if (levelsEditor) levelsEditor.replaceChildren();
+      }
       const otherModulePanel = document.getElementById('other-module-construction');
       economyDashboard.hidden = !isEconomy;
-      otherModulePanel.hidden = isEconomy;
-      // Fuerza el estado visual incluso si otra regla CSS del módulo define display.
+      levelsDashboard.hidden = !isLevels;
+      otherModulePanel.hidden = isEconomy || isLevels;
       economyDashboard.style.setProperty('display', isEconomy ? 'grid' : 'none', 'important');
-      otherModulePanel.style.setProperty('display', isEconomy ? 'none' : 'block', 'important');
-      // Al volver a Economía se reconstruye solo la sección que estaba seleccionada.
+      levelsDashboard.style.setProperty('display', isLevels ? 'grid' : 'none', 'important');
+      otherModulePanel.style.setProperty('display', (isEconomy || isLevels) ? 'none' : 'block', 'important');
       if (isEconomy) renderEconomySection(economyCurrentKey);
+      if (isLevels) renderLevelsSection(levelsCurrentKey);
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
