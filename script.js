@@ -768,6 +768,26 @@ returnButton.addEventListener('click', () => {
     }
     input.dataset.economyField = key;
     if (type !== 'checkbox') input.value = saved ?? (type === 'select' ? placeholder[0] : placeholder);
+    // Fuerza el tema oscuro desde el propio control para evitar fondos blancos del navegador.
+    if (type !== 'checkbox') {
+      input.style.setProperty('color-scheme', 'dark');
+      input.style.setProperty('background-color', '#0b1020', 'important');
+      input.style.setProperty('background-image', 'linear-gradient(180deg,#10172e,#090e1e)', 'important');
+      input.style.setProperty('color', '#f5f3ff', 'important');
+      input.style.setProperty('border', '1px solid #594786', 'important');
+      input.style.setProperty('border-radius', '10px');
+      input.style.setProperty('min-height', '43px');
+      input.style.setProperty('padding', '10px 12px');
+      input.style.setProperty('width', '100%');
+      input.style.setProperty('box-sizing', 'border-box');
+      input.style.setProperty('-webkit-text-fill-color', '#f5f3ff');
+      if (type === 'select') {
+        input.querySelectorAll('option').forEach(option => {
+          option.style.setProperty('background-color', '#0b1020', 'important');
+          option.style.setProperty('color', '#f5f3ff', 'important');
+        });
+      }
+    }
     wrap.append(caption,input);
     return wrap;
   }
