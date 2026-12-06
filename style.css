@@ -638,3 +638,27 @@ body {
 .economy-detail-note p{margin:6px 0 0;color:#aeb6d3;font-size:11px;line-height:1.6}
 @media(max-width:760px){.economy-sections{grid-template-columns:1fr}.economy-submenu{grid-template-columns:repeat(2,minmax(0,1fr))}.economy-intro{flex-direction:column}.economy-detail-heading{flex-wrap:wrap}}
 @media(max-width:420px){.economy-submenu-link{font-size:10px;padding:8px}.economy-detail-card{padding:15px}.economy-detail-heading .module-status{font-size:9px}}
+
+
+/* Editor completo del módulo Economía */
+.economy-editor{display:grid;gap:14px;margin-top:18px}
+.economy-settings-form,.economy-action-form{display:grid;gap:14px;padding:15px;border:1px solid #7451bd44;border-radius:11px;background:#080d20aa}
+.economy-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.economy-field{display:grid;gap:7px;min-width:0;color:#cbd3eb;font-size:11px;font-weight:700}
+.economy-field input,.economy-field select{width:100%;min-width:0;min-height:39px;padding:9px 11px;border:1px solid #35446f;border-radius:8px;background:#080d1d;color:#f5f6ff;font:inherit;font-size:12px;outline:none}
+.economy-field input:focus,.economy-field select:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.economy-field input[type=checkbox]{width:18px;min-height:18px;accent-color:#8b5cf6}
+.economy-check-field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:39px;padding:8px 10px;border:1px solid #ffffff15;border-radius:8px;background:#ffffff06}
+.economy-action-form h4,.economy-editor>h4{margin:3px 0;color:#e8eaff;font-size:13px}
+.economy-primary-action,.economy-secondary-action{justify-self:start;min-height:38px;padding:9px 14px;border:1px solid #8b5cf6;border-radius:8px;background:linear-gradient(110deg,#542b9b,#253b83);color:#fff;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.economy-secondary-action{background:#15102a;border-color:#7352b9;color:#d9c8ff}
+.economy-primary-action:hover,.economy-secondary-action:hover{filter:brightness(1.16)}
+.economy-record-list{display:grid;gap:7px}
+.economy-record{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #ffffff16;border-radius:8px;background:#080d20}
+.economy-record>div{display:grid;gap:4px;min-width:0}.economy-record strong{color:#f1f2ff;font-size:11px}.economy-record small{color:#9da9c8;font-size:10px}
+.economy-remove{padding:7px 9px;border:1px solid #a34c6b66;border-radius:7px;background:#3a1426;color:#ffc6d6;font:inherit;font-size:10px;cursor:pointer}
+.economy-empty,.economy-inline-note{margin:0;padding:12px;border:1px dashed #66518f66;border-radius:8px;color:#aeb6d3;font-size:11px;line-height:1.6}
+.economy-storage-note{margin-top:2px}
+.economy-storage-note [data-state=saved]{color:#9de7c0}
+.economy-storage-note [data-state=error]{color:#ffb4c0}
+@media(max-width:520px){.economy-fields-grid{grid-template-columns:1fr}.economy-settings-form,.economy-action-form{padding:12px}.economy-record{align-items:flex-start}}
