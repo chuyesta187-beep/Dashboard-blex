@@ -22,6 +22,48 @@ function animateRain() {
 window.addEventListener('resize', resizeRain);
 resizeRain(); animateRain();
 
+// Notificaciones globales reutilizables para todos los módulos del dashboard.
+window.blexNotify = function(title='Cambio guardado', message='Los cambios se guardaron correctamente.', type='success') {
+  const host = document.body;
+  if (!host) return;
+  let stack = document.getElementById('blex-toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'blex-toast-stack';
+    stack.className = 'blex-toast-stack';
+    stack.setAttribute('aria-live', 'polite');
+    stack.setAttribute('aria-relevant', 'additions');
+    host.appendChild(stack);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'blex-toast blex-toast-' + (type === 'error' ? 'error' : 'success');
+  const mark = document.createElement('span');
+  mark.className = 'blex-toast-mark';
+  mark.textContent = type === 'error' ? '!' : '✓';
+  const copy = document.createElement('div');
+  copy.className = 'blex-toast-copy';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const detail = document.createElement('span');
+  detail.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'blex-toast-close';
+  close.setAttribute('aria-label', 'Cerrar notificación');
+  close.textContent = '×';
+  copy.append(heading, detail);
+  toast.append(mark, copy, close);
+  stack.appendChild(toast);
+  const dismiss = () => {
+    if (!toast.isConnected) return;
+    toast.classList.add('blex-toast-leaving');
+    setTimeout(() => toast.remove(), 220);
+  };
+  close.addEventListener('click', dismiss);
+  setTimeout(dismiss, 3200);
+};
+
+
 
 // Selector de idioma disponible desde la pantalla de bienvenida, antes de iniciar sesión.
 (() => {
@@ -743,9 +785,11 @@ returnButton.addEventListener('click', () => {
       localStorage.setItem(economyStorageKey(), JSON.stringify(economyData));
       economySaveStatus.textContent = 'Borrador guardado en este navegador. Aún no se ha enviado ni aplicado al bot.';
       economySaveStatus.dataset.state = 'saved';
+      window.blexNotify('Cambio guardado', 'Los cambios de este módulo se guardaron correctamente.');
     } catch (_) {
       economySaveStatus.textContent = 'No se pudo guardar. Comprueba el espacio disponible del navegador.';
       economySaveStatus.dataset.state = 'error';
+      window.blexNotify('No se pudo guardar', 'Comprueba el espacio disponible del navegador.', 'error');
     }
   }
   function makeEconomyField(field, saved) {
@@ -868,7 +912,7 @@ returnButton.addEventListener('click', () => {
       economySaveStatus.textContent='Guardando cambios…';
       economySaveStatus.dataset.state='saving';
       clearTimeout(economyAutosaveTimer);
-      economyAutosaveTimer=setTimeout(saveEconomyDraft,350);
+      economyAutosaveTimer=setTimeout(saveEconomyDraft,800);
     };
     form.addEventListener('input',autosaveForm);
     form.addEventListener('change',()=>{
