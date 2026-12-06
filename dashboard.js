@@ -851,6 +851,7 @@ returnButton.addEventListener('click', () => {
       });
     }
     const addCategory=economyButton('＋ Añadir categoría',()=>{
+      if(categories.length>=6){window.blexNotify('Límite alcanzado','Cada panel puede tener un máximo de 6 categorías.','error');return;}
       const name=categoryName.value.trim();
       const emoji=categoryEmoji.value.trim();
       const description=categoryDesc.value.trim();
