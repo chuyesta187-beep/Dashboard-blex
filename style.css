@@ -460,3 +460,30 @@ body {
 .language-card select{min-width:145px;padding:10px 12px;border:1px solid #3154a5;border-radius:9px;background:#090d20;color:#fff;font:inherit;outline:none}
 .language-card select:focus{border-color:#00d9ff;box-shadow:0 0 0 3px #00d9ff22}
 @media(max-width:560px){.language-card{align-items:flex-start;flex-direction:column}.language-card select{width:100%}}
+
+
+/* Selector de idioma de la pantalla de bienvenida */
+.welcome-language {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.welcome-language select {
+  max-width: 190px;
+  padding: 9px 12px;
+  color: #f6f7ff;
+  background: rgba(10, 13, 35, .94);
+  border: 1px solid #6c43b8;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+}
+.welcome-language select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px #00d9ff22; }
+@media (max-width: 480px) {
+  .welcome-language { margin-bottom: 12px; }
+}
