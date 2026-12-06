@@ -592,3 +592,24 @@ body {
 .server-admin-construction h2{margin:12px 0 7px;color:#f5f6ff;font-size:18px}
 .server-admin-construction p{max-width:650px;margin:0 auto;color:#aeb6d3;font-size:12px;line-height:1.65}
 @media(max-width:620px){.server-modules-grid{grid-template-columns:1fr}.server-module-card{padding:15px}.server-admin-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Menú secundario e independiente de administración del servidor */
+.server-admin-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:17px;align-items:start}
+.server-module-menu{display:grid;gap:6px;padding:13px;border:1px solid #7451bd55;border-radius:15px;background:linear-gradient(160deg,rgba(7,15,38,.98),rgba(20,9,38,.98));box-shadow:0 10px 30px #0004}
+.server-menu-label{margin:4px 9px 8px;color:#8792b3;font-size:9px;font-weight:900;letter-spacing:.18em}
+.server-module-link{display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#bfc7e2;text-align:left;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.server-module-link>span{width:23px;text-align:center;font-size:17px}
+.server-module-link:hover{background:#ffffff08;color:#fff}
+.server-module-link.active{border-color:#8054d766;background:linear-gradient(100deg,#48217a66,#142d5666);color:#fff;box-shadow:inset 2px 0 #9b6bff}
+.server-module-workspace{display:grid;gap:15px;min-width:0}
+.server-module-panel{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:116px;padding:20px;border:1px solid #7451bd66;border-radius:15px;background:linear-gradient(135deg,rgba(7,17,43,.97),rgba(24,9,43,.97));box-shadow:0 10px 30px #0004}
+.server-module-panel-icon{width:52px;height:52px;display:grid;place-items:center;border:1px solid #8b5cf655;border-radius:13px;background:#17112d;font-size:25px}
+.server-module-panel-copy{min-width:0}
+.server-module-panel-copy .dashboard-eyebrow{margin:0 0 5px}
+.server-module-panel-copy h2{margin:0 0 6px;color:#f4f3ff;font-size:18px}
+.server-module-panel-copy>p:last-child{margin:0;color:#aeb6d3;font-size:12px;line-height:1.55}
+.server-module-panel .module-status{grid-column:auto;margin:0}
+.server-module-workspace .server-admin-construction{margin:0;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px}
+@media(max-width:760px){.server-admin-layout{grid-template-columns:1fr}.server-module-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.server-menu-label{grid-column:1/-1}.server-module-link{font-size:11px;padding:9px 7px}.server-module-panel{grid-template-columns:46px minmax(0,1fr);padding:15px}.server-module-panel-icon{width:44px;height:44px;font-size:22px}.server-module-panel .module-status{grid-column:2;justify-self:start}}
+@media(max-width:420px){.server-module-menu{grid-template-columns:1fr 1fr}.server-module-link{gap:7px}.server-module-panel-copy h2{font-size:16px}}
