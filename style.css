@@ -888,3 +888,27 @@ body {
 #giveaways-dashboard .giveaway-item p { color:#c1bdd1; font-size:12px; line-height:1.5; }
 #giveaways-dashboard .giveaway-item small { display:block; color:#9792aa; margin-bottom:12px; }
 @media(max-width:650px){#giveaways-dashboard .economy-editor-grid{grid-template-columns:1fr;padding:13px}#giveaways-dashboard .economy-field-wide{grid-column:auto}#giveaways-dashboard .giveaway-list{padding:13px}}
+
+/* BLEX STUDIO · Módulo unificado de Bienvenida y salida */
+#welcome-dashboard[hidden]{display:none!important}
+#welcome-dashboard .welcome-editor{display:grid;gap:18px;margin-top:18px}
+#welcome-dashboard .welcome-settings-form{display:grid;gap:16px;padding:17px;border:1px solid #7451bd44;border-radius:14px;background:linear-gradient(145deg,rgba(13,20,46,.96),rgba(14,10,31,.98))}
+#welcome-dashboard .welcome-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#welcome-dashboard .welcome-variables{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#welcome-dashboard .welcome-variables button{display:grid;gap:5px;justify-items:start;padding:9px;border:1px solid #6d559c66;border-radius:9px;background:#17132b;color:#dcd6f5;text-align:left;cursor:pointer}
+#welcome-dashboard .welcome-variables code{color:#c6a8ff;font-size:11px;font-weight:800}
+#welcome-dashboard .welcome-variables span{color:#9da9c8;font-size:9px}
+#welcome-dashboard .welcome-preview-wrap{display:grid;gap:13px;margin-top:8px;padding:16px;border:1px solid #7451bd44;border-radius:14px;background:#090e20}
+#welcome-dashboard .welcome-preview-card{overflow:hidden;padding:0 15px 15px;border:1px solid #ffffff1c;border-radius:13px;background:#20232d;color:#f4f4f7}
+#welcome-dashboard .welcome-preview-banner{height:7px;margin:0 -15px 14px;background:var(--welcome-card-color,#7650d8)}
+#welcome-dashboard .welcome-preview-content{display:flex;align-items:center;gap:10px}
+#welcome-dashboard .welcome-preview-content img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+#welcome-dashboard .welcome-preview-content div{display:grid;gap:3px}
+#welcome-dashboard .welcome-preview-content strong{font-size:12px}
+#welcome-dashboard .welcome-preview-content small,.welcome-preview-count{color:#aeb2bd;font-size:10px}
+#welcome-dashboard .welcome-preview-card>p{margin:14px 0;color:#e5e7eb;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#welcome-dashboard .welcome-preview-image{display:block;max-width:100%;max-height:220px;margin:10px 0;border-radius:9px;object-fit:contain}
+#welcome-dashboard .welcome-preview-button{display:inline-block;margin:5px 0;padding:9px 13px;border-radius:7px;background:var(--welcome-card-color,#7650d8);color:white;text-decoration:none;font-size:11px;font-weight:800}
+#welcome-dashboard .welcome-preview-count{display:block;margin-top:12px}
+#welcome-dashboard .welcome-connection-note{margin:0;padding:12px;border:1px solid #66518f55;border-radius:9px;background:#17132b;color:#aeb6d3;font-size:10px;line-height:1.6}
+@media(max-width:650px){#welcome-dashboard .welcome-options{grid-template-columns:1fr}#welcome-dashboard .welcome-variables{grid-template-columns:repeat(2,minmax(0,1fr))}#welcome-dashboard .welcome-settings-form{padding:13px}}
