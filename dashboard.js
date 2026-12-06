@@ -1221,8 +1221,8 @@ returnButton.addEventListener('click', () => {
     reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
     giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
     welcome: { icon: '👋', title: 'Bienvenida y salida', description: 'Mensajes de entrada y despedida, tarjetas y roles automáticos.' },
-    suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
-    moderation: { icon: '🛡️', title: 'Moderación', description: 'Anti-Spam, Anti-Menciones, Auditoría y Permisos.' }
+    suggestions: { icon: '💡', title: 'Sugerencias', description: 'Configuración de sugerencias.' },
+    moderation: { icon: '🛡️', title: 'Moderación', description: 'Configuración de moderación.' }
   };
 
   // Selectores de recursos reales de Discord: canal, categoría, rol y miembro.
@@ -1880,27 +1880,7 @@ returnButton.addEventListener('click', () => {
       moderationDashboard.hidden = true; moderationDashboard.style.setProperty('display','none','important');
 
       // Primero se selecciona una única vista. Cada módulo abre su propio editor.
-      if (isSuggestions) {
-        giveawaysDashboard.hidden=true; giveawaysDashboard.style.setProperty('display','none','important');
-        economyDashboard.hidden=true; economyDashboard.style.setProperty('display','none','important');
-        levelsDashboard.hidden=true; levelsDashboard.style.setProperty('display','none','important');
-        reactionRolesDashboard.hidden=true; reactionRolesDashboard.style.setProperty('display','none','important');
-        welcomeDashboard.hidden=true; welcomeDashboard.style.setProperty('display','none','important');
-        otherModulePanel.hidden=true; otherModulePanel.style.setProperty('display','none','important');
-        suggestionsDashboard.hidden=false; suggestionsDashboard.removeAttribute('hidden'); suggestionsDashboard.style.setProperty('display','grid','important');
-        if(moduleStatus)moduleStatus.textContent='CONFIGURACIÓN';
-        suggestionsLoad();suggestionsShowSection('settings');
-      } else if (isModeration) {
-        giveawaysDashboard.hidden=true; giveawaysDashboard.style.setProperty('display','none','important');
-        economyDashboard.hidden=true; economyDashboard.style.setProperty('display','none','important');
-        levelsDashboard.hidden=true; levelsDashboard.style.setProperty('display','none','important');
-        reactionRolesDashboard.hidden=true; reactionRolesDashboard.style.setProperty('display','none','important');
-        welcomeDashboard.hidden=true; welcomeDashboard.style.setProperty('display','none','important');
-        otherModulePanel.hidden=true; otherModulePanel.style.setProperty('display','none','important');
-        moderationDashboard.hidden=false; moderationDashboard.removeAttribute('hidden'); moderationDashboard.style.setProperty('display','grid','important');
-        if(moduleStatus)moduleStatus.textContent='CONFIGURACIÓN';
-        moderationLoad();
-      } else if (isWelcome) {
+      if (isWelcome) {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
