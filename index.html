@@ -277,23 +277,37 @@
     <section class="server-admin-view" id="server-admin-view" hidden>
       <button class="back-servers" id="back-servers" type="button">← Volver a servidores</button>
       <header class="dashboard-heading server-admin-heading">
-        <div><p class="dashboard-eyebrow">BLEX IA · SERVER MANAGER</p><h1 id="admin-server-name">Administración del servidor</h1><p class="dashboard-subtitle">Configura y organiza las funciones de BLEX IA para esta comunidad.</p></div>
+        <div><p class="dashboard-eyebrow">BLEX IA · SERVER MANAGER</p><h1 id="admin-server-name">Administración del servidor</h1><p class="dashboard-subtitle">Un espacio independiente para administrar cada módulo de tu comunidad.</p></div>
         <span class="construction-tag">EN CONSTRUCCIÓN</span>
       </header>
-      <div class="server-modules-grid">
-        <article class="server-module-card"><span class="server-module-icon">🪙</span><div><h2>Economía</h2><p>Monedas, banco, pagos, tienda, trabajos e inventario.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">📈</span><div><h2>Niveles y experiencia</h2><p>XP, rangos, recompensas, roles por nivel y logros.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">🎫</span><div><h2>Tickets</h2><p>Sistema de soporte mediante paneles.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">🎭</span><div><h2>Reaction Roles</h2><p>Asignación de roles mediante reacciones o botones.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">🎁</span><div><h2>Giveaways</h2><p>Sorteos para la comunidad.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">👋</span><div><h2>Bienvenida</h2><p>Configuración de mensajes de entrada.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">💡</span><div><h2>Sugerencias</h2><p>Gestión de propuestas de la comunidad.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-        <article class="server-module-card"><span class="server-module-icon">🛡️</span><div><h2>Moderación</h2><p>Antispam, antimensiones, auditoría y permisos.</p></div><span class="module-status">PRÓXIMAMENTE</span></article>
-      </div>
-      <div class="server-admin-construction">
-        <span class="construction-tag">EN CONSTRUCCIÓN</span>
-        <h2>Estamos preparando este panel</h2>
-        <p>Los módulos aparecerán aquí cuando estén disponibles. Por ahora, las opciones son solo informativas y todavía no modifican la configuración del servidor.</p>
+      <div class="server-admin-layout">
+        <aside class="server-module-menu" aria-label="Menú de administración del servidor">
+          <p class="server-menu-label">CONFIGURACIÓN</p>
+          <button class="server-module-link active" type="button" data-server-module="economy"><span>🪙</span> Economía</button>
+          <button class="server-module-link" type="button" data-server-module="levels"><span>📈</span> Niveles y experiencia</button>
+          <button class="server-module-link" type="button" data-server-module="tickets"><span>🎫</span> Tickets</button>
+          <button class="server-module-link" type="button" data-server-module="reactionroles"><span>🎭</span> Reaction Roles</button>
+          <button class="server-module-link" type="button" data-server-module="giveaways"><span>🎁</span> Giveaways</button>
+          <button class="server-module-link" type="button" data-server-module="welcome"><span>👋</span> Bienvenida</button>
+          <button class="server-module-link" type="button" data-server-module="suggestions"><span>💡</span> Sugerencias</button>
+          <button class="server-module-link" type="button" data-server-module="moderation"><span>🛡️</span> Moderación</button>
+        </aside>
+        <div class="server-module-workspace">
+          <div class="server-module-panel">
+            <div class="server-module-panel-icon" id="server-module-icon">🪙</div>
+            <div class="server-module-panel-copy">
+              <p class="dashboard-eyebrow">MÓDULO DE SERVIDOR</p>
+              <h2 id="server-module-title">Economía</h2>
+              <p id="server-module-description">Monedas, banco, pagos, tienda, trabajos e inventario.</p>
+            </div>
+            <span class="module-status">PRÓXIMAMENTE</span>
+          </div>
+          <div class="server-admin-construction">
+            <span class="construction-tag">EN CONSTRUCCIÓN</span>
+            <h2>Estamos preparando este módulo</h2>
+            <p>La configuración de este apartado estará disponible próximamente. Por ahora, este menú es informativo y todavía no modifica los ajustes del servidor.</p>
+          </div>
+        </div>
       </div>
     </section>
     <footer class="site-footer">
