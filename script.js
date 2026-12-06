@@ -650,7 +650,27 @@ returnButton.addEventListener('click', () => {
       serversGrid.dataset.loaded = '';
     }
   }
-  document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
+  const serverModuleInfo = {
+    economy: { icon: '🪙', title: 'Economía', description: 'Monedas, banco, pagos, tienda, trabajos e inventario.' },
+    levels: { icon: '📈', title: 'Niveles y experiencia', description: 'XP, rangos, recompensas, roles por nivel y logros.' },
+    tickets: { icon: '🎫', title: 'Tickets', description: 'Sistema de soporte mediante paneles.' },
+    reactionroles: { icon: '🎭', title: 'Reaction Roles', description: 'Asignación de roles mediante reacciones o botones.' },
+    giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
+    welcome: { icon: '👋', title: 'Bienvenida', description: 'Configuración de mensajes de entrada.' },
+    suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
+    moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
+  };
+  document.querySelectorAll('[data-server-module]').forEach(button => {
+    button.addEventListener('click', () => {
+      const module = serverModuleInfo[button.dataset.serverModule];
+      if (!module) return;
+      document.querySelectorAll('[data-server-module]').forEach(item => item.classList.toggle('active', item === button));
+      document.getElementById('server-module-icon').textContent = module.icon;
+      document.getElementById('server-module-title').textContent = module.title;
+      document.getElementById('server-module-description').textContent = module.description;
+    });
+  });
+    document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
   // Refrescar al volver a la pestaña y periódicamente mientras se consulta Servidores.
   window.addEventListener('focus', () => {
     if (!serversContent.hidden) loadServers();
@@ -671,41 +691,48 @@ returnButton.addEventListener('click', () => {
 
     const user = data.user;
 
-    // Cerrar la sesión si la página permanece fuera de vista más de 30 segundos.
+    // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
     const awayKey = 'blex-dashboard-away-since';
+    const founderUserId = '1574644219820253266';
+    const hasAwayExemption = String(user.id) === founderUserId;
     let sessionExpiredByAway = false;
-    try {
-      const awaySince = Number(sessionStorage.getItem(awayKey) || 0);
-      if (awaySince && Date.now() - awaySince > 30000) sessionExpiredByAway = true;
-      sessionStorage.removeItem(awayKey);
-    } catch (_) {}
 
-    async function closeSessionAfterAway() {
-      if (sessionExpiredByAway) return;
-      sessionExpiredByAway = true;
+    if (hasAwayExemption) {
       try { sessionStorage.removeItem(awayKey); } catch (_) {}
-      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
-      finally { window.location.replace('/'); }
-    }
+    } else {
+      try {
+        const awaySince = Number(sessionStorage.getItem(awayKey) || 0);
+        if (awaySince && Date.now() - awaySince > 30 * 60 * 1000) sessionExpiredByAway = true;
+        sessionStorage.removeItem(awayKey);
+      } catch (_) {}
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
+      async function closeSessionAfterAway() {
+        if (sessionExpiredByAway) return;
+        sessionExpiredByAway = true;
+        try { sessionStorage.removeItem(awayKey); } catch (_) {}
+        try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); }
+        finally { window.location.replace('/'); }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+          return;
+        }
+        let awaySince = 0;
+        try { awaySince = Number(sessionStorage.getItem(awayKey) || 0); } catch (_) {}
+        if (awaySince && Date.now() - awaySince > 30 * 60 * 1000) closeSessionAfterAway();
+        else { try { sessionStorage.removeItem(awayKey); } catch (_) {} }
+      });
+
+      window.addEventListener('pagehide', () => {
         try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
+      });
+
+      if (sessionExpiredByAway) {
+        await closeSessionAfterAway();
         return;
       }
-      let awaySince = 0;
-      try { awaySince = Number(sessionStorage.getItem(awayKey) || 0); } catch (_) {}
-      if (awaySince && Date.now() - awaySince > 30000) closeSessionAfterAway();
-      else { try { sessionStorage.removeItem(awayKey); } catch (_) {} }
-    });
-
-    window.addEventListener('pagehide', () => {
-      try { sessionStorage.setItem(awayKey, String(Date.now())); } catch (_) {}
-    });
-
-    if (sessionExpiredByAway) {
-      await closeSessionAfterAway();
-      return;
     }
 
     window.__blexDiscordUserId = user.id;
