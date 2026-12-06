@@ -939,3 +939,87 @@ body {
 #moderation-fields .economy-check-field{align-self:end;min-height:44px}
 #moderation-fields .economy-field{display:grid;gap:8px}
 @media(max-width:620px){#moderation-fields{grid-template-columns:1fr}.studio-resource-results{max-height:190px}}
+
+
+/* Página pública de presentación de BLEX IA */
+body {
+  display: block;
+  min-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.welcome {
+  width: min(100% - 36px, 650px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 76px 0 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.welcome-language { position: absolute; top: 22px; right: 0; z-index: 2; }
+.public-features {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 36px, 1080px);
+  margin: 0 auto;
+  padding: 28px 0 72px;
+}
+.public-section-heading { max-width: 690px; margin: 0 auto 30px; text-align: center; }
+.public-eyebrow { color: var(--cyan); font-size: 10px; font-weight: 800; letter-spacing: .2em; }
+.public-section-heading h2, .public-cta h2 {
+  margin: 12px 0 10px;
+  color: var(--text);
+  font-size: clamp(25px, 4vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+.public-section-heading p, .public-cta p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.feature-card {
+  min-width: 0;
+  padding: 22px 20px;
+  border: 1px solid #176dff55;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(5,17,47,.94), rgba(22,7,43,.94));
+  box-shadow: 0 12px 34px #0005;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.feature-card:hover { transform: translateY(-4px); border-color: #8b55ff99; box-shadow: 0 16px 38px #0008, 0 0 22px #075bff18; }
+.feature-icon {
+  display: inline-grid; width: 39px; height: 39px; place-items: center;
+  border: 1px solid #8b55ff66; border-radius: 11px;
+  color: #d7c2ff; background: #31135a66; font-size: 19px;
+}
+.feature-card h3 { margin: 16px 0 8px; color: var(--text); font-size: 16px; }
+.feature-card p { min-height: 68px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.feature-card small { display: inline-block; margin-top: 15px; color: #9c8bc9; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.public-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin-top: 24px; padding: 28px;
+  border: 1px solid #176dff77; border-radius: 16px;
+  background: linear-gradient(120deg, rgba(4,17,53,.98), rgba(34,7,61,.98));
+  box-shadow: 0 16px 50px #0008, 0 0 28px #075bff18;
+}
+.public-cta h2 { margin-bottom: 7px; font-size: clamp(22px, 3vw, 29px); }
+.public-cta .button { flex: 0 0 auto; }
+.public-disclaimer { margin: 18px 0 0; color: #7782a7; text-align: center; font-size: 10px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-cta { align-items: flex-start; flex-direction: column; }
+  .public-cta .button { width: 100%; }
+}
+@media (max-width: 520px) {
+  .welcome { padding-top: 94px; }
+  .welcome-language { top: 17px; right: 0; }
+  .feature-grid { grid-template-columns: 1fr; gap: 11px; }
+  .feature-card p { min-height: 0; }
+  .public-features { padding-bottom: 48px; }
+  .public-cta { padding: 23px 19px; }
+}
