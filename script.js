@@ -660,6 +660,29 @@ returnButton.addEventListener('click', () => {
     suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
     moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
   };
+  const economySectionInfo = {
+    coins: { icon: '🪙', title: 'Monedas', description: 'Configura la moneda del servidor: nombre, símbolo y saldo inicial de los miembros.' },
+    bank: { icon: '🏦', title: 'Banco', description: 'Gestiona depósitos, retiros y fondos bancarios de los miembros.' },
+    payments: { icon: '💸', title: 'Pagos', description: 'Permite transferencias de monedas entre miembros y define sus condiciones.' },
+    rewards: { icon: '🎁', title: 'Recompensas', description: 'Configura premios periódicos: recompensas diarias, semanales y mensuales.' },
+    jobs: { icon: '💼', title: 'Trabajos', description: 'Crea trabajos, establece requisitos y define las recompensas por actividad.' },
+    shop: { icon: '🛍️', title: 'Tienda', description: 'Crea artículos, establece precios y administra el catálogo de la comunidad.' },
+    inventory: { icon: '🎒', title: 'Inventario', description: 'Consulta y administra los artículos que pertenecen a cada usuario.' },
+    transactions: { icon: '📜', title: 'Transacciones', description: 'Revisa el historial de movimientos y operaciones económicas.' },
+    ranking: { icon: '🏆', title: 'Clasificación', description: 'Consulta la tabla de miembros con mayor riqueza en el servidor.' },
+    settings: { icon: '⚙️', title: 'Administración', description: 'Ajusta las opciones generales y el funcionamiento del sistema económico.' }
+  };
+  function selectEconomySection(key, button) {
+    const section = economySectionInfo[key];
+    if (!section) return;
+    document.querySelectorAll('[data-economy-section]').forEach(item => item.classList.toggle('active', item === button));
+    document.getElementById('economy-detail-icon').textContent = section.icon;
+    document.getElementById('economy-detail-title').textContent = section.title;
+    document.getElementById('economy-detail-description').textContent = section.description;
+  }
+  document.querySelectorAll('[data-economy-section]').forEach(button => {
+    button.addEventListener('click', () => selectEconomySection(button.dataset.economySection, button));
+  });
   document.querySelectorAll('[data-server-module]').forEach(button => {
     button.addEventListener('click', () => {
       const module = serverModuleInfo[button.dataset.serverModule];
@@ -668,6 +691,9 @@ returnButton.addEventListener('click', () => {
       document.getElementById('server-module-icon').textContent = module.icon;
       document.getElementById('server-module-title').textContent = module.title;
       document.getElementById('server-module-description').textContent = module.description;
+      const isEconomy = button.dataset.serverModule === 'economy';
+      document.getElementById('economy-dashboard').hidden = !isEconomy;
+      document.getElementById('other-module-construction').hidden = isEconomy;
     });
   });
     document.getElementById('back-servers').addEventListener('click', () => showSection('servers'));
