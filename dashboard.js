@@ -1925,15 +1925,28 @@ returnButton.addEventListener('click', () => {
         economyDashboard.hidden = false;
         economyDashboard.style.setProperty('display', 'grid', 'important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
-      } else if (isWelcome) {
-        // Bienvenida ya se mostró arriba; evita que caiga en el aviso genérico.
+      } else if (isSuggestions) {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
+        welcomeDashboard.hidden = true; welcomeDashboard.style.setProperty('display','none','important');
         economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
         levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        moderationDashboard.hidden = true; moderationDashboard.style.setProperty('display','none','important');
         otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
-        welcomeDashboard.hidden = false; welcomeDashboard.removeAttribute('hidden'); welcomeDashboard.style.setProperty('display','grid','important');
+        suggestionsDashboard.hidden = false; suggestionsDashboard.removeAttribute('hidden'); suggestionsDashboard.style.setProperty('display','grid','important');
         if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+        suggestionsLoad(); suggestionsShowSection('settings');
+      } else if (isModeration) {
+        giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
+        reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
+        welcomeDashboard.hidden = true; welcomeDashboard.style.setProperty('display','none','important');
+        economyDashboard.hidden = true; economyDashboard.style.setProperty('display','none','important');
+        levelsDashboard.hidden = true; levelsDashboard.style.setProperty('display','none','important');
+        suggestionsDashboard.hidden = true; suggestionsDashboard.style.setProperty('display','none','important');
+        otherModulePanel.hidden = true; otherModulePanel.style.setProperty('display','none','important');
+        moderationDashboard.hidden = false; moderationDashboard.removeAttribute('hidden'); moderationDashboard.style.setProperty('display','grid','important');
+        if (moduleStatus) moduleStatus.textContent = 'CONFIGURACIÓN';
+        moderationRender(moderationCurrent || 'antispam');
       } else {
         giveawaysDashboard.hidden = true; giveawaysDashboard.style.setProperty('display','none','important');
         reactionRolesDashboard.hidden = true; reactionRolesDashboard.style.setProperty('display','none','important');
