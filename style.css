@@ -464,11 +464,20 @@ body {
 
 /* Selector de idioma de la pantalla de bienvenida */
 .welcome-language {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  margin: 0 0 16px;
+  padding: 9px 11px;
+  border: 1px solid #176dff66;
+  border-radius: 12px;
+  background: rgba(5, 7, 22, .88);
+  box-shadow: 0 8px 26px #0007, 0 0 18px #8500ff18;
+  backdrop-filter: blur(10px);
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
@@ -485,5 +494,6 @@ body {
 }
 .welcome-language select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px #00d9ff22; }
 @media (max-width: 480px) {
-  .welcome-language { margin-bottom: 12px; }
+  .welcome-language { top: 10px; right: 10px; gap: 6px; padding: 7px 8px; }
+  .welcome-language select { max-width: 145px; padding: 8px 9px; }
 }
