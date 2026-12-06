@@ -397,6 +397,40 @@
     </footer>
   </section>
 
-  <script src="dashboard.js?v=tickets-module-20261205"></script>
+  <script src="dashboard.js?v=tickets-fix-20261206"></script>
+<script>
+(function () {
+  function activateTicketsFallback() {
+    var panel = document.getElementById('tickets-dashboard');
+    var economy = document.getElementById('economy-dashboard');
+    var levels = document.getElementById('levels-dashboard');
+    var placeholder = document.getElementById('other-module-construction');
+    var status = document.querySelector('.server-module-panel .module-status');
+    if (!panel) return;
+    [economy, levels, placeholder].forEach(function (node) {
+      if (!node) return;
+      node.hidden = true;
+      node.style.setProperty('display', 'none', 'important');
+    });
+    panel.hidden = false;
+    panel.removeAttribute('hidden');
+    panel.style.setProperty('display', 'grid', 'important');
+    if (status) status.textContent = 'CONFIGURACIÓN';
+    document.querySelectorAll('[data-server-module]').forEach(function (button) {
+      button.classList.toggle('active', button.getAttribute('data-server-module') === 'tickets');
+    });
+    var icon = document.getElementById('server-module-icon');
+    var title = document.getElementById('server-module-title');
+    var description = document.getElementById('server-module-description');
+    if (icon) icon.textContent = '🎫';
+    if (title) title.textContent = 'Tickets';
+    if (description) description.textContent = 'Sistema de soporte mediante paneles.';
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-server-module="tickets"]');
+    if (button) activateTicketsFallback();
+  });
+})();
+</script>
 </body>
 </html>
