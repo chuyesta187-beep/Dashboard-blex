@@ -719,6 +719,7 @@ returnButton.addEventListener('click', () => {
       ['ticketPanelDescription','Descripción del panel','text','Abre un ticket y nuestro equipo te atenderá.'],
       ['ticketPanelImage','URL de imagen','url','https://'],
       ['ticketPanelColor','Color del embed','color','#6d4aff'],
+      ['ticketPanelType','Tipo de apertura','select',['Menú de selección','Botones']],
       ['ticketPanelButton','Texto del botón de apertura','text','Abrir ticket'],
       ['ticketPanelEmoji','Emoji del botón','text','🎫'],
       ['ticketPanelButtonStyle','Estilo del botón','select',['Primario','Secundario','Éxito']]
@@ -726,14 +727,6 @@ returnButton.addEventListener('click', () => {
     {title:'2. Publicación en Discord',description:'Elige dónde se publicará el panel. Los selectores reales se cargarán al conectar la API del bot.',fields:[
       ['ticketPanelChannel','ID del canal de publicación','text','ID del canal de Discord'],
       ['ticketPanelEnabled','Panel habilitado','checkbox',true]
-    ]},
-    {title:'3. Categorías de soporte',description:'Configura el destino y la clasificación de los tickets.',fields:[
-      ['ticketCategoryName','Nombre de categoría','text','Soporte general'],
-      ['ticketCategoryDescription','Descripción de categoría','text','Ayuda y consultas generales'],
-      ['ticketCategoryDiscord','ID de categoría de Discord','text','ID de la categoría'],
-      ['ticketCategoryEmoji','Emoji identificador','text','🛟'],
-      ['ticketCategoryRoles','IDs de roles encargados','text','IDs separados por coma'],
-      ['ticketCategoryEnabled','Categoría activa','checkbox',true]
     ]},
     {title:'4. Configuración de apertura',description:'Controla los límites y el comportamiento al crear un ticket.',fields:[
       ['ticketMaxOpen','Máximo de tickets abiertos por usuario','number','1'],
@@ -817,8 +810,57 @@ returnButton.addEventListener('click', () => {
       group.fields.forEach(field=>grid.append(makeEconomyField(field,values[field[0]])));
       form.append(grid);
     });
+
+    // Categorías creadas con el botón, cada una con nombre, emoji y descripción.
+    let categories=Array.isArray(values.ticketCategories)?values.ticketCategories.map(item=>({...item})):[];
+    const categoryCard=document.createElement('section');categoryCard.className='economy-action-form';
+    const categoryTitle=document.createElement('h4');categoryTitle.textContent='3. Categorías de soporte';
+    const categoryDescription=document.createElement('p');categoryDescription.textContent='Añade las opciones que aparecerán en el menú o como botones del panel.';
+    categoryCard.append(categoryTitle,categoryDescription);
+    const categoryFields=document.createElement('div');categoryFields.className='economy-fields-grid';
+    const makeCategoryInput=(labelText,placeholder,type='text')=>{
+      const wrap=document.createElement('label');wrap.className='economy-field';
+      const label=document.createElement('span');label.textContent=labelText;
+      const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.className='economy-filter-input';
+      input.style.width='100%';input.style.boxSizing='border-box';
+      wrap.append(label,input);categoryFields.append(wrap);return input;
+    };
+    const categoryName=makeCategoryInput('Nombre de la categoría','Ej. Soporte general');
+    const categoryEmoji=makeCategoryInput('Emoji','🛟');
+    const categoryDesc=makeCategoryInput('Descripción','Describe para qué sirve esta categoría');
+    categoryCard.append(categoryFields);
+    const categoryList=document.createElement('div');categoryList.className='economy-record-list';
+    function renderCategoryList(){
+      form.dataset.ticketCategories=JSON.stringify(categories);
+      categoryList.replaceChildren();
+      if(!categories.length){const empty=document.createElement('p');empty.className='economy-empty';empty.textContent='Todavía no has añadido categorías.';categoryList.append(empty);return;}
+      categories.forEach((category,index)=>{
+        const row=document.createElement('article');row.className='economy-record';
+        const info=document.createElement('div');
+        const name=document.createElement('strong');name.textContent=(category.emoji||'🎫')+' '+category.name;
+        const desc=document.createElement('p');desc.textContent=category.description||'Sin descripción';
+        info.append(name,desc);
+        const remove=economyButton('Eliminar',()=>{
+          categories.splice(index,1);renderCategoryList();ticketsAutosave(form,mode,true);
+        },true);
+        row.append(info,remove);categoryList.append(row);
+      });
+    }
+    const addCategory=economyButton('＋ Añadir categoría',()=>{
+      const name=categoryName.value.trim();
+      const emoji=categoryEmoji.value.trim();
+      const description=categoryDesc.value.trim();
+      if(!name){window.blexNotify('Falta el nombre','Escribe el nombre de la categoría.','error');categoryName.focus();return;}
+      if(!emoji){window.blexNotify('Falta el emoji','Añade un emoji para identificar la categoría.','error');categoryEmoji.focus();return;}
+      if(!description){window.blexNotify('Falta la descripción','Escribe una breve descripción.','error');categoryDesc.focus();return;}
+      categories.push({id:'cat-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,emoji,description});
+      categoryName.value='';categoryEmoji.value='';categoryDesc.value='';
+      renderCategoryList();ticketsAutosave(form,mode,true);
+    });
+    categoryCard.append(addCategory,categoryList);form.append(categoryCard);renderCategoryList();
+
     const hint=document.createElement('p');hint.className='economy-inline-note';
-    hint.textContent='Los cambios se guardan automáticamente como borrador. Los canales, roles y categorías reales de Discord aparecerán como selectores cuando se conecte la API del bot.';
+    hint.textContent='Los cambios se guardan automáticamente como borrador. La publicación y creación de canales en Discord requiere conectar la API del bot.';
     form.append(hint);
     form.addEventListener('input',()=>ticketsAutosave(form,mode));
     form.addEventListener('change',()=>ticketsAutosave(form,mode,true));
@@ -827,10 +869,19 @@ returnButton.addEventListener('click', () => {
   let ticketsSaveTimer;
   function ticketsAutosave(form,mode,immediate=false){
     const values=ticketsReadForm(form);
+    const savedCategories=(()=>{try{return JSON.parse(form.dataset.ticketCategories||'[]');}catch(_){return[];}})();
+    values.ticketCategories=savedCategories;
     if(mode==='edit'){
       const panel=ticketsData.panels.find(item=>item.id===ticketsSelectedId);
-      if(panel)panel.values=values;
-    }else ticketsData.panelDraft=values;
+      if(panel){
+        const existing=Array.isArray(panel.values.ticketCategories)?panel.values.ticketCategories:[];
+        values.ticketCategories=existing;
+        panel.values=values;
+      }
+    }else{
+      values.ticketCategories=Array.isArray(ticketsData.panelDraft?.ticketCategories)?ticketsData.panelDraft.ticketCategories:[];
+      ticketsData.panelDraft=values;
+    }
     ticketsSaveStatus.textContent='Guardando cambios…';
     clearTimeout(ticketsSaveTimer);
     if(immediate)saveTicketsDraft();
