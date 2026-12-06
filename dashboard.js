@@ -1,3 +1,32 @@
+// Sincronización segura con la API privada del bot BLEX IA.
+window.blexSyncModule = async function(module, config) {
+  const guildId = window.__blexCurrentGuildId;
+  if (!guildId) throw new Error('Selecciona un servidor antes de guardar.');
+  const response = await fetch('/api/dashboard-config', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({guildId,module,config}) });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || 'No se pudo guardar en BLEX IA.');
+  return result;
+};
+window.blexLoadGuildConfig = async function() {
+  const guildId = window.__blexCurrentGuildId;
+  if (!guildId) throw new Error('Selecciona un servidor antes de cargar.');
+  const response = await fetch('/api/dashboard-config?guildId='+encodeURIComponent(guildId), {credentials:'same-origin'});
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.error || 'No se pudo leer la configuración de BLEX IA.');
+  const c = result.config || {};
+  const put = (key,value) => localStorage.setItem(key,JSON.stringify(value));
+  if (c.welcome) put('blex-welcome:'+guildId,{join:{channelId:c.welcome.welcomeChannel||'',message:c.welcome.welcomeText||''},leave:{channelId:c.welcome.goodbyeChannel||'',message:c.welcome.goodbyeText||''}});
+  if (c.suggestions) put('blex-suggestions:'+guildId,{enabled:true,channelId:c.suggestions.channelId||''});
+  else put('blex-suggestions:'+guildId,{enabled:false,channelId:''});
+  if (c.moderation) {
+    const convert = item => item ? {enabled:true,messageLimit:item.threshold,mentionLimit:item.threshold,timeWindow:item.seconds,action:item.action==='advertir'?'Avisar':item.action==='eliminar'?'Eliminar mensajes':'Timeout',logChannel:item.logChannelId||item.alertChannelId||''} : {enabled:false};
+    put('blex-moderation:'+guildId,{antispam:convert(c.moderation.spam),antimention:convert(c.moderation.mention)});
+  }
+  if (c.economy) put('blex-economy-draft:'+guildId,{coins:{currencyName:c.economy.currencyName,currencySymbol:c.economy.symbol,initialBalance:c.economy.startingBalance,economyEnabled:c.economy.enabled},bank:{bankEnabled:c.economy.bankEnabled},rewards:{dailyReward:c.economy.dailyReward,weeklyReward:c.economy.weeklyReward,monthlyReward:c.economy.monthlyReward}});
+  if (c.levels) put('blex-levels-draft:'+guildId,{xp:{xpEnabled:c.levels.xpEnabled,xpMin:c.levels.minXp,xpMax:c.levels.maxXp,xpCooldown:Math.round((c.levels.cooldown||60000)/1000),xpExcludedChannels:(c.levels.excludedChannels||[]).join(','),xpExcludedRoles:(c.levels.excludedRoles||[]).join(',')},levels:{xpMaxLevel:c.levels.maxLevel},notifications:{levelUpChannel:c.levels.announcementChannel||'',levelUpMessage:c.levels.messageTemplate||''}});
+  return c;
+};
+
 const canvas = document.getElementById('rain');
 const ctx = canvas.getContext('2d');
 let drops = [], width = 0, height = 0;
@@ -667,13 +696,25 @@ returnButton.addEventListener('click', () => {
         action.type = 'button';
         if (guild.botPresent) {
           action.textContent = 'Administración';
-          action.addEventListener('click', () => {
+          action.addEventListener('click', async () => {
             window.__blexCurrentGuildId = guild.id;
             serversContent.hidden = true;
             adminView.hidden = false;
             document.getElementById('admin-server-name').textContent = guild.name;
-            loadEconomyDraft();
-            renderEconomySection(economyCurrentKey);
+            const loadingStatus=document.getElementById('economy-save-status');
+            if(loadingStatus)loadingStatus.textContent='Cargando configuración guardada de BLEX IA…';
+            try {
+              await window.blexLoadGuildConfig();
+              loadEconomyDraft(); renderEconomySection(economyCurrentKey);
+              welcomeLoad(); welcomeFillForm(); welcomeUpdatePreview();
+              suggestionsLoad(); moderationLoad(); loadLevelsDraft(); renderLevelsSection(levelsCurrentKey);
+              if(loadingStatus)loadingStatus.textContent='✓ Configuración del servidor cargada desde BLEX IA.';
+            } catch(error) {
+              loadEconomyDraft(); renderEconomySection(economyCurrentKey);
+              welcomeLoad(); welcomeFillForm(); welcomeUpdatePreview();
+              suggestionsLoad(); moderationLoad(); loadLevelsDraft(); renderLevelsSection(levelsCurrentKey);
+              if(loadingStatus)loadingStatus.textContent='No se pudo cargar desde el bot: '+error.message;
+            }
           });
         } else {
           action.textContent = 'Invitar';
@@ -1043,7 +1084,7 @@ returnButton.addEventListener('click', () => {
   let welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};
   function welcomeStorageKey(){return 'blex-welcome:'+ (window.__blexCurrentGuildId||'server');}
   function welcomeLoad(){try{const saved=JSON.parse(localStorage.getItem(welcomeStorageKey())||'{}');welcomeData={join:{...welcomeDefaults.join,...(saved.join||{})},leave:{...welcomeDefaults.leave,...(saved.leave||{})}};}catch(_){welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};}}
-  function welcomePersist(){try{localStorage.setItem(welcomeStorageKey(),JSON.stringify(welcomeData));const status=document.getElementById('welcome-save-status');if(status)status.textContent='✓ Cambios guardados automáticamente en este navegador. Para aplicarlos en Discord, conecta la API del bot.';return true;}catch(_){const status=document.getElementById('welcome-save-status');if(status)status.textContent='No se pudo guardar el borrador en este navegador.';return false;}}
+  function welcomePersist(){try{localStorage.setItem(welcomeStorageKey(),JSON.stringify(welcomeData));const status=document.getElementById('welcome-save-status');if(status)status.textContent='Guardando en BLEX IA…';window.blexSyncModule('welcome',welcomeData).then(()=>{if(status)status.textContent='✓ Configuración guardada en BLEX IA.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});return true;}catch(_){const status=document.getElementById('welcome-save-status');if(status)status.textContent='No se pudo guardar el borrador en este navegador.';return false;}}
   function welcomeReadForm(){const out={};for(const [key,value] of Object.entries(welcomeDefaults[welcomeCurrentSection])){const field=welcomeForm.elements[key];if(field)out[key]=field.type==='checkbox'?field.checked:field.value.trim();}return out;}
   function welcomeSaveCurrent(){if(!welcomeForm)return;welcomeData[welcomeCurrentSection]={...welcomeData[welcomeCurrentSection],...welcomeReadForm()};welcomePersist();}
   function welcomeFillForm(){const values=welcomeData[welcomeCurrentSection];for(const [key,value] of Object.entries(values)){const field=welcomeForm.elements[key];if(field){if(field.type==='checkbox')field.checked=Boolean(value);else field.value=value??'';}}}
@@ -1332,7 +1373,8 @@ returnButton.addEventListener('click', () => {
   function suggestionsSave(){
     const value={enabled:suggestionsForm.elements.enabled.checked,channelId:suggestionsForm.elements.channelId.value.trim()};
     localStorage.setItem(suggestionsDataKey(),JSON.stringify(value));
-    document.getElementById('suggestions-status').textContent='✓ Borrador guardado en este navegador. Todavía no modifica Discord.';
+    const status=document.getElementById('suggestions-status');status.textContent='Guardando en BLEX IA…';
+    window.blexSyncModule('suggestions',value).then(()=>status.textContent='✓ Configuración guardada en BLEX IA.').catch(e=>status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message);
   }
   function suggestionsShowSection(section){
     document.querySelectorAll('[data-suggestions-section]').forEach(b=>b.classList.toggle('active',b.dataset.suggestionsSection===section));
@@ -1383,7 +1425,7 @@ returnButton.addEventListener('click', () => {
     moderationRender(moderationCurrent);
   }
   function moderationPersist(){
-    try{localStorage.setItem(moderationDataKey(),JSON.stringify(moderationData));const status=document.getElementById('moderation-status');if(status)status.textContent='✓ Borrador guardado en este navegador. Para aplicarlo en Discord, falta conectar la API de configuración del bot.';}catch(_){}
+    try{localStorage.setItem(moderationDataKey(),JSON.stringify(moderationData));const status=document.getElementById('moderation-status');if(status)status.textContent='Guardando en BLEX IA…';window.blexSyncModule('moderation',moderationData).then(()=>{if(status)status.textContent='✓ Moderación guardada en BLEX IA.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});}catch(_){}
   }
   function moderationRender(key){
     const meta=moderationSections[key];if(!meta||!moderationForm)return;
@@ -1506,9 +1548,10 @@ returnButton.addEventListener('click', () => {
   function saveEconomyDraft() {
     try {
       localStorage.setItem(economyStorageKey(), JSON.stringify(economyData));
-      economySaveStatus.textContent = 'Borrador guardado en este navegador. Aún no se ha enviado ni aplicado al bot.';
-      economySaveStatus.dataset.state = 'saved';
-      window.blexNotify('Cambio guardado', 'Los cambios de este módulo se guardaron correctamente.');
+      economySaveStatus.textContent = 'Guardando en BLEX IA…';
+      economySaveStatus.dataset.state = 'saving';
+      window.blexSyncModule('economy', economyData).then(()=>{economySaveStatus.textContent='✓ Configuración guardada en BLEX IA.';economySaveStatus.dataset.state='saved';}).catch(e=>{economySaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;economySaveStatus.dataset.state='error';});
+      window.blexNotify('Cambio guardado', 'Enviando los ajustes a BLEX IA.');
     } catch (_) {
       economySaveStatus.textContent = 'No se pudo guardar. Comprueba el espacio disponible del navegador.';
       economySaveStatus.dataset.state = 'error';
@@ -1777,7 +1820,7 @@ returnButton.addEventListener('click', () => {
   function levelsStorageKey(){return 'blex-levels-draft:'+(window.__blexCurrentGuildId||'server');}
   function loadLevelsDraft(){try{levelsData=JSON.parse(localStorage.getItem(levelsStorageKey())||'{}')||{};}catch(_){levelsData={};}}
   function saveLevelsDraft(){
-    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Borrador guardado en este navegador. Aún no se ha aplicado al bot.';levelsSaveStatus.dataset.state='saved';window.blexNotify('Cambio guardado','Los cambios de Niveles y experiencia se guardaron correctamente.');}
+    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Guardando en BLEX IA…';levelsSaveStatus.dataset.state='saving';window.blexNotify('Cambio guardado','Enviando los ajustes a BLEX IA.');window.blexSyncModule('levels',levelsData).then(()=>{levelsSaveStatus.textContent='✓ Configuración guardada en BLEX IA.';levelsSaveStatus.dataset.state='saved';}).catch(e=>{levelsSaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;levelsSaveStatus.dataset.state='error';});}
     catch(_){levelsSaveStatus.textContent='No se pudo guardar el borrador en este navegador.';levelsSaveStatus.dataset.state='error';window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');}
   }
   function renderLevelsSection(key){
