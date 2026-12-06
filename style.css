@@ -703,3 +703,13 @@ body {
  .economy-fields-grid{grid-template-columns:1fr;gap:12px}
  .economy-primary-action,.economy-secondary-action{width:100%;justify-self:stretch}
 }
+
+
+/* Economía: filtros, listas y controles de todos los apartados */
+.economy-filter-input{width:100%;min-height:43px;margin:4px 0 12px;padding:11px 13px;border:1px solid #39456e;border-radius:10px;background:linear-gradient(180deg,#0b1128,#090e20);color:#f6f4ff;font:inherit;font-size:12px;outline:none}
+.economy-filter-input:focus{border-color:#9a70ff;box-shadow:0 0 0 3px #8b5cf622}
+.economy-action-form>.economy-fields-grid{width:100%}
+.economy-action-form>.economy-primary-action,.economy-action-form>.economy-secondary-action{justify-self:start}
+.economy-action-form .economy-record-list{margin-top:5px}
+.economy-editor>h4{margin:5px 2px 0;color:#e8eaff;font-size:14px}
+@media(max-width:520px){.economy-action-form>.economy-primary-action,.economy-action-form>.economy-secondary-action{width:100%;justify-self:stretch}}
