@@ -1222,8 +1222,207 @@ returnButton.addEventListener('click', () => {
     giveaways: { icon: '🎁', title: 'Giveaways', description: 'Sorteos para la comunidad.' },
     welcome: { icon: '👋', title: 'Bienvenida y salida', description: 'Mensajes de entrada y despedida, tarjetas y roles automáticos.' },
     suggestions: { icon: '💡', title: 'Sugerencias', description: 'Gestión de propuestas de la comunidad.' },
-    moderation: { icon: '🛡️', title: 'Moderación', description: 'Antispam, antimensiones, auditoría y permisos.' }
+    moderation: { icon: '🛡️', title: 'Moderación', description: 'Anti-Spam, Anti-Menciones, Auditoría y Permisos.' }
   };
+
+  // Selectores de recursos reales de Discord: canal, categoría, rol y miembro.
+  const studioResourceCache = new Map();
+  function studioResourceKind(input) {
+    if (input.dataset.resourceSelect) return input.dataset.resourceSelect;
+    const label = (input.closest('label')?.textContent || '') + ' ' + input.name + ' ' + input.placeholder;
+    const value = label.toLocaleLowerCase();
+    if (/categor[ií]a/.test(value) && /(id|seleccion|buscar)/.test(value)) return 'categories';
+    if (/canal/.test(value) && (/(id|seleccion|buscar)/.test(value) || /channel/i.test(input.name))) return 'channels';
+    if (/rol/.test(value) && (/(id|seleccion|buscar)/.test(value) || /role/i.test(input.name))) return 'roles';
+    if (/(usuario|miembro)/.test(value) && (/(id|seleccion|buscar)/.test(value) || /member|user/i.test(input.name))) return 'members';
+    return '';
+  }
+  function studioResourceLabel(kind) {
+    return ({channels:'canal',categories:'categoría',roles:'rol',members:'miembro'})[kind] || 'elemento';
+  }
+  function studioEnhanceResourceFields(root=document) {
+    const scope = root.querySelectorAll ? root : document;
+    scope.querySelectorAll('#server-admin-view input:not([type=checkbox]):not([type=hidden])').forEach(input => {
+      if (input.dataset.resourceEnhanced === 'true') return;
+      const kind = studioResourceKind(input);
+      if (!kind) return;
+      input.dataset.resourceEnhanced = 'true';
+      input.classList.add('studio-resource-original');
+      const multiple = kind === 'roles' && /separados por coma|varios|m[uú]ltiples/i.test((input.closest('label')?.textContent || '') + ' ' + input.placeholder);
+      const wrap = document.createElement('div');
+      wrap.className = 'studio-resource-picker';
+      const search = document.createElement('input');
+      search.type = 'search';
+      search.className = 'studio-resource-search';
+      search.autocomplete = 'off';
+      search.placeholder = kind === 'members' ? 'Escribe el nombre del usuario...' : 'Escribe para buscar ' + studioResourceLabel(kind) + '...';
+      search.setAttribute('aria-label','Buscar ' + studioResourceLabel(kind));
+      const results = document.createElement('div');
+      results.className = 'studio-resource-results';
+      results.hidden = true;
+      const selected = document.createElement('div');
+      selected.className = 'studio-resource-selected';
+      selected.textContent = input.value ? 'ID guardado: ' + input.value : 'No has seleccionado ' + studioResourceLabel(kind);
+      wrap.append(search,results,selected);
+      input.insertAdjacentElement('beforebegin',wrap);
+      let requestVersion=0;
+      function updateSelected(){selected.textContent=input.value ? (multiple ? 'Elementos seleccionados: ' : 'Seleccionado: ') + input.value.split(',').filter(Boolean).length + (multiple ? '' : '') : 'No has seleccionado ' + studioResourceLabel(kind);}
+      function choose(item){
+        if(multiple){
+          const ids=input.value.split(',').map(x=>x.trim()).filter(Boolean);
+          const index=ids.indexOf(item.id);
+          if(index>=0)ids.splice(index,1);else ids.push(item.id);
+          input.value=ids.join(', ');
+        }else{
+          input.value=item.id;
+          search.value=item.name;
+          results.hidden=true;
+        }
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        updateSelected();
+        if(multiple) search.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      async function loadResults(){
+        const q=search.value.trim();
+        if(kind==='members'&&q.length<2){results.replaceChildren();const note=document.createElement('p');note.textContent='Escribe al menos 2 letras para buscar miembros.';results.append(note);results.hidden=false;return;}
+        const guildId=window.__blexCurrentGuildId;
+        if(!guildId){results.textContent='Selecciona primero un servidor.';results.hidden=false;return;}
+        const version=++requestVersion;
+        results.replaceChildren();const loading=document.createElement('p');loading.textContent='Buscando en Discord...';results.append(loading);results.hidden=false;
+        try{
+          const url='/api/guild-resources?guildId='+encodeURIComponent(guildId)+'&type='+encodeURIComponent(kind)+'&q='+encodeURIComponent(q);
+          const response=await fetch(url,{credentials:'same-origin',cache:'no-store'});
+          const data=await response.json();
+          if(version!==requestVersion)return;
+          if(!response.ok)throw new Error(data.error||'No se pudieron cargar los recursos.');
+          results.replaceChildren();
+          if(!data.items?.length){const empty=document.createElement('p');empty.textContent='No se encontraron resultados.';results.append(empty);return;}
+          data.items.forEach(item=>{
+            const option=document.createElement('button');option.type='button';option.className='studio-resource-option';
+            const name=document.createElement('strong');name.textContent=item.name;
+            const meta=document.createElement('small');meta.textContent=item.kind+(item.username?' · @'+item.username:'');
+            option.append(name,meta);
+            if(multiple&&input.value.split(',').map(x=>x.trim()).includes(item.id))option.classList.add('selected');
+            option.addEventListener('click',()=>choose(item));
+            results.append(option);
+          });
+        }catch(error){if(version!==requestVersion)return;results.replaceChildren();const message=document.createElement('p');message.textContent=error.message;results.append(message);}
+      }
+      search.addEventListener('input',loadResults);
+      search.addEventListener('focus',()=>{if(!results.childElementCount)loadResults();});
+      document.addEventListener('click',event=>{if(!wrap.contains(event.target))results.hidden=true;});
+      updateSelected();
+    });
+  }
+
+  const suggestionsDashboard=document.getElementById('suggestions-dashboard');
+  const suggestionsForm=document.getElementById('suggestions-form');
+  const suggestionsDataKey=()=> 'blex-suggestions:'+ (window.__blexCurrentGuildId||'server');
+  function suggestionsLoad(){
+    if(!suggestionsForm)return;
+    try{const data=JSON.parse(localStorage.getItem(suggestionsDataKey())||'{}');suggestionsForm.elements.enabled.checked=Boolean(data.enabled);suggestionsForm.elements.channelId.value=data.channelId||'';}catch(_){}
+    const status=document.getElementById('suggestions-status');if(status)status.textContent='Borrador local. La sincronización con /suggestions requiere conectar el guardado del bot.';
+  }
+  function suggestionsSave(){
+    const value={enabled:suggestionsForm.elements.enabled.checked,channelId:suggestionsForm.elements.channelId.value.trim()};
+    localStorage.setItem(suggestionsDataKey(),JSON.stringify(value));
+    document.getElementById('suggestions-status').textContent='✓ Borrador guardado en este navegador. Todavía no modifica Discord.';
+  }
+  function suggestionsShowSection(section){
+    document.querySelectorAll('[data-suggestions-section]').forEach(b=>b.classList.toggle('active',b.dataset.suggestionsSection===section));
+    document.getElementById('suggestions-settings-view').hidden=section!=='settings';
+    document.getElementById('suggestions-proposals-view').hidden=section!=='proposals';
+  }
+  if(suggestionsForm){
+    suggestionsLoad();
+    suggestionsForm.addEventListener('input',suggestionsSave);
+    suggestionsForm.addEventListener('change',suggestionsSave);
+    suggestionsForm.addEventListener('submit',event=>{event.preventDefault();suggestionsSave();if(window.blexNotify)window.blexNotify('Configuración guardada','El borrador de Sugerencias se guardó en este navegador.');});
+    document.querySelectorAll('[data-suggestions-section]').forEach(b=>b.addEventListener('click',()=>suggestionsShowSection(b.dataset.suggestionsSection)));
+  }
+
+  const moderationDashboard=document.getElementById('moderation-dashboard');
+  const moderationForm=document.getElementById('moderation-form');
+  const moderationDataKey=()=> 'blex-moderation:'+ (window.__blexCurrentGuildId||'server');
+  const moderationSections={
+    antispam:{icon:'🛡️',title:'Anti-Spam',description:'Configuración del sistema existente /anti-spam.',fields:[
+      {name:'enabled',label:'Activar Anti-Spam',type:'checkbox',value:true},
+      {name:'messageLimit',label:'Cantidad de mensajes para detectar spam',type:'number',value:5,min:2,max:30},
+      {name:'timeWindow',label:'Intervalo de detección (segundos)',type:'number',value:5,min:1,max:60},
+      {name:'action',label:'Acción',type:'select',options:['Avisar','Eliminar mensajes','Timeout'],value:'Avisar'},
+      {name:'logChannel',label:'Canal de registro',type:'resource',resource:'channels'}
+    ]},
+    antimention:{icon:'📣',title:'Anti-Menciones',description:'Configuración del sistema existente /anti-mention.',fields:[
+      {name:'enabled',label:'Activar Anti-Menciones',type:'checkbox',value:true},
+      {name:'mentionLimit',label:'Cantidad máxima de menciones',type:'number',value:5,min:2,max:50},
+      {name:'timeWindow',label:'Intervalo de detección (segundos)',type:'number',value:5,min:1,max:60},
+      {name:'action',label:'Acción',type:'select',options:['Avisar','Eliminar mensajes','Timeout'],value:'Avisar'},
+      {name:'logChannel',label:'Canal de registro',type:'resource',resource:'channels'},
+      {name:'excludedRoles',label:'Roles excluidos (puedes seleccionar varios)',type:'resource',resource:'roles',multiple:true}
+    ]},
+    audit:{icon:'📜',title:'Auditoría',description:'Administración del sistema existente /auditoria.',fields:[
+      {name:'enabled',label:'Activar auditoría',type:'checkbox',value:true},
+      {name:'channel',label:'Canal donde se registrarán los eventos',type:'resource',resource:'channels'}
+    ]},
+    permissions:{icon:'🔐',title:'Permisos',description:'Gestión de permisos del bot mediante el sistema existente /permisos.',fields:[
+      {name:'enabled',label:'Activar gestión de permisos',type:'checkbox',value:true},
+      {name:'authorizedRoles',label:'Roles autorizados (puedes seleccionar varios)',type:'resource',resource:'roles',multiple:true},
+      {name:'authorizedMembers',label:'Usuarios autorizados (busca por nombre)',type:'resource',resource:'members',multiple:true}
+    ]}
+  };
+  let moderationCurrent='antispam';
+  let moderationData={};
+  function moderationLoad(){
+    try{moderationData=JSON.parse(localStorage.getItem(moderationDataKey())||'{}')||{};}catch(_){moderationData={};}
+    moderationRender(moderationCurrent);
+  }
+  function moderationPersist(){
+    try{localStorage.setItem(moderationDataKey(),JSON.stringify(moderationData));const status=document.getElementById('moderation-status');if(status)status.textContent='✓ Borrador guardado en este navegador. Para aplicarlo en Discord, falta conectar la API de configuración del bot.';}catch(_){}
+  }
+  function moderationRender(key){
+    const meta=moderationSections[key];if(!meta||!moderationForm)return;
+    moderationCurrent=key;
+    document.querySelectorAll('[data-moderation-section]').forEach(b=>b.classList.toggle('active',b.dataset.moderationSection===key));
+    document.getElementById('moderation-icon').textContent=meta.icon;
+    document.getElementById('moderation-title').textContent=meta.title;
+    document.getElementById('moderation-description').textContent=meta.description;
+    const fields=document.getElementById('moderation-fields');fields.replaceChildren();
+    const saved=moderationData[key]||{};
+    meta.fields.forEach(field=>{
+      const label=document.createElement('label');label.className=field.type==='checkbox'?'economy-check-field':'economy-field';
+      const caption=document.createElement('span');caption.textContent=field.label;label.append(caption);
+      let control;
+      if(field.type==='resource'){
+        control=document.createElement('input');control.type='text';control.name=field.name;control.dataset.resourceSelect=field.resource;
+        if(field.multiple)control.dataset.resourceMultiple='true';
+        control.placeholder=field.resource==='members'?'Buscar usuario por nombre...':'Buscar '+studioResourceLabel(field.resource)+' por nombre...';
+        control.value=saved[field.name]||'';
+      }else if(field.type==='select'){
+        control=document.createElement('select');control.name=field.name;
+        field.options.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;control.append(option);});
+        control.value=saved[field.name]||field.value;
+      }else{
+        control=document.createElement('input');control.type=field.type;control.name=field.name;
+        if(field.type==='number'){control.min=String(field.min);control.max=String(field.max);}
+        if(field.type==='checkbox')control.checked=saved[field.name]??field.value;else control.value=saved[field.name]??field.value;
+      }
+      label.append(control);fields.append(label);
+    });
+    fields.querySelectorAll('input,select').forEach(control=>{control.addEventListener('input',moderationSaveCurrent);control.addEventListener('change',moderationSaveCurrent);});
+    studioEnhanceResourceFields(moderationForm);
+  }
+  function moderationSaveCurrent(){
+    if(!moderationForm)return;
+    const values={};
+    moderationForm.querySelectorAll('#moderation-fields input,#moderation-fields select').forEach(input=>{values[input.name]=input.type==='checkbox'?input.checked:input.value;});
+    moderationData[moderationCurrent]=values;moderationPersist();
+  }
+  if(moderationForm){
+    moderationLoad();
+    document.querySelectorAll('[data-moderation-section]').forEach(b=>b.addEventListener('click',()=>moderationRender(b.dataset.moderationSection)));
+    moderationForm.addEventListener('submit',event=>{event.preventDefault();moderationSaveCurrent();if(window.blexNotify)window.blexNotify('Configuración guardada','El borrador de '+moderationSections[moderationCurrent].title+' quedó guardado.');});
+  }
   const economySectionInfo = {
     coins: { icon: '🪙', title: 'Monedas', description: 'Configura la moneda del servidor: nombre, símbolo y saldo inicial de los miembros.' },
     bank: { icon: '🏦', title: 'Banco', description: 'Gestiona depósitos, retiros y fondos bancarios de los miembros.' },
