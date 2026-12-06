@@ -1090,7 +1090,10 @@ returnButton.addEventListener('click', () => {
     levelsEditor.append(form);
     if(schema.collection){
       const card=economyCard('Registros configurados','Elementos guardados en el borrador de este servidor.');
-      const list=economyRows(schema.collection,'Todavía no has creado elementos.');
+      const list=document.createElement('div');list.className='economy-record-list';
+      const levelRecords=Array.isArray(levelsData[schema.collection])?levelsData[schema.collection]:[];
+      if(!levelRecords.length){const empty=document.createElement('p');empty.className='economy-empty';empty.textContent='Todavía no has creado elementos.';list.append(empty);}
+      levelRecords.forEach((record,index)=>{const row=document.createElement('article');row.className='economy-record';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=record.name||'Registro';const meta=document.createElement('small');meta.textContent=record.detail||'';info.append(name,meta);const remove=economyButton('Eliminar',()=>{levelsData[schema.collection].splice(index,1);saveLevelsDraft();renderLevelsSection(key);},true);remove.classList.add('economy-remove');row.append(info,remove);list.append(row);});
       const add=economyButton(schema.addLabel,()=>{
         const values=read();
         const name=values.rankName||values.rewardDescription||values.levelRoleId||values.achievementName||'Registro';
