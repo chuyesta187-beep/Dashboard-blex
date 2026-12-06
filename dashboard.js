@@ -141,7 +141,7 @@ window.blexNotify = function(title='Cambio guardado', message='Los cambios se gu
   select.addEventListener('change', () => apply(select.value));
 })();
 
-// Abre una pantalla de carga de 60 segundos al pulsar Panel web.
+// Abre una pantalla de carga de 10 segundos al pulsar Panel web.
 const panelButton = document.getElementById('panel-button');
 const loadingScreen = document.getElementById('loading-screen');
 const progressFill = document.getElementById('progress-fill');
@@ -152,19 +152,19 @@ const returnButton = document.getElementById('return-button');
 let loadingInterval = null;
 
 panelButton.addEventListener('click', () => {
-  let remaining = 60;
+  let remaining = 10;
   clearInterval(loadingInterval);
   progressFill.style.width = '0%';
   loadingTitle.textContent = 'Preparando el panel web';
   loadingMessage.textContent = 'Estamos iniciando todo. Esto puede tardar un momento.';
-  loadingTime.textContent = '60 segundos restantes';
+  loadingTime.textContent = '10 segundos restantes';
   returnButton.hidden = true;
   loadingScreen.classList.add('is-visible');
   loadingScreen.setAttribute('aria-hidden', 'false');
 
   loadingInterval = setInterval(() => {
     remaining -= 1;
-    progressFill.style.width = `${((60 - remaining) / 60) * 100}%`;
+    progressFill.style.width = `${((10 - remaining) / 10) * 100}%`;
     loadingTime.textContent = `${remaining} ${remaining === 1 ? 'segundo restante' : 'segundos restantes'}`;
     if (remaining <= 0) {
       clearInterval(loadingInterval);
