@@ -868,7 +868,7 @@ body {
 #tickets-dashboard[hidden] { display: none !important; }
 
 
-/* BLEX STUDIO · Giveaways */
+/* My Support · Giveaways */
 #giveaways-dashboard[hidden], #giveaway-create-view[hidden], #giveaway-list-view[hidden] { display:none !important; }
 #giveaways-dashboard .economy-editor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; padding:18px; }
 #giveaways-dashboard .economy-field { display:flex; flex-direction:column; gap:8px; color:#dcd6f5; font-size:12px; font-weight:650; min-width:0; }
@@ -889,7 +889,7 @@ body {
 #giveaways-dashboard .giveaway-item small { display:block; color:#9792aa; margin-bottom:12px; }
 @media(max-width:650px){#giveaways-dashboard .economy-editor-grid{grid-template-columns:1fr;padding:13px}#giveaways-dashboard .economy-field-wide{grid-column:auto}#giveaways-dashboard .giveaway-list{padding:13px}}
 
-/* BLEX STUDIO · Módulo unificado de Bienvenida y salida */
+/* My Support · Módulo unificado de Bienvenida y salida */
 #welcome-dashboard[hidden]{display:none!important}
 #welcome-dashboard .welcome-editor{display:grid;gap:18px;margin-top:18px}
 #welcome-dashboard .welcome-settings-form{display:grid;gap:16px;padding:17px;border:1px solid #7451bd44;border-radius:14px;background:linear-gradient(145deg,rgba(13,20,46,.96),rgba(14,10,31,.98))}
@@ -914,7 +914,7 @@ body {
 @media(max-width:650px){#welcome-dashboard .welcome-options{grid-template-columns:1fr}#welcome-dashboard .welcome-variables{grid-template-columns:repeat(2,minmax(0,1fr))}#welcome-dashboard .welcome-settings-form{padding:13px}}
 
 
-/* BLEX STUDIO · Sugerencias, Moderación y selectores de recursos Discord */
+/* My Support · Sugerencias, Moderación y selectores de recursos Discord */
 .studio-module-dashboard[hidden]{display:none!important}
 .studio-empty-state{margin:16px;padding:18px;border:1px dashed #66518f66;border-radius:12px;background:linear-gradient(120deg,#17132b,#10172b);color:#c5c1d7}
 .studio-empty-state strong{display:block;color:#e9e2ff;font-size:13px;margin-bottom:7px}
@@ -941,7 +941,7 @@ body {
 @media(max-width:620px){#moderation-fields{grid-template-columns:1fr}.studio-resource-results{max-height:190px}}
 
 
-/* Página pública de presentación de BLEX IA */
+/* Página pública de presentación de My Support */
 body {
   display: block;
   min-height: 100vh;
