@@ -1,4 +1,4 @@
-// Sincronización segura con la API privada del bot BLEX IA.
+// Sincronización segura con la API privada del bot My Support.
 window.blexSyncModule = async function(module, config) {
   const guildId = window.__blexCurrentGuildId;
   if (!guildId) throw new Error('Selecciona un servidor antes de guardar.');
@@ -12,7 +12,7 @@ window.blexSyncModule = async function(module, config) {
   if (module === 'levels') settings = {enabled:config.xp?.xpEnabled!==false,xpEnabled:config.xp?.xpEnabled!==false,minXp:Number(config.xp?.xpMin)||15,maxXp:Number(config.xp?.xpMax)||25,cooldown:(Number(config.xp?.xpCooldown)||60)*1000,maxLevel:Number(config.levels?.xpMaxLevel)||100,announcementChannel:config.notifications?.levelUpChannel||null,messageTemplate:config.notifications?.levelUpMessage||undefined,excludedChannels:String(config.xp?.xpExcludedChannels||'').split(',').map(x=>x.trim()).filter(Boolean),excludedRoles:String(config.xp?.xpExcludedRoles||'').split(',').map(x=>x.trim()).filter(Boolean)};
   const response = await fetch('/api/dashboard-config', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({guildId,module,settings}) });
   const result = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(result.error || 'No se pudo guardar en BLEX IA.');
+  if (!response.ok) throw new Error(result.error || 'No se pudo guardar en My Support.');
   return result;
 };
 window.blexLoadGuildConfig = async function() {
@@ -20,7 +20,7 @@ window.blexLoadGuildConfig = async function() {
   if (!guildId) throw new Error('Selecciona un servidor antes de cargar.');
   const response = await fetch('/api/dashboard-config?guildId='+encodeURIComponent(guildId), {credentials:'same-origin'});
   const result = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(result.error || 'No se pudo leer la configuración de BLEX IA.');
+  if (!response.ok) throw new Error(result.error || 'No se pudo leer la configuración de My Support.');
   const c = result.modules || {};
   const put = (key,value) => localStorage.setItem(key,JSON.stringify(value));
   if (Array.isArray(result.giveawayItems)) put('blex-giveaways:'+guildId,result.giveawayItems);
@@ -79,10 +79,10 @@ window.blexNotify = function(title='Cambio guardado', message='Los cambios se gu
   const app = document.createElement('div');
   app.className = 'blex-toast-app';
   const logo = document.createElement('img');
-  logo.src = 'blex-ia-icon.png';
+  logo.src = 'my-support-icon.png';
   logo.alt = '';
   const brand = document.createElement('strong');
-  brand.textContent = 'BLEX IA';
+  brand.textContent = 'My Support';
   const time = document.createElement('span');
   time.className = 'blex-toast-time';
   time.textContent = 'ahora';
@@ -120,40 +120,40 @@ window.blexNotify = function(title='Cambio guardado', message='Los cambios se gu
   const select = document.getElementById('welcome-language-select');
   if (!select) return;
   const copy = {
-    es: ['🌐 Idioma','¡Bienvenido a BLEX IA!','Tu asistente inteligente para ayudarte dentro de Discord. Explora el servidor o accede al panel web desde los botones de abajo.','Servidor','Panel web'],
-    en: ['🌐 Language','Welcome to BLEX IA!','Your smart assistant to help you inside Discord. Explore the server or access the web dashboard using the buttons below.','Support server','Web dashboard'],
-    pt: ['🌐 Idioma','Boas-vindas ao BLEX IA!','Seu assistente inteligente para ajudar você no Discord. Explore o servidor ou acesse o painel web pelos botões abaixo.','Servidor','Painel web'],
-    fr: ['🌐 Langue','Bienvenue sur BLEX IA !','Votre assistant intelligent pour vous aider sur Discord. Explorez le serveur ou accédez au tableau de bord avec les boutons ci-dessous.','Serveur','Tableau de bord'],
-    de: ['🌐 Sprache','Willkommen bei BLEX IA!','Dein intelligenter Assistent für Discord. Besuche den Server oder öffne über die Schaltflächen das Web-Dashboard.','Server','Web-Dashboard'],
-    it: ['🌐 Lingua','Benvenuto su BLEX IA!','Il tuo assistente intelligente per aiutarti su Discord. Esplora il server o accedi alla dashboard web dai pulsanti qui sotto.','Server','Dashboard web'],
-    ja: ['🌐 言語','BLEX IAへようこそ！','Discordであなたをサポートするスマートアシスタントです。サーバーを確認するか、下のボタンからウェブダッシュボードにアクセスしてください。','サーバー','ウェブダッシュボード'],
-    ko: ['🌐 언어','BLEX IA에 오신 것을 환영합니다!','Discord에서 도움을 주는 스마트 어시스턴트입니다. 서버를 둘러보거나 아래 버튼으로 웹 대시보드에 접속하세요.','서버','웹 대시보드'],
-    zh: ['🌐 语言','欢迎使用 BLEX IA！','这是帮助你使用 Discord 的智能助手。你可以访问服务器，或通过下方按钮打开网页控制面板。','服务器','网页面板'],
-    ar: ['🌐 اللغة','مرحبًا بك في BLEX IA!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب'],
+    es: ['🌐 Idioma','¡Bienvenido a My Support!','Tu asistente inteligente para ayudarte dentro de Discord. Explora el servidor o accede al panel web desde los botones de abajo.','Servidor','Panel web'],
+    en: ['🌐 Language','Welcome to My Support!','Your smart assistant to help you inside Discord. Explore the server or access the web dashboard using the buttons below.','Support server','Web dashboard'],
+    pt: ['🌐 Idioma','Boas-vindas ao My Support!','Seu assistente inteligente para ajudar você no Discord. Explore o servidor ou acesse o painel web pelos botões abaixo.','Servidor','Painel web'],
+    fr: ['🌐 Langue','Bienvenue sur My Support !','Votre assistant intelligent pour vous aider sur Discord. Explorez le serveur ou accédez au tableau de bord avec les boutons ci-dessous.','Serveur','Tableau de bord'],
+    de: ['🌐 Sprache','Willkommen bei My Support!','Dein intelligenter Assistent für Discord. Besuche den Server oder öffne über die Schaltflächen das Web-Dashboard.','Server','Web-Dashboard'],
+    it: ['🌐 Lingua','Benvenuto su My Support!','Il tuo assistente intelligente per aiutarti su Discord. Esplora il server o accedi alla dashboard web dai pulsanti qui sotto.','Server','Dashboard web'],
+    ja: ['🌐 言語','My Supportへようこそ！','Discordであなたをサポートするスマートアシスタントです。サーバーを確認するか、下のボタンからウェブダッシュボードにアクセスしてください。','サーバー','ウェブダッシュボード'],
+    ko: ['🌐 언어','My Support에 오신 것을 환영합니다!','Discord에서 도움을 주는 스마트 어시스턴트입니다. 서버를 둘러보거나 아래 버튼으로 웹 대시보드에 접속하세요.','서버','웹 대시보드'],
+    zh: ['🌐 语言','欢迎使用 My Support！','这是帮助你使用 Discord 的智能助手。你可以访问服务器，或通过下方按钮打开网页控制面板。','服务器','网页面板'],
+    ar: ['🌐 اللغة','مرحبًا بك في My Support!','مساعدك الذكي لمساعدتك داخل Discord. استكشف الخادم أو افتح لوحة الويب باستخدام الأزرار أدناه.','الخادم','لوحة الويب'],
 
-    nl: ['🌐 Taal','Welkom bij BLEX IA!','Je slimme assistent voor hulp binnen Discord. Ontdek de server of open het webdashboard met de knoppen hieronder.','Server','Webdashboard'],
-    ru: ['🌐 Язык','Добро пожаловать в BLEX IA!','Умный помощник для Discord. Посетите сервер или откройте веб-панель с помощью кнопок ниже.','Сервер','Веб-панель'],
-    tr: ['🌐 Dil','BLEX IA’ya hoş geldiniz!','Discord içinde size yardımcı olan akıllı asistanınız. Sunucuyu keşfedin veya aşağıdaki düğmelerle web panelini açın.','Sunucu','Web paneli'],
-    pl: ['🌐 Język','Witamy w BLEX IA!','Twój inteligentny asystent Discord. Odwiedź serwer lub otwórz panel internetowy za pomocą przycisków poniżej.','Serwer','Panel WWW'],
-    uk: ['🌐 Мова','Ласкаво просимо до BLEX IA!','Ваш розумний помічник у Discord. Відвідайте сервер або відкрийте вебпанель кнопками нижче.','Сервер','Вебпанель'],
-    hi: ['🌐 भाषा','BLEX IA में आपका स्वागत है!','Discord में आपकी मदद करने वाला स्मार्ट सहायक। सर्वर देखें या नीचे दिए गए बटनों से वेब डैशबोर्ड खोलें।','सर्वर','वेब डैशबोर्ड'],
-    id: ['🌐 Bahasa','Selamat datang di BLEX IA!','Asisten pintar untuk membantu Anda di Discord. Jelajahi server atau buka dashboard web melalui tombol di bawah.','Server','Dashboard web'],
-    vi: ['🌐 Ngôn ngữ','Chào mừng đến với BLEX IA!','Trợ lý thông minh giúp bạn trên Discord. Khám phá máy chủ hoặc mở bảng điều khiển web bằng các nút bên dưới.','Máy chủ','Bảng điều khiển web'],
-    th: ['🌐 ภาษา','ยินดีต้อนรับสู่ BLEX IA!','ผู้ช่วยอัจฉริยะสำหรับ Discord สำรวจเซิร์ฟเวอร์หรือเปิดแดชบอร์ดเว็บด้วยปุ่มด้านล่าง','เซิร์ฟเวอร์','แดชบอร์ดเว็บ'],
-    sv: ['🌐 Språk','Välkommen till BLEX IA!','Din smarta assistent för Discord. Besök servern eller öppna webbpanelen med knapparna nedan.','Server','Webbpanel'],
-    da: ['🌐 Sprog','Velkommen til BLEX IA!','Din smarte assistent til Discord. Besøg serveren eller åbn webdashboardet med knapperne nedenfor.','Server','Webdashboard'],
-    no: ['🌐 Språk','Velkommen til BLEX IA!','Din smarte assistent for Discord. Besøk serveren eller åpne webpanelet med knappene nedenfor.','Server','Webpanel'],
-    el: ['🌐 Γλώσσα','Καλώς ήρθατε στο BLEX IA!','Ο έξυπνος βοηθός σας για το Discord. Επισκεφθείτε τον διακομιστή ή ανοίξτε τον πίνακα web από τα παρακάτω κουμπιά.','Διακομιστής','Πίνακας web'],
-    fi: ["🌐 Kieli","Tervetuloa BLEX IA:han!","Älykäs Discord-avustajasi. Tutustu palvelimeen tai avaa verkkohallintapaneeli alla olevilla painikkeilla.","Palvelin","Verkkopaneeli"],
-    ro: ["🌐 Limbă","Bun venit la BLEX IA!","Asistentul tău inteligent pentru Discord. Explorează serverul sau deschide panoul web folosind butoanele de mai jos.","Server","Panou web"],
-    hu: ["🌐 Nyelv","Üdvözlünk a BLEX IA-ban!","Intelligens Discord-segéded. Fedezd fel a szervert, vagy nyisd meg a webes vezérlőpultot az alábbi gombokkal.","Szerver","Webes vezérlőpult"],
-    cs: ["🌐 Jazyk","Vítejte v BLEX IA!","Váš chytrý asistent pro Discord. Prozkoumejte server nebo otevřete webový panel pomocí tlačítek níže.","Server","Webový panel"],
-    he: ["🌐 שפה","ברוכים הבאים ל‑BLEX IA!","העוזר החכם שלכם ל‑Discord. גלו את השרת או פתחו את לוח הבקרה באמצעות הכפתורים למטה.","שרת","לוח בקרה"],
-    bn: ["🌐 ভাষা","BLEX IA-তে স্বাগতম!","Discord-এ সাহায্যের জন্য আপনার স্মার্ট সহকারী। সার্ভার ঘুরে দেখুন অথবা নিচের বোতাম দিয়ে ওয়েব ড্যাশবোর্ড খুলুন।","সার্ভার","ওয়েব ড্যাশবোর্ড"],
-    ms: ["🌐 Bahasa","Selamat datang ke BLEX IA!","Pembantu pintar anda untuk Discord. Terokai pelayan atau buka papan pemuka web menggunakan butang di bawah.","Pelayan","Papan pemuka web"],
-    fil: ["🌐 Wika","Maligayang pagdating sa BLEX IA!","Ang matalinong assistant mo para sa Discord. Bisitahin ang server o buksan ang web dashboard gamit ang mga button sa ibaba.","Server","Web dashboard"],
-    fa: ["🌐 زبان","به BLEX IA خوش آمدید!","دستیار هوشمند شما برای Discord. سرور را ببینید یا با دکمه‌های زیر داشبورد وب را باز کنید.","سرور","داشبورد وب"],
-    sw: ["🌐 Lugha","Karibu kwenye BLEX IA!","Msaidizi wako mahiri wa Discord. Tembelea seva au fungua dashibodi ya wavuti kwa kutumia vitufe vilivyo hapa chini.","Seva","Dashibodi ya wavuti"]
+    nl: ['🌐 Taal','Welkom bij My Support!','Je slimme assistent voor hulp binnen Discord. Ontdek de server of open het webdashboard met de knoppen hieronder.','Server','Webdashboard'],
+    ru: ['🌐 Язык','Добро пожаловать в My Support!','Умный помощник для Discord. Посетите сервер или откройте веб-панель с помощью кнопок ниже.','Сервер','Веб-панель'],
+    tr: ['🌐 Dil','My Support’ya hoş geldiniz!','Discord içinde size yardımcı olan akıllı asistanınız. Sunucuyu keşfedin veya aşağıdaki düğmelerle web panelini açın.','Sunucu','Web paneli'],
+    pl: ['🌐 Język','Witamy w My Support!','Twój inteligentny asystent Discord. Odwiedź serwer lub otwórz panel internetowy za pomocą przycisków poniżej.','Serwer','Panel WWW'],
+    uk: ['🌐 Мова','Ласкаво просимо до My Support!','Ваш розумний помічник у Discord. Відвідайте сервер або відкрийте вебпанель кнопками нижче.','Сервер','Вебпанель'],
+    hi: ['🌐 भाषा','My Support में आपका स्वागत है!','Discord में आपकी मदद करने वाला स्मार्ट सहायक। सर्वर देखें या नीचे दिए गए बटनों से वेब डैशबोर्ड खोलें।','सर्वर','वेब डैशबोर्ड'],
+    id: ['🌐 Bahasa','Selamat datang di My Support!','Asisten pintar untuk membantu Anda di Discord. Jelajahi server atau buka dashboard web melalui tombol di bawah.','Server','Dashboard web'],
+    vi: ['🌐 Ngôn ngữ','Chào mừng đến với My Support!','Trợ lý thông minh giúp bạn trên Discord. Khám phá máy chủ hoặc mở bảng điều khiển web bằng các nút bên dưới.','Máy chủ','Bảng điều khiển web'],
+    th: ['🌐 ภาษา','ยินดีต้อนรับสู่ My Support!','ผู้ช่วยอัจฉริยะสำหรับ Discord สำรวจเซิร์ฟเวอร์หรือเปิดแดชบอร์ดเว็บด้วยปุ่มด้านล่าง','เซิร์ฟเวอร์','แดชบอร์ดเว็บ'],
+    sv: ['🌐 Språk','Välkommen till My Support!','Din smarta assistent för Discord. Besök servern eller öppna webbpanelen med knapparna nedan.','Server','Webbpanel'],
+    da: ['🌐 Sprog','Velkommen til My Support!','Din smarte assistent til Discord. Besøg serveren eller åbn webdashboardet med knapperne nedenfor.','Server','Webdashboard'],
+    no: ['🌐 Språk','Velkommen til My Support!','Din smarte assistent for Discord. Besøk serveren eller åpne webpanelet med knappene nedenfor.','Server','Webpanel'],
+    el: ['🌐 Γλώσσα','Καλώς ήρθατε στο My Support!','Ο έξυπνος βοηθός σας για το Discord. Επισκεφθείτε τον διακομιστή ή ανοίξτε τον πίνακα web από τα παρακάτω κουμπιά.','Διακομιστής','Πίνακας web'],
+    fi: ["🌐 Kieli","Tervetuloa My Support:han!","Älykäs Discord-avustajasi. Tutustu palvelimeen tai avaa verkkohallintapaneeli alla olevilla painikkeilla.","Palvelin","Verkkopaneeli"],
+    ro: ["🌐 Limbă","Bun venit la My Support!","Asistentul tău inteligent pentru Discord. Explorează serverul sau deschide panoul web folosind butoanele de mai jos.","Server","Panou web"],
+    hu: ["🌐 Nyelv","Üdvözlünk a My Support-ban!","Intelligens Discord-segéded. Fedezd fel a szervert, vagy nyisd meg a webes vezérlőpultot az alábbi gombokkal.","Szerver","Webes vezérlőpult"],
+    cs: ["🌐 Jazyk","Vítejte v My Support!","Váš chytrý asistent pro Discord. Prozkoumejte server nebo otevřete webový panel pomocí tlačítek níže.","Server","Webový panel"],
+    he: ["🌐 שפה","ברוכים הבאים ל‑My Support!","העוזר החכם שלכם ל‑Discord. גלו את השרת או פתחו את לוח הבקרה באמצעות הכפתורים למטה.","שרת","לוח בקרה"],
+    bn: ["🌐 ভাষা","My Support-তে স্বাগতম!","Discord-এ সাহায্যের জন্য আপনার স্মার্ট সহকারী। সার্ভার ঘুরে দেখুন অথবা নিচের বোতাম দিয়ে ওয়েব ড্যাশবোর্ড খুলুন।","সার্ভার","ওয়েব ড্যাশবোর্ড"],
+    ms: ["🌐 Bahasa","Selamat datang ke My Support!","Pembantu pintar anda untuk Discord. Terokai pelayan atau buka papan pemuka web menggunakan butang di bawah.","Pelayan","Papan pemuka web"],
+    fil: ["🌐 Wika","Maligayang pagdating sa My Support!","Ang matalinong assistant mo para sa Discord. Bisitahin ang server o buksan ang web dashboard gamit ang mga button sa ibaba.","Server","Web dashboard"],
+    fa: ["🌐 زبان","به My Support خوش آمدید!","دستیار هوشمند شما برای Discord. سرور را ببینید یا با دکمه‌های زیر داشبورد وب را باز کنید.","سرور","داشبورد وب"],
+    sw: ["🌐 Lugha","Karibu kwenye My Support!","Msaidizi wako mahiri wa Discord. Tembelea seva au fungua dashibodi ya wavuti kwa kutumia vitufe vilivyo hapa chini.","Seva","Dashibodi ya wavuti"]
   };
   const nodes = {
     label: document.getElementById('welcome-language-label'),
@@ -259,111 +259,111 @@ returnButton.addEventListener('click', () => {
   const languageSelect = document.getElementById('language-select');
   const languageText = {
     es: {
-      'language-title':'Idioma de la página','language-description':'Elige el idioma de BLEX IA Dashboard.',
+      'language-title':'Idioma de la página','language-description':'Elige el idioma de My Support Dashboard.',
       'Inicio':'Inicio','Servidores':'Servidores','Web Soporte':'Web Soporte','Staff':'Staff','Mini juegos':'Mini juegos',
       'Estadísticas del bot':'Estadísticas del bot','Información general y estado del servicio.':'Información general y estado del servicio.',
       'DATOS DE MUESTRA':'DATOS DE MUESTRA','Estado del bot':'Estado del bot','Online':'Online','Estado ilustrativo':'Estado ilustrativo',
       'Miembros actuales':'Miembros actuales','En todos los servidores':'En todos los servidores','Servidores conectados':'Servidores conectados',
       'Tiempo activo':'Tiempo activo','Disponibilidad de muestra':'Disponibilidad de muestra','Información del bot':'Información del bot',
-      'Detalles generales de BLEX IA':'Detalles generales de BLEX IA','Nombre':'Nombre','Plataforma':'Plataforma',
+      'Detalles generales de My Support':'Detalles generales de My Support','Nombre':'Nombre','Plataforma':'Plataforma',
       'Cerrar sesión':'Cerrar sesión','Idioma de la página':'Idioma de la página'
     },
     en: {
-      'language-title':'Page language','language-description':'Choose the language for BLEX IA Dashboard.',
+      'language-title':'Page language','language-description':'Choose the language for My Support Dashboard.',
       'Inicio':'Home','Servidores':'Servers','Web Soporte':'Web Support','Staff':'Staff','Mini juegos':'Mini Games',
       'Estadísticas del bot':'Bot statistics','Información general y estado del servicio.':'General information and service status.',
       'DATOS DE MUESTRA':'SAMPLE DATA','Estado del bot':'Bot status','Online':'Online','Estado ilustrativo':'Illustrative status',
       'Miembros actuales':'Current members','En todos los servidores':'Across all servers','Servidores conectados':'Connected servers',
       'Tiempo activo':'Uptime','Disponibilidad de muestra':'Sample availability','Información del bot':'Bot information',
-      'Detalles generales de BLEX IA':'General BLEX IA details','Nombre':'Name','Plataforma':'Platform',
+      'Detalles generales de My Support':'General My Support details','Nombre':'Name','Plataforma':'Platform',
       'Cerrar sesión':'Log out'
     },
     pt: {
-      'language-title':'Idioma da página','language-description':'Escolha o idioma do BLEX IA Dashboard.',
+      'language-title':'Idioma da página','language-description':'Escolha o idioma do My Support Dashboard.',
       'Inicio':'Início','Servidores':'Servidores','Web Soporte':'Suporte Web','Staff':'Equipe','Mini juegos':'Minijogos',
       'Estadísticas del bot':'Estatísticas do bot','Información general y estado del servicio.':'Informações gerais e status do serviço.',
       'DATOS DE MUESTRA':'DADOS DE EXEMPLO','Estado del bot':'Status do bot','Online':'Online','Estado ilustrativo':'Status ilustrativo',
       'Miembros actuales':'Membros atuais','En todos los servidores':'Em todos os servidores','Servidores conectados':'Servidores conectados',
       'Tiempo activo':'Disponibilidade','Disponibilidad de muestra':'Disponibilidade ilustrativa','Información del bot':'Informações do bot',
-      'Detalles generales de BLEX IA':'Detalhes gerais do BLEX IA','Nombre':'Nome','Plataforma':'Plataforma',
+      'Detalles generales de My Support':'Detalhes gerais do My Support','Nombre':'Nome','Plataforma':'Plataforma',
       'Cerrar sesión':'Sair'
     },
     fr: {
-      'language-title':'Langue de la page','language-description':'Choisissez la langue du tableau de bord BLEX IA.',
+      'language-title':'Langue de la page','language-description':'Choisissez la langue du tableau de bord My Support.',
       'Inicio':'Accueil','Servidores':'Serveurs','Web Soporte':'Assistance web','Staff':'Équipe','Mini juegos':'Mini-jeux',
       'Estadísticas del bot':'Statistiques du bot','Información general y estado del servicio.':'Informations générales et état du service.',
       'DATOS DE MUESTRA':'DONNÉES DE DÉMONSTRATION','Estado del bot':'État du bot','Online':'En ligne','Estado ilustrativo':'État indicatif',
       'Miembros actuales':'Membres actuels','En todos los servidores':'Sur tous les serveurs','Servidores conectados':'Serveurs connectés',
       'Tiempo activo':'Disponibilité','Disponibilidad de muestra':'Disponibilité indicative','Información del bot':'Informations sur le bot',
-      'Detalles generales de BLEX IA':'Informations générales sur BLEX IA','Nombre':'Nom','Plataforma':'Plateforme','Cerrar sesión':'Déconnexion'
+      'Detalles generales de My Support':'Informations générales sur My Support','Nombre':'Nom','Plataforma':'Plateforme','Cerrar sesión':'Déconnexion'
     },
     de: {
-      'language-title':'Seitensprache','language-description':'Wähle die Sprache des BLEX IA Dashboards.',
+      'language-title':'Seitensprache','language-description':'Wähle die Sprache des My Support Dashboards.',
       'Inicio':'Startseite','Servidores':'Server','Web Soporte':'Web-Support','Staff':'Team','Mini juegos':'Minispiele',
       'Estadísticas del bot':'Bot-Statistiken','Información general y estado del servicio.':'Allgemeine Informationen und Dienststatus.',
       'DATOS DE MUESTRA':'BEISPIELDATEN','Estado del bot':'Bot-Status','Online':'Online','Estado ilustrativo':'Beispielstatus',
       'Miembros actuales':'Aktuelle Mitglieder','En todos los servidores':'Auf allen Servern','Servidores conectados':'Verbundene Server',
       'Tiempo activo':'Betriebszeit','Disponibilidad de muestra':'Beispielverfügbarkeit','Información del bot':'Bot-Informationen',
-      'Detalles generales de BLEX IA':'Allgemeine BLEX IA-Details','Nombre':'Name','Plataforma':'Plattform','Cerrar sesión':'Abmelden'
+      'Detalles generales de My Support':'Allgemeine My Support-Details','Nombre':'Name','Plataforma':'Plattform','Cerrar sesión':'Abmelden'
     },
     it: {
-      'language-title':'Lingua della pagina','language-description':'Scegli la lingua della dashboard BLEX IA.',
+      'language-title':'Lingua della pagina','language-description':'Scegli la lingua della dashboard My Support.',
       'Inicio':'Home','Servidores':'Server','Web Soporte':'Supporto web','Staff':'Staff','Mini juegos':'Minigiochi',
       'Estadísticas del bot':'Statistiche del bot','Información general y estado del servicio.':'Informazioni generali e stato del servizio.',
       'DATOS DE MUESTRA':'DATI DIMOSTRATIVI','Estado del bot':'Stato del bot','Online':'Online','Estado ilustrativo':'Stato dimostrativo',
       'Miembros actuales':'Membri attuali','En todos los servidores':'Su tutti i server','Servidores conectados':'Server connessi',
       'Tiempo activo':'Tempo di attività','Disponibilidad de muestra':'Disponibilità dimostrativa','Información del bot':'Informazioni sul bot',
-      'Detalles generales de BLEX IA':'Dettagli generali di BLEX IA','Nombre':'Nome','Plataforma':'Piattaforma','Cerrar sesión':'Esci'
+      'Detalles generales de My Support':'Dettagli generali di My Support','Nombre':'Nome','Plataforma':'Piattaforma','Cerrar sesión':'Esci'
     },
     ja: {
-      'language-title':'ページの言語','language-description':'BLEX IAダッシュボードの言語を選択してください。',
+      'language-title':'ページの言語','language-description':'My Supportダッシュボードの言語を選択してください。',
       'Inicio':'ホーム','Servidores':'サーバー','Web Soporte':'ウェブサポート','Staff':'スタッフ','Mini juegos':'ミニゲーム',
       'Estadísticas del bot':'ボットの統計','Información general y estado del servicio.':'サービスの概要と状態。',
       'DATOS DE MUESTRA':'サンプルデータ','Estado del bot':'ボットの状態','Online':'オンライン','Estado ilustrativo':'参考ステータス',
       'Miembros actuales':'現在のメンバー','En todos los servidores':'全サーバー合計','Servidores conectados':'接続中のサーバー',
       'Tiempo activo':'稼働時間','Disponibilidad de muestra':'参考稼働率','Información del bot':'ボット情報',
-      'Detalles generales de BLEX IA':'BLEX IAの基本情報','Nombre':'名前','Plataforma':'プラットフォーム','Cerrar sesión':'ログアウト'
+      'Detalles generales de My Support':'My Supportの基本情報','Nombre':'名前','Plataforma':'プラットフォーム','Cerrar sesión':'ログアウト'
     },
     ko: {
-      'language-title':'페이지 언어','language-description':'BLEX IA 대시보드의 언어를 선택하세요.',
+      'language-title':'페이지 언어','language-description':'My Support 대시보드의 언어를 선택하세요.',
       'Inicio':'홈','Servidores':'서버','Web Soporte':'웹 지원','Staff':'팀','Mini juegos':'미니 게임',
       'Estadísticas del bot':'봇 통계','Información general y estado del servicio.':'서비스 일반 정보 및 상태.',
       'DATOS DE MUESTRA':'샘플 데이터','Estado del bot':'봇 상태','Online':'온라인','Estado ilustrativo':'예시 상태',
       'Miembros actuales':'현재 멤버','En todos los servidores':'전체 서버','Servidores conectados':'연결된 서버',
       'Tiempo activo':'가동 시간','Disponibilidad de muestra':'예시 가용성','Información del bot':'봇 정보',
-      'Detalles generales de BLEX IA':'BLEX IA 일반 정보','Nombre':'이름','Plataforma':'플랫폼','Cerrar sesión':'로그아웃'
+      'Detalles generales de My Support':'My Support 일반 정보','Nombre':'이름','Plataforma':'플랫폼','Cerrar sesión':'로그아웃'
     },
     zh: {
-      'language-title':'页面语言','language-description':'选择 BLEX IA 控制面板的语言。',
+      'language-title':'页面语言','language-description':'选择 My Support 控制面板的语言。',
       'Inicio':'首页','Servidores':'服务器','Web Soporte':'网页支持','Staff':'团队','Mini juegos':'小游戏',
       'Estadísticas del bot':'机器人统计','Información general y estado del servicio.':'服务概况和状态。',
       'DATOS DE MUESTRA':'示例数据','Estado del bot':'机器人状态','Online':'在线','Estado ilustrativo':'示例状态',
       'Miembros actuales':'当前成员','En todos los servidores':'所有服务器','Servidores conectados':'已连接服务器',
       'Tiempo activo':'运行时间','Disponibilidad de muestra':'示例可用性','Información del bot':'机器人信息',
-      'Detalles generales de BLEX IA':'BLEX IA 基本信息','Nombre':'名称','Plataforma':'平台','Cerrar sesión':'退出登录'
+      'Detalles generales de My Support':'My Support 基本信息','Nombre':'名称','Plataforma':'平台','Cerrar sesión':'退出登录'
     },
     ar: {
-      'language-title':'لغة الصفحة','language-description':'اختر لغة لوحة تحكم BLEX IA.',
+      'language-title':'لغة الصفحة','language-description':'اختر لغة لوحة تحكم My Support.',
       'Inicio':'الرئيسية','Servidores':'الخوادم','Web Soporte':'الدعم عبر الويب','Staff':'الفريق','Mini juegos':'ألعاب صغيرة',
       'Estadísticas del bot':'إحصائيات البوت','Información general y estado del servicio.':'معلومات عامة وحالة الخدمة.',
       'DATOS DE MUESTRA':'بيانات تجريبية','Estado del bot':'حالة البوت','Online':'متصل','Estado ilustrativo':'حالة توضيحية',
       'Miembros actuales':'الأعضاء الحاليون','En todos los servidores':'في جميع الخوادم','Servidores conectados':'الخوادم المتصلة',
       'Tiempo activo':'مدة التشغيل','Disponibilidad de muestra':'توفر تجريبي','Información del bot':'معلومات البوت',
-      'Detalles generales de BLEX IA':'تفاصيل BLEX IA العامة','Nombre':'الاسم','Plataforma':'المنصة','Cerrar sesión':'تسجيل الخروج'
+      'Detalles generales de My Support':'تفاصيل My Support العامة','Nombre':'الاسم','Plataforma':'المنصة','Cerrar sesión':'تسجيل الخروج'
     }
   };
 
   const extraLanguageText = {
-    fi: {"language-title":"Sivun kieli","language-description":"Valitse BLEX IA Dashboardin kieli.","Inicio":"Etusivu","Servidores":"Palvelimet","Web Soporte":"Verkkotuki","Staff":"Tiimi","Mini juegos":"Minipelit","Estadísticas del bot":"Botin tilastot","Información general y estado del servicio.":"Yleiset tiedot ja palvelun tila.","DATOS DE MUESTRA":"ESIMERKKITIEDOT","Estado del bot":"Botin tila","Online":"Paikalla","Estado ilustrativo":"Esimerkkitila","Miembros actuales":"Nykyiset jäsenet","En todos los servidores":"Kaikilla palvelimilla","Servidores conectados":"Yhdistetyt palvelimet","Tiempo activo":"Käyntiaika","Disponibilidad de muestra":"Esimerkkisaatavuus","Información del bot":"Botin tiedot","Detalles generales de BLEX IA":"BLEX IA:n yleistiedot","Nombre":"Nimi","Plataforma":"Alusta","Cerrar sesión":"Kirjaudu ulos","Idioma de la página":"Sivun kieli"},
-    ro: {"language-title":"Limba paginii","language-description":"Alege limba tabloului BLEX IA.","Inicio":"Acasă","Servidores":"Servere","Web Soporte":"Asistență web","Staff":"Echipă","Mini juegos":"Mini-jocuri","Estadísticas del bot":"Statistici bot","Información general y estado del servicio.":"Informații generale și starea serviciului.","DATOS DE MUESTRA":"DATE DEMONSTRATIVE","Estado del bot":"Starea botului","Online":"Online","Estado ilustrativo":"Stare demonstrativă","Miembros actuales":"Membri actuali","En todos los servidores":"Pe toate serverele","Servidores conectados":"Servere conectate","Tiempo activo":"Timp de funcționare","Disponibilidad de muestra":"Disponibilitate demonstrativă","Información del bot":"Informații bot","Detalles generales de BLEX IA":"Detalii generale BLEX IA","Nombre":"Nume","Plataforma":"Platformă","Cerrar sesión":"Deconectare","Idioma de la página":"Limba paginii"},
-    hu: {"language-title":"Oldal nyelve","language-description":"Válaszd ki a BLEX IA vezérlőpult nyelvét.","Inicio":"Kezdőlap","Servidores":"Szerverek","Web Soporte":"Webes támogatás","Staff":"Csapat","Mini juegos":"Minijátékok","Estadísticas del bot":"Botstatisztikák","Información general y estado del servicio.":"Általános információk és szolgáltatásállapot.","DATOS DE MUESTRA":"MINTAADATOK","Estado del bot":"Bot állapota","Online":"Online","Estado ilustrativo":"Példaállapot","Miembros actuales":"Jelenlegi tagok","En todos los servidores":"Minden szerveren","Servidores conectados":"Csatlakoztatott szerverek","Tiempo activo":"Üzemidő","Disponibilidad de muestra":"Példaelérhetőség","Información del bot":"Botinformáció","Detalles generales de BLEX IA":"BLEX IA általános adatai","Nombre":"Név","Plataforma":"Platform","Cerrar sesión":"Kijelentkezés","Idioma de la página":"Oldal nyelve"},
-    cs: {"language-title":"Jazyk stránky","language-description":"Vyberte jazyk panelu BLEX IA.","Inicio":"Domů","Servidores":"Servery","Web Soporte":"Webová podpora","Staff":"Tým","Mini juegos":"Min hry","Estadísticas del bot":"Statistiky bota","Información general y estado del servicio.":"Obecné informace a stav služby.","DATOS DE MUESTRA":"UKÁZKOVÁ DATA","Estado del bot":"Stav bota","Online":"Online","Estado ilustrativo":"Ukázkový stav","Miembros actuales":"Aktuální členové","En todos los servidores":"Na všech serverech","Servidores conectados":"Připojené servery","Tiempo activo":"Doba provozu","Disponibilidad de muestra":"Ukázková dostupnost","Información del bot":"Informace o botovi","Detalles generales de BLEX IA":"Obecné informace o BLEX IA","Nombre":"Název","Plataforma":"Platforma","Cerrar sesión":"Odhlásit se","Idioma de la página":"Jazyk stránky"},
-    he: {"language-title":"שפת העמוד","language-description":"בחרו את שפת לוח הבקרה של BLEX IA.","Inicio":"ראשי","Servidores":"שרתים","Web Soporte":"תמיכה באתר","Staff":"צוות","Mini juegos":"משחקים קטנים","Estadísticas del bot":"סטטיסטיקות הבוט","Información general y estado del servicio.":"מידע כללי ומצב השירות.","DATOS DE MUESTRA":"נתוני דוגמה","Estado del bot":"מצב הבוט","Online":"מקוון","Estado ilustrativo":"מצב להמחשה","Miembros actuales":"חברים נוכחיים","En todos los servidores":"בכל השרתים","Servidores conectados":"שרתים מחוברים","Tiempo activo":"זמן פעילות","Disponibilidad de muestra":"זמינות לדוגמה","Información del bot":"מידע על הבוט","Detalles generales de BLEX IA":"פרטים כלליים על BLEX IA","Nombre":"שם","Plataforma":"פלטפורמה","Cerrar sesión":"התנתקות","Idioma de la página":"שפת העמוד"},
-    bn: {"language-title":"পৃষ্ঠার ভাষা","language-description":"BLEX IA ড্যাশবোর্ডের ভাষা বেছে নিন।","Inicio":"হোম","Servidores":"সার্ভার","Web Soporte":"ওয়েব সহায়তা","Staff":"টিম","Mini juegos":"মিনি গেম","Estadísticas del bot":"বট পরিসংখ্যান","Información general y estado del servicio.":"সাধারণ তথ্য ও পরিষেবার অবস্থা।","DATOS DE MUESTRA":"নমুনা তথ্য","Estado del bot":"বটের অবস্থা","Online":"অনলাইন","Estado ilustrativo":"নমুনা অবস্থা","Miembros actuales":"বর্তমান সদস্য","En todos los servidores":"সব সার্ভারে","Servidores conectados":"সংযুক্ত সার্ভার","Tiempo activo":"চালু থাকার সময়","Disponibilidad de muestra":"নমুনা প্রাপ্যতা","Información del bot":"বটের তথ্য","Detalles generales de BLEX IA":"BLEX IA-এর সাধারণ বিবরণ","Nombre":"নাম","Plataforma":"প্ল্যাটফর্ম","Cerrar sesión":"লগ আউট","Idioma de la página":"পৃষ্ঠার ভাষা"},
-    ms: {"language-title":"Bahasa halaman","language-description":"Pilih bahasa Dashboard BLEX IA.","Inicio":"Laman utama","Servidores":"Pelayan","Web Soporte":"Sokongan web","Staff":"Pasukan","Mini juegos":"Permainan mini","Estadísticas del bot":"Statistik bot","Información general y estado del servicio.":"Maklumat umum dan status perkhidmatan.","DATOS DE MUESTRA":"DATA CONTOH","Estado del bot":"Status bot","Online":"Dalam talian","Estado ilustrativo":"Status contoh","Miembros actuales":"Ahli semasa","En todos los servidores":"Di semua pelayan","Servidores conectados":"Pelayan disambungkan","Tiempo activo":"Masa aktif","Disponibilidad de muestra":"Ketersediaan contoh","Información del bot":"Maklumat bot","Detalles generales de BLEX IA":"Butiran umum BLEX IA","Nombre":"Nama","Plataforma":"Platform","Cerrar sesión":"Log keluar","Idioma de la página":"Bahasa halaman"},
-    fil: {"language-title":"Wika ng pahina","language-description":"Piliin ang wika ng BLEX IA Dashboard.","Inicio":"Home","Servidores":"Mga server","Web Soporte":"Suporta sa web","Staff":"Staff","Mini juegos":"Mini games","Estadísticas del bot":"Estadistika ng bot","Información general y estado del servicio.":"Pangkalahatang impormasyon at estado ng serbisyo.","DATOS DE MUESTRA":"SAMPLE DATA","Estado del bot":"Estado ng bot","Online":"Online","Estado ilustrativo":"Halimbawang estado","Miembros actuales":"Kasalukuyang miyembro","En todos los servidores":"Sa lahat ng server","Servidores conectados":"Mga nakakonektang server","Tiempo activo":"Uptime","Disponibilidad de muestra":"Halimbawang availability","Información del bot":"Impormasyon ng bot","Detalles generales de BLEX IA":"Pangkalahatang detalye ng BLEX IA","Nombre":"Pangalan","Plataforma":"Platform","Cerrar sesión":"Mag-log out","Idioma de la página":"Wika ng pahina"},
-    fa: {"language-title":"زبان صفحه","language-description":"زبان داشبورد BLEX IA را انتخاب کنید.","Inicio":"خانه","Servidores":"سرورها","Web Soporte":"پشتیبانی وب","Staff":"تیم","Mini juegos":"بازی‌های کوچک","Estadísticas del bot":"آمار ربات","Información general y estado del servicio.":"اطلاعات کلی و وضعیت سرویس.","DATOS DE MUESTRA":"داده‌های نمونه","Estado del bot":"وضعیت ربات","Online":"آنلاین","Estado ilustrativo":"وضعیت نمایشی","Miembros actuales":"اعضای فعلی","En todos los servidores":"در همه سرورها","Servidores conectados":"سرورهای متصل","Tiempo activo":"مدت فعالیت","Disponibilidad de muestra":"دسترس‌پذیری نمونه","Información del bot":"اطلاعات ربات","Detalles generales de BLEX IA":"جزئیات کلی BLEX IA","Nombre":"نام","Plataforma":"پلتفرم","Cerrar sesión":"خروج","Idioma de la página":"زبان صفحه"},
-    sw: {"language-title":"Lugha ya ukurasa","language-description":"Chagua lugha ya Dashibodi ya BLEX IA.","Inicio":"Mwanzo","Servidores":"Seva","Web Soporte":"Usaidizi wa wavuti","Staff":"Timu","Mini juegos":"Michezo midogo","Estadísticas del bot":"Takwimu za roboti","Información general y estado del servicio.":"Taarifa za jumla na hali ya huduma.","DATOS DE MUESTRA":"DATA ZA MFANO","Estado del bot":"Hali ya roboti","Online":"Mtandaoni","Estado ilustrativo":"Hali ya mfano","Miembros actuales":"Wanachama wa sasa","En todos los servidores":"Katika seva zote","Servidores conectados":"Seva zilizounganishwa","Tiempo activo":"Muda wa kufanya kazi","Disponibilidad de muestra":"Upatikanaji wa mfano","Información del bot":"Taarifa za roboti","Detalles generales de BLEX IA":"Maelezo ya jumla ya BLEX IA","Nombre":"Jina","Plataforma":"Jukwaa","Cerrar sesión":"Ondoka","Idioma de la página":"Lugha ya ukurasa"}
+    fi: {"language-title":"Sivun kieli","language-description":"Valitse My Support Dashboardin kieli.","Inicio":"Etusivu","Servidores":"Palvelimet","Web Soporte":"Verkkotuki","Staff":"Tiimi","Mini juegos":"Minipelit","Estadísticas del bot":"Botin tilastot","Información general y estado del servicio.":"Yleiset tiedot ja palvelun tila.","DATOS DE MUESTRA":"ESIMERKKITIEDOT","Estado del bot":"Botin tila","Online":"Paikalla","Estado ilustrativo":"Esimerkkitila","Miembros actuales":"Nykyiset jäsenet","En todos los servidores":"Kaikilla palvelimilla","Servidores conectados":"Yhdistetyt palvelimet","Tiempo activo":"Käyntiaika","Disponibilidad de muestra":"Esimerkkisaatavuus","Información del bot":"Botin tiedot","Detalles generales de My Support":"My Support:n yleistiedot","Nombre":"Nimi","Plataforma":"Alusta","Cerrar sesión":"Kirjaudu ulos","Idioma de la página":"Sivun kieli"},
+    ro: {"language-title":"Limba paginii","language-description":"Alege limba tabloului My Support.","Inicio":"Acasă","Servidores":"Servere","Web Soporte":"Asistență web","Staff":"Echipă","Mini juegos":"Mini-jocuri","Estadísticas del bot":"Statistici bot","Información general y estado del servicio.":"Informații generale și starea serviciului.","DATOS DE MUESTRA":"DATE DEMONSTRATIVE","Estado del bot":"Starea botului","Online":"Online","Estado ilustrativo":"Stare demonstrativă","Miembros actuales":"Membri actuali","En todos los servidores":"Pe toate serverele","Servidores conectados":"Servere conectate","Tiempo activo":"Timp de funcționare","Disponibilidad de muestra":"Disponibilitate demonstrativă","Información del bot":"Informații bot","Detalles generales de My Support":"Detalii generale My Support","Nombre":"Nume","Plataforma":"Platformă","Cerrar sesión":"Deconectare","Idioma de la página":"Limba paginii"},
+    hu: {"language-title":"Oldal nyelve","language-description":"Válaszd ki a My Support vezérlőpult nyelvét.","Inicio":"Kezdőlap","Servidores":"Szerverek","Web Soporte":"Webes támogatás","Staff":"Csapat","Mini juegos":"Minijátékok","Estadísticas del bot":"Botstatisztikák","Información general y estado del servicio.":"Általános információk és szolgáltatásállapot.","DATOS DE MUESTRA":"MINTAADATOK","Estado del bot":"Bot állapota","Online":"Online","Estado ilustrativo":"Példaállapot","Miembros actuales":"Jelenlegi tagok","En todos los servidores":"Minden szerveren","Servidores conectados":"Csatlakoztatott szerverek","Tiempo activo":"Üzemidő","Disponibilidad de muestra":"Példaelérhetőség","Información del bot":"Botinformáció","Detalles generales de My Support":"My Support általános adatai","Nombre":"Név","Plataforma":"Platform","Cerrar sesión":"Kijelentkezés","Idioma de la página":"Oldal nyelve"},
+    cs: {"language-title":"Jazyk stránky","language-description":"Vyberte jazyk panelu My Support.","Inicio":"Domů","Servidores":"Servery","Web Soporte":"Webová podpora","Staff":"Tým","Mini juegos":"Min hry","Estadísticas del bot":"Statistiky bota","Información general y estado del servicio.":"Obecné informace a stav služby.","DATOS DE MUESTRA":"UKÁZKOVÁ DATA","Estado del bot":"Stav bota","Online":"Online","Estado ilustrativo":"Ukázkový stav","Miembros actuales":"Aktuální členové","En todos los servidores":"Na všech serverech","Servidores conectados":"Připojené servery","Tiempo activo":"Doba provozu","Disponibilidad de muestra":"Ukázková dostupnost","Información del bot":"Informace o botovi","Detalles generales de My Support":"Obecné informace o My Support","Nombre":"Název","Plataforma":"Platforma","Cerrar sesión":"Odhlásit se","Idioma de la página":"Jazyk stránky"},
+    he: {"language-title":"שפת העמוד","language-description":"בחרו את שפת לוח הבקרה של My Support.","Inicio":"ראשי","Servidores":"שרתים","Web Soporte":"תמיכה באתר","Staff":"צוות","Mini juegos":"משחקים קטנים","Estadísticas del bot":"סטטיסטיקות הבוט","Información general y estado del servicio.":"מידע כללי ומצב השירות.","DATOS DE MUESTRA":"נתוני דוגמה","Estado del bot":"מצב הבוט","Online":"מקוון","Estado ilustrativo":"מצב להמחשה","Miembros actuales":"חברים נוכחיים","En todos los servidores":"בכל השרתים","Servidores conectados":"שרתים מחוברים","Tiempo activo":"זמן פעילות","Disponibilidad de muestra":"זמינות לדוגמה","Información del bot":"מידע על הבוט","Detalles generales de My Support":"פרטים כלליים על My Support","Nombre":"שם","Plataforma":"פלטפורמה","Cerrar sesión":"התנתקות","Idioma de la página":"שפת העמוד"},
+    bn: {"language-title":"পৃষ্ঠার ভাষা","language-description":"My Support ড্যাশবোর্ডের ভাষা বেছে নিন।","Inicio":"হোম","Servidores":"সার্ভার","Web Soporte":"ওয়েব সহায়তা","Staff":"টিম","Mini juegos":"মিনি গেম","Estadísticas del bot":"বট পরিসংখ্যান","Información general y estado del servicio.":"সাধারণ তথ্য ও পরিষেবার অবস্থা।","DATOS DE MUESTRA":"নমুনা তথ্য","Estado del bot":"বটের অবস্থা","Online":"অনলাইন","Estado ilustrativo":"নমুনা অবস্থা","Miembros actuales":"বর্তমান সদস্য","En todos los servidores":"সব সার্ভারে","Servidores conectados":"সংযুক্ত সার্ভার","Tiempo activo":"চালু থাকার সময়","Disponibilidad de muestra":"নমুনা প্রাপ্যতা","Información del bot":"বটের তথ্য","Detalles generales de My Support":"My Support-এর সাধারণ বিবরণ","Nombre":"নাম","Plataforma":"প্ল্যাটফর্ম","Cerrar sesión":"লগ আউট","Idioma de la página":"পৃষ্ঠার ভাষা"},
+    ms: {"language-title":"Bahasa halaman","language-description":"Pilih bahasa Dashboard My Support.","Inicio":"Laman utama","Servidores":"Pelayan","Web Soporte":"Sokongan web","Staff":"Pasukan","Mini juegos":"Permainan mini","Estadísticas del bot":"Statistik bot","Información general y estado del servicio.":"Maklumat umum dan status perkhidmatan.","DATOS DE MUESTRA":"DATA CONTOH","Estado del bot":"Status bot","Online":"Dalam talian","Estado ilustrativo":"Status contoh","Miembros actuales":"Ahli semasa","En todos los servidores":"Di semua pelayan","Servidores conectados":"Pelayan disambungkan","Tiempo activo":"Masa aktif","Disponibilidad de muestra":"Ketersediaan contoh","Información del bot":"Maklumat bot","Detalles generales de My Support":"Butiran umum My Support","Nombre":"Nama","Plataforma":"Platform","Cerrar sesión":"Log keluar","Idioma de la página":"Bahasa halaman"},
+    fil: {"language-title":"Wika ng pahina","language-description":"Piliin ang wika ng My Support Dashboard.","Inicio":"Home","Servidores":"Mga server","Web Soporte":"Suporta sa web","Staff":"Staff","Mini juegos":"Mini games","Estadísticas del bot":"Estadistika ng bot","Información general y estado del servicio.":"Pangkalahatang impormasyon at estado ng serbisyo.","DATOS DE MUESTRA":"SAMPLE DATA","Estado del bot":"Estado ng bot","Online":"Online","Estado ilustrativo":"Halimbawang estado","Miembros actuales":"Kasalukuyang miyembro","En todos los servidores":"Sa lahat ng server","Servidores conectados":"Mga nakakonektang server","Tiempo activo":"Uptime","Disponibilidad de muestra":"Halimbawang availability","Información del bot":"Impormasyon ng bot","Detalles generales de My Support":"Pangkalahatang detalye ng My Support","Nombre":"Pangalan","Plataforma":"Platform","Cerrar sesión":"Mag-log out","Idioma de la página":"Wika ng pahina"},
+    fa: {"language-title":"زبان صفحه","language-description":"زبان داشبورد My Support را انتخاب کنید.","Inicio":"خانه","Servidores":"سرورها","Web Soporte":"پشتیبانی وب","Staff":"تیم","Mini juegos":"بازی‌های کوچک","Estadísticas del bot":"آمار ربات","Información general y estado del servicio.":"اطلاعات کلی و وضعیت سرویس.","DATOS DE MUESTRA":"داده‌های نمونه","Estado del bot":"وضعیت ربات","Online":"آنلاین","Estado ilustrativo":"وضعیت نمایشی","Miembros actuales":"اعضای فعلی","En todos los servidores":"در همه سرورها","Servidores conectados":"سرورهای متصل","Tiempo activo":"مدت فعالیت","Disponibilidad de muestra":"دسترس‌پذیری نمونه","Información del bot":"اطلاعات ربات","Detalles generales de My Support":"جزئیات کلی My Support","Nombre":"نام","Plataforma":"پلتفرم","Cerrar sesión":"خروج","Idioma de la página":"زبان صفحه"},
+    sw: {"language-title":"Lugha ya ukurasa","language-description":"Chagua lugha ya Dashibodi ya My Support.","Inicio":"Mwanzo","Servidores":"Seva","Web Soporte":"Usaidizi wa wavuti","Staff":"Timu","Mini juegos":"Michezo midogo","Estadísticas del bot":"Takwimu za roboti","Información general y estado del servicio.":"Taarifa za jumla na hali ya huduma.","DATOS DE MUESTRA":"DATA ZA MFANO","Estado del bot":"Hali ya roboti","Online":"Mtandaoni","Estado ilustrativo":"Hali ya mfano","Miembros actuales":"Wanachama wa sasa","En todos los servidores":"Katika seva zote","Servidores conectados":"Seva zilizounganishwa","Tiempo activo":"Muda wa kufanya kazi","Disponibilidad de muestra":"Upatikanaji wa mfano","Información del bot":"Taarifa za roboti","Detalles generales de My Support":"Maelezo ya jumla ya My Support","Nombre":"Jina","Plataforma":"Jukwaa","Cerrar sesión":"Ondoka","Idioma de la página":"Lugha ya ukurasa"}
   };
   Object.assign(languageText, extraLanguageText);
 
@@ -699,7 +699,7 @@ returnButton.addEventListener('click', () => {
         name.textContent = guild.name;
         const status = document.createElement('span');
         status.className = 'server-status';
-        status.textContent = guild.botPresent ? 'BLEX IA está en este servidor' : 'BLEX IA no está en este servidor';
+        status.textContent = guild.botPresent ? 'My Support está en este servidor' : 'My Support no está en este servidor';
         details.append(name, status);
         const action = document.createElement('button');
         action.className = 'server-action';
@@ -712,13 +712,13 @@ returnButton.addEventListener('click', () => {
             adminView.hidden = false;
             document.getElementById('admin-server-name').textContent = guild.name;
             const loadingStatus=document.getElementById('economy-save-status');
-            if(loadingStatus)loadingStatus.textContent='Cargando configuración guardada de BLEX IA…';
+            if(loadingStatus)loadingStatus.textContent='Cargando configuración guardada de My Support…';
             try {
               await window.blexLoadGuildConfig();
               loadEconomyDraft(); renderEconomySection(economyCurrentKey);
               welcomeLoad(); welcomeFillForm(); welcomeUpdatePreview();
               suggestionsLoad(); moderationLoad(); loadLevelsDraft(); renderLevelsSection(levelsCurrentKey);
-              if(loadingStatus)loadingStatus.textContent='✓ Configuración del servidor cargada desde BLEX IA.';
+              if(loadingStatus)loadingStatus.textContent='✓ Configuración del servidor cargada desde My Support.';
             } catch(error) {
               loadEconomyDraft(); renderEconomySection(economyCurrentKey);
               welcomeLoad(); welcomeFillForm(); welcomeUpdatePreview();
@@ -747,8 +747,8 @@ returnButton.addEventListener('click', () => {
         serversGrid.appendChild(card);
       });
       serversNote.textContent = data.botCheckAvailable
-        ? 'La presencia de BLEX IA se comprueba con el bot.'
-        : 'Configura DISCORD_BOT_TOKEN en Vercel para detectar en qué servidores está BLEX IA.';
+        ? 'La presencia de My Support se comprueba con el bot.'
+        : 'Configura DISCORD_BOT_TOKEN en Vercel para detectar en qué servidores está My Support.';
     } catch (error) {
       serversGrid.replaceChildren();
       const message = document.createElement('p');
@@ -962,7 +962,7 @@ returnButton.addEventListener('click', () => {
       renderTicketsSection('edit');
     }));
     actions.append(economyButton('Publicar panel en Discord',()=>{
-      window.blexNotify('Conexión pendiente','El panel está guardado como borrador. Conecta la API de BLEX IA para publicarlo en Discord.','error');
+      window.blexNotify('Conexión pendiente','El panel está guardado como borrador. Conecta la API de My Support para publicarlo en Discord.','error');
     },true));
     ticketsEditor.append(form,actions);
   }
@@ -1022,7 +1022,7 @@ returnButton.addEventListener('click', () => {
     ticketsEditor.replaceChildren();
     const head=document.createElement('div');head.className='economy-panel-heading';
     const ico=document.createElement('span');ico.className='economy-panel-icon';ico.textContent=section.icon;
-    const copy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='BLEX STUDIO · TICKETS';
+    const copy=document.createElement('div');const eyebrow=document.createElement('span');eyebrow.textContent='My Support · TICKETS';
     const title=document.createElement('h4');title.textContent=section.title;copy.append(eyebrow,title);head.append(ico,copy);ticketsEditor.append(head);
     if(key==='create')ticketsRenderCreate();
     if(key==='edit')ticketsRenderEdit();
@@ -1094,7 +1094,7 @@ returnButton.addEventListener('click', () => {
   let welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};
   function welcomeStorageKey(){return 'blex-welcome:'+ (window.__blexCurrentGuildId||'server');}
   function welcomeLoad(){try{const saved=JSON.parse(localStorage.getItem(welcomeStorageKey())||'{}');welcomeData={join:{...welcomeDefaults.join,...(saved.join||{})},leave:{...welcomeDefaults.leave,...(saved.leave||{})}};}catch(_){welcomeData={join:{...welcomeDefaults.join},leave:{...welcomeDefaults.leave}};}}
-  function welcomePersist(){try{localStorage.setItem(welcomeStorageKey(),JSON.stringify(welcomeData));const status=document.getElementById('welcome-save-status');if(status)status.textContent='Guardando en BLEX IA…';window.blexSyncModule('welcome',welcomeData).then(()=>{if(status)status.textContent='✓ Configuración guardada en BLEX IA.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});return true;}catch(_){const status=document.getElementById('welcome-save-status');if(status)status.textContent='No se pudo guardar el borrador en este navegador.';return false;}}
+  function welcomePersist(){try{localStorage.setItem(welcomeStorageKey(),JSON.stringify(welcomeData));const status=document.getElementById('welcome-save-status');if(status)status.textContent='Guardando en My Support…';window.blexSyncModule('welcome',welcomeData).then(()=>{if(status)status.textContent='✓ Configuración guardada en My Support.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});return true;}catch(_){const status=document.getElementById('welcome-save-status');if(status)status.textContent='No se pudo guardar el borrador en este navegador.';return false;}}
   function welcomeReadForm(){const out={};for(const [key,value] of Object.entries(welcomeDefaults[welcomeCurrentSection])){const field=welcomeForm.elements[key];if(field)out[key]=field.type==='checkbox'?field.checked:field.value.trim();}return out;}
   function welcomeSaveCurrent(){if(!welcomeForm)return;welcomeData[welcomeCurrentSection]={...welcomeData[welcomeCurrentSection],...welcomeReadForm()};welcomePersist();}
   function welcomeFillForm(){const values=welcomeData[welcomeCurrentSection];for(const [key,value] of Object.entries(values)){const field=welcomeForm.elements[key];if(field){if(field.type==='checkbox')field.checked=Boolean(value);else field.value=value??'';}}}
@@ -1145,7 +1145,7 @@ returnButton.addEventListener('click', () => {
     welcomeShowSection('join');
   }
 
-  // Giveaways: gestión de borradores del módulo BLEX STUDIO.
+  // Giveaways: gestión de borradores del módulo My Support.
   const giveawayDashboard = document.getElementById('giveaways-dashboard');
   const giveawayForm = document.getElementById('giveaway-form');
   const giveawayList = document.getElementById('giveaway-list');
@@ -1390,8 +1390,8 @@ returnButton.addEventListener('click', () => {
   function suggestionsSave(){
     const value={enabled:suggestionsForm.elements.enabled.checked,channelId:suggestionsForm.elements.channelId.value.trim()};
     localStorage.setItem(suggestionsDataKey(),JSON.stringify(value));
-    const status=document.getElementById('suggestions-status');status.textContent='Guardando en BLEX IA…';
-    window.blexSyncModule('suggestions',value).then(()=>status.textContent='✓ Configuración guardada en BLEX IA.').catch(e=>status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message);
+    const status=document.getElementById('suggestions-status');status.textContent='Guardando en My Support…';
+    window.blexSyncModule('suggestions',value).then(()=>status.textContent='✓ Configuración guardada en My Support.').catch(e=>status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message);
   }
   function suggestionsShowSection(section){
     document.querySelectorAll('[data-suggestions-section]').forEach(b=>b.classList.toggle('active',b.dataset.suggestionsSection===section));
@@ -1442,7 +1442,7 @@ returnButton.addEventListener('click', () => {
     moderationRender(moderationCurrent);
   }
   function moderationPersist(){
-    try{localStorage.setItem(moderationDataKey(),JSON.stringify(moderationData));const status=document.getElementById('moderation-status');if(status)status.textContent='Guardando en BLEX IA…';window.blexSyncModule('moderation',moderationData).then(()=>{if(status)status.textContent='✓ Moderación guardada en BLEX IA.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});}catch(_){}
+    try{localStorage.setItem(moderationDataKey(),JSON.stringify(moderationData));const status=document.getElementById('moderation-status');if(status)status.textContent='Guardando en My Support…';window.blexSyncModule('moderation',moderationData).then(()=>{if(status)status.textContent='✓ Moderación guardada en My Support.';}).catch(e=>{if(status)status.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;});}catch(_){}
   }
   function moderationRender(key){
     const meta=moderationSections[key];if(!meta||!moderationForm)return;
@@ -1565,10 +1565,10 @@ returnButton.addEventListener('click', () => {
   function saveEconomyDraft() {
     try {
       localStorage.setItem(economyStorageKey(), JSON.stringify(economyData));
-      economySaveStatus.textContent = 'Guardando en BLEX IA…';
+      economySaveStatus.textContent = 'Guardando en My Support…';
       economySaveStatus.dataset.state = 'saving';
-      window.blexSyncModule('economy', economyData).then(()=>{economySaveStatus.textContent='✓ Configuración guardada en BLEX IA.';economySaveStatus.dataset.state='saved';}).catch(e=>{economySaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;economySaveStatus.dataset.state='error';});
-      window.blexNotify('Cambio guardado', 'Enviando los ajustes a BLEX IA.');
+      window.blexSyncModule('economy', economyData).then(()=>{economySaveStatus.textContent='✓ Configuración guardada en My Support.';economySaveStatus.dataset.state='saved';}).catch(e=>{economySaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;economySaveStatus.dataset.state='error';});
+      window.blexNotify('Cambio guardado', 'Enviando los ajustes a My Support.');
     } catch (_) {
       economySaveStatus.textContent = 'No se pudo guardar. Comprueba el espacio disponible del navegador.';
       economySaveStatus.dataset.state = 'error';
@@ -1783,7 +1783,7 @@ returnButton.addEventListener('click', () => {
       const keyName=key==='bank'?'Operaciones bancarias':key==='payments'?'Registro de transferencias':'Recompensas configuradas';
       const desc=key==='bank'?'Configura límites; los depósitos y retiros reales se ejecutarán desde el bot.':key==='payments'?'Los límites e impuestos se guardan como reglas pendientes de conexión.':'Define cantidades y tiempos de entrega para el sistema de recompensas.';
       const card=economyCard(keyName,desc);
-      const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Este panel conserva los ajustes localmente. La ejecución y consulta de datos reales requiere conectar la API de BLEX IA.';card.append(note);economyEditor.append(card);
+      const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Este panel conserva los ajustes localmente. La ejecución y consulta de datos reales requiere conectar la API de My Support.';card.append(note);economyEditor.append(card);
     }
   }
   function selectEconomySection(key, button) {
@@ -1837,7 +1837,7 @@ returnButton.addEventListener('click', () => {
   function levelsStorageKey(){return 'blex-levels-draft:'+(window.__blexCurrentGuildId||'server');}
   function loadLevelsDraft(){try{levelsData=JSON.parse(localStorage.getItem(levelsStorageKey())||'{}')||{};}catch(_){levelsData={};}}
   function saveLevelsDraft(){
-    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Guardando en BLEX IA…';levelsSaveStatus.dataset.state='saving';window.blexNotify('Cambio guardado','Enviando los ajustes a BLEX IA.');window.blexSyncModule('levels',levelsData).then(()=>{levelsSaveStatus.textContent='✓ Configuración guardada en BLEX IA.';levelsSaveStatus.dataset.state='saved';}).catch(e=>{levelsSaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;levelsSaveStatus.dataset.state='error';});}
+    try{localStorage.setItem(levelsStorageKey(),JSON.stringify(levelsData));levelsSaveStatus.textContent='Guardando en My Support…';levelsSaveStatus.dataset.state='saving';window.blexNotify('Cambio guardado','Enviando los ajustes a My Support.');window.blexSyncModule('levels',levelsData).then(()=>{levelsSaveStatus.textContent='✓ Configuración guardada en My Support.';levelsSaveStatus.dataset.state='saved';}).catch(e=>{levelsSaveStatus.textContent='Borrador local guardado; no se pudo aplicar: '+e.message;levelsSaveStatus.dataset.state='error';});}
     catch(_){levelsSaveStatus.textContent='No se pudo guardar el borrador en este navegador.';levelsSaveStatus.dataset.state='error';window.blexNotify('No se pudo guardar','Comprueba el espacio disponible del navegador.','error');}
   }
   function renderLevelsSection(key){
@@ -1889,7 +1889,7 @@ returnButton.addEventListener('click', () => {
       card.append(action);levelsEditor.append(card);
       if(key==='admin'){const summary=document.createElement('p');summary.className='economy-inline-note';summary.textContent='Solicitudes registradas en este navegador: '+(levelsData.levelAdminLog||[]).length;card.append(summary);}
     }
-    const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Importante: este dashboard prepara y conserva la configuración localmente. La entrega real de XP, roles, recompensas, logros y rankings necesita integración con la API y la base de datos del bot BLEX IA.';
+    const note=document.createElement('p');note.className='economy-inline-note';note.textContent='Importante: este dashboard prepara y conserva la configuración localmente. La entrega real de XP, roles, recompensas, logros y rankings necesita integración con la API y la base de datos del bot My Support.';
     levelsEditor.append(note);
   }
   function selectLevelsSection(key,button){
