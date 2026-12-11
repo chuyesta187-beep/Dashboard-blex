@@ -1023,3 +1023,9 @@ body {
   .public-features { padding-bottom: 48px; }
   .public-cta { padding: 23px 19px; }
 }
+
+/* Secciones reservadas para reconstrucción futura: conservar navegación y estructura. */
+#server-admin-view > *,
+#support-content > * {
+  display: none !important;
+}
