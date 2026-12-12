@@ -727,7 +727,13 @@ returnButton.addEventListener('click', () => {
     navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
-    if (section === 'tickets') renderAllWebTickets();
+    if (section === 'tickets') {
+      if (allTicketsHeading) allTicketsHeading.hidden = false;
+      if (allTicketsList) allTicketsList.hidden = false;
+      if (webTicketArea) webTicketArea.hidden = true;
+      activeWebTicketId = null;
+      renderAllWebTickets();
+    }
     if (section === 'staff') loadStaff();
   }
   sidebarToggle.addEventListener('click', () => {
