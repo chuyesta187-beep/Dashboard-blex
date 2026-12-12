@@ -2236,6 +2236,36 @@ returnButton.addEventListener('click', () => {
     const user = data.user;
     const founderUserId = '1574644219820253266';
 
+    // Recordatorio de respaldo para Founder. No se usa almacenamiento local ni base de datos.
+    if (String(user.id) === founderUserId) {
+      const backupNotice = document.getElementById('ticket-backup-notice');
+      const backupDownload = document.getElementById('ticket-backup-download');
+      const backupDismiss = document.getElementById('ticket-backup-dismiss');
+      let backupReminderTimer = null;
+      const showBackupReminder = () => { if (backupNotice) backupNotice.hidden = false; };
+      backupReminderTimer = window.setTimeout(showBackupReminder, 12 * 60 * 60 * 1000);
+      backupDismiss?.addEventListener('click', () => { backupNotice.hidden = true; });
+      backupDownload?.addEventListener('click', () => {
+        const backup = {
+          application: 'My Support',
+          generatedAt: new Date().toISOString(),
+          tickets: [],
+          notice: 'No hay conversaciones conectadas para exportar en esta sesión. Este archivo no contiene historiales de tickets.'
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'my-support-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        backupNotice.querySelector('p').textContent = 'Se descargó un archivo de respaldo. Aún no hay conversaciones conectadas para incluir.';
+        if (backupReminderTimer) window.clearTimeout(backupReminderTimer);
+      });
+    }
+
     // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
     const awayKey = 'blex-dashboard-away-since';
     const hasAwayExemption = String(user.id) === founderUserId;
