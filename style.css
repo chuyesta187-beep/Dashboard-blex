@@ -1166,3 +1166,25 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .device-status { top: 21px; right: 69px; gap: 5px; padding: 7px 7px; font-size: 10px; }
   .account-avatar-button { width: 42px; height: 42px; }
 }
+
+
+/* Ajustes adaptativos adicionales para equipos con recursos limitados. */
+.device-optimized .sidebar-backdrop,
+.device-optimized .support-detail-modal { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.device-optimized .stat-card,
+.device-optimized .bot-info-card,
+.device-optimized .server-card,
+.device-optimized .support-ticket,
+.device-optimized .construction-card { box-shadow: none; }
+.device-optimized .button,
+.device-optimized .sidebar-link,
+.device-optimized .server-action { transition: none; }
+.device-optimized .bot-icon,
+.device-optimized .loading-logo,
+.device-optimized .construction-card img,
+.device-optimized .blast-cell.filled,
+.device-optimized .blast-board.clear-flash,
+.device-optimized .blast-board.level-flash { animation: none !important; }
+.device-ultra-optimized #rain { display: none; }
+.device-ultra-optimized .support-detail-panel { box-shadow: none; }
+.device-ultra-optimized .blex-toast { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
