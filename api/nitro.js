@@ -32,36 +32,15 @@ module.exports = async (req, res) => {
       return res.status(401).json({ allowed: false, reason: "unauthorized" });
     }
 
-    const discordUserId = String(session.user.id).trim();
-    if (discordUserId === "1574644219820253266") {
-      return res.status(200).json({ allowed: true, founder: true, premiumType: 0 });
-    }
-
-    if (!session.accessToken) {
-      return res.status(401).json({ allowed: false, reason: "unauthorized" });
-    }
-
-    const discordResponse = await fetch("https://discord.com/api/v10/users/@me", {
-      headers: { Authorization: "Bearer " + session.accessToken }
+    // Acceso anticipado: cualquier usuario con una sesión válida puede entrar a NITRO.
+    return res.status(200).json({
+      allowed: true,
+      earlyAccess: true,
+      founder: String(session.user.id).trim() === "1574644219820253266",
+      premiumType: Number(session.user.premium_type || 0)
     });
-    if (!discordResponse.ok) {
-      return res.status(503).json({ allowed: false, reason: "unavailable" });
-    }
-
-    const discordUser = await discordResponse.json();
-    const premiumType = discordUser.premium_type == null ? 0 : Number(discordUser.premium_type);
-    if (!discordUser.id || discordUser.id !== session.user.id || !Number.isInteger(premiumType)) {
-      return res.status(503).json({ allowed: false, reason: "unavailable" });
-    }
-    if (premiumType === 1 || premiumType === 2) {
-      return res.status(200).json({ allowed: true, founder: false, premiumType });
-    }
-    if (premiumType === 3) {
-      return res.status(403).json({ allowed: false, reason: "nitro_basic", premiumType });
-    }
-    return res.status(403).json({ allowed: false, reason: "no_nitro", premiumType });
   } catch (error) {
-    console.error("Nitro access verification failed:", error);
+    console.error("NITRO early access verification failed:", error);
     return res.status(503).json({ allowed: false, reason: "unavailable" });
   }
 };
