@@ -30,6 +30,16 @@ module.exports = (req, res) => {
     if (!data.user || !data.user.id || data.exp < Date.now()) {
       return res.status(401).json({ authenticated: false, user: null });
     }
+    const createdAt = Number((BigInt(data.user.id) >> 22n) + 1420070400000n);
+    const minimumAccountAge = 3 * 24 * 60 * 60 * 1000;
+    const age = Date.now() - createdAt;
+    if (!Number.isFinite(createdAt) || age < minimumAccountAge) {
+      return res.status(403).json({
+        authenticated: false,
+        reason: "account_too_new",
+        daysRemaining: Math.max(1, Math.ceil((minimumAccountAge - age) / (24 * 60 * 60 * 1000)))
+      });
+    }
     return res.status(200).json({ authenticated: true, user: data.user });
   } catch {
     return res.status(401).json({ authenticated: false, user: null });
