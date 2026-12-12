@@ -20,6 +20,49 @@
     graphics: document.getElementById('security-graphics-result')
   };
 
+  const deviceRow = document.getElementById('security-device-result');
+  function detectAndOptimizeDevice() {
+    const ua = navigator.userAgent || '';
+    const platform = navigator.userAgentData?.platform || navigator.platform || '';
+    const mobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    let device = mobile ? 'Dispositivo móvil' : 'Computador';
+    if (/iPhone/i.test(ua)) device = 'iPhone';
+    else if (/iPad/i.test(ua)) device = 'iPad';
+    else if (/Android/i.test(ua)) device = /Tablet/i.test(ua) ? 'Tablet Android' : 'Teléfono Android';
+    else if (/Windows/i.test(ua)) device = 'PC Windows';
+    else if (/Macintosh|Mac OS/i.test(ua)) device = 'Mac';
+    else if (/Linux/i.test(ua)) device = 'PC Linux';
+    const memory = Number(navigator.deviceMemory) || 0;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(connection && connection.saveData);
+    const slowNetwork = Boolean(connection && /slow-2g|2g/.test(connection.effectiveType || ''));
+    const smallScreen = Math.min(screen.width || innerWidth, screen.height || innerHeight) <= 430;
+    const low = (memory > 0 && memory <= 4) || (cores > 0 && cores <= 4) || saveData || slowNetwork;
+    const veryLow = (memory > 0 && memory <= 2) || (cores > 0 && cores <= 2) || saveData;
+    const tier = veryLow ? 'básico' : low || mobile || smallScreen ? 'equilibrado' : 'alto';
+    document.documentElement.classList.toggle('device-optimized', tier !== 'alto');
+    document.documentElement.classList.toggle('device-ultra-optimized', veryLow);
+    const profile = {device, tier, memory: memory || null, cores: cores || null, saveData};
+    window.__mySupportDeviceProfile = profile;
+    if (deviceRow) {
+      const specs = [memory ? memory + ' GB RAM aprox.' : null, cores ? cores + ' núcleos lógicos' : null].filter(Boolean);
+      deviceRow.textContent = device + ' · modo ' + tier + (specs.length ? ' · ' + specs.join(' · ') : '');
+      deviceRow.dataset.state = 'ok';
+    }
+    return profile;
+  }
+  const initialDeviceProfile = detectAndOptimizeDevice();
+  if (navigator.userAgentData?.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(info => {
+      if (info.model) {
+        initialDeviceProfile.device = info.model;
+        window.__mySupportDeviceProfile = initialDeviceProfile;
+        if (deviceRow) deviceRow.textContent = info.model + ' · modo ' + initialDeviceProfile.tier;
+      }
+    }).catch(() => {});
+  }
+
   function readNumber(key) {
     try { return Number(sessionStorage.getItem(key) || 0); } catch (_) { return 0; }
   }
@@ -282,10 +325,10 @@ if (canvas && ctx) {
   const optimizeEffects = compactDevice || limitedDevice || reducedMotion;
   document.documentElement.classList.toggle('device-optimized', optimizeEffects);
   let drops = [], width = 0, height = 0, animationFrame = 0, lastFrame = 0;
-  const spacing = optimizeEffects ? 28 : 14;
+  const spacing = deviceProfile.tier === 'básico' ? 42 : optimizeEffects ? 28 : 14;
   const frameInterval = optimizeEffects ? 1000 / 30 : 1000 / 45;
   function resizeRain() {
-    const ratio = Math.min(window.devicePixelRatio || 1, optimizeEffects ? 1.25 : 1.75);
+    const ratio = Math.min(window.devicePixelRatio || 1, deviceProfile.tier === 'básico' ? 1 : optimizeEffects ? 1.25 : 1.75);
     width = window.innerWidth; height = window.innerHeight;
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -311,7 +354,7 @@ if (canvas && ctx) {
     animationFrame = requestAnimationFrame(animateRain);
   }
   function startRain() {
-    if (!reducedMotion && !document.hidden && !animationFrame) animationFrame = requestAnimationFrame(animateRain);
+    if (!reducedMotion && deviceProfile.tier !== 'básico' && !document.hidden && !animationFrame) animationFrame = requestAnimationFrame(animateRain);
   }
   function stopRain() {
     if (animationFrame) cancelAnimationFrame(animationFrame);
