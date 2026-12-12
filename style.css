@@ -1107,3 +1107,16 @@ body {
 .security-complete .security-progress{border-color:#35bd8a66}
 @keyframes security-spin{to{transform:rotate(360deg)}}
 @media(max-width:480px){.security-card{padding:29px 20px}.security-logo{width:62px;height:62px}}
+
+
+/* Resultados de las comprobaciones de seguridad */
+.security-progress{align-items:flex-start;justify-content:flex-start;text-align:left}
+.security-progress-content{flex:1;min-width:0}
+.security-results{display:grid;gap:9px;margin:14px 0 0;padding:0;list-style:none}
+.security-results li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid #ffffff12;font-size:11px}
+.security-results li span{color:#aeb8d3}
+.security-results li b{color:#d6d9e8;font-size:10px;text-align:right}
+.security-results li b[data-state="checking"]{color:#8c9dff}
+.security-results li b[data-state="ok"]{color:#55dda4}
+.security-results li b[data-state="warning"]{color:#f4c56a}
+.security-results li b[data-state="error"]{color:#ff8585}
