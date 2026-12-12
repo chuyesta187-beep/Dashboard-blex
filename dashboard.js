@@ -2341,6 +2341,7 @@ returnButton.addEventListener('click', () => {
     if (!data.authenticated || !data.user) return;
 
     const user = data.user;
+    const founderUserId = '1574644219820253266';
 
     // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
     const awayKey = 'blex-dashboard-away-since';
