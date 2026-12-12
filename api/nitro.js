@@ -32,7 +32,8 @@ module.exports = async (req, res) => {
       return res.status(401).json({ allowed: false, reason: "unauthorized" });
     }
 
-    if (session.user.id === "1574644219820253266") {
+    const discordUserId = String(session.user.id).trim();
+    if (discordUserId === "1574644219820253266") {
       return res.status(200).json({ allowed: true, founder: true, premiumType: 0 });
     }
 
