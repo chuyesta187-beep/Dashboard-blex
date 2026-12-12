@@ -25,6 +25,32 @@
     </div>
   </section>
 
+  <section class="android-version-gate discord-age-gate" id="discord-age-gate" role="alert" aria-live="assertive" hidden>
+    <div class="android-version-card">
+      <img src="my-support-icon.webp" alt="My Support">
+      <p class="android-version-kicker">MY SUPPORT · SEGURIDAD DE DISCORD</p>
+      <h1>Tu cuenta todavía es nueva</h1>
+      <p id="discord-age-message">Para acceder, tu cuenta de Discord debe tener al menos 3 días de antigüedad.</p>
+      <span class="android-version-required">ANTIGÜEDAD MÍNIMA · 3 DÍAS</span>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('discord_account_too_new') !== '1') return;
+      const gate = document.getElementById('discord-age-gate');
+      const security = document.getElementById('security-gate');
+      const days = Math.max(1, Number.parseInt(params.get('days_remaining') || '1', 10));
+      document.getElementById('discord-age-message').textContent =
+        'Tu cuenta de Discord aún no cumple los 3 días. Vuelve a intentarlo dentro de ' + days + (days === 1 ? ' día.' : ' días.');
+      gate.hidden = false;
+      gate.style.setProperty('display', 'grid', 'important');
+      if (security) security.hidden = true;
+      document.documentElement.classList.add('android-version-blocked');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    })();
+  </script>
+
   <section class="security-gate" id="security-gate" aria-modal="true" role="dialog" aria-labelledby="security-title">
     <div class="security-card">
       <img class="security-logo" src="my-support-icon.webp" alt="My Support">
