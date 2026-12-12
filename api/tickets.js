@@ -83,6 +83,7 @@ module.exports = async (req, res) => {
 
     const existingTicket = guildChannels.find(channel =>
       channel.type === 0 &&
+      !String(channel.name || "").startsWith("cerrado-") &&
       channel.parent_id === ticketCategory.id &&
       typeof channel.topic === "string" &&
       channel.topic.includes("mysupport-owner:" + userId)
