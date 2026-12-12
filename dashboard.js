@@ -2471,7 +2471,21 @@ returnButton.addEventListener('click', () => {
 
   try {
     const response = await fetch('/api/me', { credentials: 'same-origin' });
-    if (!response.ok) return;
+    if (!response.ok) {
+      if (response.status === 403) {
+        const result = await response.json().catch(() => ({}));
+        if (result.reason === 'account_too_new') {
+          const ageGate = document.getElementById('discord-age-gate');
+          const ageMessage = document.getElementById('discord-age-message');
+          const security = document.getElementById('security-gate');
+          const days = Math.max(1, Number(result.daysRemaining) || 1);
+          if (ageMessage) ageMessage.textContent = 'Tu cuenta de Discord aún no cumple los 3 días. Vuelve a intentarlo dentro de ' + days + (days === 1 ? ' día.' : ' días.');
+          if (ageGate) { ageGate.hidden = false; ageGate.style.setProperty('display', 'grid', 'important'); }
+          if (security) security.hidden = true;
+        }
+      }
+      return;
+    }
     const data = await response.json();
     if (!data.authenticated || !data.user) return;
 
@@ -2533,6 +2547,18 @@ returnButton.addEventListener('click', () => {
       ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
       : 'https://cdn.discordapp.com/embed/avatars/0.png';
     accountName.textContent = user.username || 'Cuenta de Discord';
+    const hasNitro = user.hasNitro === true || [1, 2, 3].includes(Number(user.premium_type || 0));
+    document.documentElement.classList.toggle('nitro-member', hasNitro);
+    const existingNitroBadge = document.getElementById('account-nitro-badge');
+    if (existingNitroBadge) existingNitroBadge.remove();
+    if (hasNitro) {
+      const nitroBadge = document.createElement('span');
+      nitroBadge.id = 'account-nitro-badge';
+      nitroBadge.className = 'nitro-member-badge';
+      nitroBadge.textContent = 'NITRO';
+      nitroBadge.title = 'Discord Nitro detectado';
+      accountName.appendChild(nitroBadge);
+    }
     welcome.hidden = true;
     if (publicFeatures) publicFeatures.hidden = true;
     accountView.hidden = false;
