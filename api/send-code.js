@@ -40,8 +40,8 @@ module.exports = async function handler(req, res) {
       from: '"Halo.lol" <' + process.env.GMAIL_USER + '>',
       to: normalized,
       subject: "Tu código de verificación de Halo.lol",
-      text: "Tu código de verificación de Halo.lol es: " + code + "\n\nCaduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.",
-      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Halo.lol</h1><p>Tu código de verificación es:</p><div style="font-size:32px;font-weight:bold;letter-spacing:9px;padding:18px 0">' + code + '</div><a href="https://blex-ia-dashboard.vercel.app/#copiar=' + code + '" style="display:inline-block;padding:13px 22px;border-radius:10px;background:#b83f83;color:#fff;text-decoration:none;font-weight:bold">Copiar código</a><p style="color:#cbbdce;margin-top:20px">Pulsa el botón para abrir Halo.lol y copiar el código desde la página. Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
+      text: "Tu código de verificación de Halo.lol es:\n\n" + code + "\n\nMantén pulsados los seis dígitos para seleccionarlos y copiarlos.\n\nCaduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.",
+      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Halo.lol</h1><p>Tu código de verificación es:</p><div style="display:inline-block;background:#261526;border:1px solid #9b4778;border-radius:12px;padding:18px 22px;margin:12px 0;font-size:34px;font-weight:bold;letter-spacing:8px;color:#ffffff;user-select:all;-webkit-user-select:all">' + code + '</div><p style="color:#f4c5d8;font-weight:bold">Para copiarlo: mantén pulsados los seis dígitos y selecciona «Copiar».</p><p style="color:#cbbdce">Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
     });
 
     const token = makeToken(normalized, code);
