@@ -243,6 +243,9 @@ returnButton.addEventListener('click', () => {
   const navServers = document.getElementById('nav-servers');
   const navSupport = document.getElementById('nav-support');
   const navStaff = document.getElementById('nav-staff');
+  const navOwner = document.getElementById('nav-owner');
+  const ownerContent = document.getElementById('owner-content');
+  const founderUserId = '1574644219820253266';
   const navMiniGame = document.getElementById('nav-minigame');
   const miniGameContent = document.getElementById('minigame-content');
   const staffContent = document.getElementById('staff-content');
@@ -398,16 +401,19 @@ returnButton.addEventListener('click', () => {
     sidebarToggle.setAttribute('aria-expanded', 'false');
   }
   function showSection(section) {
+    if (section === 'owner' && String(window.__blexDiscordUserId || '') !== founderUserId) return;
     dashboard.hidden = section !== 'home';
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
     supportContent.hidden = section !== 'support';
     staffContent.hidden = section !== 'staff';
+    ownerContent.hidden = section !== 'owner';
     miniGameContent.hidden = section !== 'minigame';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
     navStaff.classList.toggle('active', section === 'staff');
+    navOwner.classList.toggle('active', section === 'owner');
     navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
@@ -428,6 +434,7 @@ returnButton.addEventListener('click', () => {
     showSection('support');
   });
   navStaff.addEventListener('click', () => showSection('staff'));
+  navOwner.addEventListener('click', () => showSection('owner'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
@@ -2081,7 +2088,6 @@ returnButton.addEventListener('click', () => {
 
     // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
     const awayKey = 'blex-dashboard-away-since';
-    const founderUserId = '1574644219820253266';
     const hasAwayExemption = String(user.id) === founderUserId;
     let sessionExpiredByAway = false;
     let sessionLogoutStarted = false;
@@ -2125,6 +2131,8 @@ returnButton.addEventListener('click', () => {
       }
     }
 
+    const isFounder = String(user.id) === founderUserId;
+    navOwner.hidden = !isFounder;
     window.__blexDiscordUserId = user.id;
     window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
     avatar.src = user.avatar
