@@ -1066,3 +1066,17 @@ body {
 
 /* Evita que la portada pública quede visible detrás del dashboard autenticado. */
 .welcome[hidden], .public-features[hidden] { display: none !important; }
+
+
+/* My Support · Herramientas de Owner */
+.owner-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.owner-tool-card{display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:12px;row-gap:5px;min-width:0;padding:17px;border:1px solid #7053b866;border-radius:14px;background:linear-gradient(135deg,rgba(14,24,52,.96),rgba(30,13,54,.96));color:#f5f3ff;text-align:left;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.owner-tool-card:hover{transform:translateY(-2px);border-color:#a17aff;box-shadow:0 10px 28px #0005,0 0 18px #8055e522}
+.owner-tool-icon{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border:1px solid #8b6bd866;border-radius:11px;background:#261849;color:#d9c7ff;font-size:20px}
+.owner-tool-card strong{font-size:13px}
+.owner-tool-card small{color:#aeb6d3;font-size:10px;line-height:1.5}
+.owner-global-servers{display:grid;gap:15px;margin-top:20px}
+.owner-global-servers[hidden]{display:none!important}
+.owner-global-servers>.dashboard-heading{align-items:center}
+.owner-global-servers .bot-info-card>p{color:#aeb6d3;font-size:12px;line-height:1.65}
+@media(max-width:600px){.owner-tools-grid{grid-template-columns:1fr}.owner-tool-card{padding:14px}.owner-global-servers>.dashboard-heading{align-items:flex-start;flex-direction:column}}
