@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
       global_name: discordUser.global_name,
       avatar: discordUser.avatar,
       premium_type: premiumType,
-      hasNitro: [1, 2, 3].includes(premiumType)
+      hasNitro: [1, 2].includes(premiumType)
     };
 
     const payload = Buffer.from(JSON.stringify({
