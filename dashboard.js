@@ -1,3 +1,87 @@
+// Verificación de acceso propia de My Support.
+// Si la pestaña permanece fuera de vista más de 60 segundos, se exige verificar de nuevo.
+(() => {
+  const gate = document.getElementById('security-gate');
+  const checkbox = document.getElementById('security-human-check');
+  const progress = document.getElementById('security-progress');
+  const statusTitle = document.getElementById('security-status-title');
+  const statusMessage = document.getElementById('security-status-message');
+  if (!gate || !checkbox || !progress) return;
+
+  const verifiedKey = 'mysupport-security-verified-at';
+  const awayKey = 'mysupport-security-away-at';
+  const awayLimit = 60 * 1000;
+  let verifyTimer = null;
+  let verified = false;
+
+  function readNumber(key) {
+    try { return Number(sessionStorage.getItem(key) || 0); } catch (_) { return 0; }
+  }
+  function writeNumber(key, value) {
+    try { sessionStorage.setItem(key, String(value)); } catch (_) {}
+  }
+  function removeKey(key) {
+    try { sessionStorage.removeItem(key); } catch (_) {}
+  }
+  function showGate() {
+    clearTimeout(verifyTimer);
+    verified = false;
+    removeKey(verifiedKey);
+    checkbox.checked = false;
+    checkbox.disabled = false;
+    progress.hidden = true;
+    gate.hidden = false;
+    gate.classList.remove('security-complete');
+  }
+  function hideGate() {
+    gate.hidden = true;
+    verified = true;
+    removeKey(awayKey);
+    writeNumber(verifiedKey, Date.now());
+  }
+
+  const awayAtLoad = readNumber(awayKey);
+  if (awayAtLoad && Date.now() - awayAtLoad > awayLimit) {
+    removeKey(verifiedKey);
+    removeKey(awayKey);
+  }
+  verified = Boolean(readNumber(verifiedKey));
+  gate.hidden = verified;
+
+  checkbox.addEventListener('change', () => {
+    if (!checkbox.checked || verified) return;
+    checkbox.disabled = true;
+    progress.hidden = false;
+    statusTitle.textContent = 'Comprobando...';
+    statusMessage.textContent = 'Estamos verificando tu acceso.';
+    verifyTimer = setTimeout(() => {
+      statusTitle.textContent = 'Verificación completada';
+      statusMessage.textContent = 'Acceso autorizado. Bienvenido a My Support.';
+      gate.classList.add('security-complete');
+      setTimeout(hideGate, 650);
+    }, 1800);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      writeNumber(awayKey, Date.now());
+      return;
+    }
+    const awayAt = readNumber(awayKey);
+    if (awayAt) {
+      const awayFor = Date.now() - awayAt;
+      removeKey(awayKey);
+      if (awayFor > awayLimit) showGate();
+    }
+  });
+  window.addEventListener('pagehide', () => writeNumber(awayKey, Date.now()));
+  window.addEventListener('pageshow', () => {
+    const awayAt = readNumber(awayKey);
+    if (awayAt && Date.now() - awayAt > awayLimit) showGate();
+    removeKey(awayKey);
+  });
+})();
+
 // Sincronización segura con la API privada del bot My Support.
 window.blexSyncModule = async function(module, config) {
   const guildId = window.__blexCurrentGuildId;
