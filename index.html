@@ -113,6 +113,31 @@
       <a class="button button-server" href="https://discord.gg/5VwEErmX6d" target="_blank" rel="noopener noreferrer">Conocer My Support en Discord</a>
     </div>
     <p class="public-disclaimer">Las funciones disponibles pueden depender de la configuración del servidor y de los permisos otorgados al bot.</p>
+
+    <footer class="site-footer public-site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img src="my-support-icon.webp" alt="My Support" class="footer-logo">
+          <div><strong>My Support</strong><p>Soporte y gestión para tu comunidad de Discord.</p></div>
+        </div>
+        <div class="footer-column">
+          <h3>Comunidad</h3>
+          <a href="https://discord.gg/5VwEErmX6d" target="_blank" rel="noopener noreferrer">Servidor de soporte</a>
+        </div>
+        <div class="footer-column">
+          <h3>Acceso</h3>
+          <a href="#panel-button" id="public-footer-panel">Panel web</a>
+        </div>
+        <div class="footer-column">
+          <h3>Información</h3>
+          <a href="https://blex-ia.snsoportenerox.workers.dev/" target="_blank" rel="noopener noreferrer">Políticas, reglas y privacidad</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>My Support™ © 2026 · Todos los derechos reservados.</span>
+        <span class="footer-supervision">Vigilado Supersalud <span aria-label="Colombia">🇨🇴</span></span>
+      </div>
+    </footer>
   </section>
 
   <section class="loading-screen" id="loading-screen" aria-hidden="true" aria-live="polite">
@@ -208,17 +233,16 @@
     </section>
     <section class="support-content" id="support-content" hidden>
       <header class="dashboard-heading">
-        <div><p class="dashboard-eyebrow">My Support · ATENCIÓN</p><h1>Web Soporte</h1><p class="dashboard-subtitle">Cuéntanos qué sucede y nuestro equipo revisará tu solicitud.</p></div>
+        <div><p class="dashboard-eyebrow">My Support · ATENCIÓN</p><h1>Centro de tickets</h1><p class="dashboard-subtitle">Abre un ticket y selecciona la categoría que mejor describa tu consulta.</p></div>
       </header>
       <div class="support-layout">
         <form class="support-form bot-info-card" id="support-form">
-          <h2>Crear solicitud</h2>
-          <p class="support-hint">Completa los datos para que podamos ayudarte.</p>
+          <div class="ticket-panel-heading"><span class="ticket-panel-icon">✉</span><div><h2>Nuevo ticket</h2><p class="support-hint">Selecciona una categoría y completa la información necesaria para recibir ayuda.</p></div></div>
           <div class="support-fields">
             <label>Nombre completo<input name="name" maxlength="80" required placeholder="Tu nombre"></label>
             <label>Correo electrónico<input name="email" type="email" maxlength="160" required placeholder="correo@ejemplo.com"></label>
             <label>Usuario de Discord<input id="support-discord-user" name="discordUser" readonly></label>
-            <label>Tipo de problema<select name="type" required><option value="">Selecciona una categoría</option><option>Error o bug</option><option>Cuenta o acceso</option><option>Dashboard</option><option>Bot de Discord</option><option>Seguridad</option><option>Sugerencia</option><option>Otro</option></select></label>
+            <label>Categoría del ticket<select name="type" required><option value="">Selecciona una categoría</option><option>Problema técnico</option><option>Cuenta e inicio de sesión</option><option>Dashboard y página web</option><option>Bot de Discord</option><option>Seguridad y reportes</option><option>Configuración y ayuda</option><option>Sugerencia</option><option>Otro</option></select></label>
             <label>Asunto<input name="subject" maxlength="120" required placeholder="Resume el problema"></label>
             <label>Servicio afectado<select name="service" required><option value="">Selecciona un servicio</option><option>Web My Support</option><option>Bot My Support</option><option>Inicio de sesión Discord</option><option>Otro</option></select></label>
             <label>Prioridad<select name="priority" required><option value="Normal">Normal</option><option value="Baja">Baja</option><option value="Alta">Alta</option><option value="Urgente">Urgente</option></select></label>
