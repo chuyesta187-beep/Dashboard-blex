@@ -233,43 +233,28 @@
     </section>
     <section class="support-content" id="support-content" hidden>
       <header class="dashboard-heading">
-        <div><p class="dashboard-eyebrow">My Support · ATENCIÓN</p><h1>Centro de tickets</h1><p class="dashboard-subtitle">Abre un ticket y selecciona la categoría que mejor describa tu consulta.</p></div>
+        <div><p class="dashboard-eyebrow">My Support · ATENCIÓN</p><h1>Centro de tickets</h1><p class="dashboard-subtitle">Abre un espacio privado para recibir asistencia de nuestro equipo.</p></div>
       </header>
-      <div class="support-layout">
-        <form class="support-form bot-info-card" id="support-form">
-          <div class="ticket-panel-heading"><span class="ticket-panel-icon">✉</span><div><h2>Nuevo ticket</h2><p class="support-hint">Selecciona una categoría y completa la información necesaria para recibir ayuda.</p></div></div>
-          <div class="support-fields">
-            <label>Nombre completo<input name="name" maxlength="80" required placeholder="Tu nombre"></label>
-            <label>Correo electrónico<input name="email" type="email" maxlength="160" required placeholder="correo@ejemplo.com"></label>
-            <label>Usuario de Discord<input id="support-discord-user" name="discordUser" readonly></label>
-            <label>Categoría del ticket<select name="type" required><option value="">Selecciona una categoría</option><option>Problema técnico</option><option>Cuenta e inicio de sesión</option><option>Dashboard y página web</option><option>Bot de Discord</option><option>Seguridad y reportes</option><option>Configuración y ayuda</option><option>Sugerencia</option><option>Otro</option></select></label>
-            <label>Asunto<input name="subject" maxlength="120" required placeholder="Resume el problema"></label>
-            <label>Servicio afectado<select name="service" required><option value="">Selecciona un servicio</option><option>Web My Support</option><option>Bot My Support</option><option>Inicio de sesión Discord</option><option>Otro</option></select></label>
-            <label>Prioridad<select name="priority" required><option value="Normal">Normal</option><option value="Baja">Baja</option><option value="Alta">Alta</option><option value="Urgente">Urgente</option></select></label>
-            <label>¿Cuándo comenzó?<input name="startedAt" maxlength="100" placeholder="Ej. Hoy, después de iniciar sesión"></label>
-            <label class="support-wide">¿Qué estabas intentando hacer?<textarea name="attempted" maxlength="1200" rows="3" placeholder="Explica qué acción estabas realizando"></textarea></label>
-            <label class="support-wide">Pasos para reproducir el problema<textarea name="steps" maxlength="1600" rows="3" placeholder="1. Abre... 2. Pulsa..."></textarea></label>
-            <label class="support-wide">Descripción detallada<textarea name="description" maxlength="5000" rows="6" required placeholder="Describe el problema, qué ocurre y qué esperabas que ocurriera..."></textarea></label>
-            <label class="support-wide">Mensaje de error (opcional)<textarea name="errorMessage" maxlength="1500" rows="2" placeholder="Copia aquí el mensaje de error si aparece"></textarea></label>
-            <label class="support-wide">Dispositivo y navegador (opcional)<input name="environment" maxlength="180" placeholder="Ej. Android, Chrome"></label>
-            <label class="support-wide">Adjuntar imágenes (opcional)<input name="attachments" id="support-attachments" type="file" accept="image/png,image/jpeg,image/webp" multiple><small>Selecciona hasta 3 imágenes PNG, JPG o WEBP. Máximo 700 KB cada una.</small><span id="support-image-preview" class="support-image-preview">Ninguna imagen seleccionada</span></label>
-          </div>
-          <label class="support-consent"><input type="checkbox" name="privacyAccepted" required> Acepto que estos datos se utilicen para gestionar mi solicitud de soporte.</label>
-          <button class="support-submit" type="submit">Enviar solicitud</button>
-          <p class="support-feedback" id="support-feedback" role="status"></p>
-        </form>
-        <aside class="support-side bot-info-card">
-          <span class="construction-tag">SOPORTE My Support</span>
-          <h2>¿Qué sucede después?</h2>
-          <p>Tu solicitud recibirá un número de ticket y quedará registrada para que el equipo pueda revisarla.</p>
-          <p>Incluye los pasos y mensajes de error para facilitar el diagnóstico. No compartas contraseñas ni tokens.</p>
-        </aside>
-      </div>
-      <section class="support-detail-modal" id="support-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="support-detail-title"><div class="support-detail-panel"><button class="support-detail-close" id="support-detail-close" type="button" aria-label="Cerrar detalle">×</button><div id="support-detail-body"></div></div></section>
-      <section class="support-inbox" id="support-inbox" hidden>
-        <header class="dashboard-heading"><div><p class="dashboard-eyebrow">ACCESO PRIVADO</p><h2>Bandeja de solicitudes</h2><p class="dashboard-subtitle">Solicitudes recibidas para revisión.</p></div><button class="server-action" id="support-refresh" type="button">Actualizar</button></header>
-        <div class="support-ticket-list" id="support-ticket-list"></div>
-        
+      <section class="discord-ticket-panel" aria-labelledby="discord-ticket-title">
+        <div class="discord-ticket-banner">
+          <div class="discord-ticket-mark">🎫</div>
+          <div><p class="discord-ticket-kicker">MY SUPPORT · CENTRO DE AYUDA</p><h2 id="discord-ticket-title">¿Necesitas ayuda?</h2><p>Selecciona una categoría para tu solicitud.</p></div>
+        </div>
+        <div class="discord-ticket-message">
+          <strong>Bienvenido al sistema de soporte de My Support.</strong>
+          <p>Para que podamos atenderte correctamente, elige la categoría que mejor describa lo que necesitas. Nuestro equipo revisará tu solicitud.</p>
+          <p class="discord-ticket-warning">No compartas contraseñas, códigos de acceso ni tokens.</p>
+        </div>
+        <div class="discord-ticket-categories" aria-label="Categorías de soporte">
+          <button type="button" class="discord-ticket-category" data-ticket-category="Soporte general"><span>💬</span><strong>Soporte general</strong><small>Consultas y ayuda general.</small></button>
+          <button type="button" class="discord-ticket-category" data-ticket-category="Problema técnico"><span>🛠️</span><strong>Problema técnico</strong><small>Errores y fallos del servicio.</small></button>
+          <button type="button" class="discord-ticket-category" data-ticket-category="Bot de Discord"><span>🤖</span><strong>Bot de Discord</strong><small>Comandos y funcionamiento del bot.</small></button>
+          <button type="button" class="discord-ticket-category" data-ticket-category="Web y dashboard"><span>🌐</span><strong>Web y dashboard</strong><small>Acceso y problemas de la página.</small></button>
+          <button type="button" class="discord-ticket-category" data-ticket-category="Seguridad y reportes"><span>🛡️</span><strong>Seguridad y reportes</strong><small>Informar de un problema o abuso.</small></button>
+          <button type="button" class="discord-ticket-category" data-ticket-category="Sugerencias"><span>💡</span><strong>Sugerencias</strong><small>Ideas para mejorar My Support.</small></button>
+        </div>
+        <p class="discord-ticket-feedback" id="discord-ticket-feedback" role="status" aria-live="polite">Selecciona una categoría para continuar.</p>
+        <div class="discord-ticket-footer"><span>🔒 Atención privada</span><span>My Support</span></div>
       </section>
     </section>
     <section class="minigame-content" id="minigame-content" hidden>
