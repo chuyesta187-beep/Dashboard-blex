@@ -28,7 +28,15 @@
       </label>
       <div class="security-progress" id="security-progress" hidden>
         <span class="security-spinner" aria-hidden="true"></span>
-        <div><strong id="security-status-title">Comprobando...</strong><small id="security-status-message">Estamos verificando tu acceso.</small></div>
+        <div class="security-progress-content">
+          <strong id="security-status-title">Verificando servidor</strong>
+          <small id="security-status-message">Comprobando respuesta de My Support...</small>
+          <ul class="security-results">
+            <li><span>Servidor</span><b id="security-server-result" data-state="pending">Pendiente</b></li>
+            <li><span>Conexión a internet</span><b id="security-internet-result" data-state="pending">Pendiente</b></li>
+            <li><span>Rendimiento FPS</span><b id="security-fps-result" data-state="pending">Pendiente</b></li>
+          </ul>
+        </div>
       </div>
       <p class="security-footnote">Protección de acceso de My Support</p>
     </div>
