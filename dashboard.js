@@ -322,7 +322,8 @@ if (canvas && ctx) {
   const limitedDevice = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
     (connection && connection.saveData);
-  const optimizeEffects = compactDevice || limitedDevice || reducedMotion;
+  const deviceProfile = window.__mySupportDeviceProfile || {tier: 'equilibrado'};
+  const optimizeEffects = compactDevice || limitedDevice || reducedMotion || deviceProfile.tier !== 'alto';
   document.documentElement.classList.toggle('device-optimized', optimizeEffects);
   let drops = [], width = 0, height = 0, animationFrame = 0, lastFrame = 0;
   const spacing = deviceProfile.tier === 'básico' ? 42 : optimizeEffects ? 28 : 14;
