@@ -564,12 +564,6 @@ returnButton.addEventListener('click', () => {
   const staffContent = document.getElementById('staff-content');
   const staffGrid = document.getElementById('staff-grid');
   const supportContent = document.getElementById('support-content');
-  const supportForm = document.getElementById('support-form');
-  const supportInbox = document.getElementById('support-inbox');
-  const supportTicketList = document.getElementById('support-ticket-list');
-  const supportFeedback = document.getElementById('support-feedback');
-  const supportAttachments = document.getElementById('support-attachments');
-  const supportImagePreview = document.getElementById('support-image-preview');
 
   // Idioma del dashboard: preferencia guardada en este navegador.
   const languageSelect = document.getElementById('language-select');
@@ -727,7 +721,6 @@ returnButton.addEventListener('click', () => {
     navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
-    if (section === 'support') loadSupportInbox();
     if (section === 'staff') loadStaff();
   }
   sidebarToggle.addEventListener('click', () => {
@@ -739,10 +732,7 @@ returnButton.addEventListener('click', () => {
   backdrop.addEventListener('click', closeSidebar);
   navHome.addEventListener('click', () => showSection('home'));
   navServers.addEventListener('click', () => showSection('servers'));
-  navSupport.addEventListener('click', () => {
-    document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
-    showSection('support');
-  });
+  navSupport.addEventListener('click', () => showSection('support'));
   navStaff.addEventListener('click', () => showSection('staff'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
@@ -795,195 +785,16 @@ returnButton.addEventListener('click', () => {
     }
   }
 
-  const supportDetailModal = document.getElementById('support-detail-modal');
-  const supportDetailBody = document.getElementById('support-detail-body');
-  let supportTicketsCache = [];
-
-  function showSupportTicket(ticket) {
-    supportDetailBody.replaceChildren();
-    const heading = document.createElement('div');
-    heading.className = 'support-detail-heading';
-    const title = document.createElement('h2');
-    title.id = 'support-detail-title';
-    title.textContent = ticket.subject + ' · #' + ticket.ticket_code;
-    const status = document.createElement('span');
-    status.className = 'support-ticket-status';
-    status.textContent = ticket.status || 'Pendiente';
-    heading.append(title, status);
-    supportDetailBody.appendChild(heading);
-
-    const fields = [
-      ['Solicitante', ticket.name], ['Correo', ticket.email],
-      ['Discord', ticket.discord_username], ['Tipo', ticket.type],
-      ['Servicio', ticket.service], ['Prioridad', ticket.priority],
-      ['Fecha', new Date(ticket.created_at).toLocaleString('es-CO')],
-      ['Cuándo comenzó', ticket.started_at], ['Qué intentaba hacer', ticket.attempted],
-      ['Pasos para reproducir', ticket.steps], ['Descripción', ticket.description],
-      ['Mensaje de error', ticket.error_message], ['Dispositivo / navegador', ticket.environment]
-    ];
-    const grid = document.createElement('div');
-    grid.className = 'support-detail-fields';
-    fields.forEach(([label, value]) => {
-      if (!value) return;
-      const item = document.createElement('section');
-      const name = document.createElement('strong');
-      name.textContent = label;
-      const content = document.createElement('p');
-      content.textContent = value;
-      item.append(name, content);
-      grid.appendChild(item);
+  const ticketFeedback = document.getElementById('discord-ticket-feedback');
+  document.querySelectorAll('[data-ticket-category]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-ticket-category]').forEach(item => item.classList.remove('selected'));
+      button.classList.add('selected');
+      const category = button.dataset.ticketCategory;
+      ticketFeedback.textContent = 'Categoría seleccionada: ' + category + '. La creación del canal privado de Discord todavía necesita la conexión del bot.';
     });
-    supportDetailBody.appendChild(grid);
-
-    if (Array.isArray(ticket.attachments) && ticket.attachments.length) {
-      const imagesTitle = document.createElement('h3');
-      imagesTitle.textContent = 'Imágenes adjuntas';
-      supportDetailBody.appendChild(imagesTitle);
-      const images = document.createElement('div');
-      images.className = 'support-detail-images';
-      ticket.attachments.forEach(file => {
-        if (!file || !/^data:image\/(png|jpeg|webp);base64,/.test(file.data || '')) return;
-        const img = document.createElement('img');
-        img.src = file.data;
-        img.alt = file.name || 'Imagen adjunta';
-        img.loading = 'lazy';
-        img.addEventListener('click', () => window.open(file.data, '_blank', 'noopener'));
-        images.appendChild(img);
-      });
-      supportDetailBody.appendChild(images);
-    }
-
-    const actions = document.createElement('div');
-    actions.className = 'support-detail-actions';
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'server-action';
-    closeButton.textContent = '🔒 Cerrar ticket';
-    closeButton.disabled = ticket.status === 'Cerrada';
-    closeButton.addEventListener('click', () => {
-      if (window.confirm('¿Quieres cerrar este ticket?')) {
-        updateSupportStatus(ticket.ticket_code, 'Cerrada');
-      }
-    });
-    actions.appendChild(closeButton);
-    supportDetailBody.appendChild(actions);
-    supportDetailModal.hidden = false;
-  }
-
-  async function updateSupportStatus(ticketCode, status) {
-    try {
-      const response = await fetch('/api/support', {
-        method: 'PATCH', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticketCode, status })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo actualizar el ticket.');
-      supportDetailModal.hidden = true;
-      await loadSupportInbox();
-    } catch (error) {
-      alert(error.message || 'Error al actualizar la solicitud.');
-    }
-  }
-
-  document.getElementById('support-detail-close').addEventListener('click', () => { supportDetailModal.hidden = true; });
-  supportDetailModal.addEventListener('click', event => { if (event.target === supportDetailModal) supportDetailModal.hidden = true; });
-
-  async function loadSupportInbox() {
-    try {
-      const response = await fetch('/api/support', { credentials: 'same-origin', cache: 'no-store' });
-      if (response.status === 403) { supportInbox.hidden = true; return; }
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el soporte');
-      supportInbox.hidden = false;
-      supportTicketsCache = data.tickets || [];
-      supportTicketList.replaceChildren();
-      if (!supportTicketsCache.length) {
-        const empty = document.createElement('p');
-        empty.className = 'servers-state';
-        empty.textContent = 'Todavía no hay solicitudes recibidas.';
-        supportTicketList.appendChild(empty);
-      }
-      supportTicketsCache.forEach(ticket => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'support-ticket support-ticket-open';
-        card.dataset.ticketIndex = String(supportTicketsCache.indexOf(ticket));
-        const heading = document.createElement('div');
-        heading.className = 'support-ticket-heading';
-        const title = document.createElement('strong');
-        title.textContent = (ticket.subject || ticket.type || 'Solicitud') + ' · #' + ticket.ticket_code;
-        const status = document.createElement('span');
-        status.className = 'support-ticket-status';
-        status.textContent = ticket.status || 'Pendiente';
-        heading.append(title, status);
-        const details = document.createElement('p');
-        details.textContent = ticket.name + ' · ' + ticket.email + ' · Discord: ' + ticket.discord_username;
-        const description = document.createElement('p');
-        description.textContent = ticket.description;
-        const meta = document.createElement('small');
-        meta.textContent = ticket.type + ' · ' + ticket.service + ' · Prioridad ' + ticket.priority + ' · ' + new Date(ticket.created_at).toLocaleString('es-CO');
-        const hint = document.createElement('small');
-        hint.textContent = 'Toca para ver la solicitud completa';
-        card.append(heading, details, description, meta, hint);
-        supportTicketList.appendChild(card);
-      });
-    } catch (error) {
-      supportInbox.hidden = false;
-      supportTicketList.textContent = error.message || 'Error al cargar solicitudes.';
-    }
-  }
-  supportTicketList.addEventListener('click', event => {
-    const card = event.target.closest('[data-ticket-index]');
-    if (!card || !supportTicketList.contains(card)) return;
-    const ticket = supportTicketsCache[Number(card.dataset.ticketIndex)];
-    if (ticket) showSupportTicket(ticket);
-  });
-  document.getElementById('support-refresh').addEventListener('click', loadSupportInbox);
-  supportAttachments.addEventListener('change', () => {
-    const files = Array.from(supportAttachments.files || []);
-    if (!files.length) { supportImagePreview.textContent = 'Ninguna imagen seleccionada'; return; }
-    supportImagePreview.textContent = files.map(file => file.name + ' (' + Math.ceil(file.size / 1024) + ' KB)').join(' · ');
   });
 
-  supportForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const submit = supportForm.querySelector('button[type="submit"]');
-    submit.disabled = true;
-    supportFeedback.textContent = 'Enviando solicitud...';
-    try {
-      const formData = new FormData(supportForm);
-      const payload = Object.fromEntries(formData.entries());
-      payload.privacyAccepted = formData.has('privacyAccepted');
-      const files = Array.from(document.getElementById('support-attachments').files || []);
-      if (files.length > 3) throw new Error('Puedes adjuntar un máximo de 3 imágenes.');
-      payload.attachments = await Promise.all(files.map(file => new Promise((resolve, reject) => {
-        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 700 * 1024) {
-          reject(new Error('Cada imagen debe ser PNG, JPG o WEBP y pesar máximo 700 KB.'));
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => resolve({ name: file.name.slice(0, 100), data: reader.result });
-        reader.onerror = () => reject(new Error('No se pudo leer una imagen adjunta.'));
-        reader.readAsDataURL(file);
-      })));
-      const response = await fetch('/api/support', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo enviar la solicitud');
-      supportFeedback.textContent = 'Solicitud enviada. Tu número de ticket es #' + data.ticketCode + '.';
-      supportForm.reset();
-      supportImagePreview.textContent = 'Ninguna imagen seleccionada';
-      document.getElementById('support-discord-user').value = accountName.textContent || 'Cuenta de Discord';
-    } catch (error) {
-      supportFeedback.textContent = error.message || 'Ocurrió un error al enviar la solicitud.';
-    } finally {
-      submit.disabled = false;
-    }
-  });
   async function loadServers() {
     serversGrid.textContent = 'Cargando tus servidores...';
     try {
