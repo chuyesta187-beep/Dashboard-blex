@@ -607,6 +607,8 @@ returnButton.addEventListener('click', () => {
   const navStaff = document.getElementById('nav-staff');
   const navMiniGame = document.getElementById('nav-minigame');
   const miniGameContent = document.getElementById('minigame-content');
+  const navNitro = document.getElementById('nav-nitro');
+  const nitroContent = document.getElementById('nitro-content');
   const staffContent = document.getElementById('staff-content');
   const staffGrid = document.getElementById('staff-grid');
   const supportContent = document.getElementById('support-content');
@@ -761,12 +763,14 @@ returnButton.addEventListener('click', () => {
     allTicketsContent.hidden = section !== 'tickets';
     staffContent.hidden = section !== 'staff';
     miniGameContent.hidden = section !== 'minigame';
+    if (nitroContent) nitroContent.hidden = section !== 'nitro';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
     navTickets.classList.toggle('active', section === 'tickets');
     navStaff.classList.toggle('active', section === 'staff');
     navMiniGame.classList.toggle('active', section === 'minigame');
+    if (navNitro) navNitro.classList.toggle('active', section === 'nitro');
     closeSidebar();
     if (section === 'servers') loadServers();
     if (section === 'tickets') {
@@ -791,6 +795,35 @@ returnButton.addEventListener('click', () => {
   navTickets.addEventListener('click', () => showSection('tickets'));
   navStaff.addEventListener('click', () => showSection('staff'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
+  if (navNitro) navNitro.addEventListener('click', async () => {
+    if (navNitro.disabled) return;
+    navNitro.disabled = true;
+    const label = navNitro.querySelector('span');
+    const previousLabel = label ? label.textContent : 'NITRO';
+    if (label) label.textContent = 'Verificando...';
+    try {
+      const response = await fetch('/api/nitro', { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.allowed !== true) {
+        const messages = {
+          nitro_basic: 'Tu cuenta tiene Nitro Basic. Esta edición requiere Nitro Classic o Nitro completo.',
+          no_nitro: 'Para entrar a NITRO necesitas Discord Nitro Classic o Nitro completo.',
+          unavailable: 'Discord no pudo confirmar tu suscripción ahora. Inténtalo de nuevo.'
+        };
+        window.alert(messages[result.reason] || 'No se pudo validar tu acceso NITRO. Vuelve a intentarlo.');
+        return;
+      }
+      document.documentElement.classList.add('nitro-member');
+      showSection('nitro');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      console.error('No se pudo verificar Nitro:', error);
+      window.alert('No fue posible comprobar tu Nitro con Discord. Comprueba tu conexión e inténtalo otra vez.');
+    } finally {
+      navNitro.disabled = false;
+      if (label) label.textContent = previousLabel;
+    }
+  });
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
       event.preventDefault();
@@ -2547,7 +2580,7 @@ returnButton.addEventListener('click', () => {
       ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
       : 'https://cdn.discordapp.com/embed/avatars/0.png';
     accountName.textContent = user.username || 'Cuenta de Discord';
-    const hasNitro = user.hasNitro === true || [1, 2, 3].includes(Number(user.premium_type || 0));
+    const hasNitro = [1, 2].includes(Number(user.premium_type || 0));
     document.documentElement.classList.toggle('nitro-member', hasNitro);
     const existingNitroBadge = document.getElementById('account-nitro-badge');
     if (existingNitroBadge) existingNitroBadge.remove();
