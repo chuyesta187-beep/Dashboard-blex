@@ -435,6 +435,14 @@ returnButton.addEventListener('click', () => {
   });
   navStaff.addEventListener('click', () => showSection('staff'));
   navOwner.addEventListener('click', () => showSection('owner'));
+  document.getElementById('owner-open-staff').addEventListener('click', () => showSection('staff'));
+  document.getElementById('owner-open-global-servers').addEventListener('click', () => {
+    if (String(window.__blexDiscordUserId || '') !== founderUserId) return;
+    document.getElementById('owner-global-servers').hidden = false;
+  });
+  document.getElementById('owner-back-home').addEventListener('click', () => {
+    document.getElementById('owner-global-servers').hidden = true;
+  });
   navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
