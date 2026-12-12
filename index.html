@@ -136,9 +136,9 @@
       <button class="sidebar-link" id="nav-servers" type="button">▦ <span>Servidores</span></button>
       <button class="sidebar-link" id="nav-support" type="button">✉ <span>Web Soporte</span></button>
       <button class="sidebar-link" id="nav-staff" type="button">♙ <span>Staff</span></button>
-      <button class="sidebar-link" id="nav-owner" type="button" hidden>◆ <span>Owner</span></button>
       <button class="sidebar-link" id="nav-minigame" type="button">▦ <span>Mini juegos</span></button>
     </aside>
+    <div class="device-status" id="device-status" aria-label="Rendimiento y conexión"><span><i class="device-status-dot"></i><b id="device-fps">-- FPS</b></span><span><i class="device-status-dot"></i><b id="device-ping">-- ms</b></span></div>
     <button class="account-avatar-button" id="account-avatar-button" type="button" aria-label="Abrir menú de cuenta">
       <img id="account-avatar" alt="Avatar de Discord">
     </button>
@@ -291,48 +291,6 @@
       <div class="staff-grid" id="staff-grid">
         <p class="staff-state">Cargando perfil...</p>
       </div>
-    </section>
-    <section class="owner-content" id="owner-content" hidden>
-      <header class="dashboard-heading">
-        <div><p class="dashboard-eyebrow">My Support · CONTROL PRIVADO</p><h1>Owner</h1><p class="dashboard-subtitle">Zona exclusiva de propietario.</p></div>
-        <span class="sample-badge">ACCESO AUTORIZADO</span>
-      </header>
-      <div class="bot-info-card">
-        <div class="bot-info-heading">
-          <img src="my-support-icon.webp" alt="Logo de My Support">
-          <div><h2>Panel del propietario</h2><p>Esta sección está reservada para la cuenta autorizada.</p></div>
-        </div>
-        <div class="bot-info-grid">
-          <div><span>Permiso</span><strong>Owner</strong></div>
-          <div><span>Estado de acceso</span><strong>Verificado</strong></div>
-        </div>
-      </div>
-      <div class="owner-tools-grid" aria-label="Herramientas del propietario">
-        <button class="owner-tool-card" id="owner-open-staff" type="button">
-          <span class="owner-tool-icon">♙</span><strong>Staff</strong>
-          <small>Consultar el equipo de My Support.</small>
-        </button>
-        <button class="owner-tool-card" id="owner-open-global-servers" type="button">
-          <span class="owner-tool-icon">▦</span><strong>Servidores y estadísticas</strong>
-          <small>Vista global de todos los servidores del bot.</small>
-        </button>
-      </div>
-      <section class="owner-global-servers" id="owner-global-servers" hidden>
-        <header class="dashboard-heading">
-          <div><p class="dashboard-eyebrow">My Support · GLOBAL OVERVIEW</p><h2>Servidores y estadísticas globales</h2><p class="dashboard-subtitle">Resumen de todos los servidores donde está agregado el bot.</p></div>
-          <button class="server-action" id="owner-back-home" type="button">← Volver a Owner</button>
-        </header>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>Servidores conectados</span><span class="stat-icon">▦</span></div><strong class="stat-value" id="owner-total-servers">—</strong><small>Total global del bot</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Miembros totales</span><span class="stat-icon">♙</span></div><strong class="stat-value" id="owner-total-members">—</strong><small>Sumatoria de todos los servidores</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Servidores disponibles</span><span class="stat-icon">●</span></div><strong class="stat-value" id="owner-active-servers">—</strong><small>Datos pendientes de conexión</small></article>
-        </div>
-        <div class="bot-info-card">
-          <h2>Listado global de servidores</h2>
-          <p id="owner-global-servers-status">La conexión con la API del bot todavía está pendiente. Las estadísticas y el listado aparecerán aquí cuando se conecte la fuente de datos.</p>
-          <div id="owner-global-servers-list" class="servers-grid"></div>
-        </div>
-      </section>
     </section>
     <section class="server-admin-view" id="server-admin-view" hidden>
       <button class="back-servers" id="back-servers" type="button">← Volver a servidores</button>
