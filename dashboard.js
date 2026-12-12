@@ -791,6 +791,7 @@ returnButton.addEventListener('click', () => {
   // Los tickets viven solo en memoria: al cerrar o recargar la página se pierden.
   const webTickets = [];
   let activeWebTicketId = null;
+  const supportStaffId = '1574644219820253266';
 
   function renderWebTicket(ticket) {
     if (!webTicketArea || !ticket) return;
@@ -802,7 +803,20 @@ returnButton.addEventListener('click', () => {
     title.textContent = ticket.category;
     const meta = document.createElement('p');
     meta.textContent = 'Ticket #' + ticket.number + ' · Abierto · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
-    heading.append(title, meta);
+    const owner = document.createElement('div');
+    owner.className = 'web-ticket-owner';
+    const ownerAvatar = document.createElement('img');
+    ownerAvatar.src = ticket.ownerAvatar || 'https://cdn.discordapp.com/embed/avatars/0.png';
+    ownerAvatar.alt = '';
+    const ownerInfo = document.createElement('div');
+    const ownerName = document.createElement('strong');
+    ownerName.textContent = ticket.ownerName;
+    const ownerRole = document.createElement('span');
+    ownerRole.textContent = ticket.ownerId === supportStaffId ? 'STAFF · ACTIVO' : 'USUARIO';
+    ownerRole.className = ticket.ownerId === supportStaffId ? 'web-ticket-staff-status' : 'web-ticket-user-status';
+    ownerInfo.append(ownerName, ownerRole);
+    owner.append(ownerAvatar, ownerInfo);
+    heading.append(title, meta, owner);
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'web-ticket-close';
@@ -822,6 +836,12 @@ returnButton.addEventListener('click', () => {
       bubble.className = 'web-ticket-message-item';
       const author = document.createElement('strong');
       author.textContent = item.author;
+      if (item.authorId === supportStaffId) {
+        const staffTag = document.createElement('span');
+        staffTag.className = 'web-ticket-staff-tag';
+        staffTag.textContent = 'STAFF';
+        author.append(' ', staffTag);
+      }
       const body = document.createElement('p');
       body.textContent = item.content;
       const time = document.createElement('small');
@@ -846,7 +866,7 @@ returnButton.addEventListener('click', () => {
       event.preventDefault();
       const content = input.value.trim();
       if (!content || ticket.status !== 'Abierto') return;
-      ticket.messages.push({ author: ticket.ownerName, content, createdAt: new Date().toISOString() });
+      ticket.messages.push({ author: ticket.ownerName, authorId: ticket.ownerId, content, createdAt: new Date().toISOString() });
       renderWebTicket(ticket);
     });
     webTicketArea.append(header, messages, form);
@@ -867,7 +887,8 @@ returnButton.addEventListener('click', () => {
         category,
         status: 'Abierto',
         ownerId: String(window.__blexDiscordUserId || ''),
-        ownerName: document.querySelector('.profile-name, .user-name')?.textContent?.trim() || 'Usuario',
+        ownerName: String(window.__blexDiscordUsername || 'Usuario'),
+        ownerAvatar: String(window.__blexDiscordAvatar || ''),
         createdAt: new Date().toISOString(),
         messages: [{
           author: 'Sistema',
@@ -875,6 +896,11 @@ returnButton.addEventListener('click', () => {
           createdAt: new Date().toISOString()
         }]
       };
+    const currentUserId = String(window.__blexDiscordUserId || '');
+    if (currentUserId === supportStaffId) {
+      ticket.ownerName = String(window.__blexDiscordUsername || 'Staff');
+      ticket.messages.push({ author: ticket.ownerName, authorId: supportStaffId, content: 'Staff conectado a esta sesión.', createdAt: new Date().toISOString() });
+    }
       webTickets.push(ticket);
       activeWebTicketId = ticket.id;
       ticketCategoryButtons.forEach(item => {
@@ -2346,6 +2372,10 @@ returnButton.addEventListener('click', () => {
     }
 
     window.__blexDiscordUserId = user.id;
+    window.__blexDiscordUsername = user.global_name || user.username || 'Usuario';
+    window.__blexDiscordAvatar = user.avatar
+      ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
+      : 'https://cdn.discordapp.com/embed/avatars/0.png';
     window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
     avatar.src = user.avatar
       ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=128`
