@@ -16,7 +16,8 @@
   const rows = {
     server: document.getElementById('security-server-result'),
     internet: document.getElementById('security-internet-result'),
-    fps: document.getElementById('security-fps-result')
+    fps: document.getElementById('security-fps-result'),
+    graphics: document.getElementById('security-graphics-result')
   };
 
   function readNumber(key) {
@@ -81,18 +82,57 @@
   }
   async function checkFPS() {
     return new Promise(resolve => {
-      let frames = 0;
+      const frameTimes = [];
+      let previous = 0;
       const started = performance.now();
       function frame(now) {
-        frames++;
+        if (previous) frameTimes.push(now - previous);
+        previous = now;
         if (now - started >= 4000) {
-          resolve(Math.round(frames * 1000 / (now - started)));
+          const elapsed = now - started;
+          const average = frameTimes.length * 1000 / elapsed;
+          const sorted = frameTimes.slice().sort((a, b) => a - b);
+          const p99Index = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99));
+          const slowFrameMs = sorted[p99Index] || 0;
+          const lowPercentile = slowFrameMs ? Math.min(average, 1000 / slowFrameMs) : 0;
+          const stable = lowPercentile >= average * 0.75;
+          resolve({
+            average: Math.round(average),
+            low: Math.round(lowPercentile),
+            stability: stable ? 'Estables' : 'Irregulares'
+          });
         } else {
           requestAnimationFrame(frame);
         }
       }
       requestAnimationFrame(frame);
     });
+  }
+  function checkGraphics() {
+    const canvas = document.createElement('canvas');
+    let gl = null;
+    let version = 0;
+    try {
+      gl = canvas.getContext('webgl2');
+      if (gl) version = 2;
+      else {
+        gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (gl) version = 1;
+      }
+      if (!gl) return {quality: 'No disponible', detail: 'WebGL no compatible', state: 'warning'};
+      const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0;
+      const maxRenderbuffer = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 0;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
+      let quality = 'Baja';
+      if (version === 2 && maxTexture >= 8192 && maxRenderbuffer >= 8192 && pixelRatio >= 1.5) quality = 'Alta';
+      else if (maxTexture >= 4096 && maxRenderbuffer >= 4096) quality = 'Media';
+      const detail = 'WebGL ' + version + ' · textura máx. ' + maxTexture + ' px';
+      const lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return {quality, detail, state: 'ok'};
+    } catch (_) {
+      return {quality: 'No disponible', detail: 'No se pudieron leer las capacidades', state: 'warning'};
+    }
   }
   async function runChecks() {
     const serverStarted = performance.now();
@@ -130,7 +170,13 @@
     statusMessage.textContent = 'Midiendo los fotogramas de la página...';
     setResult('fps', 'Comprobando...', 'checking');
     const fps = await checkFPS();
-    setResult('fps', fps + ' FPS aprox.', fps >= 30 ? 'ok' : 'warning');
+    setResult('fps', fps.average + ' FPS · 1% bajo ' + fps.low + ' · ' + fps.stability, fps.average >= 30 && fps.low >= 24 ? 'ok' : 'warning');
+
+    statusTitle.textContent = 'Calidad de gráficos';
+    statusMessage.textContent = 'Consultando las capacidades gráficas del navegador...';
+    setResult('graphics', 'Analizando...', 'checking');
+    const graphics = checkGraphics();
+    setResult('graphics', graphics.quality + ' · ' + graphics.detail, graphics.state);
 
     if (!serverOk || !internetOk) {
       statusTitle.textContent = 'No se pudo completar';
