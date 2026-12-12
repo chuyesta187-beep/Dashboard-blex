@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#78124e"><title>En construcción</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;overflow:hidden}
+body{min-height:100vh;display:grid;place-items:center;position:relative;font-family:Arial,Helvetica,sans-serif;color:#fff;background:linear-gradient(125deg,#a8143d 0%,#79134f 48%,#39116e 100%)}
+main{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;min-height:100vh}
+.logo{display:block;width:min(58vw,270px);height:auto;max-height:44vh;object-fit:contain;filter:drop-shadow(0 14px 28px #21001f88)}
+h1{margin:24px 0 0;font-size:clamp(27px,5vw,42px);font-weight:800;letter-spacing:.04em;text-shadow:0 3px 18px #26001e88}
+.roses{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.rose{position:absolute;left:-12vw;font-size:clamp(25px,4vw,42px);line-height:1;filter:drop-shadow(0 3px 8px #2a001f88);animation:cross 15s linear infinite}
+.rose.gold{filter:sepia(1) saturate(2.4) hue-rotate(345deg) drop-shadow(0 3px 8px #2a001f88)}
+.r1{top:13%;animation-delay:-2s}.r2{top:31%;animation-delay:-8s}.r3{top:68%;animation-delay:-5s}.r4{top:83%;animation-delay:-12s}.r5{top:48%;animation-delay:-10s}
+@keyframes cross{from{transform:translateX(-12vw) rotate(-18deg)}to{transform:translateX(125vw) rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.rose{animation:none;display:none}}
+</style></head><body><div class="roses" aria-hidden="true"><span class="rose r1">🌹</span><span class="rose gold r2">🌹</span><span class="rose r3">🌹</span><span class="rose gold r4">🌹</span><span class="rose r5">🌹</span></div><main><img class="logo" src="./assets/halo-logo.jpg" alt="Logo H navideño"><h1>En construcción</h1></main></body></html>
