@@ -15,6 +15,38 @@
 <body>
   <canvas id="rain" aria-hidden="true"></canvas>
 
+  <section class="security-gate" id="security-gate" role="dialog" aria-modal="true" aria-labelledby="security-title">
+    <div class="security-card">
+      <img class="security-logo" src="my-support-icon.webp" alt="My Support">
+      <p class="security-brand">MY SUPPORT · SECURE ACCESS</p>
+      <h1 id="security-title">Verificación de seguridad</h1>
+      <p class="security-description">Completa esta comprobación una sola vez para continuar. No volverá a aparecer en este navegador.</p>
+      <label class="security-check" for="security-human-check">
+        <img class="security-check-logo" src="my-support-icon.webp" alt="">
+        <span>No soy un robot</span>
+        <input id="security-human-check" type="checkbox" aria-label="Confirmar que no soy un robot">
+      </label>
+      <p class="security-footnote"><span class="status-dot"></span> ACCESO PROTEGIDO · MY SUPPORT</p>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const key = 'mysupport-entry-verified-v1';
+      const gate = document.getElementById('security-gate');
+      const checkbox = document.getElementById('security-human-check');
+      if (!gate || !checkbox) return;
+      let verified = false;
+      try { verified = localStorage.getItem(key) === '1'; } catch (_) {}
+      gate.hidden = verified;
+      if (verified) return;
+      checkbox.addEventListener('change', () => {
+        if (!checkbox.checked) return;
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        gate.hidden = true;
+      });
+    })();
+  </script>
+
   <section class="android-version-gate" id="android-version-gate" role="alert" aria-live="assertive">
     <div class="android-version-card">
       <img src="my-support-icon.webp" alt="My Support">
