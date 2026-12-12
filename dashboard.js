@@ -2480,8 +2480,8 @@ returnButton.addEventListener('click', () => {
           const security = document.getElementById('security-gate');
           const days = Math.max(1, Number(result.daysRemaining) || 1);
           if (ageMessage) ageMessage.textContent = 'Tu cuenta de Discord aún no cumple los 3 días. Vuelve a intentarlo dentro de ' + days + (days === 1 ? ' día.' : ' días.');
-          if (ageGate) { ageGate.hidden = false; ageGate.style.setProperty('display', 'grid', 'important'); }
-          if (security) security.hidden = true;
+          if (ageGate) { ageGate.hidden = false; ageGate.style.setProperty('display', 'grid', 'important'); ageGate.style.setProperty('z-index', '2147483647', 'important'); }
+          if (security) { security.hidden = true; security.style.setProperty('display', 'none', 'important'); }
         }
       }
       return;
