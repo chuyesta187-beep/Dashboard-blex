@@ -81,6 +81,23 @@ module.exports = async (req, res) => {
       });
     }
 
+    const existingTicket = guildChannels.find(channel =>
+      channel.type === 0 &&
+      channel.parent_id === ticketCategory.id &&
+      typeof channel.topic === "string" &&
+      channel.topic.includes("mysupport-owner:" + userId)
+    );
+    if (existingTicket) {
+      return res.status(200).json({
+        ok: true,
+        channelId: existingTicket.id,
+        channelName: existingTicket.name,
+        channelUrl: "https://discord.com/channels/" + guildId + "/" + existingTicket.id,
+        category,
+        existing: true
+      });
+    }
+
     const slug = category.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28) || "soporte";
     const suffix = crypto.randomBytes(2).toString("hex");
@@ -93,7 +110,7 @@ module.exports = async (req, res) => {
         name: channelName,
         type: 0,
         parent_id: ticketCategory.id,
-        topic: "Ticket de " + username.slice(0, 80) + " · Categoría: " + category,
+        topic: "mysupport-owner:" + userId + " · Ticket de " + username.slice(0, 70) + " · Categoría: " + category,
         permission_overwrites: [
           { id: guildId, type: 0, allow: "0", deny: view },
           { id: userId, type: 1, allow: sendAndRead, deny: "0" },
@@ -135,7 +152,13 @@ module.exports = async (req, res) => {
       throw messageError;
     }
 
-    return res.status(201).json({ ok: true, channelId: channel.id, channelName, category });
+    return res.status(201).json({
+      ok: true,
+      channelId: channel.id,
+      channelName,
+      channelUrl: "https://discord.com/channels/" + guildId + "/" + channel.id,
+      category
+    });
   } catch (error) {
     console.error("Ticket creation error:", error);
     const status = error.status === 403 ? 502 : 500;
