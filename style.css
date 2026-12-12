@@ -1029,3 +1029,7 @@ body {
 #support-content > * {
   display: none !important;
 }
+
+
+/* Evita que la portada pública quede visible detrás del dashboard autenticado. */
+.welcome[hidden], .public-features[hidden] { display: none !important; }
