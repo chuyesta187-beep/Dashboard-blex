@@ -796,6 +796,7 @@ returnButton.addEventListener('click', () => {
   const ticketFeedback = document.getElementById('discord-ticket-feedback');
   const ticketCategoryButtons = Array.from(document.querySelectorAll('[data-ticket-category]'));
   const webTicketArea = document.getElementById('web-ticket-area');
+  const allTicketsHeading = allTicketsContent.querySelector('.dashboard-heading');
   // Los tickets viven solo en memoria: al cerrar o recargar la página se pierden.
   const webTickets = [];
   let activeWebTicketId = null;
@@ -805,6 +806,10 @@ returnButton.addEventListener('click', () => {
     if (!allTicketsList) return;
     allTicketsList.replaceChildren();
     if (ticketsTotal) ticketsTotal.textContent = webTickets.length + (webTickets.length === 1 ? ' TICKET' : ' TICKETS');
+    const groups = [
+      { title: 'Activos', status: 'Abierto', className: 'is-open' },
+      { title: 'Cerrados', status: 'Cerrado', className: 'is-closed' }
+    ];
     if (!webTickets.length) {
       const empty = document.createElement('div');
       empty.className = 'all-tickets-empty';
@@ -812,37 +817,66 @@ returnButton.addEventListener('click', () => {
       allTicketsList.append(empty);
       return;
     }
-    [...webTickets].reverse().forEach(ticket => {
-      const card = document.createElement('article');
-      card.className = 'all-ticket-card';
-      const details = document.createElement('div');
-      details.className = 'all-ticket-details';
-      const title = document.createElement('h3');
-      title.textContent = ticket.category + ' · #' + ticket.number;
-      const owner = document.createElement('p');
-      owner.textContent = ticket.ownerName + ' · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
-      const status = document.createElement('span');
-      status.className = ticket.status === 'Abierto' ? 'all-ticket-status is-open' : 'all-ticket-status is-closed';
-      status.textContent = ticket.status;
-      details.append(title, owner, status);
-      const open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'all-ticket-open';
-      open.textContent = 'Ver ticket';
-      open.addEventListener('click', () => {
-        activeWebTicketId = ticket.id;
-        showSection('tickets');
-        ticketCategoryButtons.forEach(button => {
-          button.disabled = ticket.status === 'Abierto';
-          button.classList.toggle('selected', ticket.status === 'Abierto' && button.dataset.ticketCategory === ticket.category);
-        });
-        renderWebTicket(ticket);
+    groups.forEach(group => {
+      const tickets = [...webTickets].filter(ticket => ticket.status === group.status).reverse();
+      const section = document.createElement('section');
+      section.className = 'ticket-list-group';
+      const heading = document.createElement('h2');
+      heading.textContent = group.title;
+      const count = document.createElement('span');
+      count.textContent = String(tickets.length);
+      heading.append(count);
+      section.append(heading);
+      if (!tickets.length) {
+        const empty = document.createElement('p');
+        empty.className = 'ticket-group-empty';
+        empty.textContent = group.status === 'Abierto' ? 'No hay tickets activos.' : 'No hay tickets cerrados.';
+        section.append(empty);
+      }
+      tickets.forEach(ticket => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'all-ticket-card all-ticket-card-button';
+        const details = document.createElement('span');
+        details.className = 'all-ticket-details';
+        const title = document.createElement('strong');
+        title.textContent = ticket.category + ' · #' + ticket.number;
+        const owner = document.createElement('span');
+        owner.textContent = ticket.ownerName + ' · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
+        const status = document.createElement('span');
+        status.className = 'all-ticket-status ' + group.className;
+        status.textContent = ticket.status;
+        details.append(title, owner, status);
+        const arrow = document.createElement('span');
+        arrow.className = 'all-ticket-arrow';
+        arrow.textContent = '›';
+        card.append(details, arrow);
+        card.addEventListener('click', () => openWebTicket(ticket));
+        section.append(card);
       });
-      card.append(details, open);
-      allTicketsList.append(card);
+      allTicketsList.append(section);
     });
   }
 
+  function openWebTicket(ticket) {
+    activeWebTicketId = ticket.id;
+    showSection('tickets');
+    allTicketsHeading.hidden = true;
+    allTicketsList.hidden = true;
+    ticketCategoryButtons.forEach(button => {
+      button.disabled = ticket.status === 'Abierto';
+      button.classList.toggle('selected', ticket.status === 'Abierto' && button.dataset.ticketCategory === ticket.category);
+    });
+    renderWebTicket(ticket);
+  }
+
+  function closeWebTicketChat() {
+    webTicketArea.hidden = true;
+    allTicketsHeading.hidden = false;
+    allTicketsList.hidden = false;
+    activeWebTicketId = null;
+    renderAllWebTickets();
+  }
 
   function renderWebTicket(ticket) {
     if (!webTicketArea || !ticket) return;
@@ -868,11 +902,13 @@ returnButton.addEventListener('click', () => {
     ownerInfo.append(ownerName, ownerRole);
     owner.append(ownerAvatar, ownerInfo);
     heading.append(title, meta, owner);
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'web-ticket-close';
-    close.textContent = ticket.status === 'Abierto' ? 'Cerrar ticket' : 'Reabrir ticket';
-    close.addEventListener('click', () => {
+    const actions = document.createElement('div');
+    actions.className = 'web-ticket-header-actions';
+    const statusButton = document.createElement('button');
+    statusButton.type = 'button';
+    statusButton.className = 'web-ticket-close';
+    statusButton.textContent = ticket.status === 'Abierto' ? 'Cerrar ticket' : 'Reabrir ticket';
+    statusButton.addEventListener('click', () => {
       ticket.status = ticket.status === 'Abierto' ? 'Cerrado' : 'Abierto';
       ticketFeedback.textContent = ticket.status === 'Cerrado'
         ? 'Ticket cerrado. Puedes volver a abrirlo cuando lo necesites.'
@@ -884,7 +920,15 @@ returnButton.addEventListener('click', () => {
         button.classList.toggle('selected', ticket.status === 'Abierto' && button.dataset.ticketCategory === ticket.category);
       });
     });
-    header.append(heading, close);
+    const exit = document.createElement('button');
+    exit.type = 'button';
+    exit.className = 'web-ticket-exit';
+    exit.setAttribute('aria-label', 'Volver al listado de tickets');
+    exit.title = 'Volver al listado';
+    exit.textContent = '×';
+    exit.addEventListener('click', closeWebTicketChat);
+    actions.append(statusButton, exit);
+    header.append(heading, actions);
 
     const messages = document.createElement('div');
     messages.className = 'web-ticket-messages';
@@ -968,8 +1012,7 @@ returnButton.addEventListener('click', () => {
         item.disabled = true;
       });
       ticketFeedback.textContent = 'Ticket creado correctamente. Consulta tu conversación en la sección Tickets.';
-      showSection('tickets');
-      renderWebTicket(ticket);
+      openWebTicket(ticket);
     });
   });
 
