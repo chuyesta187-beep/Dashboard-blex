@@ -101,7 +101,7 @@ body {
 
 
 /* Vista de cuenta: se añade sin modificar los estilos originales. */
-.account-view { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 28px; }
+.account-view { position: fixed; inset: 0; z-index: 3; display: block; overflow-y: auto; overflow-x: hidden; padding: 28px; }
 .account-view[hidden] { display: none; }
 .account-avatar-button {
   position: fixed; top: 22px; right: 22px; width: 48px; height: 48px; padding: 3px;
@@ -326,7 +326,8 @@ body {
 /* Pie de página independiente, separado por una línea divisora */
 .site-footer {
   width:100%;
-  margin:0;
+  max-width:1040px;
+  margin:34px auto 0;
   padding:30px max(22px,calc((100% - 1040px)/2)) 22px;
   border:0;
   border-top:1px solid #29365d;
