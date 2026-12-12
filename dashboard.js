@@ -558,6 +558,10 @@ returnButton.addEventListener('click', () => {
   const navHome = document.getElementById('nav-home');
   const navServers = document.getElementById('nav-servers');
   const navSupport = document.getElementById('nav-support');
+  const navTickets = document.getElementById('nav-tickets');
+  const allTicketsContent = document.getElementById('all-tickets-content');
+  const allTicketsList = document.getElementById('all-tickets-list');
+  const ticketsTotal = document.getElementById('tickets-total');
   const navStaff = document.getElementById('nav-staff');
   const navMiniGame = document.getElementById('nav-minigame');
   const miniGameContent = document.getElementById('minigame-content');
@@ -712,15 +716,18 @@ returnButton.addEventListener('click', () => {
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
     supportContent.hidden = section !== 'support';
+    allTicketsContent.hidden = section !== 'tickets';
     staffContent.hidden = section !== 'staff';
     miniGameContent.hidden = section !== 'minigame';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
+    navTickets.classList.toggle('active', section === 'tickets');
     navStaff.classList.toggle('active', section === 'staff');
     navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
+    if (section === 'tickets') renderAllWebTickets();
     if (section === 'staff') loadStaff();
   }
   sidebarToggle.addEventListener('click', () => {
@@ -733,6 +740,7 @@ returnButton.addEventListener('click', () => {
   navHome.addEventListener('click', () => showSection('home'));
   navServers.addEventListener('click', () => showSection('servers'));
   navSupport.addEventListener('click', () => showSection('support'));
+  navTickets.addEventListener('click', () => showSection('tickets'));
   navStaff.addEventListener('click', () => showSection('staff'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
@@ -792,6 +800,49 @@ returnButton.addEventListener('click', () => {
   const webTickets = [];
   let activeWebTicketId = null;
   const supportStaffId = '1574644219820253266';
+
+  function renderAllWebTickets() {
+    if (!allTicketsList) return;
+    allTicketsList.replaceChildren();
+    if (ticketsTotal) ticketsTotal.textContent = webTickets.length + (webTickets.length === 1 ? ' TICKET' : ' TICKETS');
+    if (!webTickets.length) {
+      const empty = document.createElement('div');
+      empty.className = 'all-tickets-empty';
+      empty.textContent = 'Todavía no hay tickets creados en esta sesión.';
+      allTicketsList.append(empty);
+      return;
+    }
+    [...webTickets].reverse().forEach(ticket => {
+      const card = document.createElement('article');
+      card.className = 'all-ticket-card';
+      const details = document.createElement('div');
+      details.className = 'all-ticket-details';
+      const title = document.createElement('h3');
+      title.textContent = ticket.category + ' · #' + ticket.number;
+      const owner = document.createElement('p');
+      owner.textContent = ticket.ownerName + ' · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
+      const status = document.createElement('span');
+      status.className = ticket.status === 'Abierto' ? 'all-ticket-status is-open' : 'all-ticket-status is-closed';
+      status.textContent = ticket.status;
+      details.append(title, owner, status);
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'all-ticket-open';
+      open.textContent = 'Ver ticket';
+      open.addEventListener('click', () => {
+        activeWebTicketId = ticket.id;
+        showSection('support');
+        ticketCategoryButtons.forEach(button => {
+          button.disabled = true;
+          button.classList.toggle('selected', button.dataset.ticketCategory === ticket.category);
+        });
+        renderWebTicket(ticket);
+      });
+      card.append(details, open);
+      allTicketsList.append(card);
+    });
+  }
+
 
   function renderWebTicket(ticket) {
     if (!webTicketArea || !ticket) return;
@@ -902,6 +953,7 @@ returnButton.addEventListener('click', () => {
       ticket.messages.push({ author: ticket.ownerName, authorId: supportStaffId, content: 'Staff conectado a esta sesión.', createdAt: new Date().toISOString() });
     }
       webTickets.push(ticket);
+      renderAllWebTickets();
       activeWebTicketId = ticket.id;
       ticketCategoryButtons.forEach(item => {
         item.classList.toggle('selected', item === button);
