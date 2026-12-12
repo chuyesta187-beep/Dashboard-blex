@@ -85,7 +85,7 @@
       const started = performance.now();
       function frame(now) {
         frames++;
-        if (now - started >= 700) {
+        if (now - started >= 2200) {
           resolve(Math.round(frames * 1000 / (now - started)));
         } else {
           requestAnimationFrame(frame);
@@ -95,6 +95,7 @@
     });
   }
   async function runChecks() {
+    const serverStarted = performance.now();
     statusTitle.textContent = 'Verificando servidor';
     statusMessage.textContent = 'Comprobando respuesta de My Support...';
     setResult('server', 'Comprobando...', 'checking');
@@ -109,7 +110,9 @@
     } catch (_) {
       setResult('server', 'No se pudo contactar', 'error');
     }
+    await wait(Math.max(0, 2200 - (performance.now() - serverStarted)));
 
+    const internetStarted = performance.now();
     statusTitle.textContent = 'Conexión a internet';
     statusMessage.textContent = 'Midiendo latencia y estabilidad de la conexión...';
     setResult('internet', 'Comprobando...', 'checking');
@@ -121,6 +124,7 @@
     } catch (_) {
       setResult('internet', 'Sin respuesta de red', 'error');
     }
+    await wait(Math.max(0, 2200 - (performance.now() - internetStarted)));
 
     statusTitle.textContent = 'Verificación de FPS';
     statusMessage.textContent = 'Midiendo los fotogramas de la página...';
@@ -138,7 +142,7 @@
     statusTitle.textContent = 'Verificación completada';
     statusMessage.textContent = 'Comprobaciones terminadas. Acceso autorizado.';
     gate.classList.add('security-complete');
-    await wait(900);
+    await wait(1800);
     hideGate();
   }
 
