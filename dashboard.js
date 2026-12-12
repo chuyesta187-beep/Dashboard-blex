@@ -1,52 +1,43 @@
-// Requisito mínimo de plataforma: Android 14 o superior.
+// Compatibilidad de plataformas de My Support.
 (async () => {
   const gate = document.getElementById('android-version-gate');
   const message = document.getElementById('android-version-message');
   const securityGate = document.getElementById('security-gate');
   if (!gate) return;
-  // Oculta la verificación secundaria mientras se determina la compatibilidad.
   if (securityGate) securityGate.hidden = true;
   const ua = navigator.userAgent || '';
-  const uaAndroid = /Android/i.test(ua);
-  let platform = navigator.userAgentData?.platform || (uaAndroid ? 'Android' : '');
+  const isAndroid = /Android/i.test(ua);
   let version = '';
-  if (navigator.userAgentData?.getHighEntropyValues) {
-    try {
-      const info = await Promise.race([
-        navigator.userAgentData.getHighEntropyValues(['platformVersion']),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 1800))
-      ]);
-      if (info.platform) platform = info.platform;
-      version = info.platformVersion || '';
-    } catch (_) {}
-  }
-  if (!version && uaAndroid) {
-    const match = ua.match(/Android[\s/]([0-9]+(?:\.[0-9]+)*)/i);
+  if (isAndroid) {
+    const match = ua.match(/Android[\\s/]([0-9]+(?:\\.[0-9]+)*)/i);
     if (match) version = match[1];
+    if (!version && navigator.userAgentData?.getHighEntropyValues) {
+      try {
+        const info = await navigator.userAgentData.getHighEntropyValues(['platformVersion']);
+        version = info.platformVersion || '';
+      } catch (_) {}
+    }
+    const major = version ? Number.parseInt(version.split('.')[0], 10) : NaN;
+    if (!Number.isFinite(major) || major < 12) {
+      message.textContent = Number.isFinite(major)
+        ? 'Tu dispositivo utiliza Android ' + major + '. Para entrar necesitas Android 12 o superior.'
+        : 'No se pudo comprobar la versión de Android. My Support requiere Android 12 o superior.';
+      document.documentElement.classList.add('android-version-blocked');
+      gate.hidden = false;
+      gate.style.setProperty('display', 'grid', 'important');
+      gate.style.setProperty('z-index', '2147483647', 'important');
+      if (securityGate) {
+        securityGate.hidden = true;
+        securityGate.style.setProperty('display', 'none', 'important');
+      }
+      return;
+    }
   }
-  const major = version ? Number.parseInt(version.split('.')[0], 10) : NaN;
-  const isAndroid = /Android/i.test(platform);
-  const allowed = isAndroid && Number.isFinite(major) && major >= 14;
-  if (allowed) {
-    gate.hidden = true;
-    if (securityGate) securityGate.hidden = false;
-    return;
-  }
-  if (!isAndroid) {
-    message.textContent = 'Este sitio solo admite dispositivos Android 14 o superiores. Accede desde un dispositivo Android compatible.';
-  } else if (!Number.isFinite(major)) {
-    message.textContent = 'No se pudo verificar la versión de Android. Se requiere Android 14 o superior y un navegador compatible.';
-  } else {
-    message.textContent = 'Tu dispositivo utiliza Android ' + major + '. Para entrar necesitas Android 14 o superior.';
-  }
-  document.documentElement.classList.add('android-version-blocked');
-  gate.hidden = false;
-  gate.style.setProperty('display', 'grid', 'important');
-  gate.style.setProperty('z-index', '2147483647', 'important');
-  if (securityGate) {
-    securityGate.hidden = true;
-    securityGate.style.setProperty('display', 'none', 'important');
-  }
+  // Los navegadores no exponen de forma fiable la compilación exacta de iOS/Windows.
+  // Se permite el acceso a esas plataformas para evitar bloqueos falsos.
+  gate.hidden = true;
+  document.documentElement.classList.remove('android-version-blocked');
+  if (securityGate) securityGate.hidden = false;
 })();
 
 // Verificación de acceso propia de My Support.
