@@ -9,7 +9,7 @@
   const isAndroid = /Android/i.test(ua);
   let version = '';
   if (isAndroid) {
-    const match = ua.match(/Android[\\s/]([0-9]+(?:\\.[0-9]+)*)/i);
+    const match = ua.match(/Android[\s/]([0-9]+(?:\.[0-9]+)*)/i);
     if (match) version = match[1];
     if (!version && navigator.userAgentData?.getHighEntropyValues) {
       try {
@@ -170,8 +170,19 @@
     return new Promise(resolve => {
       const frameTimes = [];
       let previous = 0;
+      let finished = false;
       const started = performance.now();
+      const finish = result => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(fallback);
+        resolve(result);
+      };
+      const fallback = setTimeout(() => finish({
+        average: 0, low: 0, stability: 'No disponible'
+      }), 4500);
       function frame(now) {
+        if (finished) return;
         if (previous) frameTimes.push(now - previous);
         previous = now;
         if (now - started >= 4000) {
@@ -182,7 +193,7 @@
           const slowFrameMs = sorted[p99Index] || 0;
           const lowPercentile = slowFrameMs ? Math.min(average, 1000 / slowFrameMs) : 0;
           const stable = lowPercentile >= average * 0.75;
-          resolve({
+          finish({
             average: Math.round(average),
             low: Math.round(lowPercentile),
             stability: stable ? 'Estables' : 'Irregulares'
