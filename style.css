@@ -1058,8 +1058,7 @@ body {
 }
 
 /* Secciones reservadas para reconstrucción futura: conservar navegación y estructura. */
-#server-admin-view > *,
-#support-content > * {
+#server-admin-view > * {
   display: none !important;
 }
 
@@ -1329,4 +1328,29 @@ button, a, input, select, textarea { touch-action: manipulation; }
 }
 @media(prefers-reduced-motion:reduce){
   .security-check{transition:none}
+}
+
+
+/* Portada: bienvenida limpia y pie público */
+.embed[aria-labelledby="welcome-title"] > p{display:none}
+.public-site-footer{margin-top:42px;padding-left:0;padding-right:0;border-top-color:rgba(108,129,190,.22)}
+.public-site-footer .footer-main{padding-top:2px}
+.public-site-footer .footer-column a{cursor:pointer}
+
+/* Centro de tickets */
+.ticket-panel-heading{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.ticket-panel-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #8c73ff66;border-radius:13px;color:#d9caff;background:linear-gradient(145deg,#162c5a,#32164f);font-size:20px;box-shadow:0 8px 22px #080b1e}
+.ticket-panel-heading h2{margin:0 0 5px;font-size:19px;letter-spacing:-.02em}
+.ticket-panel-heading .support-hint{margin:0;max-width:560px}
+.support-form{border-color:#4266b477;box-shadow:0 18px 48px #0004,0 0 28px #5132a514}
+.support-form .support-fields{margin-top:21px}
+.support-fields label{font-size:11.5px;line-height:1.45}
+.support-fields input,.support-fields select,.support-fields textarea{min-height:42px;border-color:#5264a066;background:rgba(5,10,26,.9);border-radius:9px}
+.support-fields textarea{min-height:unset}
+.support-fields input:focus,.support-fields select:focus,.support-fields textarea:focus{border-color:#8d76ff;box-shadow:0 0 0 3px #765cff1c}
+.support-submit{min-height:45px;border:0;border-radius:10px;box-shadow:0 8px 22px #5428c533}
+.support-side{border-color:#7053b855}
+@media(max-width:680px){
+ .public-site-footer{padding-left:18px;padding-right:18px}
+ .ticket-panel-heading{align-items:flex-start}
 }
