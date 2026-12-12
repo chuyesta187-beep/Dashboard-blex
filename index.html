@@ -45,8 +45,8 @@
         'Tu cuenta de Discord aún no cumple los 3 días. Vuelve a intentarlo dentro de ' + days + (days === 1 ? ' día.' : ' días.');
       gate.hidden = false;
       gate.style.setProperty('display', 'grid', 'important');
-      if (security) security.hidden = true;
-      document.documentElement.classList.add('android-version-blocked');
+      if (security) { security.hidden = true; security.style.setProperty('display', 'none', 'important'); }
+      gate.style.setProperty('z-index', '2147483647', 'important');
       window.history.replaceState({}, document.title, window.location.pathname);
     })();
   </script>
