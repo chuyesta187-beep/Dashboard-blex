@@ -1418,3 +1418,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .all-ticket-open{flex:0 0 auto;border:1px solid #7462d8;background:#5540a9;color:white;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
 .all-tickets-empty{padding:28px;border:1px dashed #ffffff2b;border-radius:14px;color:#aab3c9;text-align:center;background:#ffffff05}
 @media(max-width:560px){.all-ticket-card{align-items:flex-start;flex-direction:column}.all-ticket-open{width:100%}}
+
+/* Icono vectorial propio para la navegación de Tickets */
+.sidebar-ticket-icon{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.tickets-chat-section{margin-top:18px}
