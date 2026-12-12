@@ -2,7 +2,10 @@
 (async () => {
   const gate = document.getElementById('android-version-gate');
   const message = document.getElementById('android-version-message');
+  const securityGate = document.getElementById('security-gate');
   if (!gate) return;
+  // Oculta la verificación secundaria mientras se determina la compatibilidad.
+  if (securityGate) securityGate.hidden = true;
   const ua = navigator.userAgent || '';
   const uaAndroid = /Android/i.test(ua);
   let platform = navigator.userAgentData?.platform || (uaAndroid ? 'Android' : '');
@@ -26,6 +29,7 @@
   const allowed = isAndroid && Number.isFinite(major) && major >= 14;
   if (allowed) {
     gate.hidden = true;
+    if (securityGate) securityGate.hidden = false;
     return;
   }
   if (!isAndroid) {
@@ -36,6 +40,13 @@
     message.textContent = 'Tu dispositivo utiliza Android ' + major + '. Para entrar necesitas Android 14 o superior.';
   }
   document.documentElement.classList.add('android-version-blocked');
+  gate.hidden = false;
+  gate.style.setProperty('display', 'grid', 'important');
+  gate.style.setProperty('z-index', '2147483647', 'important');
+  if (securityGate) {
+    securityGate.hidden = true;
+    securityGate.style.setProperty('display', 'none', 'important');
+  }
 })();
 
 // Verificación de acceso propia de My Support.
