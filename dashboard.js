@@ -796,6 +796,24 @@ returnButton.addEventListener('click', () => {
   navTickets.addEventListener('click', () => showSection('tickets'));
   navStaff.addEventListener('click', () => showSection('staff'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
+  function showNitroNotice(message, type = 'error') {
+    let notice = document.getElementById('nitro-access-notice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'nitro-access-notice';
+      notice.className = 'nitro-access-notice';
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      document.body.appendChild(notice);
+    }
+    notice.className = 'nitro-access-notice ' + (type === 'success' ? 'is-success' : 'is-error');
+    notice.innerHTML = '<span class="nitro-notice-mark" aria-hidden="true">' + (type === 'success' ? '✦' : '！') + '</span><span class="nitro-notice-copy"><strong>' + (type === 'success' ? 'Acceso confirmado' : 'No se pudo verificar NITRO') + '</strong><small></small></span><button type="button" class="nitro-notice-close" aria-label="Cerrar">×</button>';
+    notice.querySelector('small').textContent = message;
+    notice.querySelector('.nitro-notice-close').addEventListener('click', () => notice.remove());
+    clearTimeout(window.__nitroNoticeTimer);
+    window.__nitroNoticeTimer = setTimeout(() => notice.remove(), 6500);
+  }
+
   if (navNitro) navNitro.addEventListener('click', async () => {
     if (navNitro.disabled) return;
     navNitro.disabled = true;
@@ -803,15 +821,17 @@ returnButton.addEventListener('click', () => {
     const previousLabel = label ? label.textContent : 'NITRO';
     if (label) label.textContent = 'Verificando...';
     try {
-      const response = await fetch('/api/nitro', { method: 'GET', credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch('/api/nitro?check=' + Date.now(), { method: 'GET', credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.allowed !== true) {
         const messages = {
+          unauthorized: 'Tu sesión necesita actualizarse. Cierra sesión y vuelve a entrar con Discord.',
           nitro_basic: 'Tu cuenta tiene Nitro Basic. Esta edición requiere Nitro Classic o Nitro completo.',
           no_nitro: 'Para entrar a NITRO necesitas Discord Nitro Classic o Nitro completo.',
-          unavailable: 'Discord no pudo confirmar tu suscripción ahora. Inténtalo de nuevo.'
+          unavailable: 'El servidor no pudo completar la verificación. Inténtalo nuevamente en unos minutos.'
         };
-        window.alert(messages[result.reason] || 'No se pudo validar tu acceso NITRO. Vuelve a intentarlo.');
+        showNitroNotice(messages[result.reason] || 'No se pudo validar el acceso. Código: ' + response.status + '.');
+        console.warn('Verificación NITRO rechazada:', response.status, result.reason || 'sin_detalle');
         return;
       }
       document.documentElement.classList.add('nitro-member');
@@ -819,7 +839,7 @@ returnButton.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('No se pudo verificar Nitro:', error);
-      window.alert('No fue posible comprobar tu Nitro con Discord. Comprueba tu conexión e inténtalo otra vez.');
+      showNitroNotice('No se pudo conectar con el servicio de verificación. Revisa tu conexión e inténtalo otra vez.');
     } finally {
       navNitro.disabled = false;
       if (label) label.textContent = previousLabel;
