@@ -1150,3 +1150,19 @@ button, a, input, select, textarea { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Indicadores de FPS y conexión junto al perfil. */
+.device-status {
+  position: fixed; z-index: 6; top: 29px; right: 82px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border: 1px solid #176dff77; border-radius: 10px;
+  color: #e9edff; background: linear-gradient(120deg, #07142eeF, #16072eEf);
+  box-shadow: 0 0 15px #075bff22; font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.device-status span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.device-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #35df91; box-shadow: 0 0 8px #35df91aa; }
+@media (max-width: 480px) {
+  .device-status { top: 21px; right: 69px; gap: 5px; padding: 7px 7px; font-size: 10px; }
+  .account-avatar-button { width: 42px; height: 42px; }
+}
