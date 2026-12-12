@@ -496,6 +496,15 @@ const loadingMessage = document.getElementById('loading-message');
 const returnButton = document.getElementById('return-button');
 let loadingInterval = null;
 
+
+const publicFooterPanel = document.getElementById('public-footer-panel');
+if (publicFooterPanel) {
+  publicFooterPanel.addEventListener('click', event => {
+    event.preventDefault();
+    panelButton.click();
+  });
+}
+
 panelButton.addEventListener('click', () => {
   let remaining = 10;
   clearInterval(loadingInterval);
