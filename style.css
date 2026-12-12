@@ -1497,3 +1497,49 @@ html.nitro-member .account-menu {
   box-shadow: 0 0 13px rgba(137, 93, 255, .28);
 }
 .discord-age-gate { z-index: 2147483647 !important; }
+
+
+/* My Support NITRO · Christmas Edition */
+.nitro-nav-link{color:#e7d9ff!important}
+.nitro-nav-link::after{content:"✦";margin-left:auto;color:#f3d69b;font-size:11px;text-shadow:0 0 12px #eacb8d}
+.nitro-nav-link.active{border-color:#b48bff!important;background:linear-gradient(105deg,#36205b,#171c3b)!important;box-shadow:0 0 22px #9b67ff30}
+.nitro-content{position:relative;isolation:isolate;width:min(100%,1320px);margin:0 auto;padding:8px 0 36px;overflow:hidden}
+.nitro-content[hidden]{display:none!important}
+.nitro-season-shell{position:relative;overflow:hidden;padding:22px;border:1px solid #8c76c64a;border-radius:25px;background:radial-gradient(ellipse at 8% 0%,#31234e 0,transparent 37%),radial-gradient(ellipse at 94% 12%,#203b58 0,transparent 34%),linear-gradient(145deg,#090d19,#111126 58%,#101a25);box-shadow:0 24px 80px #0008,inset 0 1px #ffffff12}
+.nitro-snow-layer{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.42;background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 90px 110px,#fff 98%,transparent),radial-gradient(2px 2px at 160px 60px,#d9eaff 98%,transparent),radial-gradient(1px 1px at 230px 160px,#fff 98%,transparent);background-size:260px 210px;animation:nitro-snowfall 18s linear infinite}
+@keyframes nitro-snowfall{from{background-position:0 -210px}to{background-position:40px 210px}}
+.nitro-topline{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 16px;color:#cbb8ff;font-size:9px;font-weight:900;letter-spacing:.2em}
+.nitro-season-pill{padding:8px 11px;border:1px solid #e8d09c55;border-radius:30px;color:#f0dcae;background:#e6c98d12;font-size:8px;letter-spacing:.13em}
+.nitro-hero{position:relative;min-height:340px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid #d9c8ff33;border-radius:20px;background:#10182a;box-shadow:0 18px 45px #0007}
+.nitro-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 47%;filter:saturate(.82)}
+.nitro-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,18,.92),rgba(7,10,21,.68) 48%,rgba(8,12,25,.1)),linear-gradient(0deg,rgba(5,7,15,.68),transparent 60%)}
+.nitro-hero-copy{position:relative;z-index:2;max-width:620px;padding:40px}
+.nitro-hero-kicker,.nitro-eyebrow{color:#e7cb91;font-size:9px;font-weight:900;letter-spacing:.2em}
+.nitro-hero-copy h1{margin:13px 0 12px;color:#fff;font-size:clamp(35px,6vw,66px);line-height:1.02;letter-spacing:-.055em;text-shadow:0 4px 24px #0008}
+.nitro-hero-copy h1 em{font-style:normal;background:linear-gradient(100deg,#d7c2ff,#a4c8ff,#f2d9a2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nitro-hero-copy>p{max-width:500px;margin:0;color:#e0e4f2;font-size:13px;line-height:1.8}
+.nitro-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
+.nitro-hero-actions span{padding:8px 11px;border:1px solid #ffffff35;border-radius:30px;color:#f2eaff;background:#111a2b99;font-size:10px;backdrop-filter:blur(8px)}
+.nitro-hero-star{position:absolute;z-index:2;color:#f4dcaa;text-shadow:0 0 20px #f4dcaa99;animation:nitro-twinkle 3s ease-in-out infinite}
+.nitro-hero-star.star-one{top:20%;right:18%;font-size:29px}
+.nitro-hero-star.star-two{top:37%;right:9%;font-size:19px;animation-delay:1.2s}
+@keyframes nitro-twinkle{50%{opacity:.35;transform:scale(.72) rotate(20deg)}}
+.nitro-welcome-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:31px 8px 23px}
+.nitro-welcome-row h2{margin:8px 0;color:#f8f5ff;font-size:clamp(20px,3vw,29px);letter-spacing:-.035em}
+.nitro-welcome-row p:last-child{max-width:650px;margin:0;color:#aeb9d1;font-size:12px;line-height:1.7}
+.nitro-access-seal{flex:0 0 112px;width:112px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #d8c18c88;border-radius:50%;color:#f2dba9;background:radial-gradient(circle,#56432c55,#16182a 68%);box-shadow:0 0 30px #d8b76c1c,inset 0 0 20px #d8b76c13}
+.nitro-access-seal span{font-size:20px}.nitro-access-seal strong{font-size:15px;letter-spacing:.14em}.nitro-access-seal small{margin-top:4px;color:#bcb3a0;font-size:7px;letter-spacing:.13em}
+.nitro-photo-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:13px}
+.nitro-photo-card{position:relative;min-height:245px;overflow:hidden;border:1px solid #c5b5ec35;border-radius:16px;background:#101827;box-shadow:0 12px 30px #0005}
+.nitro-photo-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .65s ease,filter .4s ease;filter:saturate(.78) brightness(.78)}
+.nitro-photo-card:hover img{transform:scale(1.055);filter:saturate(.95) brightness(.9)}
+.nitro-photo-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,7,15,.96),rgba(4,7,15,.12) 82%)}
+.nitro-photo-card>div{position:absolute;z-index:1;right:0;bottom:0;left:0;padding:19px}
+.nitro-photo-card>div span{color:#e9cf9a;font-size:8px;font-weight:900;letter-spacing:.16em}
+.nitro-photo-card h3{margin:8px 0 5px;color:#fff;font-size:17px}
+.nitro-photo-card p{margin:0;color:#c0c8da;font-size:10px;line-height:1.6}
+.nitro-footer{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding:15px 4px 2px;border-top:1px solid #ffffff1c;color:#8f9bb7;font-size:9px;letter-spacing:.08em}
+.nitro-footer span:first-child{color:#d8c4ff;font-weight:900;letter-spacing:.17em}
+@media(max-width:760px){.nitro-content{padding-top:4px}.nitro-season-shell{padding:13px;border-radius:18px}.nitro-hero{min-height:360px}.nitro-hero-copy{padding:25px 20px}.nitro-hero-shade{background:linear-gradient(0deg,rgba(5,8,18,.95),rgba(7,10,21,.28) 100%)}.nitro-welcome-row{align-items:flex-start;padding:25px 4px 18px}.nitro-access-seal{flex-basis:82px;width:82px;height:82px}.nitro-access-seal strong{font-size:12px}.nitro-photo-grid{grid-template-columns:1fr 1fr}.nitro-photo-card-wide{grid-column:1/-1;min-height:270px}.nitro-photo-card{min-height:220px}}
+@media(max-width:460px){.nitro-topline{align-items:flex-start;flex-direction:column}.nitro-hero{min-height:390px}.nitro-welcome-row{gap:9px}.nitro-access-seal{flex-basis:68px;width:68px;height:68px}.nitro-access-seal small{font-size:6px}.nitro-photo-grid{grid-template-columns:1fr}.nitro-photo-card-wide{grid-column:auto}.nitro-photo-card{min-height:235px}.nitro-footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.nitro-snow-layer,.nitro-hero-star{animation:none}.nitro-photo-card img{transition:none}}
