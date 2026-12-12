@@ -833,8 +833,8 @@ returnButton.addEventListener('click', () => {
         activeWebTicketId = ticket.id;
         showSection('tickets');
         ticketCategoryButtons.forEach(button => {
-          button.disabled = true;
-          button.classList.toggle('selected', button.dataset.ticketCategory === ticket.category);
+          button.disabled = ticket.status === 'Abierto';
+          button.classList.toggle('selected', ticket.status === 'Abierto' && button.dataset.ticketCategory === ticket.category);
         });
         renderWebTicket(ticket);
       });
@@ -871,13 +871,18 @@ returnButton.addEventListener('click', () => {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'web-ticket-close';
-    close.textContent = 'Cerrar ticket';
+    close.textContent = ticket.status === 'Abierto' ? 'Cerrar ticket' : 'Reabrir ticket';
     close.addEventListener('click', () => {
-      ticket.status = 'Cerrado';
-      ticketFeedback.textContent = 'Ticket cerrado. Puedes abrir otro cuando lo necesites.';
-      webTicketArea.hidden = true;
+      ticket.status = ticket.status === 'Abierto' ? 'Cerrado' : 'Abierto';
+      ticketFeedback.textContent = ticket.status === 'Cerrado'
+        ? 'Ticket cerrado. Puedes volver a abrirlo cuando lo necesites.'
+        : 'Ticket reabierto. Ya puedes continuar la conversación.';
       renderAllWebTickets();
-      ticketCategoryButtons.forEach(button => { button.disabled = false; button.classList.remove('selected'); });
+      renderWebTicket(ticket);
+      ticketCategoryButtons.forEach(button => {
+        button.disabled = ticket.status === 'Abierto';
+        button.classList.toggle('selected', ticket.status === 'Abierto' && button.dataset.ticketCategory === ticket.category);
+      });
     });
     header.append(heading, close);
 
@@ -908,11 +913,13 @@ returnButton.addEventListener('click', () => {
     input.name = 'message';
     input.rows = 2;
     input.maxLength = 2000;
-    input.placeholder = 'Escribe tu mensaje...';
+    input.placeholder = ticket.status === 'Abierto' ? 'Escribe tu mensaje...' : 'Este ticket está cerrado. Reábrelo para responder.';
     input.required = true;
+    input.disabled = ticket.status !== 'Abierto';
     const send = document.createElement('button');
     send.type = 'submit';
     send.textContent = 'Enviar mensaje';
+    send.disabled = ticket.status !== 'Abierto';
     form.append(input, send);
     form.addEventListener('submit', event => {
       event.preventDefault();
