@@ -1543,3 +1543,15 @@ html.nitro-member .account-menu {
 @media(max-width:760px){.nitro-content{padding-top:4px}.nitro-season-shell{padding:13px;border-radius:18px}.nitro-hero{min-height:360px}.nitro-hero-copy{padding:25px 20px}.nitro-hero-shade{background:linear-gradient(0deg,rgba(5,8,18,.95),rgba(7,10,21,.28) 100%)}.nitro-welcome-row{align-items:flex-start;padding:25px 4px 18px}.nitro-access-seal{flex-basis:82px;width:82px;height:82px}.nitro-access-seal strong{font-size:12px}.nitro-photo-grid{grid-template-columns:1fr 1fr}.nitro-photo-card-wide{grid-column:1/-1;min-height:270px}.nitro-photo-card{min-height:220px}}
 @media(max-width:460px){.nitro-topline{align-items:flex-start;flex-direction:column}.nitro-hero{min-height:390px}.nitro-welcome-row{gap:9px}.nitro-access-seal{flex-basis:68px;width:68px;height:68px}.nitro-access-seal small{font-size:6px}.nitro-photo-grid{grid-template-columns:1fr}.nitro-photo-card-wide{grid-column:auto}.nitro-photo-card{min-height:235px}.nitro-footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.nitro-snow-layer,.nitro-hero-star{animation:none}.nitro-photo-card img{transition:none}}
+
+
+/* El modo NITRO transforma también la navegación y el fondo global del dashboard. */
+html.nitro-christmas-mode .account-view{background:radial-gradient(ellipse at 12% 6%,#39265066,transparent 38%),radial-gradient(ellipse at 92% 0%,#1d426066,transparent 35%),linear-gradient(145deg,#070b15,#10101f 58%,#0c1721)}
+html.nitro-christmas-mode .dashboard-sidebar{border-right-color:#d2b67a66;background:linear-gradient(160deg,#101b2b,#1d1230 68%,#17251f);box-shadow:15px 0 55px #000b,1px 0 20px #d8bd7b14}
+html.nitro-christmas-mode .sidebar-brand{color:#f0dfb9}
+html.nitro-christmas-mode .sidebar-link{color:#d4d9e8}
+html.nitro-christmas-mode .sidebar-link.active{border-color:#d8bd7b88;background:linear-gradient(100deg,#72562d55,#55407866);box-shadow:0 0 18px #d8bd7b18}
+html.nitro-christmas-mode .account-avatar-button{border-color:#d9c18d;box-shadow:0 0 0 3px #d9c18d20,0 0 26px #a985db55}
+html.nitro-christmas-mode .device-status{border-color:#d9c18d55;background:#111a27dd;box-shadow:0 8px 24px #0006}
+html.nitro-christmas-mode .dashboard-heading h1{background:linear-gradient(100deg,#fff,#d9c6ff 48%,#f0d69c);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.nitro-christmas-mode .stat-card,html.nitro-christmas-mode .bot-info-card,html.nitro-christmas-mode .construction-card{border-color:#d4bc8050;box-shadow:0 12px 36px #0005,0 0 20px #d4bc8010}
