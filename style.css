@@ -1394,3 +1394,14 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .web-ticket-reply{display:flex;gap:9px;align-items:stretch}
 .web-ticket-reply textarea{flex:1;min-width:0;resize:vertical;min-height:42px;padding:10px;border:1px solid #596b96;border-radius:8px;color:#fff;background:#0b1224;font:inherit;font-size:12px}
 @media(max-width:600px){.web-ticket-area{margin:13px;padding:12px}.web-ticket-header{flex-wrap:wrap}.web-ticket-reply{flex-direction:column}.web-ticket-reply button{width:100%}}
+
+
+/* Identidad de usuario y etiqueta de Staff en conversaciones de soporte */
+.web-ticket-owner{display:flex;align-items:center;gap:9px;margin-top:10px}
+.web-ticket-owner img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid #8b75d977}
+.web-ticket-owner>div{display:flex;flex-direction:column;gap:3px}
+.web-ticket-owner strong{color:#f0edff;font-size:11px}
+.web-ticket-owner span{font-size:9px;font-weight:800;letter-spacing:.7px}
+.web-ticket-staff-status,.web-ticket-staff-tag{color:#70e6a2}
+.web-ticket-user-status{color:#aab7d6}
+.web-ticket-staff-tag{display:inline-block;margin-left:5px;padding:2px 5px;border:1px solid #4dc98566;border-radius:4px;background:#17472e55;font-size:8px;letter-spacing:.5px}
