@@ -831,7 +831,7 @@ returnButton.addEventListener('click', () => {
       open.textContent = 'Ver ticket';
       open.addEventListener('click', () => {
         activeWebTicketId = ticket.id;
-        showSection('support');
+        showSection('tickets');
         ticketCategoryButtons.forEach(button => {
           button.disabled = true;
           button.classList.toggle('selected', button.dataset.ticketCategory === ticket.category);
@@ -853,7 +853,7 @@ returnButton.addEventListener('click', () => {
     const title = document.createElement('h3');
     title.textContent = ticket.category;
     const meta = document.createElement('p');
-    meta.textContent = 'Ticket #' + ticket.number + ' · Abierto · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
+    meta.textContent = 'Ticket #' + ticket.number + ' · ' + ticket.status + ' · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
     const owner = document.createElement('div');
     owner.className = 'web-ticket-owner';
     const ownerAvatar = document.createElement('img');
@@ -876,6 +876,7 @@ returnButton.addEventListener('click', () => {
       ticket.status = 'Cerrado';
       ticketFeedback.textContent = 'Ticket cerrado. Puedes abrir otro cuando lo necesites.';
       webTicketArea.hidden = true;
+      renderAllWebTickets();
       ticketCategoryButtons.forEach(button => { button.disabled = false; button.classList.remove('selected'); });
     });
     header.append(heading, close);
@@ -959,7 +960,8 @@ returnButton.addEventListener('click', () => {
         item.classList.toggle('selected', item === button);
         item.disabled = true;
       });
-      ticketFeedback.textContent = 'Ticket creado correctamente dentro de My Support.';
+      ticketFeedback.textContent = 'Ticket creado correctamente. Consulta tu conversación en la sección Tickets.';
+      showSection('tickets');
       renderWebTicket(ticket);
     });
   });
