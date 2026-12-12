@@ -143,10 +143,10 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
-      const response = await fetch('/api/staff?security_check=' + Date.now(), {
+      const response = await fetch('/api/health?security_check=' + Date.now(), {
         method: 'GET', cache: 'no-store', signal: controller.signal
       });
-      return {ok: response.status < 500, latency: null};
+      return {ok: response.ok, latency: null};
     } finally {
       clearTimeout(timeout);
     }
@@ -157,9 +157,10 @@
     const timeout = setTimeout(() => controller.abort(), 5000);
     const started = performance.now();
     try {
-      await fetch('/api/staff?network_check=' + Date.now(), {
+      const response = await fetch('/api/health?network_check=' + Date.now(), {
         method: 'GET', cache: 'no-store', signal: controller.signal
       });
+      if (!response.ok) throw new Error('El servidor no respondió correctamente');
       return Math.round(performance.now() - started);
     } finally {
       clearTimeout(timeout);
