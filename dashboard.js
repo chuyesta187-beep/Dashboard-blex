@@ -756,6 +756,7 @@ returnButton.addEventListener('click', () => {
     sidebarToggle.setAttribute('aria-expanded', 'false');
   }
   function showSection(section) {
+    document.documentElement.classList.toggle('nitro-christmas-mode', section === 'nitro');
     dashboard.hidden = section !== 'home';
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
