@@ -280,6 +280,32 @@
           <div><span>Estado de acceso</span><strong>Verificado</strong></div>
         </div>
       </div>
+      <div class="owner-tools-grid" aria-label="Herramientas del propietario">
+        <button class="owner-tool-card" id="owner-open-staff" type="button">
+          <span class="owner-tool-icon">♙</span><strong>Staff</strong>
+          <small>Consultar el equipo de My Support.</small>
+        </button>
+        <button class="owner-tool-card" id="owner-open-global-servers" type="button">
+          <span class="owner-tool-icon">▦</span><strong>Servidores y estadísticas</strong>
+          <small>Vista global de todos los servidores del bot.</small>
+        </button>
+      </div>
+      <section class="owner-global-servers" id="owner-global-servers" hidden>
+        <header class="dashboard-heading">
+          <div><p class="dashboard-eyebrow">My Support · GLOBAL OVERVIEW</p><h2>Servidores y estadísticas globales</h2><p class="dashboard-subtitle">Resumen de todos los servidores donde está agregado el bot.</p></div>
+          <button class="server-action" id="owner-back-home" type="button">← Volver a Owner</button>
+        </header>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Servidores conectados</span><span class="stat-icon">▦</span></div><strong class="stat-value" id="owner-total-servers">—</strong><small>Total global del bot</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Miembros totales</span><span class="stat-icon">♙</span></div><strong class="stat-value" id="owner-total-members">—</strong><small>Sumatoria de todos los servidores</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Servidores disponibles</span><span class="stat-icon">●</span></div><strong class="stat-value" id="owner-active-servers">—</strong><small>Datos pendientes de conexión</small></article>
+        </div>
+        <div class="bot-info-card">
+          <h2>Listado global de servidores</h2>
+          <p id="owner-global-servers-status">La conexión con la API del bot todavía está pendiente. Las estadísticas y el listado aparecerán aquí cuando se conecte la fuente de datos.</p>
+          <div id="owner-global-servers-list" class="servers-grid"></div>
+        </div>
+      </section>
     </section>
     <section class="server-admin-view" id="server-admin-view" hidden>
       <button class="back-servers" id="back-servers" type="button">← Volver a servidores</button>
