@@ -1091,9 +1091,8 @@ body {
 .security-card h1{margin:0 0 10px;color:#f7f7ff;font-size:clamp(21px,5vw,26px)}
 .security-description{margin:0 auto 24px;max-width:310px;color:#b7bfd8;font-size:13px;line-height:1.6}
 .security-check{display:flex;align-items:center;gap:13px;min-height:62px;padding:13px 15px;border:1px solid #6877a766;border-radius:12px;background:#080f22;color:#f5f6ff;text-align:left;font-size:14px;cursor:pointer}
-.security-check input{width:22px;height:22px;accent-color:#7964f5;cursor:pointer}
-.security-check-mark{display:grid;place-items:center;width:26px;height:26px;margin-left:auto;border:1px solid #58617c;border-radius:7px;color:transparent;font-weight:900}
-.security-check input:checked~.security-check-mark{border-color:#8a72ff;background:#7657ed;color:#fff}
+.security-check input{appearance:none;-webkit-appearance:none;width:30px;height:30px;flex:0 0 30px;margin:0;border:1px solid #d9def0;border-radius:7px;background:#fff url('my-support-icon.webp') center/21px no-repeat;cursor:pointer;box-shadow:0 2px 8px #0003}.security-check input:checked{border:2px solid #8a72ff;background-color:#e9e4ff;box-shadow:0 0 0 3px #8a72ff30,0 0 12px #8a72ff55}
+.security-check-mark{display:none}
 .security-progress{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:20px;padding:15px;border:1px solid #5147a566;border-radius:12px;background:#100e2a;text-align:left}
 .security-progress[hidden]{display:none!important}
 .security-spinner{width:25px;height:25px;flex:0 0 25px;border:3px solid #ffffff24;border-top-color:#8c72ff;border-right-color:#39c5ff;border-radius:50%;animation:security-spin .8s linear infinite}
