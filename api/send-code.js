@@ -41,7 +41,7 @@ module.exports = async function handler(req, res) {
       to: normalized,
       subject: "Tu código de verificación de Halo.lol",
       text: "Tu código de verificación de Halo.lol es: " + code + "\n\nCaduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.",
-      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Halo.lol</h1><p>Tu código de verificación es:</p><div style="font-size:32px;font-weight:bold;letter-spacing:9px;padding:18px 0">' + code + '</div><p style="color:#cbbdce">Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
+      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Halo.lol</h1><p>Tu código de verificación es:</p><div style="font-size:32px;font-weight:bold;letter-spacing:9px;padding:18px 0">' + code + '</div><a href="https://blex-ia-dashboard.vercel.app/#copiar=' + code + '" style="display:inline-block;padding:13px 22px;border-radius:10px;background:#b83f83;color:#fff;text-decoration:none;font-weight:bold">Copiar código</a><p style="color:#cbbdce;margin-top:20px">Pulsa el botón para abrir Halo.lol y copiar el código desde la página. Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
     });
 
     const token = makeToken(normalized, code);
