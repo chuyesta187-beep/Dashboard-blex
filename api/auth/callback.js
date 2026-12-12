@@ -43,11 +43,23 @@ module.exports = async (req, res) => {
     const discordUser = await userResponse.json();
     if (!userResponse.ok || !discordUser.id) throw new Error("No se pudo leer el perfil");
 
+    // Discord Snowflake: permite calcular la fecha real de creación de la cuenta.
+    const discordCreatedAt = Number((BigInt(discordUser.id) >> 22n) + 1420070400000n);
+    const minimumAccountAge = 3 * 24 * 60 * 60 * 1000;
+    const accountAge = Date.now() - discordCreatedAt;
+    if (!Number.isFinite(discordCreatedAt) || accountAge < minimumAccountAge) {
+      const remainingDays = Math.max(1, Math.ceil((minimumAccountAge - accountAge) / (24 * 60 * 60 * 1000)));
+      return res.redirect('/?discord_account_too_new=1&days_remaining=' + remainingDays);
+    }
+
+    const premiumType = Number(discordUser.premium_type || 0);
     const user = {
       id: discordUser.id,
       username: discordUser.username,
       global_name: discordUser.global_name,
-      avatar: discordUser.avatar
+      avatar: discordUser.avatar,
+      premium_type: premiumType,
+      hasNitro: [1, 2, 3].includes(premiumType)
     };
 
     const payload = Buffer.from(JSON.stringify({
