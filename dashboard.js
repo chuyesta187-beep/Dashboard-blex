@@ -855,15 +855,17 @@ returnButton.addEventListener('click', () => {
 
     const actions = document.createElement('div');
     actions.className = 'support-detail-actions';
-    [['Respondida', 'Marcar respondida'], ['Cerrada', 'Cerrar solicitud']].forEach(([value, label]) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'server-action';
-      button.textContent = label;
-      button.disabled = ticket.status === value;
-      button.addEventListener('click', () => updateSupportStatus(ticket.ticket_code, value));
-      actions.appendChild(button);
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'server-action';
+    closeButton.textContent = '🔒 Cerrar ticket';
+    closeButton.disabled = ticket.status === 'Cerrada';
+    closeButton.addEventListener('click', () => {
+      if (window.confirm('¿Quieres cerrar este ticket?')) {
+        updateSupportStatus(ticket.ticket_code, 'Cerrada');
+      }
     });
+    actions.appendChild(closeButton);
     supportDetailBody.appendChild(actions);
     supportDetailModal.hidden = false;
   }
