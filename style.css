@@ -1376,3 +1376,14 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .discord-ticket-feedback{min-height:20px;margin:0 22px;padding:12px 14px;border:1px solid #6654a344;border-radius:9px;color:#c9b8ff;background:#100e24;font-size:11px;line-height:1.5}
 .discord-ticket-footer{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:13px 22px;border-top:1px solid #64719a2b;color:#8e9ab9;font-size:10px}
 @media(max-width:600px){.discord-ticket-banner{padding:19px 16px}.discord-ticket-banner h2{font-size:20px}.discord-ticket-mark{flex-basis:48px;width:48px;height:48px}.discord-ticket-message{margin:15px 13px 12px}.discord-ticket-categories{grid-template-columns:1fr;padding:4px 13px 15px;gap:8px}.discord-ticket-feedback{margin:0 13px}.discord-ticket-footer{padding:12px 14px}}
+
+
+/* Aviso de respaldo periódico para Founder */
+.ticket-backup-notice{position:fixed;z-index:1200;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min( min(92vw,720px),720px);padding:15px 48px 15px 17px;border:1px solid #8267e477;border-radius:14px;background:linear-gradient(120deg,#111b35f7,#21143af7);box-shadow:0 18px 55px #0009;backdrop-filter:blur(14px)}
+.ticket-backup-notice[hidden]{display:none}
+.ticket-backup-copy{flex:1;min-width:0}
+.ticket-backup-copy strong{display:block;color:#f2efff;font-size:13px}
+.ticket-backup-copy p{margin:5px 0 0;color:#b9c4e0;font-size:11px;line-height:1.5}
+.ticket-backup-notice button{flex:0 0 auto;min-height:38px;padding:0 14px;border:1px solid #9c7aff88;border-radius:9px;color:#fff;background:linear-gradient(110deg,#5143ad,#7443b9);font-size:11px;font-weight:700;cursor:pointer}
+.ticket-backup-notice .ticket-backup-dismiss{position:absolute;top:7px;right:8px;min-height:25px;width:25px;padding:0;border:0;color:#aeb8d3;background:transparent;font-size:20px}
+@media(max-width:600px){.ticket-backup-notice{top:10px;gap:9px;padding:13px 38px 13px 12px;align-items:flex-start;flex-wrap:wrap}.ticket-backup-copy{flex-basis:100%}.ticket-backup-notice button:not(.ticket-backup-dismiss){width:100%}}
