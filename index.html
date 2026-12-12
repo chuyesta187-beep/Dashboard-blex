@@ -14,6 +14,25 @@
 </head>
 <body>
   <canvas id="rain" aria-hidden="true"></canvas>
+
+  <section class="security-gate" id="security-gate" aria-modal="true" role="dialog" aria-labelledby="security-title">
+    <div class="security-card">
+      <img class="security-logo" src="my-support-icon.webp" alt="My Support">
+      <p class="security-brand">MY SUPPORT SECURITY</p>
+      <h1 id="security-title">Verificación de seguridad</h1>
+      <p class="security-description">Confirma que eres una persona para continuar a My Support.</p>
+      <label class="security-check" for="security-human-check">
+        <input id="security-human-check" type="checkbox">
+        <span>No soy un robot</span>
+        <span class="security-check-mark" aria-hidden="true">✓</span>
+      </label>
+      <div class="security-progress" id="security-progress" hidden>
+        <span class="security-spinner" aria-hidden="true"></span>
+        <div><strong id="security-status-title">Comprobando...</strong><small id="security-status-message">Estamos verificando tu acceso.</small></div>
+      </div>
+      <p class="security-footnote">Protección de acceso de My Support</p>
+    </div>
+  </section>
   <main class="welcome">
     <div class="welcome-language">
       <label for="welcome-language-select" id="welcome-language-label">🌐 Idioma</label>
