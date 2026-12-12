@@ -91,7 +91,7 @@ module.exports = async (req, res) => {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
       const ticketCode = typeof body.ticketCode === "string" ? body.ticketCode.trim() : "";
       const status = body.status;
-      if (!ticketCode || !["Respondida", "Cerrada"].includes(status)) {
+      if (!ticketCode || status !== "Cerrada") {
         return res.status(400).json({ error: "Solicitud de actualización no válida." });
       }
       let found = false;
