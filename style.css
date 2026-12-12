@@ -1080,3 +1080,28 @@ body {
 .owner-global-servers>.dashboard-heading{align-items:center}
 .owner-global-servers .bot-info-card>p{color:#aeb6d3;font-size:12px;line-height:1.65}
 @media(max-width:600px){.owner-tools-grid{grid-template-columns:1fr}.owner-tool-card{padding:14px}.owner-global-servers>.dashboard-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* My Support Security · verificación de acceso */
+.security-gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:rgba(2,3,12,.985);backdrop-filter:blur(16px)}
+.security-gate[hidden]{display:none!important}
+.security-card{width:min(100%,430px);padding:34px 28px;text-align:center;border:1px solid #6550d9a8;border-radius:20px;background:linear-gradient(145deg,#07162e,#160b31 75%,#090d20);box-shadow:0 0 55px #176dff25,0 0 45px #853cff25}
+.security-logo{width:70px;height:70px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 16px #6754ff88)}
+.security-brand{margin:13px 0 8px;color:#8c9dff;font-size:10px;font-weight:800;letter-spacing:.22em}
+.security-card h1{margin:0 0 10px;color:#f7f7ff;font-size:clamp(21px,5vw,26px)}
+.security-description{margin:0 auto 24px;max-width:310px;color:#b7bfd8;font-size:13px;line-height:1.6}
+.security-check{display:flex;align-items:center;gap:13px;min-height:62px;padding:13px 15px;border:1px solid #6877a766;border-radius:12px;background:#080f22;color:#f5f6ff;text-align:left;font-size:14px;cursor:pointer}
+.security-check input{width:22px;height:22px;accent-color:#7964f5;cursor:pointer}
+.security-check-mark{display:grid;place-items:center;width:26px;height:26px;margin-left:auto;border:1px solid #58617c;border-radius:7px;color:transparent;font-weight:900}
+.security-check input:checked~.security-check-mark{border-color:#8a72ff;background:#7657ed;color:#fff}
+.security-progress{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:20px;padding:15px;border:1px solid #5147a566;border-radius:12px;background:#100e2a;text-align:left}
+.security-progress[hidden]{display:none!important}
+.security-spinner{width:25px;height:25px;flex:0 0 25px;border:3px solid #ffffff24;border-top-color:#8c72ff;border-right-color:#39c5ff;border-radius:50%;animation:security-spin .8s linear infinite}
+.security-progress strong,.security-progress small{display:block}
+.security-progress strong{color:#f4f2ff;font-size:12px}
+.security-progress small{margin-top:4px;color:#aeb8d3;font-size:11px}
+.security-footnote{margin:20px 0 0;color:#77819e;font-size:10px;letter-spacing:.04em}
+.security-complete .security-spinner{border-color:#48d597}
+.security-complete .security-progress{border-color:#35bd8a66}
+@keyframes security-spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.security-card{padding:29px 20px}.security-logo{width:62px;height:62px}}
