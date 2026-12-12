@@ -271,28 +271,57 @@ window.blexLoadGuildConfig = async function() {
 };
 
 const canvas = document.getElementById('rain');
-const ctx = canvas.getContext('2d');
-let drops = [], width = 0, height = 0;
-function resizeRain() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  width = window.innerWidth; height = window.innerHeight;
-  canvas.width = width * ratio; canvas.height = height * ratio;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  drops = Array.from({ length: Math.ceil(width / 14) }, () => Math.random() * -height);
-}
-function animateRain() {
-  ctx.clearRect(0, 0, width, height); ctx.lineWidth = 1;
-  for (let i = 0; i < drops.length; i++) {
-    const y = drops[i], x = i * 14;
-    ctx.strokeStyle = i % 5 === 0 ? 'rgba(174, 35, 255, .38)' : 'rgba(0, 195, 255, .34)';
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + 15); ctx.stroke();
-    drops[i] += 3.5 + Math.random() * 2.5;
-    if (y > height + 18) drops[i] = -18;
+const ctx = canvas && canvas.getContext('2d', { alpha: true });
+if (canvas && ctx) {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const compactDevice = window.innerWidth <= 760;
+  const limitedDevice = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+    (connection && connection.saveData);
+  const optimizeEffects = compactDevice || limitedDevice || reducedMotion;
+  document.documentElement.classList.toggle('device-optimized', optimizeEffects);
+  let drops = [], width = 0, height = 0, animationFrame = 0, lastFrame = 0;
+  const spacing = optimizeEffects ? 28 : 14;
+  const frameInterval = optimizeEffects ? 1000 / 30 : 1000 / 45;
+  function resizeRain() {
+    const ratio = Math.min(window.devicePixelRatio || 1, optimizeEffects ? 1.25 : 1.75);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drops = Array.from({ length: Math.ceil(width / spacing) }, () => Math.random() * -height);
   }
-  requestAnimationFrame(animateRain);
+  function animateRain(now) {
+    animationFrame = 0;
+    if (document.hidden || reducedMotion) return;
+    if (now - lastFrame < frameInterval) {
+      animationFrame = requestAnimationFrame(animateRain);
+      return;
+    }
+    lastFrame = now;
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < drops.length; i++) {
+      const y = drops[i], x = i * spacing;
+      ctx.strokeStyle = i % 5 === 0 ? 'rgba(174, 35, 255, .38)' : 'rgba(0, 195, 255, .34)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 2, y + (optimizeEffects ? 11 : 15)); ctx.stroke();
+      drops[i] += optimizeEffects ? 3 : 4.5;
+      if (y > height + 18) drops[i] = -18;
+    }
+    animationFrame = requestAnimationFrame(animateRain);
+  }
+  function startRain() {
+    if (!reducedMotion && !document.hidden && !animationFrame) animationFrame = requestAnimationFrame(animateRain);
+  }
+  function stopRain() {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  }
+  window.addEventListener('resize', resizeRain, { passive: true });
+  document.addEventListener('visibilitychange', () => document.hidden ? stopRain() : startRain());
+  resizeRain();
+  if (!reducedMotion) startRain();
 }
-window.addEventListener('resize', resizeRain);
-resizeRain(); animateRain();
 
 // Notificaciones globales con apariencia de notificación móvil para todos los módulos.
 window.blexNotify = function(title='Cambio guardado', message='Los cambios se guardaron correctamente.', type='success') {
