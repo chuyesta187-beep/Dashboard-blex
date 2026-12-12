@@ -1,5 +1,5 @@
 // Verificación de acceso propia de My Support.
-// Si la pestaña permanece fuera de vista más de 60 segundos, se exige verificar de nuevo.
+// Comprueba respuesta del servidor, latencia de red y FPS del navegador.
 (() => {
   const gate = document.getElementById('security-gate');
   const checkbox = document.getElementById('security-human-check');
@@ -13,6 +13,11 @@
   const awayLimit = 60 * 1000;
   let verifyTimer = null;
   let verified = false;
+  const rows = {
+    server: document.getElementById('security-server-result'),
+    internet: document.getElementById('security-internet-result'),
+    fps: document.getElementById('security-fps-result')
+  };
 
   function readNumber(key) {
     try { return Number(sessionStorage.getItem(key) || 0); } catch (_) { return 0; }
@@ -23,6 +28,12 @@
   function removeKey(key) {
     try { sessionStorage.removeItem(key); } catch (_) {}
   }
+  function setResult(key, message, state) {
+    const row = rows[key];
+    if (!row) return;
+    row.textContent = message;
+    row.dataset.state = state || 'pending';
+  }
   function showGate() {
     clearTimeout(verifyTimer);
     verified = false;
@@ -32,12 +43,103 @@
     progress.hidden = true;
     gate.hidden = false;
     gate.classList.remove('security-complete');
+    Object.keys(rows).forEach(key => setResult(key, 'Pendiente', 'pending'));
   }
   function hideGate() {
     gate.hidden = true;
     verified = true;
     removeKey(awayKey);
     writeNumber(verifiedKey, Date.now());
+  }
+  function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+  async function checkServer() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch('/api/staff?security_check=' + Date.now(), {
+        method: 'GET', cache: 'no-store', signal: controller.signal
+      });
+      return {ok: response.status < 500, latency: null};
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  async function checkInternet() {
+    if (!navigator.onLine) throw new Error('Sin conexión');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const started = performance.now();
+    try {
+      await fetch('/api/staff?network_check=' + Date.now(), {
+        method: 'GET', cache: 'no-store', signal: controller.signal
+      });
+      return Math.round(performance.now() - started);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  async function checkFPS() {
+    return new Promise(resolve => {
+      let frames = 0;
+      const started = performance.now();
+      function frame(now) {
+        frames++;
+        if (now - started >= 700) {
+          resolve(Math.round(frames * 1000 / (now - started)));
+        } else {
+          requestAnimationFrame(frame);
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  async function runChecks() {
+    statusTitle.textContent = 'Verificando servidor';
+    statusMessage.textContent = 'Comprobando respuesta de My Support...';
+    setResult('server', 'Comprobando...', 'checking');
+    setResult('internet', 'En espera', 'pending');
+    setResult('fps', 'En espera', 'pending');
+    let serverOk = false;
+    let internetOk = false;
+    try {
+      const result = await checkServer();
+      serverOk = result.ok;
+      setResult('server', serverOk ? 'Servidor disponible' : 'Servidor con problemas', serverOk ? 'ok' : 'error');
+    } catch (_) {
+      setResult('server', 'No se pudo contactar', 'error');
+    }
+
+    statusTitle.textContent = 'Conexión a internet';
+    statusMessage.textContent = 'Midiendo latencia y estabilidad de la conexión...';
+    setResult('internet', 'Comprobando...', 'checking');
+    try {
+      const latency = await checkInternet();
+      internetOk = true;
+      const quality = latency < 150 ? 'Estable' : latency < 400 ? 'Media' : 'Lenta';
+      setResult('internet', quality + ' · ' + latency + ' ms', 'ok');
+    } catch (_) {
+      setResult('internet', 'Sin respuesta de red', 'error');
+    }
+
+    statusTitle.textContent = 'Verificación de FPS';
+    statusMessage.textContent = 'Midiendo los fotogramas de la página...';
+    setResult('fps', 'Comprobando...', 'checking');
+    const fps = await checkFPS();
+    setResult('fps', fps + ' FPS aprox.', fps >= 30 ? 'ok' : 'warning');
+
+    if (!serverOk || !internetOk) {
+      statusTitle.textContent = 'No se pudo completar';
+      statusMessage.textContent = 'Revisa tu conexión e inténtalo de nuevo.';
+      checkbox.disabled = false;
+      checkbox.checked = false;
+      return;
+    }
+    statusTitle.textContent = 'Verificación completada';
+    statusMessage.textContent = 'Comprobaciones terminadas. Acceso autorizado.';
+    gate.classList.add('security-complete');
+    await wait(900);
+    hideGate();
   }
 
   const awayAtLoad = readNumber(awayKey);
@@ -52,14 +154,12 @@
     if (!checkbox.checked || verified) return;
     checkbox.disabled = true;
     progress.hidden = false;
-    statusTitle.textContent = 'Comprobando...';
-    statusMessage.textContent = 'Estamos verificando tu acceso.';
-    verifyTimer = setTimeout(() => {
-      statusTitle.textContent = 'Verificación completada';
-      statusMessage.textContent = 'Acceso autorizado. Bienvenido a My Support.';
-      gate.classList.add('security-complete');
-      setTimeout(hideGate, 650);
-    }, 1800);
+    runChecks().catch(() => {
+      statusTitle.textContent = 'Error de verificación';
+      statusMessage.textContent = 'No se pudieron completar las pruebas. Inténtalo otra vez.';
+      checkbox.disabled = false;
+      checkbox.checked = false;
+    });
   });
 
   document.addEventListener('visibilitychange', () => {
