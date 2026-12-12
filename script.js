@@ -187,6 +187,7 @@ returnButton.addEventListener('click', () => {
 (async function checkDiscordSession() {
   const accountView = document.getElementById('account-view');
   const welcome = document.querySelector('.welcome');
+  const publicFeatures = document.querySelector('.public-features');
   const avatarButton = document.getElementById('account-avatar-button');
   const avatar = document.getElementById('account-avatar');
   const accountMenu = document.getElementById('account-menu');
@@ -340,16 +341,18 @@ returnButton.addEventListener('click', () => {
       if (!node.dataset.originalText) node.dataset.originalText = original;
       if (dict[original]) node.textContent = dict[original];
     }));
-    document.getElementById('language-title').textContent = dict['language-title'];
-    document.getElementById('language-description').textContent = dict['language-description'];
+    const languageTitle = document.getElementById('language-title');
+    const languageDescription = document.getElementById('language-description');
+    if (languageTitle) languageTitle.textContent = dict['language-title'] || languageTitle.textContent;
+    if (languageDescription) languageDescription.textContent = dict['language-description'] || languageDescription.textContent;
     document.documentElement.lang = lang;
     if (languageSelect) languageSelect.value = lang;
     try { localStorage.setItem('blex-dashboard-language', lang); } catch (_) {}
   }
+  let savedLanguage = 'es';
+  try { savedLanguage = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
+  applyLanguage(savedLanguage);
   if (languageSelect) {
-    let savedLanguage = 'es';
-    try { savedLanguage = localStorage.getItem('blex-dashboard-language') || 'es'; } catch (_) {}
-    applyLanguage(savedLanguage);
     languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
   }
 
@@ -1266,6 +1269,7 @@ returnButton.addEventListener('click', () => {
       : 'https://cdn.discordapp.com/embed/avatars/0.png';
     accountName.textContent = user.username || 'Cuenta de Discord';
     welcome.hidden = true;
+    if (publicFeatures) publicFeatures.hidden = true;
     accountView.hidden = false;
 
     avatarButton.addEventListener('click', () => {
