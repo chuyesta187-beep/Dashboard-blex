@@ -323,27 +323,28 @@ body {
 .staff-state { color: var(--muted); font-size: 13px; }
 
 
-/* Pie de página profesional */
+/* Pie de página independiente, separado por una línea divisora */
 .site-footer {
-  width:min(100%,1040px);
-  margin:42px auto 0;
-  padding:28px 24px 18px;
-  border:1px solid #26366a;
-  border-radius:18px 18px 0 0;
-  background:linear-gradient(145deg,rgba(5,16,43,.96),rgba(19,7,43,.97));
-  box-shadow:0 -10px 40px #071d5030;
+  width:100%;
+  margin:0;
+  padding:30px max(22px,calc((100% - 1040px)/2)) 22px;
+  border:0;
+  border-top:1px solid #29365d;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
   text-align:left;
 }
 .footer-main {
   display:grid;
   grid-template-columns:minmax(220px,1.7fr) repeat(3,minmax(120px,1fr));
   gap:28px;
-  padding-bottom:26px;
+  padding-bottom:24px;
 }
 .footer-brand { display:flex; align-items:flex-start; gap:13px; min-width:0; }
 .footer-logo {
   width:54px; height:54px; flex:0 0 54px; object-fit:contain;
-  border-radius:13px; background:#050817; box-shadow:0 0 18px #087dff35;
+  border-radius:12px; background:#050817; box-shadow:0 0 16px #087dff30;
 }
 .footer-brand strong { display:block; color:#f5f7ff; font-size:17px; letter-spacing:.04em; }
 .footer-brand p { max-width:230px; margin:7px 0 0; color:#9da9c8; font-size:12px; line-height:1.6; }
@@ -353,13 +354,13 @@ body {
 .footer-column a:hover { color:var(--cyan); }
 .footer-bottom {
   display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
-  gap:10px 20px; padding-top:16px; border-top:1px solid #ffffff18;
+  gap:10px 20px; padding-top:15px; border-top:1px solid #ffffff16;
   color:#7f8bab; font-size:10px; letter-spacing:.02em;
 }
 .footer-supervision { color:#9ba8c8; }
 @media(max-width:680px) {
-  .site-footer { margin-top:30px; padding:22px 18px 16px; }
-  .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 16px; }
+  .site-footer { padding:25px 20px 20px; }
+  .footer-main { grid-template-columns:repeat(2,minmax(0,1fr)); gap:23px 16px; }
   .footer-brand { grid-column:1/-1; }
 }
 @media(max-width:380px) {
