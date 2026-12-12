@@ -1,3 +1,43 @@
+// Requisito mínimo de plataforma: Android 14 o superior.
+(async () => {
+  const gate = document.getElementById('android-version-gate');
+  const message = document.getElementById('android-version-message');
+  if (!gate) return;
+  const ua = navigator.userAgent || '';
+  const uaAndroid = /Android/i.test(ua);
+  let platform = navigator.userAgentData?.platform || (uaAndroid ? 'Android' : '');
+  let version = '';
+  if (navigator.userAgentData?.getHighEntropyValues) {
+    try {
+      const info = await Promise.race([
+        navigator.userAgentData.getHighEntropyValues(['platformVersion']),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 1800))
+      ]);
+      if (info.platform) platform = info.platform;
+      version = info.platformVersion || '';
+    } catch (_) {}
+  }
+  if (!version && uaAndroid) {
+    const match = ua.match(/Android[\s/]([0-9]+(?:\.[0-9]+)*)/i);
+    if (match) version = match[1];
+  }
+  const major = version ? Number.parseInt(version.split('.')[0], 10) : NaN;
+  const isAndroid = /Android/i.test(platform);
+  const allowed = isAndroid && Number.isFinite(major) && major >= 14;
+  if (allowed) {
+    gate.hidden = true;
+    return;
+  }
+  if (!isAndroid) {
+    message.textContent = 'Este sitio solo admite dispositivos Android 14 o superiores. Accede desde un dispositivo Android compatible.';
+  } else if (!Number.isFinite(major)) {
+    message.textContent = 'No se pudo verificar la versión de Android. Se requiere Android 14 o superior y un navegador compatible.';
+  } else {
+    message.textContent = 'Tu dispositivo utiliza Android ' + major + '. Para entrar necesitas Android 14 o superior.';
+  }
+  document.documentElement.classList.add('android-version-blocked');
+})();
+
 // Verificación de acceso propia de My Support.
 // Comprueba respuesta del servidor, latencia de red y FPS del navegador.
 (() => {
