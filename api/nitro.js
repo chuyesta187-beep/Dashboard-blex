@@ -48,11 +48,10 @@ module.exports = async (req, res) => {
     }
 
     const discordUser = await discordResponse.json();
-    if (!discordUser.id || discordUser.id !== session.user.id || !Number.isInteger(discordUser.premium_type)) {
+    const premiumType = discordUser.premium_type == null ? 0 : Number(discordUser.premium_type);
+    if (!discordUser.id || discordUser.id !== session.user.id || !Number.isInteger(premiumType)) {
       return res.status(503).json({ allowed: false, reason: "unavailable" });
     }
-
-    const premiumType = discordUser.premium_type;
     if (premiumType === 1 || premiumType === 2) {
       return res.status(200).json({ allowed: true, founder: false, premiumType });
     }
