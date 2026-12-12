@@ -1422,3 +1422,24 @@ button, a, input, select, textarea { touch-action: manipulation; }
 /* Icono vectorial propio para la navegación de Tickets */
 .sidebar-ticket-icon{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .tickets-chat-section{margin-top:18px}
+
+
+/* Bandeja de tickets y vista de conversación estilo Discord */
+.all-tickets-list{display:grid;gap:22px}
+.ticket-list-group{display:grid;gap:10px}
+.ticket-list-group>h2{display:flex;align-items:center;gap:9px;margin:0 0 2px;color:#e9e5ff;font-size:15px}
+.ticket-list-group>h2 span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:#ffffff12;color:#aeb9d6;font-size:10px}
+.ticket-group-empty{margin:0;padding:15px;border:1px dashed #ffffff20;border-radius:11px;color:#8995b1;font-size:12px}
+.all-ticket-card-button{width:100%;text-align:left;color:inherit;cursor:pointer;font:inherit;transition:border-color .18s,background .18s}
+.all-ticket-card-button:hover{border-color:#8069df;background:linear-gradient(120deg,#171d31,#171126)}
+.all-ticket-details{display:grid;gap:6px}
+.all-ticket-details strong{color:#f2efff;font-size:14px}
+.all-ticket-details>span:not(.all-ticket-status){color:#9da8c2;font-size:11px}
+.all-ticket-arrow{color:#9b8be8;font-size:27px;line-height:1}
+.tickets-chat-section{margin-top:0}
+.web-ticket-area{min-height:420px;padding:20px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(145deg,#101827,#0b0d18);box-shadow:0 18px 50px #0005}
+.web-ticket-header-actions{display:flex;align-items:center;gap:9px}
+.web-ticket-exit{width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:9px;background:#ffffff0a;color:#dce3f7;font-size:25px;line-height:1;cursor:pointer}
+.web-ticket-exit:hover{background:#ffffff18;color:#fff}
+.web-ticket-messages{max-height:min(58vh,620px);min-height:240px}
+@media(max-width:600px){.web-ticket-area{min-height:calc(100vh - 190px);padding:14px}.web-ticket-header-actions{gap:6px}.web-ticket-header-actions .web-ticket-close{padding:0 9px}}
