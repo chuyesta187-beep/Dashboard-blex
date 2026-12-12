@@ -787,38 +787,102 @@ returnButton.addEventListener('click', () => {
 
   const ticketFeedback = document.getElementById('discord-ticket-feedback');
   const ticketCategoryButtons = Array.from(document.querySelectorAll('[data-ticket-category]'));
+  const webTicketArea = document.getElementById('web-ticket-area');
+  // Los tickets viven solo en memoria: al cerrar o recargar la página se pierden.
+  const webTickets = [];
+  let activeWebTicketId = null;
+
+  function renderWebTicket(ticket) {
+    if (!webTicketArea || !ticket) return;
+    webTicketArea.replaceChildren();
+    const header = document.createElement('div');
+    header.className = 'web-ticket-header';
+    const heading = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = ticket.category;
+    const meta = document.createElement('p');
+    meta.textContent = 'Ticket #' + ticket.number + ' · Abierto · ' + new Date(ticket.createdAt).toLocaleString('es-CO');
+    heading.append(title, meta);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'web-ticket-close';
+    close.textContent = 'Cerrar ticket';
+    close.addEventListener('click', () => {
+      ticket.status = 'Cerrado';
+      ticketFeedback.textContent = 'Ticket cerrado. Puedes abrir otro cuando lo necesites.';
+      webTicketArea.hidden = true;
+      ticketCategoryButtons.forEach(button => { button.disabled = false; button.classList.remove('selected'); });
+    });
+    header.append(heading, close);
+
+    const messages = document.createElement('div');
+    messages.className = 'web-ticket-messages';
+    ticket.messages.forEach(item => {
+      const bubble = document.createElement('article');
+      bubble.className = 'web-ticket-message-item';
+      const author = document.createElement('strong');
+      author.textContent = item.author;
+      const body = document.createElement('p');
+      body.textContent = item.content;
+      const time = document.createElement('small');
+      time.textContent = new Date(item.createdAt).toLocaleString('es-CO');
+      bubble.append(author, body, time);
+      messages.appendChild(bubble);
+    });
+
+    const form = document.createElement('form');
+    form.className = 'web-ticket-reply';
+    const input = document.createElement('textarea');
+    input.name = 'message';
+    input.rows = 2;
+    input.maxLength = 2000;
+    input.placeholder = 'Escribe tu mensaje...';
+    input.required = true;
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = 'Enviar mensaje';
+    form.append(input, send);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const content = input.value.trim();
+      if (!content || ticket.status !== 'Abierto') return;
+      ticket.messages.push({ author: ticket.ownerName, content, createdAt: new Date().toISOString() });
+      renderWebTicket(ticket);
+    });
+    webTicketArea.append(header, messages, form);
+    webTicketArea.hidden = false;
+  }
+
   ticketCategoryButtons.forEach(button => {
-    button.addEventListener('click', async () => {
-      if (ticketCategoryButtons.some(item => item.disabled)) return;
+    button.addEventListener('click', () => {
+      const category = button.dataset.ticketCategory;
+      const current = webTickets.find(item => item.id === activeWebTicketId && item.status === 'Abierto');
+      if (current) {
+        ticketFeedback.textContent = 'Ya tienes un ticket abierto en esta sesión.';
+        return;
+      }
+      const ticket = {
+        id: 'ticket-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        number: String(webTickets.length + 1).padStart(4, '0'),
+        category,
+        status: 'Abierto',
+        ownerId: String(window.__blexDiscordUserId || ''),
+        ownerName: document.querySelector('.profile-name, .user-name')?.textContent?.trim() || 'Usuario',
+        createdAt: new Date().toISOString(),
+        messages: [{
+          author: 'Sistema',
+          content: 'Tu ticket ha sido creado. Describe aquí tu consulta; los mensajes se conservarán mientras esta página permanezca abierta.',
+          createdAt: new Date().toISOString()
+        }]
+      };
+      webTickets.push(ticket);
+      activeWebTicketId = ticket.id;
       ticketCategoryButtons.forEach(item => {
         item.classList.toggle('selected', item === button);
         item.disabled = true;
       });
-      const category = button.dataset.ticketCategory;
-      ticketFeedback.textContent = 'Creando tu canal privado en Discord...';
-      try {
-        const response = await fetch('/api/tickets', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ category })
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'No se pudo crear el ticket.');
-        ticketFeedback.replaceChildren();
-        const message = document.createElement('span');
-        message.textContent = 'Ticket creado correctamente: ';
-        const link = document.createElement('a');
-        link.href = data.channelUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = '#' + data.channelName;
-        ticketFeedback.append(message, link);
-      } catch (error) {
-        ticketFeedback.textContent = error.message || 'No se pudo crear el ticket.';
-      } finally {
-        ticketCategoryButtons.forEach(item => { item.disabled = false; });
-      }
+      ticketFeedback.textContent = 'Ticket creado correctamente dentro de My Support.';
+      renderWebTicket(ticket);
     });
   });
 
@@ -2235,36 +2299,6 @@ returnButton.addEventListener('click', () => {
 
     const user = data.user;
     const founderUserId = '1574644219820253266';
-
-    // Recordatorio de respaldo para Founder. No se usa almacenamiento local ni base de datos.
-    if (String(user.id) === founderUserId) {
-      const backupNotice = document.getElementById('ticket-backup-notice');
-      const backupDownload = document.getElementById('ticket-backup-download');
-      const backupDismiss = document.getElementById('ticket-backup-dismiss');
-      let backupReminderTimer = null;
-      const showBackupReminder = () => { if (backupNotice) backupNotice.hidden = false; };
-      backupReminderTimer = window.setTimeout(showBackupReminder, 12 * 60 * 60 * 1000);
-      backupDismiss?.addEventListener('click', () => { backupNotice.hidden = true; });
-      backupDownload?.addEventListener('click', () => {
-        const backup = {
-          application: 'My Support',
-          generatedAt: new Date().toISOString(),
-          tickets: [],
-          notice: 'No hay conversaciones conectadas para exportar en esta sesión. Este archivo no contiene historiales de tickets.'
-        };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'my-support-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        backupNotice.querySelector('p').textContent = 'Se descargó un archivo de respaldo. Aún no hay conversaciones conectadas para incluir.';
-        if (backupReminderTimer) window.clearTimeout(backupReminderTimer);
-      });
-    }
 
     // El Founder puede permanecer fuera del dashboard sin el cierre automático de 30 minutos.
     const awayKey = 'blex-dashboard-away-since';
