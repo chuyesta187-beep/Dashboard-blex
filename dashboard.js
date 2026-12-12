@@ -786,12 +786,39 @@ returnButton.addEventListener('click', () => {
   }
 
   const ticketFeedback = document.getElementById('discord-ticket-feedback');
-  document.querySelectorAll('[data-ticket-category]').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('[data-ticket-category]').forEach(item => item.classList.remove('selected'));
-      button.classList.add('selected');
+  const ticketCategoryButtons = Array.from(document.querySelectorAll('[data-ticket-category]'));
+  ticketCategoryButtons.forEach(button => {
+    button.addEventListener('click', async () => {
+      if (ticketCategoryButtons.some(item => item.disabled)) return;
+      ticketCategoryButtons.forEach(item => {
+        item.classList.toggle('selected', item === button);
+        item.disabled = true;
+      });
       const category = button.dataset.ticketCategory;
-      ticketFeedback.textContent = 'Categoría seleccionada: ' + category + '. La creación del canal privado de Discord todavía necesita la conexión del bot.';
+      ticketFeedback.textContent = 'Creando tu canal privado en Discord...';
+      try {
+        const response = await fetch('/api/tickets', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'No se pudo crear el ticket.');
+        ticketFeedback.replaceChildren();
+        const message = document.createElement('span');
+        message.textContent = 'Ticket creado correctamente: ';
+        const link = document.createElement('a');
+        link.href = data.channelUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '#' + data.channelName;
+        ticketFeedback.append(message, link);
+      } catch (error) {
+        ticketFeedback.textContent = error.message || 'No se pudo crear el ticket.';
+      } finally {
+        ticketCategoryButtons.forEach(item => { item.disabled = false; });
+      }
     });
   });
 
