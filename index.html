@@ -33,6 +33,11 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
 .access-panel input:focus{border-color:#d96b9a;box-shadow:0 0 0 3px #d94b8220}
 .send-code{width:100%;margin-top:12px;padding:13px;border:0;border-radius:11px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font:800 14px inherit;cursor:pointer}
 .access-message{min-height:18px;margin:11px 0 0;color:#f3a6c2;font-size:12px;line-height:1.5}
+.back-home{margin-top:22px;padding:12px 18px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0b;color:#f8dce8;font:700 14px inherit;cursor:pointer}
+.copy-email-panel{position:fixed;z-index:10;left:50%;bottom:22px;transform:translateX(-50%);width:min(92vw,390px);padding:18px;border:1px solid #ffffff28;border-radius:18px;background:#130c19f2;box-shadow:0 15px 50px #0009;text-align:center}
+.copy-email-panel strong{display:block;margin-bottom:8px;color:#f5a6c2}
+.copy-email-code{font-size:25px;font-weight:850;letter-spacing:7px;margin:8px 0 14px}
+.copy-email-panel button{padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font-weight:800}
 @keyframes panelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .rule{width:70px;height:2px;margin:26px 0 18px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pink),var(--violet),transparent);box-shadow:0 0 16px #c34a9b88}
 .domain{font-size:12px;font-weight:800;letter-spacing:.3em;color:#ffffffa8}
@@ -80,6 +85,29 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
  const codeArea = document.getElementById('code-area');
  const message = document.getElementById('access-message');
  let busy = false;
+ // Si el usuario abre el enlace "Copiar código" del correo, muestra el código
+ // en la página para que pueda copiarlo con un toque.
+ const copyMatch = window.location.hash.match(/^#copiar=(\\d{6})$/);
+ if (copyMatch) {
+   const emailCode = copyMatch[1];
+   history.replaceState(null, '', window.location.pathname + window.location.search);
+   const panel = document.createElement('div');
+   panel.className = 'copy-email-panel';
+   panel.innerHTML = '<strong>Código de Halo.lol</strong><div class="copy-email-code">' + emailCode + '</div><button type="button" id="copy-email-code">Copiar código</button>';
+   document.body.appendChild(panel);
+   document.getElementById('copy-email-code').addEventListener('click', async () => {
+     try {
+       await navigator.clipboard.writeText(emailCode);
+       document.getElementById('copy-email-code').textContent = '¡Código copiado!';
+     } catch (_) {
+       const field = document.createElement('input');
+       field.value = emailCode; panel.appendChild(field); field.select();
+       document.execCommand('copy'); field.remove();
+       document.getElementById('copy-email-code').textContent = '¡Código copiado!';
+     }
+   });
+ }
+
  let resendTimer = null;
  let resendSeconds = 0;
  function startResendCooldown() {
@@ -152,7 +180,9 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
          '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
          '<h1>Bienvenido a <span>Halo.lol</span></h1>' +
          '<p class="description">Tu correo ha sido verificado correctamente. Estamos preparando todo para ti.</p>' +
-         '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · HALO.LOL</div>';
+         '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · HALO.LOL</div>' +
+         '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+       document.getElementById('back-home').addEventListener('click', () => window.location.reload());
      }
    } catch (error) {
      message.textContent = error.message;
