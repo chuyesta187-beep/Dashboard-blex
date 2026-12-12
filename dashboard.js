@@ -826,36 +826,11 @@ returnButton.addEventListener('click', () => {
     window.__nitroNoticeTimer = setTimeout(() => notice.remove(), 6500);
   }
 
-  if (navNitro) navNitro.addEventListener('click', async () => {
-    if (navNitro.disabled) return;
-    navNitro.disabled = true;
-    const label = navNitro.querySelector('span');
-    const previousLabel = label ? label.textContent : 'NITRO';
-    if (label) label.textContent = 'Verificando...';
-    try {
-      const response = await fetch('/api/nitro?check=' + Date.now(), { method: 'GET', credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.allowed !== true) {
-        const messages = {
-          unauthorized: 'Tu sesión necesita actualizarse. Cierra sesión y vuelve a entrar con Discord.',
-          nitro_basic: 'Tu cuenta tiene Nitro Basic. Esta edición requiere Nitro Classic o Nitro completo.',
-          no_nitro: 'Para entrar a NITRO necesitas Discord Nitro Classic o Nitro completo.',
-          unavailable: 'El servidor no pudo completar la verificación. Inténtalo nuevamente en unos minutos.'
-        };
-        showNitroNotice(messages[result.reason] || 'No se pudo validar el acceso. Código: ' + response.status + '.');
-        console.warn('Verificación NITRO rechazada:', response.status, result.reason || 'sin_detalle');
-        return;
-      }
-      document.documentElement.classList.add('nitro-member');
-      showSection('nitro');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (error) {
-      console.error('No se pudo verificar Nitro:', error);
-      showNitroNotice('No se pudo conectar con el servicio de verificación. Revisa tu conexión e inténtalo otra vez.');
-    } finally {
-      navNitro.disabled = false;
-      if (label) label.textContent = previousLabel;
-    }
+  if (navNitro) navNitro.addEventListener('click', () => {
+    // Acceso anticipado abierto: cualquier usuario con sesión iniciada puede entrar.
+    document.documentElement.classList.add('nitro-member');
+    showSection('nitro');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
