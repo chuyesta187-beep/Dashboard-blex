@@ -520,24 +520,6 @@ returnButton.addEventListener('click', () => {
   navTickets.addEventListener('click', () => showSection('tickets'));
   navStaff.addEventListener('click', () => showSection('staff'));
   navMiniGame.addEventListener('click', () => showSection('minigame'));
-  function showNitroNotice(message, type = 'error') {
-    let notice = document.getElementById('nitro-access-notice');
-    if (!notice) {
-      notice = document.createElement('div');
-      notice.id = 'nitro-access-notice';
-      notice.className = 'nitro-access-notice';
-      notice.setAttribute('role', 'status');
-      notice.setAttribute('aria-live', 'polite');
-      document.body.appendChild(notice);
-    }
-    notice.className = 'nitro-access-notice ' + (type === 'success' ? 'is-success' : 'is-error');
-    notice.innerHTML = '<span class="nitro-notice-mark" aria-hidden="true">' + (type === 'success' ? '✦' : '！') + '</span><span class="nitro-notice-copy"><strong>' + (type === 'success' ? 'Acceso confirmado' : 'No se pudo verificar NITRO') + '</strong><small></small></span><button type="button" class="nitro-notice-close" aria-label="Cerrar">×</button>';
-    notice.querySelector('small').textContent = message;
-    notice.querySelector('.nitro-notice-close').addEventListener('click', () => notice.remove());
-    clearTimeout(window.__nitroNoticeTimer);
-    window.__nitroNoticeTimer = setTimeout(() => notice.remove(), 6500);
-  }
-
   if (navNitro) navNitro.addEventListener('click', () => {
     // Acceso anticipado abierto: cualquier usuario con sesión iniciada puede entrar.
     document.documentElement.classList.add('nitro-member');
