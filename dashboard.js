@@ -506,9 +506,6 @@ returnButton.addEventListener('click', () => {
   const navServers = document.getElementById('nav-servers');
   const navSupport = document.getElementById('nav-support');
   const navStaff = document.getElementById('nav-staff');
-  const navOwner = document.getElementById('nav-owner');
-  const ownerContent = document.getElementById('owner-content');
-  const founderUserId = '1574644219820253266';
   const navMiniGame = document.getElementById('nav-minigame');
   const miniGameContent = document.getElementById('minigame-content');
   const staffContent = document.getElementById('staff-content');
@@ -664,19 +661,16 @@ returnButton.addEventListener('click', () => {
     sidebarToggle.setAttribute('aria-expanded', 'false');
   }
   function showSection(section) {
-    if (section === 'owner' && String(window.__blexDiscordUserId || '') !== founderUserId) return;
     dashboard.hidden = section !== 'home';
     serversContent.hidden = section !== 'servers';
     adminView.hidden = true;
     supportContent.hidden = section !== 'support';
     staffContent.hidden = section !== 'staff';
-    ownerContent.hidden = section !== 'owner';
     miniGameContent.hidden = section !== 'minigame';
     navHome.classList.toggle('active', section === 'home');
     navServers.classList.toggle('active', section === 'servers');
     navSupport.classList.toggle('active', section === 'support');
     navStaff.classList.toggle('active', section === 'staff');
-    navOwner.classList.toggle('active', section === 'owner');
     navMiniGame.classList.toggle('active', section === 'minigame');
     closeSidebar();
     if (section === 'servers') loadServers();
@@ -697,15 +691,6 @@ returnButton.addEventListener('click', () => {
     showSection('support');
   });
   navStaff.addEventListener('click', () => showSection('staff'));
-  navOwner.addEventListener('click', () => showSection('owner'));
-  document.getElementById('owner-open-staff').addEventListener('click', () => showSection('staff'));
-  document.getElementById('owner-open-global-servers').addEventListener('click', () => {
-    if (String(window.__blexDiscordUserId || '') !== founderUserId) return;
-    document.getElementById('owner-global-servers').hidden = false;
-  });
-  document.getElementById('owner-back-home').addEventListener('click', () => {
-    document.getElementById('owner-global-servers').hidden = true;
-  });
   navMiniGame.addEventListener('click', () => showSection('minigame'));
   document.querySelectorAll('[data-footer-section]').forEach(link => {
     link.addEventListener('click', event => {
@@ -2402,8 +2387,6 @@ returnButton.addEventListener('click', () => {
       }
     }
 
-    const isFounder = String(user.id) === founderUserId;
-    navOwner.hidden = !isFounder;
     window.__blexDiscordUserId = user.id;
     window.dispatchEvent(new CustomEvent('blex-user-ready', { detail: { id: user.id } }));
     avatar.src = user.avatar
@@ -2656,4 +2639,55 @@ returnButton.addEventListener('click', () => {
   const again=document.getElementById('blast-play-again');if(again)again.addEventListener('click',newGame);
   readBest();renderLeaderboard();newGame();window.addEventListener('blex-user-ready',e=>setPlayer(e.detail&&e.detail.id));
   const check=setInterval(()=>{if(window.__blexDiscordUserId){setPlayer(window.__blexDiscordUserId);clearInterval(check);}},400);setTimeout(()=>clearInterval(check),10000);
+})();
+
+
+// Indicadores en vivo junto al perfil: FPS del navegador y latencia de red.
+(() => {
+  const fpsNode = document.getElementById('device-fps');
+  const pingNode = document.getElementById('device-ping');
+  if (!fpsNode || !pingNode) return;
+  let frames = 0;
+  let start = 0;
+  function measureFrame(now) {
+    if (!start) start = now;
+    frames++;
+    if (now - start >= 1000) {
+      const fps = Math.round(frames * 1000 / (now - start));
+      fpsNode.textContent = fps + ' FPS';
+      fpsNode.parentElement.title = 'Fotogramas por segundo medidos en el navegador';
+      frames = 0;
+      start = now;
+    }
+    requestAnimationFrame(measureFrame);
+  }
+  requestAnimationFrame(measureFrame);
+  async function measureConnection() {
+    if (!navigator.onLine) {
+      pingNode.textContent = 'Sin red';
+      pingNode.parentElement.title = 'El navegador informa que no hay conexión';
+      return;
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const began = performance.now();
+    try {
+      const response = await fetch('/api/staff?ping=' + Date.now(), {
+        method: 'GET', cache: 'no-store', credentials: 'same-origin', signal: controller.signal
+      });
+      if (!response.ok && response.status >= 500) throw new Error('Servidor no disponible');
+      const ms = Math.round(performance.now() - began);
+      pingNode.textContent = ms + ' ms';
+      pingNode.parentElement.title = 'Latencia medida hasta My Support';
+    } catch (_) {
+      pingNode.textContent = 'Sin medir';
+      pingNode.parentElement.title = 'No se pudo medir la latencia hasta My Support';
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  measureConnection();
+  setInterval(measureConnection, 15000);
+  window.addEventListener('online', measureConnection);
+  window.addEventListener('offline', () => { pingNode.textContent = 'Sin red'; });
 })();
