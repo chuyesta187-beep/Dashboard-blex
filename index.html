@@ -80,6 +80,25 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
  const codeArea = document.getElementById('code-area');
  const message = document.getElementById('access-message');
  let busy = false;
+ let resendTimer = null;
+ let resendSeconds = 0;
+ function startResendCooldown() {
+   clearInterval(resendTimer);
+   resendSeconds = 60;
+   sendButton.disabled = true;
+   sendButton.textContent = 'Reenviar código (60s)';
+   resendTimer = setInterval(() => {
+     resendSeconds -= 1;
+     if (resendSeconds <= 0) {
+       clearInterval(resendTimer);
+       resendTimer = null;
+       sendButton.disabled = false;
+       sendButton.textContent = 'Reenviar código';
+     } else {
+       sendButton.textContent = 'Reenviar código (' + resendSeconds + 's)';
+     }
+   }, 1000);
+ }
  openButton.addEventListener('click', () => {
    panel.classList.add('is-open');
    email.focus();
@@ -109,10 +128,12 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
      codeArea.hidden = false;
      message.textContent = result.message || 'Código enviado. Revisa tu correo y la carpeta de spam.';
      code.focus();
+     startResendCooldown();
    } catch (error) {
      message.textContent = error.message;
    } finally {
-     busy = false; sendButton.disabled = false; sendButton.textContent = 'Enviar código';
+     busy = false;
+     if (!resendTimer) { sendButton.disabled = false; sendButton.textContent = codeArea.hidden ? 'Enviar código' : 'Reenviar código'; }
    }
  });
  verifyButton.addEventListener('click', async () => {
