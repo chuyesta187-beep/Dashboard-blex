@@ -1457,3 +1457,43 @@ button, a, input, select, textarea { touch-action: manipulation; }
 
 html.android-version-blocked .android-version-gate{display:grid!important;visibility:visible!important;opacity:1!important;z-index:2147483647!important}
 html.android-version-blocked #security-gate{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+
+/* Experiencia visual Nitro: se activa únicamente cuando Discord informa premium_type válido. */
+html.nitro-member .dashboard-content {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(88, 101, 242, .13), transparent 38%),
+    radial-gradient(ellipse at 92% 8%, rgba(190, 92, 255, .12), transparent 34%);
+}
+html.nitro-member .dashboard-heading h1 {
+  background: linear-gradient(100deg, #fff 8%, #b9c7ff 48%, #e0b5ff 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(137, 104, 255, .2));
+}
+html.nitro-member .stat-card,
+html.nitro-member .bot-info-card {
+  border-color: rgba(151, 126, 255, .3);
+  box-shadow: 0 12px 34px rgba(65, 48, 135, .13), inset 0 1px rgba(255,255,255,.035);
+}
+html.nitro-member .account-menu {
+  border-color: rgba(166, 130, 255, .55);
+  box-shadow: 0 14px 42px rgba(92, 65, 190, .25);
+}
+.nitro-member-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 3px 7px;
+  border: 1px solid rgba(190, 157, 255, .5);
+  border-radius: 6px;
+  color: #e9dcff;
+  background: linear-gradient(110deg, #5865f2, #9a55d8);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  vertical-align: middle;
+  box-shadow: 0 0 13px rgba(137, 93, 255, .28);
+}
+.discord-age-gate { z-index: 2147483647 !important; }
