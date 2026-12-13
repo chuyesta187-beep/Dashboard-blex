@@ -113,6 +113,20 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .country-item span:last-child{color:#f2a0c1;font-weight:800}
 @media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-card{padding:18px}.bar-row{grid-template-columns:70px 1fr 38px}}
 
+
+/* Categorías de configuración */
+.settings-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;width:100%;margin:32px auto 0}
+.settings-option{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:145px;padding:21px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#211426dd,#100d17dd);color:#fff;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s}
+.settings-option:hover{border-color:#d96b9a99;transform:translateY(-2px)}
+.settings-option-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d96b9a44;border-radius:12px;background:#d83c7218;color:#f2a0c1;font-size:20px}
+.settings-option strong{font-size:16px}
+.settings-option small{color:#aa9bad;font-size:12px;line-height:1.5}
+.settings-detail{width:100%;max-width:700px;margin:30px auto 0;padding:25px;border:1px solid #ffffff1c;border-radius:20px;background:linear-gradient(145deg,#211426dd,#100d17dd);text-align:left}
+.settings-detail h2{margin:0 0 10px;font-size:22px}
+.settings-detail p{margin:0;color:#b9aebd;font-size:14px;line-height:1.7}
+.settings-detail .back-home{display:block;margin:22px 0 0}
+@media(max-width:650px){.settings-options{grid-template-columns:1fr;gap:11px}.settings-option{min-height:unset;padding:17px;display:grid;grid-template-columns:40px 1fr;column-gap:13px;align-items:center}.settings-option-icon{grid-row:span 2}.settings-option small{grid-column:2}}
+
 /* Acceso al perfil Haloia */
 .app-view{position:relative;padding-top:66px}
 .profile-area{position:absolute;z-index:20;top:0;right:0}
@@ -289,11 +303,36 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    main.classList.add('app-main');
    main.innerHTML =
      '<section class="app-view settings-view">' +
-       '<div class="status"><span class="dot"></span> En construcción</div>' +
+       '<div class="status"><span class="dot"></span> Configuración de Haloia</div>' +
        '<h1><span>Configuración</span></h1>' +
-       '<p class="description">Estamos preparando las opciones para que puedas personalizar y administrar tu perfil de Haloia. Muy pronto estarán disponibles.</p>' +
+       '<p class="description">Administra las preferencias de tu cuenta y consulta las opciones de ayuda.</p>' +
+       '<div class="settings-options">' +
+         '<button class="settings-option" type="button" data-setting="profile"><span class="settings-option-icon">♙</span><strong>Perfil</strong><small>Información y preferencias de tu perfil.</small></button>' +
+         '<button class="settings-option" type="button" data-setting="support"><span class="settings-option-icon">◌</span><strong>Soporte</strong><small>Ayuda y asistencia de Haloia.</small></button>' +
+         '<button class="settings-option" type="button" data-setting="general"><span class="settings-option-icon">⚙</span><strong>General</strong><small>Preferencias generales de la plataforma.</small></button>' +
+       '</div>' +
        '<button class="back-home" id="settings-back" type="button">← Volver a mi perfil</button>' +
      '</section>';
+   const details = {
+     profile: ['Perfil','Aquí encontrarás las opciones para administrar la información y las preferencias de tu perfil. Próximamente.'],
+     support: ['Soporte','Aquí encontrarás los canales de ayuda y las opciones para contactar con el equipo de Haloia. Próximamente.'],
+     general: ['General','Aquí podrás configurar las preferencias generales de Haloia. Próximamente.']
+   };
+   document.querySelectorAll('[data-setting]').forEach(button => {
+     button.addEventListener('click', () => {
+       const item = details[button.dataset.setting];
+       const view = document.querySelector('.settings-view');
+       const previous = document.getElementById('settings-detail');
+       if (previous) previous.remove();
+       const detail = document.createElement('section');
+       detail.className = 'settings-detail';
+       detail.id = 'settings-detail';
+       detail.innerHTML = '<h2>' + item[0] + '</h2><p>' + item[1] + '</p><button class="back-home" id="settings-section-back" type="button">← Volver a configuración</button>';
+       view.appendChild(detail);
+       document.getElementById('settings-section-back').addEventListener('click', () => detail.remove());
+       detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+     });
+   });
    document.getElementById('settings-back').addEventListener('click', renderAppSection);
  }
  function escapeHtml(value) {
