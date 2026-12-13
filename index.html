@@ -726,7 +726,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (destination === 'support') renderStandaloneSection('Soporte', 'Accede a los canales de soporte de Haloia para solicitar asistencia.');
        if (destination === 'badges') renderBadgesSection();
        if (destination === 'premium') renderPremiumSection();
-       if (destination === 'imagehost') renderStandaloneSection('Imágenes host', 'El servicio para alojar y administrar imágenes estará disponible próximamente.');
+       if (destination === 'imagehost') renderImageHostSection().catch(e => alert(e.message));
        if (destination === 'templates') renderStandaloneSection('Plantillas', 'Aquí podrás explorar y utilizar plantillas de Haloia cuando estén disponibles.');
        if (destination === 'help') renderStandaloneSection('Centro de ayuda', 'Consulta guías e información para aprender a utilizar Haloia.');
        if (destination === 'mypage') renderStandaloneSection('Mi página', 'Tu página pública personalizada estará disponible cuando se habilite la publicación de perfiles.');
@@ -767,6 +767,31 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    const premiumButton=document.querySelector('.badge-purchase-trigger[data-product="premium"]');
    if(premiumButton)premiumButton.click();
   }).catch(e=>alert(e.message));
+ });
+}
+async function renderImageHostSection() {
+ const main=document.querySelector('main');
+ main.classList.add('app-main');
+ let user=null;
+ if(supabaseClient){const {data:{user:currentUser}}=await supabaseClient.auth.getUser();user=currentUser;}
+ const hasAccess=!!user?.user_metadata?.haloia_image_host_access;
+ main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+
+ '<div class="status"><span class="dot"></span> Haloia · Recursos</div><h1><span>Imágenes Host</span></h1>'+
+ '<p class="description">Aloja, organiza y comparte tus imágenes desde Haloia.</p>'+
+ '<article class="halo-imagehost-card"><div class="halo-imagehost-label">HALOIA IMAGE HOST</div>'+
+ '<div class="halo-imagehost-price">USD 6.00 <small>pago único</small></div>'+
+ '<h2>Acceso a Imágenes Host</h2><p>Compra el acceso al servicio de alojamiento de imágenes de Haloia.</p>'+
+ (hasAccess?'<div class="halo-imagehost-owned">✓ Acceso adquirido</div>':'<button type="button" class="halo-imagehost-buy" id="halo-imagehost-buy">Comprar Imágenes Host · USD 6.00</button>')+
+ '<p class="halo-imagehost-note">Pago procesado mediante PayPal. El acceso se asociará a tu cuenta después de confirmar el pago.</p></article></section>';
+ const style=document.createElement('style');
+ style.textContent='.halo-imagehost-card{width:100%;max-width:620px;margin:28px auto 0;padding:25px;border:1px solid #a879dc66;border-radius:22px;background:radial-gradient(ellipse at top right,#8149b72b,transparent 58%),#100d18;text-align:left;box-shadow:0 18px 55px #0005}.halo-imagehost-label{display:inline-flex;padding:7px 11px;border:1px solid #b98aff66;border-radius:999px;background:#8c56c522;color:#e4ccff;font-size:11px;font-weight:900;letter-spacing:1.5px}.halo-imagehost-price{margin:20px 0 14px;color:#f5eaff;font-size:38px;font-weight:900}.halo-imagehost-price small{font-size:12px;color:#aa9ab9;font-weight:600}.halo-imagehost-card h2{margin:0 0 8px;color:#fff;font-size:18px}.halo-imagehost-card p{color:#bcb0c9;font-size:13px;line-height:1.6}.halo-imagehost-buy{width:100%;margin-top:20px;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#7540c9,#a15be8);color:#fff;font-size:14px;font-weight:900;cursor:pointer}.halo-imagehost-buy:disabled{opacity:.65;cursor:wait}.halo-imagehost-owned{margin-top:18px;padding:14px;border:1px solid #66d9a455;border-radius:12px;background:#36b87918;color:#9ce8bd;font-size:14px;font-weight:850;text-align:center}.halo-imagehost-note{margin:10px 0 0!important;text-align:center;font-size:11px!important}';
+ document.head.appendChild(style);
+ bindMobileMenu();
+ const buy=main.querySelector('#halo-imagehost-buy');
+ if(buy)buy.addEventListener('click',async()=>{
+  buy.disabled=true;buy.textContent='Conectando con PayPal…';
+  try{const payment=await postJson('/api/create-order',{product:'image_host_access'});if(!payment.approvalUrl)throw new Error(payment.error||'PayPal no devolvió el enlace de pago.');window.location.assign(payment.approvalUrl);}
+  catch(e){buy.disabled=false;buy.textContent='Comprar Imágenes Host · USD 6.00';alert(e.message);}
  });
 }
 function renderStandaloneSection(title, description) {
@@ -988,7 +1013,7 @@ function escapeHtml(value) {
     document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
     if(orderId){postJson('/api/capture-order',{orderId,product}).then(async()=>{
      let badgeSaved=false;
-     if(product==='premium'&&supabaseClient){
+     if(product==='image_host_access'&&supabaseClient){\n      const {data:{user}}=await supabaseClient.auth.getUser();\n      if(user){const {error}=await supabaseClient.auth.updateUser({data:{haloia_image_host_access:true}});if(error)throw error;badgeSaved=true;}\n     }\n     if(product==='premium'&&supabaseClient){
       const {data:{user}}=await supabaseClient.auth.getUser();
       if(user){
        const badges=Array.isArray(user.user_metadata?.haloia_badges)?[...user.user_metadata.haloia_badges]:[];
@@ -999,8 +1024,8 @@ function escapeHtml(value) {
       }
      }
      const p=document.getElementById('payment-status');
-     if(p)p.textContent=product==='premium'?(badgeSaved?'¡Compra confirmada! La insignia Premium ya está añadida a tu colección. Las funciones Plus se habilitarán próximamente.':'Pago confirmado. Inicia sesión en tu cuenta Haloia para asociar la insignia Premium.'):'¡Pago confirmado! PayPal confirmó el importe.';
-     const b=document.createElement('button');b.className='back-home';b.textContent=product==='premium'?'Volver a Premium':'Volver a Badges';b.onclick=product==='premium'?renderPremiumSection:renderBadgesSection;document.querySelector('main').appendChild(b);
+     if(p)p.textContent=product==='image_host_access'?(badgeSaved?'¡Compra confirmada! El acceso a Imágenes Host ya está asociado a tu cuenta.':'Pago confirmado. Inicia sesión en Haloia para asociar el acceso a tu cuenta.'):product==='premium'?(badgeSaved?'¡Compra confirmada! La insignia Premium ya está añadida a tu colección. Las funciones Plus se habilitarán próximamente.':'Pago confirmado. Inicia sesión en tu cuenta Haloia para asociar la insignia Premium.'):'¡Pago confirmado! PayPal confirmó el importe.';
+     const b=document.createElement('button');b.className='back-home';b.textContent=product==='image_host_access'?'Volver a Imágenes Host':product==='premium'?'Volver a Premium':'Volver a Badges';b.onclick=product==='image_host_access'?renderImageHostSection:product==='premium'?renderPremiumSection:renderBadgesSection;document.querySelector('main').appendChild(b);
     }).catch(e=>{const p=document.getElementById('payment-status');if(p)p.textContent=e.message+' Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';});}
     else document.getElementById('payment-status').textContent='PayPal no devolvió el identificador de la orden.';
    } else if (paypalParams.get('paypal') === 'success') {
