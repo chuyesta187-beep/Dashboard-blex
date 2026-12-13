@@ -436,10 +436,94 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    bindMobileMenu();
  }
  async function renderProfileSection() {
-  const main=document.querySelector('main');if(!supabaseClient){renderStandaloneSection('Perfil','La gestión del perfil estará disponible próximamente.');return;}const {data:{user}}=await supabaseClient.auth.getUser();if(!user){renderStandaloneSection('Perfil','Inicia sesión para administrar tu perfil.');return;}
-  const {data:p,error}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();if(error)throw error;
-  main.classList.add('app-main');main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Perfil</div><h1><span>Mi perfil</span></h1><p class="description">Administra la información de tu cuenta.</p><form class="username-form" id="halo-profile-form"><label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required><label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required><label for="halo-avatar" style="margin-top:16px">Foto de perfil</label><input id="halo-avatar" type="file" accept="image/png,image/jpeg,image/webp"><button type="submit">Guardar cambios</button><p class="username-message" id="halo-profile-message" role="status"></p></form><button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';bindMobileMenu();
-  document.getElementById('halo-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type=submit]'),m=document.getElementById('halo-profile-message'),username=document.getElementById('halo-username').value.trim().toLowerCase(),display_name=document.getElementById('halo-display-name').value.trim();if(!/^[a-z0-9_]{3,24}$/.test(username)){m.textContent='Usa 3–24 caracteres: letras, números o _. ';return;}b.disabled=true;b.textContent='Guardando…';try{const {error}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;const file=document.getElementById('halo-avatar').files[0];if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG o WEBP y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}m.textContent='Cambios guardados.';}catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}finally{b.disabled=false;b.textContent='Guardar cambios';}});
+  const main=document.querySelector('main');
+  if(!supabaseClient){renderStandaloneSection('Perfil','La gestión del perfil estará disponible próximamente.');return;}
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(!user){renderStandaloneSection('Perfil','Inicia sesión para administrar tu perfil.');return;}
+  const {data:p,error}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  const saved=user.user_metadata?.haloia_preferences||{};
+  const prefs={
+   primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
+   secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
+   monochrome:!!saved.monochrome,animatedTitle:!!saved.animatedTitle,invertBoxes:!!saved.invertBoxes,
+   volume:Number.isFinite(Number(saved.volume))?Math.max(0,Math.min(100,Number(saved.volume))):100,
+   discordAvatar:!!saved.discordAvatar,discordDecoration:!!saved.discordDecoration
+  };
+  main.classList.add('app-main');
+  main.innerHTML='<style>'+
+   '.halo-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:760px;margin:26px auto;text-align:left}'+
+   '.halo-setting-card{padding:20px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff08;text-align:left}'+
+   '.halo-setting-card h2{margin:0 0 16px;font-size:17px;color:#fff}'+
+   '.halo-setting-card label{display:block;margin:12px 0 7px;color:#f5dce7;font-size:13px;font-weight:700}'+
+   '.halo-setting-card input[type=color]{display:block;width:100%;height:44px;padding:4px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0b}'+
+   '.halo-setting-card input[type=range]{width:100%;accent-color:#d83c72}'+
+   '.halo-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;color:#f5dce7;font-size:14px}'+
+   '.halo-setting-row:last-child{border-bottom:0}.halo-setting-row input{width:19px;height:19px;accent-color:#d83c72}'+
+   '.halo-setting-note{margin:10px 0 0;color:#b9aebd;font-size:12px;line-height:1.55}'+
+   '.halo-setting-save{grid-column:1/-1;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#d83c72,#8952d8);color:white;font-weight:800;font-size:15px}'+
+   '.halo-monochrome-icons svg,.halo-monochrome-icons [data-icon]{filter:grayscale(1)}'+
+   '.halo-invert-boxes .halo-setting-card,.halo-invert-boxes .username-form,.halo-invert-boxes .status,.halo-invert-boxes .back-home{filter:invert(1) hue-rotate(180deg)}'+
+   '@media(max-width:520px){.halo-setting-card{padding:16px}}'+
+   '</style>'+
+   '<section class="app-view">'+mobileMenuMarkup()+
+   '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
+   '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
+   '<form class="username-form" id="halo-profile-form">'+
+   '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
+   '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
+   '<label for="halo-avatar" style="margin-top:16px">Foto de perfil</label><input id="halo-avatar" type="file" accept="image/png,image/jpeg,image/webp">'+
+   '<button type="submit">Guardar perfil</button><p class="username-message" id="halo-profile-message" role="status"></p></form>'+
+   '<div class="halo-profile-grid">'+
+    '<section class="halo-setting-card"><h2>Colores</h2><label for="halo-primary">Color primario</label><input id="halo-primary" type="color" value="'+prefs.primary+'"><label for="halo-secondary">Color secundario</label><input id="halo-secondary" type="color" value="'+prefs.secondary+'"></section>'+
+    '<section class="halo-setting-card"><h2>Otras personalizaciones</h2>'+
+     '<div class="halo-setting-row"><span>Iconos monocromos</span><input id="halo-monochrome" type="checkbox" '+(prefs.monochrome?'checked':'')+'></div>'+
+     '<div class="halo-setting-row"><span>Título animado</span><input id="halo-animated-title" type="checkbox" '+(prefs.animatedTitle?'checked':'')+'></div>'+
+     '<div class="halo-setting-row"><span>Invertir colores de cajas</span><input id="halo-invert-boxes" type="checkbox" '+(prefs.invertBoxes?'checked':'')+'></div>'+
+    '</section>'+
+    '<section class="halo-setting-card"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
+    '<section class="halo-setting-card"><h2>Discord</h2>'+
+     '<div class="halo-setting-row"><span>Usar avatar de Discord</span><input id="halo-discord-avatar" type="checkbox" '+(prefs.discordAvatar?'checked':'')+'></div>'+
+     '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
+     '<p class="halo-setting-note">Estas dos opciones guardan tu preferencia. Para mostrar el avatar y su decoración reales, primero hay que vincular tu cuenta de Discord con Haloia.</p>'+
+    '</section>'+
+    '<button class="halo-setting-save" id="halo-save-settings" type="button">Guardar personalización</button>'+
+    '<p class="username-message" id="halo-settings-message" role="status" style="grid-column:1/-1"></p>'+
+   '</div>'+
+   '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
+  bindMobileMenu();
+  const applyPrefs=()=>{
+   document.documentElement.style.setProperty('--halo-primary',prefs.primary);
+   document.documentElement.style.setProperty('--halo-secondary',prefs.secondary);
+   main.classList.toggle('halo-monochrome-icons',prefs.monochrome);
+   main.classList.toggle('halo-invert-boxes',prefs.invertBoxes);
+   document.querySelectorAll('audio,video').forEach(media=>{media.volume=prefs.volume/100;});
+   if(window.haloTitleTimer){clearInterval(window.haloTitleTimer);window.haloTitleTimer=null;}
+   if(prefs.animatedTitle){let flip=false;window.haloTitleTimer=setInterval(()=>{flip=!flip;document.title=flip?'✦ Haloia':'Haloia — '+(p?.display_name||'Perfil');},1200);}
+   else document.title='Haloia — '+(p?.display_name||'Perfil');
+  };
+  applyPrefs();
+  document.getElementById('halo-volume').addEventListener('input',e=>{prefs.volume=Number(e.target.value);document.getElementById('halo-volume-value').textContent=prefs.volume+'%';document.querySelectorAll('audio,video').forEach(media=>{media.volume=prefs.volume/100;});});
+  document.getElementById('halo-save-settings').addEventListener('click',async()=>{
+   const button=document.getElementById('halo-save-settings'),message=document.getElementById('halo-settings-message');
+   Object.assign(prefs,{primary:document.getElementById('halo-primary').value,secondary:document.getElementById('halo-secondary').value,monochrome:document.getElementById('halo-monochrome').checked,animatedTitle:document.getElementById('halo-animated-title').checked,invertBoxes:document.getElementById('halo-invert-boxes').checked,volume:Number(document.getElementById('halo-volume').value),discordAvatar:document.getElementById('halo-discord-avatar').checked,discordDecoration:document.getElementById('halo-discord-decoration').checked});
+   button.disabled=true;button.textContent='Guardando…';message.textContent='';
+   try{const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});if(error)throw error;applyPrefs();message.textContent='Personalización guardada correctamente.';}
+   catch(err){message.textContent=err.message||'No se pudieron guardar los ajustes.';}
+   finally{button.disabled=false;button.textContent='Guardar personalización';}
+  });
+  document.getElementById('halo-profile-form').addEventListener('submit',async e=>{
+   e.preventDefault();const b=e.currentTarget.querySelector('button[type=submit]'),m=document.getElementById('halo-profile-message'),username=document.getElementById('halo-username').value.trim().toLowerCase(),display_name=document.getElementById('halo-display-name').value.trim();
+   if(!/^[a-z0-9_]{3,24}$/.test(username)){m.textContent='Usa 3–24 caracteres: letras, números o _. ';return;}
+   b.disabled=true;b.textContent='Guardando…';
+   try{
+    const {error}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
+    const file=document.getElementById('halo-avatar').files[0];
+    if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG o WEBP y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}
+    m.textContent='Cambios guardados.';
+   }catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}
+   finally{b.disabled=false;b.textContent='Guardar perfil';}
+  });
   document.getElementById('halo-signout').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();localStorage.removeItem('halo_verified_email');localStorage.removeItem('halo_supabase_user_id');window.location.href=window.location.pathname;});
  }
  function renderSettingsSection() {
