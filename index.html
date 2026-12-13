@@ -233,6 +233,69 @@ main.app-main.badges-page .badge-item{
 #haloia-language-empty{display:none;padding:12px;color:#b9aebd;font-size:12px;text-align:center}
 @media(max-width:600px){#haloia-language-widget{top:12px;right:12px}#haloia-language-toggle{padding:10px 12px;font-size:12px}}
 </style>
+<style id="haloia-mobile-responsive">
+/* Ajustes generales para teléfonos */
+html{width:100%;min-width:0;overflow-x:hidden;scroll-behavior:smooth}
+body{width:100%;min-width:0;min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+img,video,canvas,svg{max-width:100%;height:auto}
+button,input,select,textarea{max-width:100%;font-family:inherit}
+main{min-width:0;width:min(100%,560px);margin:auto}
+@media(max-width:700px){
+ body{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:76px 14px 24px}
+ main{width:100%;max-width:560px;padding:26px 18px;border-radius:22px}
+ .brand-mark{width:min(54vw,205px);margin:0 0 12px}
+ h1{font-size:clamp(29px,8.5vw,40px);line-height:1.08;margin:18px 0 10px}
+ .description{font-size:14px;line-height:1.65}
+ .early-access{width:100%;max-width:340px;min-height:48px;padding:13px 16px;font-size:13px}
+ .access-panel{padding:16px;margin-top:18px}
+ .access-panel input,.username-form input{min-height:46px;font-size:16px}
+ .send-code,.username-form button,.app-action{min-height:46px}
+ .rule{margin:22px 0 15px}
+ .rose{opacity:.2}
+ /* Vistas internas */
+ body:has(main.app-main){display:block;padding:0;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+ main.app-main{display:flex;width:100%;min-height:100dvh;height:auto;margin:0;padding:76px 16px 32px;align-items:center;justify-content:flex-start}
+ main.app-main .app-view{width:100%;max-width:100%;min-width:0}
+ main.app-main .app-view h1{font-size:clamp(30px,9vw,44px);line-height:1.1;margin:18px 0 12px;overflow-wrap:anywhere}
+ main.app-main .app-view .description{font-size:15px;line-height:1.65}
+ main.app-main .username-form{width:100%;max-width:100%;margin-top:22px}
+ main.app-main .username-form label{font-size:14px}
+ main.app-main .username-form input{padding:13px 14px}
+ main.app-main .username-form button,main.app-main .app-action{font-size:14px;padding:14px}
+ main.app-main .back-home{max-width:100%;white-space:normal}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat-card{min-width:0;min-height:135px;padding:13px}
+ .stat-card strong{font-size:clamp(22px,7vw,30px);overflow-wrap:anywhere}
+ .analytics-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .analytics-card,.settings-detail{min-width:0;padding:15px}
+ .settings-options{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:22px}
+ .settings-option{min-width:0}
+ .badge-feature{margin-top:22px;border-radius:19px}
+ .badge-feature-inner{padding:18px;border-radius:18px}
+ .badge-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .badge-item{min-width:0}
+ .mobile-menu-area{top:max(12px,env(safe-area-inset-top))!important;left:10px!important}
+ #haloia-language-widget{top:max(12px,env(safe-area-inset-top))!important;right:10px!important}
+ .mobile-menu-trigger{min-width:0;height:42px;padding:0 11px}
+ .mobile-menu-trigger .menu-trigger-label{font-size:9px}
+}
+@media(max-width:380px){
+ body{padding-left:10px;padding-right:10px}
+ main{padding:22px 14px}
+ main.app-main{padding-left:12px;padding-right:12px}
+ .stats-grid{grid-template-columns:minmax(0,1fr)}
+ .stats-note{font-size:10px}
+ .bar-row{grid-template-columns:58px minmax(0,1fr) 32px;gap:7px}
+ .bar-name,.bar-value{font-size:10px}
+ #haloia-language-toggle{gap:6px;padding:9px 10px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ body{justify-content:flex-start;padding-top:68px}
+ main.app-main{min-height:100dvh;padding-top:72px}
+ .brand-mark{width:125px;margin-bottom:6px}
+ h1{margin:10px 0 7px}
+}
+</style>
 </head>
 <body>
 
