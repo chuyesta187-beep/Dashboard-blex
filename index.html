@@ -652,7 +652,7 @@ function escapeHtml(value) {
    message.textContent = 'Enviando el código a tu correo…';
    try {
      const {error}=await supabaseClient.auth.signInWithOtp({email:email.value.trim(),options:{shouldCreateUser:true}});if(error)throw error;
-     codeArea.hidden=false;message.textContent='Código enviado por Supabase. Revisa tu correo y la carpeta de spam.';
+     codeArea.hidden=false;message.textContent='Código enviado por Haloia. Revisa tu correo y la carpeta de spam.';
      code.focus();
      startResendCooldown();
    } catch (error) {
