@@ -1016,7 +1016,8 @@ function escapeHtml(value) {
      if(product==='image_host_access'&&supabaseClient){
       const {data:{user}}=await supabaseClient.auth.getUser();
       if(user){const {error}=await supabaseClient.auth.updateUser({data:{haloia_image_host_access:true}});if(error)throw error;badgeSaved=true;}
-     }\n     if(product==='premium'&&supabaseClient){
+     }
+     if(product==='premium'&&supabaseClient){
       const {data:{user}}=await supabaseClient.auth.getUser();
       if(user){
        const badges=Array.isArray(user.user_metadata?.haloia_badges)?[...user.user_metadata.haloia_badges]:[];
