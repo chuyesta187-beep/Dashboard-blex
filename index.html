@@ -94,6 +94,25 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .stat-detail{margin-top:9px;color:#938698;font-size:12px}
 @media(max-width:600px){.stats-grid{gap:11px}.stat-card{min-height:156px;padding:16px;border-radius:16px}.stat-icon{width:34px;height:34px;margin-bottom:14px}.stat-label{font-size:12px}.stat-detail{font-size:11px}}
 
+
+/* Gráfica de actividad y distribución geográfica de demostración */
+.analytics-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;width:100%;margin-top:20px;text-align:left}
+.analytics-card{padding:22px;border:1px solid #ffffff18;border-radius:20px;background:linear-gradient(145deg,#211426dd,#100d17dd)}
+.analytics-title{margin:0 0 7px;color:#fff;font-size:17px;font-weight:800}
+.analytics-subtitle{margin:0 0 22px;color:#a99bab;font-size:12px;line-height:1.5}
+.bar-row{display:grid;grid-template-columns:78px 1fr 42px;align-items:center;gap:10px;margin:17px 0}
+.bar-name,.bar-value{color:#d9ccdc;font-size:12px}.bar-value{text-align:right;font-weight:800}
+.bar-track{height:10px;overflow:hidden;border-radius:99px;background:#ffffff12}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#d83c72,#9b5cff)}
+.country-top{padding:15px;border:1px solid #d96b9a44;border-radius:14px;background:#d83c7215}
+.country-top small{display:block;color:#d6a9bf;font-size:10px;font-weight:850;letter-spacing:.13em}
+.country-top strong{display:block;margin-top:7px;color:#fff;font-size:25px}
+.country-top span{display:block;margin-top:4px;color:#c7b8cb;font-size:12px}
+.country-list{display:flex;flex-direction:column;gap:13px;margin-top:17px}
+.country-item{display:flex;justify-content:space-between;gap:12px;color:#d9ccdc;font-size:13px}
+.country-item span:last-child{color:#f2a0c1;font-weight:800}
+@media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-card{padding:18px}.bar-row{grid-template-columns:70px 1fr 38px}}
+
 /* Acceso al perfil Haloia */
 .app-view{position:relative;padding-top:66px}
 .profile-area{position:absolute;z-index:20;top:0;right:0}
@@ -232,6 +251,18 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
          '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Publicaciones</span><strong>3.672</strong><span class="stat-detail">Contenido compartido</span></article>' +
          '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>8.941</strong><span class="stat-detail">Actividad de la comunidad</span></article>' +
          '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>12.506</strong><span class="stat-detail">Visitas acumuladas</span></article>' +
+       '</div>' +
+       '<div class="analytics-grid">' +
+         '<section class="analytics-card"><h2 class="analytics-title">Actividad general</h2><p class="analytics-subtitle">Comparación de métricas de demostración.</p>' +
+           '<div class="bar-row"><span class="bar-name">Visitas</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">100%</span></div>' +
+           '<div class="bar-row"><span class="bar-name">Interacc.</span><div class="bar-track"><div class="bar-fill" style="width:71.5%"></div></div><span class="bar-value">71,5%</span></div>' +
+           '<div class="bar-row"><span class="bar-name">Publicac.</span><div class="bar-track"><div class="bar-fill" style="width:29.4%"></div></div><span class="bar-value">29,4%</span></div>' +
+           '<div class="bar-row"><span class="bar-name">Usuarios</span><div class="bar-track"><div class="bar-fill" style="width:10.3%"></div></div><span class="bar-value">10,3%</span></div>' +
+         '</section>' +
+         '<section class="analytics-card"><h2 class="analytics-title">Usuarios por país</h2><p class="analytics-subtitle">Distribución geográfica de demostración.</p>' +
+           '<div class="country-top"><small>PAÍS CON MÁS USUARIOS</small><strong>Colombia 🇨🇴</strong><span>48% de los usuarios de ejemplo</span></div>' +
+           '<div class="country-list"><div class="country-item"><span>🇨🇴 Colombia</span><span>48%</span></div><div class="country-item"><span>🇲🇽 México</span><span>22%</span></div><div class="country-item"><span>🇦🇷 Argentina</span><span>16%</span></div><div class="country-item"><span>🇪🇸 España</span><span>14%</span></div></div>' +
+         '</section>' +
        '</div>' +
      '</section>';
    const profileTrigger = document.getElementById('profile-trigger');
