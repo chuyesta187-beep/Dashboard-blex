@@ -128,15 +128,20 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 @media(max-width:650px){.settings-options{grid-template-columns:1fr;gap:11px}.settings-option{min-height:unset;padding:17px;display:grid;grid-template-columns:40px 1fr;column-gap:13px;align-items:center}.settings-option-icon{grid-row:span 2}.settings-option small{grid-column:2}}
 
 /* Menú móvil independiente de Configuración, dentro de Estadísticas */
-.mobile-menu-area{display:none;position:fixed;z-index:100;top:16px;left:16px}
-.mobile-menu-trigger{width:48px;height:48px;display:grid;place-items:center;border:1px solid #a879dc66;border-radius:15px;background:linear-gradient(145deg,#261a36f5,#100d18f5);color:#e6caff;font-size:23px;cursor:pointer;box-shadow:0 8px 28px #0009,0 0 22px #9b5cff20;backdrop-filter:blur(16px)}
-.mobile-menu-panel{display:none;position:absolute;top:58px;left:0;width:246px;padding:10px;border:1px solid #a879dc55;border-radius:18px;background:linear-gradient(155deg,#1d1429f7,#0c0912f8);box-shadow:0 20px 55px #000b,0 0 28px #8e50d522;backdrop-filter:blur(20px);color:#e9dff3}
+.mobile-menu-area{display:block!important;position:fixed!important;z-index:99999!important;top:14px!important;left:14px!important;right:auto!important;bottom:auto!important;transform:none!important}
+.mobile-menu-trigger{display:flex;align-items:center;gap:10px;min-width:112px;height:46px;padding:0 14px;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#241832f7,#100c18f7);color:#ead8ff;font-size:19px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px)}
+.menu-trigger-lines{font-size:21px;line-height:1}.menu-trigger-label{font-size:10px;font-weight:900;letter-spacing:.19em}
+.mobile-menu-panel{display:none;position:absolute;top:56px;left:0;width:min(278px,calc(100vw - 28px));padding:12px;border:1px solid #a879dc66;border-radius:19px;background:linear-gradient(155deg,#21162ffb,#0b0912fc);box-shadow:0 22px 65px #000d,0 0 35px #8e50d533;backdrop-filter:blur(22px);color:#eee7f7}
 .mobile-menu-panel.is-open{display:block;animation:panelIn .18s ease-out}
-.mobile-menu-panel button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#eee;text-align:left;font:700 14px inherit;cursor:pointer;transition:background .18s,border-color .18s}
-.mobile-menu-panel button:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#9b5cff;box-shadow:0 0 10px #9b5cff88}
-.mobile-menu-panel button:hover,.mobile-menu-panel button[data-nav="badges"]{border-color:#a879dc42;background:linear-gradient(100deg,#9b5cff22,#d88cff0c);color:#e6caff}
+.mobile-menu-heading{display:flex;flex-direction:column;gap:5px;padding:11px 12px 15px}
+.mobile-menu-brand{color:#f1e7ff;font-size:14px;font-weight:950;letter-spacing:.2em}
+.mobile-menu-caption{color:#9c8ba9;font-size:9px;font-weight:800;letter-spacing:.15em}
+.mobile-menu-panel button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#e8e0ee;text-align:left;font:700 14px inherit;cursor:pointer;transition:background .18s,border-color .18s}
+.mobile-menu-panel button:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:3px;transform:rotate(45deg);background:#9b5cff;box-shadow:0 0 11px #9b5cff88}
+.mobile-menu-panel button:hover{border-color:#a879dc42;background:linear-gradient(100deg,#9b5cff22,#d88cff0c);color:#f0dcff}
+.mobile-menu-divider{height:1px;margin:8px 6px;background:linear-gradient(90deg,transparent,#a879dc66,transparent)}
+.mobile-menu-panel button[data-nav="badges"]{border-color:#a879dc42;background:linear-gradient(100deg,#9b5cff22,#d88cff0c);color:#e6caff}
 .mobile-menu-panel button[data-nav="badges"]:after{content:"✦ NUEVO";margin-left:auto;padding:4px 7px;border:1px solid #c49aff55;border-radius:99px;color:#d8baff;font-size:9px;letter-spacing:.08em}
-@media(max-width:600px){.mobile-menu-area{display:block}}
 
 
 
@@ -340,12 +345,14 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
  }
  function mobileMenuMarkup() {
    return '<div class="mobile-menu-area" id="mobile-menu-area">' +
-     '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel">☰</button>' +
+     '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel"><span class="menu-trigger-lines">☰</span><span class="menu-trigger-label">MENÚ</span></button>' +
      '<nav class="mobile-menu-panel" id="mobile-menu-panel" aria-label="Menú principal">' +
+       '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
        '<button type="button" data-nav="home">Inicio</button>' +
        '<button type="button" data-nav="settings">Configuración</button>' +
        '<button type="button" data-nav="profile">Perfil</button>' +
        '<button type="button" data-nav="support">Soporte</button>' +
+       '<div class="mobile-menu-divider"></div>' +
        '<button type="button" data-nav="badges">Badges</button>' +
      '</nav></div>';
  }
