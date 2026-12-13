@@ -498,7 +498,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="halo-setting-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
     '<img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
     '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
-    '<button type="button" id="halo-share-profile" disabled style="padding:11px 15px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff0b;color:#a99bab;font-weight:800;opacity:.7">Compartir próximamente</button>'+
+    '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
@@ -1006,6 +1006,33 @@ function escapeHtml(value) {
  });
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
+  const publicProfileMatch=window.location.pathname.match(/^\\/([a-z0-9_]{3,24})\\/?$/i);
+  if(publicProfileMatch){
+    const requestedUsername=publicProfileMatch[1].toLowerCase();
+    const main=document.querySelector('main');
+    main.classList.add('app-main');
+    document.title='@'+requestedUsername+' · Haloia';
+    main.innerHTML='<style>.halo-public-profile{width:100%;max-width:680px;margin:8vh auto 30px;padding:30px 22px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#1b1224f2,#0b0911f5);box-shadow:0 20px 60px #0007;text-align:center}.halo-public-avatar{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid #b779e8;box-shadow:0 0 30px #9b5cff35}.halo-public-name{margin:18px 0 5px;font-size:clamp(25px,6vw,36px);font-weight:900;color:#fff}.halo-public-user{color:#c5a7dc;font-weight:700}.halo-public-note{margin:18px 0 0;color:#a99db3;font-size:13px;line-height:1.6}.halo-public-back{display:inline-block;margin-top:24px;padding:11px 17px;border:1px solid #ffffff25;border-radius:11px;color:#f1e5ff;text-decoration:none;background:#ffffff0a;font-weight:750}</style><section class="halo-public-profile"><div class="status"><span class="dot"></span> Haloia · Perfil público</div><div id="halo-public-content"><p class="description">Cargando perfil…</p></div><a class="halo-public-back" href="/">Ir a Haloia</a></section>';
+    if(!supabaseClient){
+      main.querySelector('#halo-public-content').innerHTML='<h1 class="halo-public-name">Perfil no disponible</h1><p class="halo-public-note">No se pudo conectar con Haloia. Inténtalo más tarde.</p>';
+    }else{
+      try{
+        const {data:publicProfile,error:profileError}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('username',requestedUsername).maybeSingle();
+        if(profileError)throw profileError;
+        const target=main.querySelector('#halo-public-content');
+        if(!publicProfile){
+          target.innerHTML='<h1 class="halo-public-name">Perfil no encontrado</h1><p class="halo-public-note">No existe un perfil público con el usuario @'+escapeHtml(requestedUsername)+'.</p>';
+        }else{
+          const avatar=publicProfile.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp';
+          target.innerHTML='<img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(publicProfile.display_name||publicProfile.username)+'"><h1 class="halo-public-name">'+escapeHtml(publicProfile.display_name||publicProfile.username)+'</h1><div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div><p class="halo-public-note">Perfil público de Haloia.</p>';
+        }
+      }catch(error){
+        console.warn('No se pudo cargar el perfil público:',error);
+        main.querySelector('#halo-public-content').innerHTML='<h1 class="halo-public-name">Perfil no disponible</h1><p class="halo-public-note">No se pudo consultar este perfil. Comprueba que la tabla profiles permita consultar los perfiles públicos.</p>';
+      }
+    }
+    return;
+  }
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
   if(!paypalParams.has('paypal')&&initialSession?.user){localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
