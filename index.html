@@ -731,9 +731,9 @@ function escapeHtml(value) {
  function render(filter=''){
   const q=filter.toLocaleLowerCase();
   const shown=languages.filter(x=>x.join(' ').toLocaleLowerCase().includes(q));
-  list.innerHTML=shown.map(x=>'<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'"><span>'+x[1]+'</span><small>'+x[2]+'</small></button>').join('');
+  list.innerHTML=shown.map(x=>{const ready=x[0]==='es'||!!translations[x[0]];return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción próximamente"')+'><span>'+x[1]+'</span><small>'+(ready?x[2]:'Próximamente')+'</small></button>';}).join('');
   empty.style.display=shown.length?'none':'block';
-  list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
+  list.querySelectorAll('button:not(:disabled)').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
  }
  toggle.addEventListener('click',()=>{const open=!menu.classList.contains('is-open');menu.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open));if(open){search.focus();render(search.value);}});
  search.addEventListener('input',()=>render(search.value));
