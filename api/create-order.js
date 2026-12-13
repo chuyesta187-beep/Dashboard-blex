@@ -63,14 +63,14 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         intent: "CAPTURE",
         purchase_units: [{
-          reference_id: "halo_access",
-          description: "Acceso anticipado a Halo.lol",
-          amount: { currency_code: "USD", value: "3.00" }
+          reference_id: isCustomBadge ? "halo_custom_badge" : "halo_access",
+          description: isCustomBadge ? "Insignia personalizada de Haloia" : "Acceso anticipado a Haloia",
+          amount: { currency_code: "USD", value: isCustomBadge ? "10.00" : "3.00" }
         }],
         payment_source: {
           paypal: {
             experience_context: {
-              brand_name: "Halo.lol",
+              brand_name: "Haloia",
               user_action: "PAY_NOW",
               return_url: isCustomBadge ? "https://haloia.vercel.app/?paypal=badge_success" : "https://haloia.vercel.app/?paypal=success",
               cancel_url: "https://haloia.vercel.app/?paypal=cancel"
