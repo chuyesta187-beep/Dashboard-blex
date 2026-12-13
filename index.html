@@ -140,6 +140,22 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 
 
 
+
+.badge-feature{width:100%;max-width:560px;margin:28px auto 0;padding:1px;border-radius:23px;background:linear-gradient(135deg,#c18aff,#7145c9 48%,#e6a4ff);box-shadow:0 18px 55px #8d4de52b;text-align:left}
+.badge-feature-inner{position:relative;overflow:hidden;padding:23px;border:1px solid #ffffff18;border-radius:22px;background:radial-gradient(circle at 90% 0%,#7543a638,transparent 42%),linear-gradient(145deg,#171020,#0c0911 75%)}
+.badge-feature-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.badge-feature-label{color:#c9a9ff;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.badge-new{padding:6px 10px;border:1px solid #d8b2ff55;border-radius:999px;background:#a45cff24;color:#e6caff;font-size:10px;font-weight:900;letter-spacing:.12em}
+.badge-feature-title{margin:18px 0 7px;font-size:23px;font-weight:850;letter-spacing:-.035em}
+.badge-feature-copy{margin:0;color:#c4b8d0;font-size:13px;line-height:1.7}
+.badge-preview{display:flex;align-items:center;gap:13px;margin:20px 0;padding:14px;border:1px solid #ffffff16;border-radius:15px;background:#ffffff08}
+.badge-preview-icon{display:grid;place-items:center;width:49px;height:49px;flex:0 0 49px;border:1px solid #c99aff70;border-radius:15px;background:linear-gradient(145deg,#9b5ce944,#59318b55);color:#e7ceff;font-size:24px;box-shadow:0 0 25px #a65cff25}
+.badge-preview strong{display:block;color:#fff;font-size:13px}
+.badge-preview small{display:block;margin-top:4px;color:#a99bb7;font-size:11px}
+.badge-buy{width:100%;padding:14px 18px;border:1px solid #ffffff30;border-radius:13px;background:linear-gradient(100deg,#8950d8,#b45fe9);color:white;font:850 14px inherit;box-shadow:0 9px 25px #8e4cce35;cursor:pointer}
+.badge-buy:disabled{opacity:.65;cursor:wait}
+.badge-footnote{margin:11px 0 0;color:#9689a2;font-size:10px;line-height:1.5;text-align:center}
+.badge-result{margin-top:12px;color:#d8c1f4;font-size:12px;line-height:1.5;text-align:center}
 </style>
 </head>
 <body>
@@ -342,7 +358,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderStandaloneSection('Perfil', 'Aquí encontrarás la información y las opciones para administrar tu perfil. Próximamente.');
        if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
-       if (destination === 'badges') renderStandaloneSection('Badges', 'Aquí encontrarás las insignias y reconocimientos de tu cuenta en Haloia. Próximamente.');
+       if (destination === 'badges') renderBadgesSection();
      });
    });
    document.addEventListener('click', event => {
@@ -361,6 +377,39 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      '<p class="description">' + description + '</p>' +
      '</section>';
    bindMobileMenu();
+ }
+ function renderBadgesSection() {
+   const main = document.querySelector('main');
+   main.classList.add('app-main');
+   main.innerHTML = '<section class="app-view">' + mobileMenuMarkup() +
+     '<div class="status"><span class="dot"></span> Haloia · Colección</div>' +
+     '<h1><span>Badges</span></h1>' +
+     '<p class="description">Insignias y reconocimientos especiales de tu cuenta.</p>' +
+     '<article class="badge-feature"><div class="badge-feature-inner">' +
+       '<div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div>' +
+       '<h2 class="badge-feature-title">Crear insignia</h2>' +
+       '<p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p>' +
+       '<div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div>' +
+       '<button class="badge-buy" id="buy-custom-badge" type="button">Comprar con PayPal · $10 USD</button>' +
+       '<p class="badge-footnote">Pago procesado de forma segura mediante PayPal. Precio en dólares estadounidenses.</p>' +
+       '<div class="badge-result" id="badge-payment-message" role="status" aria-live="polite"></div>' +
+     '</div></article></section>';
+   bindMobileMenu();
+   const buy = document.getElementById('buy-custom-badge');
+   buy.addEventListener('click', async () => {
+     buy.disabled = true;
+     buy.textContent = 'Conectando con PayPal…';
+     const message = document.getElementById('badge-payment-message');
+     try {
+       const payment = await postJson('/api/create-order', { product: 'custom_badge' });
+       if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
+       window.location.assign(payment.approvalUrl);
+     } catch (error) {
+       buy.disabled = false;
+       buy.textContent = 'Comprar con PayPal · $10 USD';
+       message.textContent = error.message;
+     }
+   });
  }
  function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -482,7 +531,11 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
   if (!paypalParams.has('paypal') && localStorage.getItem('halo_verified_email')) {
     showVerifiedPage();
   }
-  if (paypalParams.get('paypal') === 'success') {
+  if (paypalParams.get('paypal') === 'badge_success') {
+     const orderId = paypalParams.get('token');
+     document.querySelector('main').innerHTML = '<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando tu pago de la insignia personalizada.</p>';
+     if (orderId) { postJson('/api/capture-order', { orderId, product: 'custom_badge' }).then(() => { document.getElementById('payment-status').textContent = '¡Pago confirmado! Tu compra de insignia personalizada fue registrada.'; const back=document.createElement('button'); back.className='back-home'; back.textContent='Volver a Badges'; back.addEventListener('click', renderBadgesSection); document.querySelector('main').appendChild(back); }).catch(error => { const status=document.getElementById('payment-status'); if(status) status.textContent=error.message; }); }
+   } else if (paypalParams.get('paypal') === 'success') {
     const orderId = paypalParams.get('token');
     history.replaceState(null, '', window.location.pathname);
     document.querySelector('main').innerHTML =
