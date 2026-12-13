@@ -80,8 +80,8 @@ main.app-main .status{font-size:13px;padding:11px 17px}
 
 /* La sección interna ocupa toda la pantalla, sin tarjeta/embebido */
 body:has(main.app-main){padding:0;display:block;overflow-x:hidden;overflow-y:auto}
-main.app-main{display:flex;width:100%;max-width:none;min-height:100svh;height:auto;margin:0;padding:clamp(42px,8vh,100px) clamp(22px,7vw,100px);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-main.app-main .app-view{max-width:920px}
+main.app-main{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:100svh;height:auto;margin:0;padding:clamp(42px,8vh,100px) clamp(22px,7vw,100px);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 
 </style>
 </head>
@@ -208,9 +208,28 @@ main.app-main .app-view{max-width:920px}
      const status = document.getElementById('username-message');
      const suggestions = document.getElementById('username-suggestions');
      function normalizeName(value) { return value.trim().replace(/^@+/, '').toLowerCase(); }
+     function isReservedName(value) {
+       if (account === 'halosstm@gmail.com') return false;
+       const key = normalizeName(value).replace(/[^a-z0-9]/g, '');
+       const reserved = ['haloia', 'haloiaoficial'];
+       function distance(a, b) {
+         const row = Array.from({length:b.length + 1}, (_, i) => i);
+         for (let i = 1; i <= a.length; i++) {
+           let diagonal = row[0];
+           row[0] = i;
+           for (let j = 1; j <= b.length; j++) {
+             const above = row[j];
+             row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+             diagonal = above;
+           }
+         }
+         return row[b.length];
+       }
+       return reserved.some(root => key.includes(root) || distance(key, root) <= 1);
+     }
      function available(value) {
        const key = normalizeName(value);
-       return /^[a-z0-9_]{3,20}$/.test(key) && !Object.entries(registry).some(([owner, name]) => owner !== account && normalizeName(name) === key);
+       return /^[a-z0-9_]{3,20}$/.test(key) && !isReservedName(key) && !Object.entries(registry).some(([owner, name]) => owner !== account && normalizeName(name) === key);
      }
      function suggest(value) {
        const base = normalizeName(value).replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'haloia';
@@ -229,6 +248,11 @@ main.app-main .app-view{max-width:920px}
        const name = normalizeName(field.value);
        if (!/^[a-z0-9_]{3,20}$/.test(name)) {
          status.textContent = 'Usa entre 3 y 20 caracteres: letras, números o guion bajo.';
+         return;
+       }
+       if (isReservedName(name)) {
+         status.textContent = 'Este nombre está reservado para la cuenta oficial de Haloia. No se permiten nombres iguales ni parecidos.';
+         suggestions.innerHTML = '';
          return;
        }
        if (!available(name)) {
