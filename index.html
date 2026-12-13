@@ -555,7 +555,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    const field=document.getElementById(ids[key]);if(!field)return;
    const value=field.type==='checkbox'?field.checked:(field.type==='range'||(field.tagName==='SELECT'&&['profileOpacity','profileBlur','brightness'].includes(key))?Number(field.value):field.value.trim());
    const oldText=button.textContent;button.disabled=true;button.textContent='Guardando…';
-   try{const next={...(user.user_metadata?.haloia_preferences||{}),[key]:value};const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;Object.assign(prefs,next);button.textContent='¡Guardado!';}
+   try{const next={...(user.user_metadata?.haloia_preferences||{}),[key]:value};const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;Object.assign(prefs,next);user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=next;button.textContent='¡Guardado!';}
    catch(err){button.textContent='Error al guardar';const note=document.createElement('span');note.className='halo-setting-note';note.textContent=err.message||'No se pudo guardar.';button.insertAdjacentElement('afterend',note);setTimeout(()=>note.remove(),5000);}
    finally{button.disabled=false;setTimeout(()=>{button.textContent=oldText;},1800);}
   }));
