@@ -453,6 +453,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   main.classList.add('app-main');
   main.innerHTML='<style>'+
    '.halo-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:760px;margin:26px auto;text-align:left}'+
+   '.halo-profile-nav{display:flex;align-items:center;gap:8px;width:100%;max-width:920px;margin:28px auto 24px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8952d8 #ffffff0d;border:1px solid #ffffff18;border-radius:15px;background:#100c17aa;text-align:left}'+
+   '.halo-profile-nav button{flex:0 0 auto;min-width:112px;padding:12px 18px;border:1px solid #d96b9a66;border-radius:10px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#ffe2ee;font:800 13px inherit;white-space:nowrap}'+
    '.halo-setting-card{padding:20px;border:1px solid var(--halo-secondary,#000);border-radius:16px;background:var(--halo-primary,#0c0c0c);text-align:left}'+
    '.halo-setting-card h2{margin:0 0 16px;font-size:17px;color:#fff}'+
    '.halo-setting-card label{display:block;margin:12px 0 7px;color:#f5dce7;font-size:13px;font-weight:700}'+
@@ -469,6 +471,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
    '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" aria-current="page">Archivos</button></nav>'+
    '<form class="username-form" id="halo-profile-form">'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
    '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
