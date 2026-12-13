@@ -316,7 +316,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <div class="status"><span class="dot"></span> En desarrollo</div>
 <h1>Algo <span>increíble</span><br>está por llegar.</h1>
 <p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
-<button class="early-access" id="open-access" type="button">Comprar acceso anticipado</button>
+<button class="early-access" id="open-access" type="button" onclick="(function(){var p=document.getElementById('access-panel');p.classList.add('is-open');document.getElementById('access-email').focus();p.scrollIntoView({behavior:'smooth',block:'nearest'});})()">Comprar acceso anticipado</button>
 <section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
 <label for="access-email">Ingresa tu correo electrónico</label>
 <input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
