@@ -48,7 +48,9 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
   const verified = getVerifiedPayload(req);
   if (!verified) return res.status(401).json({ error: "Verifica tu correo para continuar. Si ya lo verificaste, vuelve a solicitar un código." });
-  const product = req.body && req.body.product;\n  const isCustomBadge = product === "custom_badge";\n  const officialEmail = String(process.env.GMAIL_USER || "").trim().toLowerCase();
+  const product = req.body && req.body.product;
+  const isCustomBadge = product === "custom_badge";
+  const officialEmail = String(process.env.GMAIL_USER || "").trim().toLowerCase();
   if (officialEmail && verified.email.trim().toLowerCase() === officialEmail) {
     return res.status(200).json({ officialAccess: true, message: "Tu acceso oficial está activo. No necesitas pagar." });
   }
