@@ -460,82 +460,33 @@ main.app-main.badges-page .badge-item{
   return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 }
 function renderBadgesSection() {
-   const main = document.querySelector('main');
-   main.classList.add('app-main');
-   main.classList.add('badges-page');
-   const groups = [
-     {title:'Equipo y comunidad', subtitle:'Reconocimientos por participar y ayudar a la comunidad.', items:[
-       ['staff','Staff','Forma parte del equipo de guns.lol.'],
-       ['helper','Helper','Sé activo y ayuda a los usuarios de la comunidad.'],
-       ['bug','Bug Hunter','Reporta un error al equipo de guns.lol.','Reportar'],
-       ['discord','Unirse a Discord','Únete a la comunidad de Discord.','Unirse a Discord']
-     ]},
-     {title:'Premium y productos', subtitle:'Insignias relacionadas con compras, regalos y servicios.', items:[
-       ['premium','Premium','Compra el paquete Premium.','Comprar'],
-       ['verified','Verified','Cómpralo o sé un creador conocido.','Desbloquear'],
-       ['donor','Donor','Dona al menos 10€ a guns.lol.','Donar'],
-       ['gifter','Gifter','Regala un producto de guns.lol a otro usuario.','Regalar'],
-       ['image','Image Host','Compra el Image Host.','Comprar'],
-       ['domain','Domain Legend','Añade un dominio público personalizado a guns.lol Image Host.','Agregar dominio'],
-       ['hone','Hone.gg','Se obtiene al canjear la recompensa de Hone.gg en guns.lol.','Desbloquear']
-     ]},
-     {title:'Antigüedad', subtitle:'Reconocimientos para los primeros miembros.', items:[
-       ['og','OG','Sé un seguidor temprano de guns.lol.']
-     ]},
-     {title:'Eventos y temporadas', subtitle:'Insignias especiales de campañas y celebraciones.', items:[
-       ['blackweek','Black Week 2026','Insignia exclusiva de la oferta Black Week de 2026.'],
-       ['summer','Summer 2026','Insignia exclusiva de la venta de verano 2026.'],
-       ['easter','Easter 2026','Insignia exclusiva de la venta de Pascua 2026.'],
-       ['christmas','Christmas 2025','Insignia exclusiva de la venta de invierno 2025.'],
-       ['easter','Easter 2025','Insignia exclusiva de la venta de Pascua 2025.'],
-       ['christmas','Christmas 2024','Insignia exclusiva de la venta de invierno 2024.']
-     ]},
-     {title:'Logros y competencias', subtitle:'Premios por hitos, participación y resultados.', items:[
-       ['booster','Server Booster','Impulsa el servidor de Discord de guns.lol.','Boost'],
-       ['million','The Million','Insignia de celebración por 1M de usuarios.'],
-       ['winner','Winner','Gana un evento de guns.lol.'],
-       ['second','Second Place','Queda en segundo lugar en un evento de guns.lol.'],
-       ['third','Third Place','Queda en tercer lugar en un evento de guns.lol.']
-     ]}
-   ];
-   const groupMarkup = groups.map(group =>
-     '<section class="badge-category"><div class="badge-category-heading"><h2>' + group.title + '</h2><p>' + group.subtitle + '</p></div><div class="badge-grid">' +
-     group.items.map(item => '<article class="badge-item"><div class="badge-item-icon">' + badgeIcon(item[0]) + '</div><div class="badge-item-content"><h3>' + item[1] + '</h3><p>' + item[2] + '</p>' + (item[3] ? (item[0] === 'discord' || item[0] === 'booster' ? '<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">' + item[3] + '</a>' : '<span class="badge-action-label">' + item[3] + '</span>') : '') + '</div></article>').join('') +
-     '</div></section>'
-   ).join('');
-   main.innerHTML = '<section class="app-view">' + mobileMenuMarkup() +
-     '<div class="status"><span class="dot"></span> Haloia · Colección</div>' +
-     '<h1><span>Badges</span></h1>' +
-     '<p class="description">Insignias y reconocimientos especiales, organizados por categorías.</p>' +
-     groupMarkup +
-     '<section class="badge-category badge-custom-category"><div class="badge-category-heading"><h2>Insignias personalizadas</h2><p>Crea una insignia propia con un icono y un nombre personalizados. Podrás editarla usando créditos de edición.</p></div>' +
-     '<article class="badge-feature"><div class="badge-feature-inner">' +
-       '<div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div>' +
-       '<h2 class="badge-feature-title">Crear insignia</h2>' +
-       '<p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p>' +
-       '<div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div>' +
-       '<button class="badge-buy" id="buy-custom-badge" type="button">Comprar con PayPal · $10 USD</button>' +
-       '<p class="badge-footnote">Pago procesado mediante PayPal. Precio en dólares estadounidenses.</p>' +
-       '<div class="badge-result" id="badge-payment-message" role="status" aria-live="polite"></div>' +
-     '</div></article></section></section>';
-   bindMobileMenu();
-   const buy = document.getElementById('buy-custom-badge');
-   buy.addEventListener('click', async () => {
-     buy.disabled = true;
-     buy.textContent = 'Conectando con PayPal…';
-     const message = document.getElementById('badge-payment-message');
-     try {
-       const payment = await postJson('/api/create-order', { product: 'custom_badge' });
-       if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
-       window.location.assign(payment.approvalUrl);
-     } catch (error) {
-       buy.disabled = false;
-       buy.textContent = 'Comprar con PayPal · $10 USD';
-       message.textContent = error.message;
-     }
-   });
- }
- function escapeHtml(value) {
+ const main=document.querySelector('main'); main.classList.add('app-main','badges-page');
+ const groups=[
+ {title:'Equipo y comunidad',subtitle:'Reconocimientos por participar y ayudar a la comunidad.',items:[
+ ['staff','Staff','Forma parte del equipo de Haloia.'],['helper','Helper','Ayuda a los usuarios de la comunidad.'],['bug','Bug Hunter','Reporta errores al equipo.','Reportar'],['discord','Unirse a Discord','Únete a la comunidad de Discord.','Unirse a Discord']]},
+ {title:'Premium y productos',subtitle:'Insignias relacionadas con compras, regalos y servicios.',items:[
+ ['premium','Premium','Accede a ventajas Premium.','buy','premium','4.99'],['verified','Verified','Destaca tu perfil con la insignia verificada.','buy','verified','7.99'],['donor','Donor','Apoya el desarrollo de Haloia.','buy','donor','2.00'],['gifter','Gifter','Regala una insignia a otro usuario.','buy','gifter','3.99'],['image','Image Host','Desbloquea la insignia Image Host.','buy','image_host','4.99'],['domain','Domain Legend','Insignia para dominios personalizados.','buy','domain_legend','9.99'],['hone','Hone.gg','Se obtiene al canjear una recompensa de Hone.gg.','Canjear']]},
+ {title:'Antigüedad',subtitle:'Reconocimientos para los primeros miembros.',items:[['og','OG','Sé miembro de los primeros días.']]},
+ {title:'Eventos y temporadas',subtitle:'Insignias especiales de campañas y celebraciones.',items:[
+ ['blackweek','Black Week 2026','Insignia exclusiva de la campaña Black Week 2026.'],['summer','Summer 2026','Insignia exclusiva de verano 2026.'],['easter','Easter 2026','Insignia exclusiva de Pascua 2026.'],['christmas','Christmas 2025','Insignia exclusiva de invierno 2025.'],['easter','Easter 2025','Insignia exclusiva de Pascua 2025.'],['christmas','Christmas 2024','Insignia exclusiva de invierno 2024.']]},
+ {title:'Logros y competencias',subtitle:'Premios por hitos, participación y resultados.',items:[
+ ['booster','Server Booster','Impulsa el servidor de Discord.','Boost'],['million','The Million','Insignia de celebración por un millón de usuarios.'],['winner','Winner','Gana un evento de Haloia.'],['second','Second Place','Obtén el segundo lugar en un evento.'],['third','Third Place','Obtén el tercer lugar en un evento.']]}
+ ];
+ const markup=groups.map(g=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
+ let action='';
+ if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">Comprar · $'+item[5]+' USD</button>';
+ else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
+ else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
+ return '<article class="badge-item"><div class="badge-item-icon">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
+ }).join('')+'</div></section>').join('');
+ main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Colección</div><h1><span>Badges</span></h1><p class="description">Insignias y reconocimientos especiales, organizados por categorías.</p>'+markup+
+ '<section class="badge-category badge-custom-category"><div class="badge-category-heading"><h2>Insignias personalizadas</h2><p>Crea una insignia propia con un icono y un nombre personalizados. Revisa la presentación antes de comprar.</p></div><article class="badge-feature"><div class="badge-feature-inner"><div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div><h2 class="badge-feature-title">Crear insignia</h2><p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p><div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div><button class="badge-buy badge-purchase-trigger" id="buy-custom-badge" data-product="custom_badge" data-name="Insignia personalizada" data-price="10.00" type="button">Comprar con PayPal · $10 USD</button><p class="badge-footnote">Pago procesado mediante PayPal. Precio en dólares estadounidenses.</p></div></article></section></section>';
+ bindMobileMenu();
+ if(!document.getElementById('badge-purchase-style')){const st=document.createElement('style');st.id='badge-purchase-style';st.textContent='.badge-purchase-trigger{cursor:pointer;border:1px solid #8055bb;background:#241832;color:#d8c2ff;padding:9px 13px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;margin-top:10px}.badge-purchase-trigger:hover{background:#38234f}.badge-purchase-overlay{position:fixed;inset:0;z-index:9999;background:#05030bdc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}.badge-purchase-dialog{width:min(100%,420px);background:#12101b;border:1px solid #8055bb;border-radius:20px;padding:24px;color:white;box-shadow:0 20px 70px #0009}.badge-purchase-dialog h2{margin:0 0 8px}.badge-purchase-dialog p{color:#bdb3cc;line-height:1.5}.badge-purchase-symbol{width:54px;height:54px;display:grid;place-items:center;background:#291b3c;border-radius:15px;color:#c9a8ff;margin-bottom:15px}.badge-purchase-price{font-size:26px;font-weight:800;color:#d8c2ff;margin:18px 0}.badge-purchase-actions{display:flex;gap:10px}.badge-purchase-actions button{flex:1;padding:12px;border-radius:10px;border:1px solid #8055bb;background:#7950bd;color:white;font-weight:700}.badge-purchase-actions .badge-cancel{background:transparent;color:#ddd}.badge-purchase-error{color:#ffaaaa!important;font-size:13px}';document.head.appendChild(st);}
+ function preview(product,name,price){const overlay=document.createElement('div');overlay.className='badge-purchase-overlay';overlay.innerHTML='<section class="badge-purchase-dialog" role="dialog" aria-modal="true"><div class="badge-purchase-symbol">'+badgeIcon(product==='custom_badge'?'custom':product)+'</div><h2>'+escapeHtml(name)+'</h2><p>Vista previa de la insignia. Revisa el diseño y el precio antes de continuar.</p><div class="badge-purchase-price">$'+price+' USD</div><p>El pago se procesa mediante PayPal. La entrega automática de insignias aún requiere conectar el inventario de Haloia.</p><p class="badge-purchase-error" id="badge-purchase-error" role="status"></p><div class="badge-purchase-actions"><button class="badge-cancel" id="badge-cancel" type="button">Volver</button><button id="badge-confirm" type="button">Continuar con PayPal</button></div></section>';document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});overlay.querySelector('#badge-cancel').onclick=()=>overlay.remove();overlay.querySelector('#badge-confirm').onclick=async()=>{const b=overlay.querySelector('#badge-confirm'),err=overlay.querySelector('#badge-purchase-error');b.disabled=true;b.textContent='Creando pago…';try{const p=await postJson('/api/create-order',{product});if(p.officialAccess){overlay.remove();alert(p.message);return;}if(!p.approvalUrl||!/^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//i.test(p.approvalUrl))throw new Error(p.error||'PayPal no devolvió un enlace de aprobación válido.');window.location.assign(p.approvalUrl);}catch(e){err.textContent=e.message;b.disabled=false;b.textContent='Reintentar con PayPal';}};}
+ main.querySelectorAll('.badge-purchase-trigger').forEach(b=>b.addEventListener('click',()=>preview(b.dataset.product,b.dataset.name,b.dataset.price)));
+}
+function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  }
  function showVerifiedPage() {
@@ -656,9 +607,11 @@ function renderBadgesSection() {
     showVerifiedPage();
   }
   if (paypalParams.get('paypal') === 'badge_success') {
-     const orderId = paypalParams.get('token');
-     document.querySelector('main').innerHTML = '<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando tu pago de la insignia personalizada.</p>';
-     if (orderId) { postJson('/api/capture-order', { orderId, product: 'custom_badge' }).then(() => { document.getElementById('payment-status').textContent = '¡Pago confirmado! Tu compra de insignia personalizada fue registrada.'; const back=document.createElement('button'); back.className='back-home'; back.textContent='Volver a Badges'; back.addEventListener('click', renderBadgesSection); document.querySelector('main').appendChild(back); }).catch(error => { const status=document.getElementById('payment-status'); if(status) status.textContent=error.message; }); }
+    const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
+    history.replaceState(null,'',window.location.pathname);
+    document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
+    if(orderId){postJson('/api/capture-order',{orderId,product}).then(()=>{const p=document.getElementById('payment-status');if(p)p.textContent='¡Pago confirmado! PayPal confirmó el importe. La entrega de insignias se habilitará cuando el inventario esté conectado.';const b=document.createElement('button');b.className='back-home';b.textContent='Volver a Badges';b.onclick=renderBadgesSection;document.querySelector('main').appendChild(b);}).catch(e=>{const p=document.getElementById('payment-status');if(p)p.textContent=e.message+' Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';});}
+    else document.getElementById('payment-status').textContent='PayPal no devolvió el identificador de la orden.';
    } else if (paypalParams.get('paypal') === 'success') {
     const orderId = paypalParams.get('token');
     history.replaceState(null, '', window.location.pathname);
