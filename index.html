@@ -357,8 +357,10 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      '</nav></div>';
  }
  function bindMobileMenu() {
-   const area = document.getElementById('mobile-menu-area');
+   const area = document.querySelector('main #mobile-menu-area');
    if (!area) return;
+   document.querySelectorAll('body > #mobile-menu-area').forEach(oldMenu => oldMenu.remove());
+   document.body.appendChild(area);
    const trigger = document.getElementById('mobile-menu-trigger');
    const panel = document.getElementById('mobile-menu-panel');
    trigger.addEventListener('click', () => {
