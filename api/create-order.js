@@ -24,7 +24,7 @@ async function getAccessToken() {
   return data.access_token;
 }
 
-function hasVerifiedAccess(req) {
+function getVerifiedPayload(req) {
   if (!process.env.CODE_SECRET) return false;
   const cookies = (req.headers.cookie || "").split(";").map(v => v.trim());
   const item = cookies.find(v => v.startsWith("halo_access="));
@@ -39,14 +39,19 @@ function hasVerifiedAccess(req) {
     const a = Buffer.from(signature), b = Buffer.from(expected);
     if (a.length !== b.length || !require("node:crypto").timingSafeEqual(a, b)) return false;
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return typeof data.email === "string" && Number.isFinite(data.exp) && Date.now() < data.exp;
-  } catch (_) { return false; }
+    return typeof data.email === "string" && Number.isFinite(data.exp) && Date.now() < data.exp ? data : null;
+  } catch (_) { return null; }
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
-  if (!hasVerifiedAccess(req)) return res.status(401).json({ error: "Verifica tu correo para continuar. Si ya lo verificaste, vuelve a solicitar un código." });
+  const verified = getVerifiedPayload(req);
+  if (!verified) return res.status(401).json({ error: "Verifica tu correo para continuar. Si ya lo verificaste, vuelve a solicitar un código." });
+  const officialEmail = String(process.env.GMAIL_USER || "").trim().toLowerCase();
+  if (officialEmail && verified.email.trim().toLowerCase() === officialEmail) {
+    return res.status(200).json({ officialAccess: true, message: "Tu acceso oficial está activo. No necesitas pagar." });
+  }
   try {
     const token = await getAccessToken();
     const response = await fetch(PAYPAL_BASE + "/v2/checkout/orders", {
