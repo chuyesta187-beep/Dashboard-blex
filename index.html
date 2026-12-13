@@ -706,7 +706,9 @@ function renderBadgesSection() {
  let action='';
  const badgeKey=groupIndex+'-'+item[0]+'-'+item[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');
  if(isOwner) action='<button class="badge-action-label halo-owner-equip" type="button" data-owner-equip="'+badgeKey+'" aria-pressed="'+ownerEquipped.has(badgeKey)+'">'+(ownerEquipped.has(badgeKey)?'Equipado':'Equipar')+'</button>';
- else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · 
+ else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · USD '+item[5]+'</button>';
+ else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
+ else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
  return '<article class="badge-item"><div class="badge-item-icon">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
  }).join('')+'</div></section>').join('');
  main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Colección</div><h1><span>Badges</span></h1><p class="description">Insignias y reconocimientos especiales, organizados por categorías.</p>'+markup+
