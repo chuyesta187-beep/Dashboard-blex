@@ -38,6 +38,19 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
 .copy-email-panel strong{display:block;margin-bottom:8px;color:#f5a6c2}
 .copy-email-code{font-size:25px;font-weight:850;letter-spacing:7px;margin:8px 0 14px}
 .copy-email-panel button{padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font-weight:800}
+
+/* Haloia: sección interna y elección de nombre */
+.app-view{width:100%;animation:panelIn .25s ease-out}
+.app-view .description{margin:10px auto 0}
+.username-form{width:100%;max-width:370px;margin:22px auto 0;text-align:left}
+.username-form label{display:block;margin:0 0 9px;color:#f5dce7;font-size:13px;font-weight:700}
+.username-form input{width:100%;padding:13px 14px;border:1px solid #ffffff28;border-radius:11px;outline:none;background:#ffffff0b;color:#fff;font:inherit;font-size:14px}
+.username-form input:focus{border-color:#d96b9a;box-shadow:0 0 0 3px #d94b8220}
+.username-form button,.app-action{width:100%;margin-top:12px;padding:13px;border:0;border-radius:11px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font:800 14px inherit;cursor:pointer}
+.username-message{min-height:20px;margin:10px 0 0;color:#f3a6c2;font-size:12px;line-height:1.5}
+.username-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.username-suggestions button{width:auto;margin:0;padding:8px 11px;border:1px solid #d96b9a66;border-radius:9px;background:#d83c7218;color:#ffe0ec;font-size:12px}
+.username-display{margin:18px 0 0;color:#f5a6c2;font-size:18px;font-weight:800}
 @keyframes panelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .rule{width:70px;height:2px;margin:26px 0 18px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pink),var(--violet),transparent);box-shadow:0 0 16px #c34a9b88}
 .domain{font-size:12px;font-weight:800;letter-spacing:.3em;color:#ffffffa8}
@@ -151,18 +164,89 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
    if (!response.ok) throw new Error(data.error || 'Ocurrió un error. Inténtalo de nuevo.');
    return data;
  }
+ function renderAppSection() {
+   const account = (localStorage.getItem('halo_verified_email') || '').trim().toLowerCase();
+   const registryKey = 'halo_usernames_v1';
+   let registry = {};
+   try { registry = JSON.parse(localStorage.getItem(registryKey) || '{}') || {}; } catch (_) { registry = {}; }
+   const currentName = account ? (registry[account] || '') : '';
+   document.querySelector('main').innerHTML =
+     '<section class="app-view">' +
+       '<div class="status"><span class="dot"></span> En construcción</div>' +
+       '<h1>Bienvenido a <span>Haloia</span></h1>' +
+       '<p class="description">Tu espacio está preparado. Elige el nombre con el que te conocerán en Haloia.</p>' +
+       (currentName
+         ? '<div class="username-display">@' + escapeHtml(currentName) + '</div><p class="description">Este es tu nombre de usuario actual.</p><button class="app-action" id="change-username" type="button">Cambiar mi nombre</button>'
+         : '<form class="username-form" id="username-form"><label for="halo-username">Elige tu nombre de usuario</label><input id="halo-username" name="username" type="text" minlength="3" maxlength="20" autocomplete="username" placeholder="Ej. HaloUser" required><button type="submit">Guardar nombre</button><p class="username-message" id="username-message" role="status" aria-live="polite"></p><div class="username-suggestions" id="username-suggestions"></div></form>') +
+       '<button class="back-home" id="app-back" type="button">← Volver</button>' +
+     '</section>';
+   const form = document.getElementById('username-form');
+   if (form) {
+     const field = document.getElementById('halo-username');
+     const status = document.getElementById('username-message');
+     const suggestions = document.getElementById('username-suggestions');
+     function normalizeName(value) { return value.trim().replace(/^@+/, '').toLowerCase(); }
+     function available(value) {
+       const key = normalizeName(value);
+       return /^[a-z0-9_]{3,20}$/.test(key) && !Object.entries(registry).some(([owner, name]) => owner !== account && normalizeName(name) === key);
+     }
+     function suggest(value) {
+       const base = normalizeName(value).replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'haloia';
+       const options = [base + '_', base + '2', base + '7', 'soy' + base].filter(v => v.length <= 20 && available(v));
+       suggestions.innerHTML = '';
+       options.slice(0, 3).forEach(name => {
+         const option = document.createElement('button');
+         option.type = 'button'; option.textContent = '@' + name;
+         option.addEventListener('click', () => { field.value = name; status.textContent = 'Nombre sugerido seleccionado.'; });
+         suggestions.appendChild(option);
+       });
+     }
+     field.addEventListener('input', () => { status.textContent = ''; suggest(field.value); });
+     form.addEventListener('submit', event => {
+       event.preventDefault();
+       const name = normalizeName(field.value);
+       if (!/^[a-z0-9_]{3,20}$/.test(name)) {
+         status.textContent = 'Usa entre 3 y 20 caracteres: letras, números o guion bajo.';
+         return;
+       }
+       if (!available(name)) {
+         status.textContent = 'Ese nombre ya está ocupado. Prueba una de estas opciones:';
+         suggest(name);
+         return;
+       }
+       registry[account] = name;
+       localStorage.setItem(registryKey, JSON.stringify(registry));
+       renderAppSection();
+     });
+   }
+   const change = document.getElementById('change-username');
+   if (change) change.addEventListener('click', () => {
+     delete registry[account];
+     localStorage.setItem(registryKey, JSON.stringify(registry));
+     renderAppSection();
+     const field = document.getElementById('halo-username');
+     if (field) field.value = currentName;
+   });
+   document.getElementById('app-back').addEventListener('click', showVerifiedPage);
+ }
+ function escapeHtml(value) {
+   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ }
  function showVerifiedPage() {
    const isOfficial = localStorage.getItem('halo_official_access') === 'true';
+   const isPurchased = localStorage.getItem('halo_purchased_access') === 'true';
+   const hasAccess = isOfficial || isPurchased;
    document.querySelector('main').innerHTML =
      '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
      '<h1>Bienvenido a <span>Haloia</span></h1>' +
-     '<p class="description">' + (isOfficial ? 'Tu acceso oficial está activo. No necesitas realizar ningún pago.' : 'Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.') + '</p>' +
-     '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · Haloia</div>' +
-     (isOfficial ? '' : '<button class="send-code" id="buy-button" type="button">Comprar · USD 3.00</button>') +
+     '<p class="description">' + (isOfficial ? 'Tu acceso oficial está activo. No necesitas realizar ningún pago.' : hasAccess ? 'Tu acceso anticipado está activo. ¡Gracias por formar parte de Haloia!' : 'Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.') + '</p>' +
+     '<div class="rule"></div><div class="domain">Haloia · EN CONSTRUCCIÓN</div>' +
+     (hasAccess ? '<button class="send-code" id="open-haloia" type="button">Abrir</button>' : '<button class="send-code" id="buy-button" type="button">Comprar · USD 3.00</button>') +
      '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+   const openHaloia = document.getElementById('open-haloia');
+   if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
    const buyButton = document.getElementById('buy-button');
    if (buyButton) buyButton.addEventListener('click', async () => {
-     const buyButton = document.getElementById('buy-button');
      buyButton.disabled = true;
      buyButton.textContent = 'Conectando con PayPal…';
      try {
@@ -183,6 +267,7 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
    document.getElementById('back-home').addEventListener('click', () => {
      localStorage.removeItem('halo_verified_email');
      localStorage.removeItem('halo_official_access');
+     localStorage.removeItem('halo_purchased_access');
      window.location.href = window.location.pathname;
    });
  }
@@ -272,13 +357,8 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
       '<p class="description" id="payment-status">Estamos confirmando el pago directamente con PayPal. No cierres esta página.</p>';
     if (orderId) {
       postJson('/api/capture-order', {orderId}).then(result => {
-        document.querySelector('main').innerHTML =
-          '<div class="status"><span class="dot"></span> Compra confirmada</div>' +
-          '<h1>¡Gracias por <span>comprar!</span></h1>' +
-          '<p class="description">' + result.message + '</p>' +
-          '<div class="rule"></div><div class="domain">Haloia · EN DESARROLLO</div>' +
-          '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
-        document.getElementById('back-home').addEventListener('click', () => window.location.reload());
+        localStorage.setItem('halo_purchased_access', 'true');
+        showVerifiedPage();
       }).catch(error => {
         const status = document.getElementById('payment-status');
         if (status) status.textContent = error.message + ' Si PayPal ya te cobró, contacta con el soporte de Haloia y conserva el recibo.';
