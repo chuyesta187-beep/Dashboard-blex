@@ -321,11 +321,6 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <label for="access-email">Ingresa tu correo electrónico</label>
 <input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
 <button class="send-code" id="send-code" type="button">Enviar código</button>
-<div id="official-password-area" hidden>
-<label for="official-password" style="margin-top:16px">Contraseña oficial</label>
-<input id="official-password" type="password" autocomplete="current-password" placeholder="Introduce la contraseña">
-<button class="send-code" id="verify-official" type="button">Acceder</button>
-</div>
 <div id="code-area" hidden>
 <label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
 <input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
@@ -352,11 +347,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  const sendButton = document.getElementById('send-code');
  const verifyButton = document.getElementById('verify-code');
  const codeArea = document.getElementById('code-area');
- const officialPasswordArea = document.getElementById('official-password-area');
- const officialPassword = document.getElementById('official-password');
- const officialButton = document.getElementById('verify-official');
  const message = document.getElementById('access-message');
- const OFFICIAL_EMAIL = 'halosstm@gmail.com';
 
 
  let busy = false;
@@ -639,14 +630,6 @@ function escapeHtml(value) {
      email.focus();
      return;
    }
-   if (email.value.trim().toLowerCase() === OFFICIAL_EMAIL) {
-     codeArea.hidden = true;
-     officialPasswordArea.hidden = false;
-     sendButton.hidden = true;
-     message.textContent = 'Correo oficial reconocido. Introduce la contraseña para continuar.';
-     officialPassword.focus();
-     return;
-   }
    busy = true; sendButton.disabled = true; sendButton.textContent = 'Enviando…';
    message.textContent = 'Enviando el código a tu correo…';
    try {
@@ -661,28 +644,6 @@ function escapeHtml(value) {
      if (!resendTimer) { sendButton.disabled = false; sendButton.textContent = codeArea.hidden ? 'Enviar código' : 'Reenviar código'; }
    }
  });
- officialButton.addEventListener('click', async () => {
-   if (busy) return;
-   if (!officialPassword.value) {
-     message.textContent = 'Introduce la contraseña oficial.';
-     officialPassword.focus();
-     return;
-   }
-   busy = true; officialButton.disabled = true; officialButton.textContent = 'Comprobando…';
-   message.textContent = 'Verificando acceso oficial…';
-   try {
-     const result = await postJson('/api/verify-official', {email:email.value.trim(),password:officialPassword.value});
-     if (result.verified) {
-       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
-       localStorage.setItem('halo_official_access', 'true');
-       showVerifiedPage();
-     }
-   } catch (error) {
-     message.textContent = error.message;
-   } finally {
-     busy = false; officialButton.disabled = false; officialButton.textContent = 'Acceder';
-   }
- });
  verifyButton.addEventListener('click', async () => {
    if (busy) return;
    if (!/^\d{6}$/.test(code.value.trim())) {
@@ -694,7 +655,13 @@ function escapeHtml(value) {
    message.textContent = 'Comprobando tu código…';
    try {
      const result=await postJson('/api/verify-code',{email:email.value.trim(),code:code.value.trim()});
-     if(result.verified){localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());showVerifiedPage();}
+     if(result.verified){
+       if(!supabaseClient||!result.session)throw new Error('No se pudo iniciar sesión en Supabase. Revisa su configuración en Vercel.');
+       const {error:sessionError}=await supabaseClient.auth.setSession(result.session);
+       if(sessionError)throw sessionError;
+       localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
+       showVerifiedPage();
+     }
    } catch (error) {
      message.textContent = error.message;
    } finally {
