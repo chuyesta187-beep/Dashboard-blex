@@ -6,6 +6,7 @@ const PRODUCTS={
  donor:{reference:"halo_badge_donor",price:"2.00",label:"Donor"},
  gifter:{reference:"halo_badge_gifter",price:"3.99",label:"Gifter"},
  image_host:{reference:"halo_badge_image_host",price:"4.99",label:"Image Host"},
+ image_host_access:{reference:"halo_image_host_access",price:"6.00",label:"acceso a Imágenes Host"},
  domain_legend:{reference:"halo_badge_domain_legend",price:"9.99",label:"Domain Legend"},
  custom_badge:{reference:"halo_custom_badge",price:"10.00",label:"insignia personalizada"}
 };
