@@ -169,6 +169,35 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .badge-footnote{margin:11px 0 0;color:#9689a2;font-size:10px;line-height:1.5;text-align:center}
 .badge-result{margin-top:12px;color:#d8c1f4;font-size:12px;line-height:1.5;text-align:center}
 
+/* Corrección de desplazamiento para mostrar toda la colección Badges */
+main.app-main.badges-page{
+  display:block!important;
+  align-items:initial!important;
+  justify-content:flex-start!important;
+  min-height:100svh!important;
+  height:auto!important;
+  overflow:visible!important;
+  padding:82px clamp(18px,5vw,72px) 64px!important;
+}
+main.app-main.badges-page>.app-view{
+  display:block!important;
+  width:100%!important;
+  max-width:920px!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+}
+main.app-main.badges-page .badge-category,
+main.app-main.badges-page .badge-grid,
+main.app-main.badges-page .badge-item{
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:650px){
+  main.app-main.badges-page{padding:76px 16px 48px!important}
+}
+
 /* Colección completa de insignias por categorías */
 .badge-category{width:100%;margin:42px 0 0;text-align:left}
 .badge-category-heading{margin:0 0 17px}
@@ -428,6 +457,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
  function renderBadgesSection() {
    const main = document.querySelector('main');
    main.classList.add('app-main');
+   main.classList.add('badges-page');
    const groups = [
      {title:'Equipo y comunidad', subtitle:'Reconocimientos por participar y ayudar a la comunidad.', items:[
        ['✦','Staff','Forma parte del equipo de guns.lol.'],
