@@ -664,7 +664,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
        '<button type="button" data-nav="settings">Configurar</button>' +
        '<button type="button" data-nav="profile">Perfil</button>' +
-       '<button type="button" data-nav="support">Soporte</button>' +
+       '<button type="button" data-nav="mypage">Mi página</button>' +
+       '<button type="button" data-nav="support">Centro de ayuda</button>' +
        '<div class="mobile-menu-divider"></div>' +
        '<button type="button" data-nav="badges">Badges</button>' +
      '</nav></div>';
@@ -681,8 +682,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    document.body.appendChild(area);
    const trigger = area.querySelector('#mobile-menu-trigger');
    const panel = area.querySelector('#mobile-menu-panel');
-   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#241832f7,#100c18f7);color:#ead8ff;font-size:23px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px);';
-   panel.style.cssText = 'display:none;position:absolute;top:56px;left:0;width:min(278px,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:12px;border:1px solid #a879dc66;border-radius:19px;background:linear-gradient(155deg,#21162ffb,#0b0912fc);box-shadow:0 22px 65px #000d,0 0 35px #8e50d533;backdrop-filter:blur(22px);color:#eee7f7;box-sizing:border-box;';
+   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#241832f7,#100c18f7);color:#ead8ff;font-size:25px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px);';
+   panel.style.cssText = 'display:none;position:fixed;top:0;left:0;bottom:0;width:min(320px,82vw);height:100dvh;max-height:100dvh;overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));border:1px solid #a879dc66;border-left:0;border-radius:0 22px 22px 0;background:linear-gradient(155deg,#21162fff,#0b0912ff);box-shadow:18px 0 65px #000d,0 0 35px #8e50d533;backdrop-filter:blur(22px);color:#eee7f7;box-sizing:border-box;';
    const heading = panel.querySelector('.mobile-menu-heading');
    heading.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding:11px 12px 15px;';
    const brand = panel.querySelector('.mobile-menu-brand');
@@ -697,7 +698,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        trigger.setAttribute('aria-expanded','false');
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
-       if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
+       if (destination === 'support') renderStandaloneSection('Centro de ayuda', 'Encuentra ayuda y asistencia de Haloia. El servidor de Discord es el canal de soporte.');
+       if (destination === 'mypage') renderStandaloneSection('Mi página', 'Tu perfil público tendrá un subdominio propio. La dirección estará disponible cuando se configure el dominio y se publique el sistema de perfiles.');
        if (destination === 'badges') renderBadgesSection();
      });
    });
