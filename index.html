@@ -670,7 +670,8 @@ function escapeHtml(value) {
  });
   const paypalParams = new URLSearchParams(window.location.search);
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
-  if(!paypalParams.has('paypal')&&(initialSession?.user||localStorage.getItem('halo_verified_email'))){if(initialSession?.user)localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
+  if(!paypalParams.has('paypal')&&initialSession?.user){localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
+  else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
   if (paypalParams.get('paypal') === 'badge_success') {
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
     history.replaceState(null,'',window.location.pathname);
