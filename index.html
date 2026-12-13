@@ -214,8 +214,35 @@ main.app-main.badges-page .badge-item{
 .badge-custom-category .badge-feature{margin:18px 0 0;max-width:none}
 @media(max-width:650px){.badge-grid{grid-template-columns:1fr;gap:10px}.badge-item{min-height:unset;padding:15px}.badge-category{margin-top:34px}.badge-category-heading p{font-size:11px}}
 </style>
+<style>
+/* Haloia custom language selector */
+#haloia-language-widget{position:fixed;z-index:100000;top:18px;right:18px;font-family:inherit}
+#haloia-language-toggle{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #d96b9a66;border-radius:13px;background:linear-gradient(145deg,#211426f5,#100d17f5);color:#fff;font:700 13px inherit;box-shadow:0 10px 30px #0008;cursor:pointer;backdrop-filter:blur(16px)}
+#haloia-language-toggle:hover{border-color:#e99abb}
+#haloia-language-toggle .hl-globe{font-size:17px;color:#f2a0c1}
+#haloia-language-menu{display:none;position:absolute;top:54px;right:0;width:min(310px,calc(100vw - 28px));max-height:min(440px,72vh);overflow:hidden;padding:12px;border:1px solid #d96b9a66;border-radius:17px;background:linear-gradient(155deg,#211426fa,#0b0912fc);box-shadow:0 22px 65px #000d;backdrop-filter:blur(22px)}
+#haloia-language-menu.is-open{display:flex;flex-direction:column;gap:10px;animation:panelIn .18s ease-out}
+#haloia-language-search{width:100%;padding:12px 13px;border:1px solid #ffffff24;border-radius:10px;outline:none;background:#ffffff0b;color:#fff;font:inherit;font-size:13px}
+#haloia-language-search:focus{border-color:#d96b9a}
+#haloia-language-list{overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:3px}
+#haloia-language-list button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#eee;text-align:left;font:600 13px inherit;cursor:pointer}
+#haloia-language-list button:hover,#haloia-language-list button[aria-selected=true]{border-color:#d96b9a55;background:#d83c721b;color:#ffd9e7}
+#haloia-language-list button small{color:#b69bad;font-size:10px}
+#haloia-language-empty{display:none;padding:12px;color:#b9aebd;font-size:12px;text-align:center}
+@media(max-width:600px){#haloia-language-widget{top:12px;right:12px}#haloia-language-toggle{padding:10px 12px;font-size:12px}}
+</style>
 </head>
 <body>
+
+<div id="haloia-language-widget">
+ <button id="haloia-language-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Cambiar idioma"><span class="hl-globe" aria-hidden="true">◎</span><span id="haloia-language-current">Español</span><span aria-hidden="true">⌄</span></button>
+ <section id="haloia-language-menu" role="dialog" aria-label="Seleccionar idioma">
+  <input id="haloia-language-search" type="search" placeholder="Buscar idioma..." autocomplete="off" aria-label="Buscar idioma">
+  <div id="haloia-language-list" role="listbox" aria-label="Idiomas disponibles"></div>
+  <div id="haloia-language-empty">No se encontraron idiomas.</div>
+ </section>
+</div>
+
 <div class="ambient" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
 <span class="rose r1" aria-hidden="true">✦</span><span class="rose r2" aria-hidden="true">✧</span><span class="rose r3" aria-hidden="true">✧</span><span class="rose r4" aria-hidden="true">✦</span>
 
@@ -640,5 +667,84 @@ function escapeHtml(value) {
   }
 })();
 </script>
+
+<script id="haloia-language-script">
+(() => {
+ const languages = [
+  ['es','Español','Español'],['en','English','Inglés'],['pt','Português','Portugués'],['fr','Français','Francés'],
+  ['de','Deutsch','Alemán'],['it','Italiano','Italiano'],['nl','Nederlands','Neerlandés'],['ru','Русский','Ruso'],
+  ['zh-CN','简体中文','Chino simplificado'],['zh-TW','繁體中文','Chino tradicional'],['ja','日本語','Japonés'],
+  ['ko','한국어','Coreano'],['ar','العربية','Árabe'],['hi','हिन्दी','Hindi'],['tr','Türkçe','Turco'],
+  ['pl','Polski','Polaco'],['id','Bahasa Indonesia','Indonesio'],['vi','Tiếng Việt','Vietnamita'],
+  ['th','ไทย','Tailandés'],['uk','Українська','Ucraniano'],['sv','Svenska','Sueco'],['da','Dansk','Danés'],
+  ['no','Norsk','Noruego'],['fi','Suomi','Finés'],['el','Ελληνικά','Griego'],['he','עברית','Hebreo'],
+  ['ro','Română','Rumano'],['cs','Čeština','Checo'],['hu','Magyar','Húngaro'],['bn','বাংলা','Bengalí'],
+  ['ur','اردو','Urdu'],['fa','فارسی','Persa'],['ms','Bahasa Melayu','Malayo'],['sw','Kiswahili','Suajili'],
+  ['fil','Filipino','Filipino'],['ca','Català','Catalán'],['eu','Euskara','Euskera'],['gl','Galego','Gallego'],
+  ['hr','Hrvatski','Croata'],['sr','Српски','Serbio'],['bg','Български','Búlgaro'],['sk','Slovenčina','Eslovaco'],
+  ['sl','Slovenščina','Esloveno'],['et','Eesti','Estonio'],['lv','Latviešu','Letón'],['lt','Lietuvių','Lituano'],
+  ['ta','தமிழ்','Tamil'],['te','తెలుగు','Telugu'],['mr','मराठी','Maratí'],['pa','ਪੰਜਾਬੀ','Punyabí'],
+  ['am','አማርኛ','Amárico'],['yo','Yorùbá','Yoruba'],['zu','isiZulu','Zulú'],['af','Afrikaans','Afrikáans']
+ ];
+ const translations = {
+ en:{'En desarrollo':'In development','Algo ':'Something ','increíble':'amazing','está por llegar.':'is coming soon.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'We are preparing a new experience. Soon you will discover everything Haloia has to offer.','Comprar acceso anticipado':'Get early access','Ingresa tu correo electrónico':'Enter your email address','Enviar código':'Send code','Contraseña oficial':'Official password','Introduce la contraseña':'Enter your password','Acceder':'Sign in','Código de 6 dígitos':'6-digit code','Verificar código':'Verify code','Haloia':'Haloia','Buscar idioma...':'Search languages...','No se encontraron idiomas.':'No languages found.','Acceso confirmado':'Access confirmed','Bienvenido a ':'Welcome to ','Badges':'Badges','Insignias y reconocimientos especiales, organizados por categorías.':'Special badges and recognitions, organized by category.','Volver al inicio':'Back to home','Comprar':'Buy','Donar':'Donate','Crear insignia':'Create badge','Insignias personalizadas':'Custom badges','Estamos preparando una nueva experiencia.':'We are preparing a new experience.'},
+ pt:{'En desarrollo':'Em desenvolvimento','Algo ':'Algo ','increíble':'incrível','está por llegar.':'está chegando.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Estamos preparando uma nova experiência. Em breve você descobrirá tudo o que Haloia tem a oferecer.','Comprar acceso anticipado':'Comprar acesso antecipado','Ingresa tu correo electrónico':'Digite seu e-mail','Enviar código':'Enviar código','Contraseña oficial':'Senha oficial','Introduce la contraseña':'Digite a senha','Acceder':'Entrar','Código de 6 dígitos':'Código de 6 dígitos','Verificar código':'Verificar código','Buscar idioma...':'Buscar idioma...','No se encontraron idiomas.':'Nenhum idioma encontrado.','Volver al inicio':'Voltar ao início','Crear insignia':'Criar insígnia','Insignias personalizadas':'Insígnias personalizadas'},
+ fr:{'En desarrollo':'En développement','Algo ':'Quelque chose d’','increíble':'incroyable','está por llegar.':'arrive bientôt.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Nous préparons une nouvelle expérience. Découvrez bientôt tout ce que Haloia vous réserve.','Comprar acceso anticipado':'Acheter un accès anticipé','Ingresa tu correo electrónico':'Saisissez votre adresse e-mail','Enviar código':'Envoyer le code','Contraseña oficial':'Mot de passe officiel','Introduce la contraseña':'Saisissez le mot de passe','Acceder':'Se connecter','Código de 6 dígitos':'Code à 6 chiffres','Verificar código':'Vérifier le code','Buscar idioma...':'Rechercher une langue...','No se encontraron idiomas.':'Aucune langue trouvée.','Volver al inicio':'Retour à l’accueil','Crear insignia':'Créer un badge','Insignias personalizadas':'Badges personnalisés'},
+ de:{'En desarrollo':'In Entwicklung','Algo ':'Etwas ','increíble':'Unglaubliches','está por llegar.':'kommt bald.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Wir bereiten ein neues Erlebnis vor. Entdecke bald alles, was Haloia zu bieten hat.','Comprar acceso anticipado':'Frühzeitigen Zugang kaufen','Ingresa tu correo electrónico':'E-Mail-Adresse eingeben','Enviar código':'Code senden','Contraseña oficial':'Offizielles Passwort','Introduce la contraseña':'Passwort eingeben','Acceder':'Anmelden','Código de 6 dígitos':'6-stelliger Code','Verificar código':'Code überprüfen','Buscar idioma...':'Sprache suchen...','No se encontraron idiomas.':'Keine Sprachen gefunden.','Volver al inicio':'Zurück zur Startseite','Crear insignia':'Abzeichen erstellen','Insignias personalizadas':'Benutzerdefinierte Abzeichen'},
+ it:{'En desarrollo':'In sviluppo','Algo ':'Qualcosa di ','increíble':'incredibile','está por llegar.':'sta per arrivare.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Stiamo preparando una nuova esperienza. Presto potrai scoprire tutto ciò che Haloia ha da offrire.','Comprar acceso anticipado':'Acquista l’accesso anticipato','Ingresa tu correo electrónico':'Inserisci la tua email','Enviar código':'Invia codice','Contraseña oficial':'Password ufficiale','Introduce la contraseña':'Inserisci la password','Acceder':'Accedi','Código de 6 dígitos':'Codice a 6 cifre','Verificar código':'Verifica codice','Buscar idioma...':'Cerca lingua...','No se encontraron idiomas.':'Nessuna lingua trovata.','Volver al inicio':'Torna all’inizio','Crear insignia':'Crea badge','Insignias personalizadas':'Badge personalizzati'},
+ ru:{'En desarrollo':'В разработке','Algo ':'Нечто ','increíble':'невероятное','está por llegar.':'уже скоро.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Мы готовим новый опыт. Скоро вы сможете открыть для себя всё, что предлагает Haloia.','Comprar acceso anticipado':'Получить ранний доступ','Ingresa tu correo electrónico':'Введите адрес электронной почты','Enviar código':'Отправить код','Contraseña oficial':'Официальный пароль','Introduce la contraseña':'Введите пароль','Acceder':'Войти','Código de 6 dígitos':'Код из 6 цифр','Verificar código':'Проверить код','Buscar idioma...':'Поиск языка...','No se encontraron idiomas.':'Языки не найдены.','Volver al inicio':'На главную','Crear insignia':'Создать значок','Insignias personalizadas':'Пользовательские значки'},
+ ja:{'En desarrollo':'開発中','Algo ':'素晴らしいことが','increíble':'起こります','está por llegar.':'まもなく登場します。','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'新しい体験を準備しています。まもなくHaloiaのすべてをお楽しみいただけます。','Comprar acceso anticipado':'先行アクセスを購入','Ingresa tu correo electrónico':'メールアドレスを入力','Enviar código':'コードを送信','Contraseña oficial':'公式パスワード','Introduce la contraseña':'パスワードを入力','Acceder':'ログイン','Código de 6 dígitos':'6桁のコード','Verificar código':'コードを確認','Buscar idioma...':'言語を検索...','No se encontraron idiomas.':'言語が見つかりません。','Volver al inicio':'ホームに戻る','Crear insignia':'バッジを作成','Insignias personalizadas':'カスタムバッジ'},
+ ko:{'En desarrollo':'개발 중','Algo ':'놀라운 일이 ','increíble':'기다리고 있어요','está por llegar.':'곧 찾아옵니다.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'새로운 경험을 준비하고 있습니다. 곧 Haloia의 모든 것을 만나보세요.','Comprar acceso anticipado':'얼리 액세스 구매','Ingresa tu correo electrónico':'이메일 주소 입력','Enviar código':'코드 보내기','Contraseña oficial':'공식 비밀번호','Introduce la contraseña':'비밀번호 입력','Acceder':'로그인','Código de 6 dígitos':'6자리 코드','Verificar código':'코드 확인','Buscar idioma...':'언어 검색...','No se encontraron idiomas.':'언어를 찾을 수 없습니다.','Volver al inicio':'홈으로 돌아가기','Crear insignia':'배지 만들기','Insignias personalizadas':'맞춤 배지'},
+ 'zh-CN':{'En desarrollo':'开发中','Algo ':'精彩的','increíble':'体验','está por llegar.':'即将到来。','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'我们正在准备全新体验。很快你就能探索 Haloia 的所有精彩内容。','Comprar acceso anticipado':'购买抢先体验','Ingresa tu correo electrónico':'输入电子邮箱','Enviar código':'发送验证码','Contraseña oficial':'官方密码','Introduce la contraseña':'请输入密码','Acceder':'登录','Código de 6 dígitos':'6 位验证码','Verificar código':'验证代码','Buscar idioma...':'搜索语言...','No se encontraron idiomas.':'未找到语言。','Volver al inicio':'返回首页','Crear insignia':'创建徽章','Insignias personalizadas':'自定义徽章'},
+ ar:{'En desarrollo':'قيد التطوير','Algo ':'شيء ','increíble':'مذهل','está por llegar.':'قادم قريبًا.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'نحن نجهز تجربة جديدة. ستكتشف قريبًا كل ما تقدمه Haloia.','Comprar acceso anticipado':'شراء الوصول المبكر','Ingresa tu correo electrónico':'أدخل بريدك الإلكتروني','Enviar código':'إرسال الرمز','Contraseña oficial':'كلمة المرور الرسمية','Introduce la contraseña':'أدخل كلمة المرور','Acceder':'دخول','Código de 6 dígitos':'رمز من 6 أرقام','Verificar código':'تحقق من الرمز','Buscar idioma...':'ابحث عن لغة...','No se encontraron idiomas.':'لم يتم العثور على لغات.','Volver al inicio':'العودة للرئيسية','Crear insignia':'إنشاء شارة','Insignias personalizadas':'شارات مخصصة'},
+ hi:{'En desarrollo':'विकास जारी है','Algo ':'कुछ ','increíble':'अद्भुत','está por llegar.':'जल्द आने वाला है।','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'हम एक नया अनुभव तैयार कर रहे हैं। जल्द ही आप Haloia की सभी सुविधाएँ देख सकेंगे।','Comprar acceso anticipado':'अर्ली एक्सेस खरीदें','Ingresa tu correo electrónico':'अपना ईमेल दर्ज करें','Enviar código':'कोड भेजें','Contraseña oficial':'आधिकारिक पासवर्ड','Introduce la contraseña':'पासवर्ड दर्ज करें','Acceder':'लॉग इन करें','Código de 6 dígitos':'6 अंकों का कोड','Verificar código':'कोड सत्यापित करें','Buscar idioma...':'भाषा खोजें...','No se encontraron idiomas.':'कोई भाषा नहीं मिली।','Volver al inicio':'होम पर लौटें','Crear insignia':'बैज बनाएँ','Insignias personalizadas':'कस्टम बैज'}
+ };
+ const root=document.getElementById('haloia-language-widget');
+ if(!root)return;
+ const toggle=document.getElementById('haloia-language-toggle'), menu=document.getElementById('haloia-language-menu');
+ const search=document.getElementById('haloia-language-search'), list=document.getElementById('haloia-language-list');
+ const current=document.getElementById('haloia-language-current'), empty=document.getElementById('haloia-language-empty');
+ let active='es';
+ const original=new WeakMap();
+ function translateTextNode(node,dict){
+  if(!original.has(node))original.set(node,node.nodeValue);
+  const base=original.get(node).trim();
+  if(!base)return;
+  const value=dict[base];
+  if(value!==undefined)node.nodeValue=node.nodeValue.replace(base,value);
+  else if(active==='es')node.nodeValue=original.get(node);
+ }
+ function applyLanguage(code){
+  active=code; const dict=translations[code]||{};
+  document.documentElement.lang=code;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode())){if(root.contains(node))continue;translateTextNode(node,dict);}
+  document.querySelectorAll('input[placeholder],input[aria-label],button[aria-label]').forEach(el=>{
+   ['placeholder','aria-label'].forEach(attr=>{if(!el.dataset['orig'+attr])el.dataset['orig'+attr]=el.getAttribute(attr)||'';const v=el.dataset['orig'+attr];if(attr==='placeholder'&&v==='Buscar idioma...')el.setAttribute(attr,dict[v]||v);else if(active==='es')el.setAttribute(attr,v);});
+  });
+  current.textContent=languages.find(x=>x[0]===code)?.[1]||'Español';
+  list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.code===code)));
+  document.documentElement.dir=(code==='ar'||code==='he'||code==='ur'||code==='fa')?'rtl':'ltr';
+  try{localStorage.setItem('haloia_language',code);}catch(e){}
+ }
+ function render(filter=''){
+  const q=filter.toLocaleLowerCase();
+  const shown=languages.filter(x=>x.join(' ').toLocaleLowerCase().includes(q));
+  list.innerHTML=shown.map(x=>'<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'"><span>'+x[1]+'</span><small>'+x[2]+'</small></button>').join('');
+  empty.style.display=shown.length?'none':'block';
+  list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
+ }
+ toggle.addEventListener('click',()=>{const open=!menu.classList.contains('is-open');menu.classList.toggle('is-open',open);toggle.setAttribute('aria-expanded',String(open));if(open){search.focus();render(search.value);}});
+ search.addEventListener('input',()=>render(search.value));
+ document.addEventListener('click',e=>{if(!root.contains(e.target)){menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');}});
+ render();
+ let saved='es';try{saved=localStorage.getItem('haloia_language')||'es';}catch(e){}
+ if(!languages.some(x=>x[0]===saved))saved='es';
+ applyLanguage(saved);
+ const observer=new MutationObserver(records=>{const dict=translations[active]||{};for(const record of records){if(record.type==='childList'){record.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateTextNode(n,dict);else if(n.nodeType===Node.ELEMENT_NODE){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))translateTextNode(t,dict);}});}}});
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
