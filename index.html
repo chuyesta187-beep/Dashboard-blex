@@ -491,11 +491,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
    '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil">'+
-   '<button type="button" data-profile-target="halo-profile-form" aria-current="location">Información</button>'+
-   '<button type="button" data-profile-target="halo-colors">Apariencia</button>'+
-   '<button type="button" data-profile-target="halo-preferences">Preferencias</button>'+
-   '<button type="button" data-profile-target="halo-discord">Discord</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" aria-current="page">Archivos</button></nav>'+
    '<form class="username-form halo-profile-anchor" id="halo-profile-form">'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
    '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
@@ -670,7 +666,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<div class="status"><span class="dot"></span> Haloia</div>' +
      '<h1><span>' + title + '</span></h1>' +
      '<p class="description">' + description + '</p>' +
-     (isProfile ? '<nav class="halo-guest-profile-nav" aria-label="Secciones del perfil"><button type="button" data-guest-target="guest-info" aria-current="location">Información</button><button type="button" data-guest-target="guest-look">Apariencia</button><button type="button" data-guest-target="guest-preferences">Preferencias</button><button type="button" data-guest-target="guest-files">Archivos</button></nav><section class="halo-guest-profile-section" id="guest-info"><h2>Información</h2><p>Inicia sesión para consultar y administrar la información de tu perfil.</p></section><section class="halo-guest-profile-section" id="guest-look"><h2>Apariencia</h2><p>Personaliza los colores y la presentación de tu perfil al iniciar sesión.</p></section><section class="halo-guest-profile-section" id="guest-preferences"><h2>Preferencias</h2><p>Las opciones de personalización estarán disponibles al iniciar sesión.</p></section><section class="halo-guest-profile-section" id="guest-files"><h2>Archivos</h2><p>Inicia sesión para acceder a los archivos de tu perfil.</p></section>' : '') +
+     (isProfile ? '<nav class="halo-guest-profile-nav" aria-label="Secciones del perfil"><button type="button" data-guest-target="guest-files" aria-current="location">Archivos</button></nav><section class="halo-guest-profile-section" id="guest-files"><h2>Archivos</h2><p>Inicia sesión para acceder a los archivos de tu perfil.</p></section>' : '') +
      '</section>';
    bindMobileMenu();
    if(isProfile){
