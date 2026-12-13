@@ -336,8 +336,10 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <div class="rule"></div>
 <div class="domain">Haloia</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(() => {
+(async () => {
+ const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar Supabase.');const cfg=await cfgRes.json();const supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
  const openButton = document.getElementById('open-access');
  const panel = document.getElementById('access-panel');
  const email = document.getElementById('access-email');
@@ -401,9 +403,11 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
  async function postJson(url, payload) {
+   const {data:{session}}=await supabaseClient.auth.getSession();
+   const headers={'Content-Type':'application/json'};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
    const response = await fetch(url, {
      method: 'POST',
-     headers: {'Content-Type':'application/json'},
+     headers,
      body: JSON.stringify(payload)
    });
    const data = await response.json().catch(() => ({}));
@@ -441,6 +445,13 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '</section>';
    bindMobileMenu();
  }
+ async function renderProfileSection() {
+  const main=document.querySelector('main');const {data:{user}}=await supabaseClient.auth.getUser();if(!user){renderStandaloneSection('Perfil','Inicia sesión para administrar tu perfil.');return;}
+  const {data:p,error}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();if(error)throw error;
+  main.classList.add('app-main');main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Perfil</div><h1><span>Mi perfil</span></h1><p class="description">Administra la información de tu cuenta.</p><form class="username-form" id="halo-profile-form"><label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required><label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required><label for="halo-avatar" style="margin-top:16px">Foto de perfil</label><input id="halo-avatar" type="file" accept="image/png,image/jpeg,image/webp"><button type="submit">Guardar cambios</button><p class="username-message" id="halo-profile-message" role="status"></p></form><button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';bindMobileMenu();
+  document.getElementById('halo-profile-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type=submit]'),m=document.getElementById('halo-profile-message'),username=document.getElementById('halo-username').value.trim().toLowerCase(),display_name=document.getElementById('halo-display-name').value.trim();if(!/^[a-z0-9_]{3,24}$/.test(username)){m.textContent='Usa 3–24 caracteres: letras, números o _. ';return;}b.disabled=true;b.textContent='Guardando…';try{const {error}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;const file=document.getElementById('halo-avatar').files[0];if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG o WEBP y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}m.textContent='Cambios guardados.';}catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}finally{b.disabled=false;b.textContent='Guardar cambios';}});
+  document.getElementById('halo-signout').addEventListener('click',async()=>{await supabaseClient.auth.signOut();localStorage.removeItem('halo_verified_email');localStorage.removeItem('halo_supabase_user_id');window.location.href=window.location.pathname;});
+ }
  function renderSettingsSection() {
    const main = document.querySelector('main');
    main.classList.add('app-main');
@@ -464,6 +475,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    };
    document.querySelectorAll('[data-setting]').forEach(button => {
      button.addEventListener('click', () => {
+       if(button.dataset.setting==='profile'){renderProfileSection().catch(e=>alert(e.message));return;}
        const item = details[button.dataset.setting];
        const view = document.querySelector('.settings-view');
        const previous = document.getElementById('settings-detail');
@@ -518,7 +530,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        const destination = button.dataset.nav;
        if (destination === 'home') renderAppSection();
        if (destination === 'settings') renderSettingsSection();
-       if (destination === 'profile') renderStandaloneSection('Perfil', 'Aquí encontrarás la información y las opciones para administrar tu perfil. Próximamente.');
+       if(destination==='profile')renderProfileSection().catch(e=>alert(e.message));
        if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
        if (destination === 'badges') renderBadgesSection();
      });
@@ -639,9 +651,8 @@ function escapeHtml(value) {
    busy = true; sendButton.disabled = true; sendButton.textContent = 'Enviando…';
    message.textContent = 'Enviando el código a tu correo…';
    try {
-     const result = await postJson('/api/send-code', {email:email.value.trim()});
-     codeArea.hidden = false;
-     message.textContent = result.message || 'Código enviado. Revisa tu correo y la carpeta de spam.';
+     const {error}=await supabaseClient.auth.signInWithOtp({email:email.value.trim(),options:{shouldCreateUser:true}});if(error)throw error;
+     codeArea.hidden=false;message.textContent='Código enviado por Supabase. Revisa tu correo y la carpeta de spam.';
      code.focus();
      startResendCooldown();
    } catch (error) {
@@ -683,11 +694,8 @@ function escapeHtml(value) {
    busy = true; verifyButton.disabled = true; verifyButton.textContent = 'Verificando…';
    message.textContent = 'Comprobando tu código…';
    try {
-     const result = await postJson('/api/verify-code', {email:email.value.trim(),code:code.value.trim()});
-     if (result.verified) {
-       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
-       showVerifiedPage();
-     }
+     const {data,error}=await supabaseClient.auth.verifyOtp({email:email.value.trim(),token:code.value.trim(),type:'email'});if(error)throw error;
+     if(data.user){localStorage.setItem('halo_verified_email',data.user.email.toLowerCase());localStorage.setItem('halo_supabase_user_id',data.user.id);showVerifiedPage();}
    } catch (error) {
      message.textContent = error.message;
    } finally {
@@ -695,9 +703,8 @@ function escapeHtml(value) {
    }
  });
   const paypalParams = new URLSearchParams(window.location.search);
-  if (!paypalParams.has('paypal') && localStorage.getItem('halo_verified_email')) {
-    showVerifiedPage();
-  }
+  const {data:{session:initialSession}}=await supabaseClient.auth.getSession();
+  if(!paypalParams.has('paypal')&&(initialSession?.user||localStorage.getItem('halo_verified_email'))){if(initialSession?.user)localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
   if (paypalParams.get('paypal') === 'badge_success') {
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
     history.replaceState(null,'',window.location.pathname);
