@@ -139,6 +139,14 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .profile-menu button:hover{background:#ffffff12}
 .profile-menu .profile-menu-title{padding:9px 12px 7px;color:#bcaebe;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:600px){.profile-area{top:0;right:0}.profile-trigger{width:44px;height:44px}}
+/* Menú móvil independiente de Configuración, dentro de Estadísticas */
+.mobile-menu-area{display:none;position:absolute;z-index:21;top:0;left:0}
+.mobile-menu-trigger{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:13px;background:linear-gradient(145deg,#29232f,#15121b);color:#f5a6c2;font-size:23px;cursor:pointer;box-shadow:0 8px 24px #0007}
+.mobile-menu-panel{display:none;position:absolute;top:54px;left:0;width:220px;padding:15px;border:1px solid #ffffff24;border-radius:15px;background:#15101cf5;box-shadow:0 16px 42px #0009;backdrop-filter:blur(16px);color:#c8bacb;font-size:13px;line-height:1.6}
+.mobile-menu-panel.is-open{display:block;animation:panelIn .18s ease-out}
+.mobile-menu-panel strong{display:block;margin-bottom:5px;color:#fff;font-size:14px}
+@media(max-width:600px){.mobile-menu-area{display:block}}
+
 
 </style>
 </head>
@@ -250,6 +258,10 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    main.classList.add('app-main');
    main.innerHTML =
      '<section class="app-view">' +
+       '<div class="mobile-menu-area" id="mobile-menu-area">' +
+         '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel">☰</button>' +
+         '<div class="mobile-menu-panel" id="mobile-menu-panel"><strong>Menú</strong><span>Próximamente podrás encontrar aquí nuevas opciones de Haloia.</span></div>' +
+       '</div>' +
        '<div class="profile-area" id="profile-area">' +
          '<button class="profile-trigger" id="profile-trigger" type="button" aria-label="Abrir perfil" aria-expanded="false" aria-controls="profile-menu">' +
            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 20c.5-4 3.4-6 7.5-6s7 2 7.5 6" fill="currentColor"/></svg>' +
@@ -279,6 +291,12 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
          '</section>' +
        '</div>' +
      '</section>';
+   const mobileMenuTrigger = document.getElementById('mobile-menu-trigger');
+   const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+   mobileMenuTrigger.addEventListener('click', () => {
+     const opened = mobileMenuPanel.classList.toggle('is-open');
+     mobileMenuTrigger.setAttribute('aria-expanded', String(opened));
+   });
    const profileTrigger = document.getElementById('profile-trigger');
    const profileMenu = document.getElementById('profile-menu');
    profileTrigger.addEventListener('click', () => {
@@ -290,6 +308,11 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      if (area && !area.contains(event.target)) {
        profileMenu.classList.remove('is-open');
        profileTrigger.setAttribute('aria-expanded', 'false');
+     }
+     const mobileArea = document.getElementById('mobile-menu-area');
+     if (mobileArea && !mobileArea.contains(event.target)) {
+       mobileMenuPanel.classList.remove('is-open');
+       mobileMenuTrigger.setAttribute('aria-expanded', 'false');
      }
    });
    document.getElementById('profile-configure').addEventListener('click', () => {
