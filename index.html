@@ -708,11 +708,12 @@ function escapeHtml(value) {
  const original=new WeakMap();
  function translateTextNode(node,dict){
   if(!original.has(node))original.set(node,node.nodeValue);
-  const base=original.get(node).trim();
+  const source=original.get(node);
+  const base=source.trim();
   if(!base)return;
+  node.nodeValue=source;
   const value=dict[base];
-  if(value!==undefined)node.nodeValue=node.nodeValue.replace(base,value);
-  else if(active==='es')node.nodeValue=original.get(node);
+  if(value!==undefined)node.nodeValue=source.replace(base,value);
  }
  function applyLanguage(code){
   active=code; const dict=translations[code]||{};
