@@ -142,6 +142,33 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
    if (!response.ok) throw new Error(data.error || 'Ocurrió un error. Inténtalo de nuevo.');
    return data;
  }
+ function showVerifiedPage() {
+   document.querySelector('main').innerHTML =
+     '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
+     '<h1>Bienvenido a <span>Halo.lol</span></h1>' +
+     '<p class="description">Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.</p>' +
+     '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · HALO.LOL</div>' +
+     '<button class="send-code" id="buy-button" type="button">Comprar · USD 3.00</button>' +
+     '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+   document.getElementById('buy-button').addEventListener('click', async () => {
+     const buyButton = document.getElementById('buy-button');
+     buyButton.disabled = true;
+     buyButton.textContent = 'Conectando con PayPal…';
+     try {
+       const payment = await postJson('/api/create-order', {});
+       if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
+       window.location.assign(payment.approvalUrl);
+     } catch (error) {
+       buyButton.disabled = false;
+       buyButton.textContent = 'Comprar · USD 3.00';
+       alert(error.message);
+     }
+   });
+   document.getElementById('back-home').addEventListener('click', () => {
+     localStorage.removeItem('halo_verified_email');
+     window.location.href = window.location.pathname;
+   });
+ }
  sendButton.addEventListener('click', async () => {
    if (busy) return;
    if (!email.value.trim() || !email.checkValidity()) {
@@ -176,29 +203,8 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
    try {
      const result = await postJson('/api/verify-code', {email:email.value.trim(),code:code.value.trim()});
      if (result.verified) {
-       document.querySelector('main').innerHTML =
-         '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
-         '<h1>Bienvenido a <span>Halo.lol</span></h1>' +
-         '<p class="description">Tu correo ha sido verificado correctamente. Estamos preparando todo para ti.</p>' +
-         '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · HALO.LOL</div>' +
-         '<button class="send-code" id="buy-button" type="button">Comprar</button>' +
-         '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
-       document.getElementById('buy-button').addEventListener('click', async () => {
-         const buyButton = document.getElementById('buy-button');
-         buyButton.disabled = true;
-         buyButton.textContent = 'Conectando con PayPal…';
-         try {
-           const payment = await postJson('/api/create-order', {});
-           if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
-           window.location.assign(payment.approvalUrl);
-         } catch (error) {
-           buyButton.disabled = false;
-           buyButton.textContent = 'Comprar · USD 3.00';
-           alert(error.message);
-         }
-       });
-       document.getElementById('buy-button').textContent = 'Comprar · USD 3.00';
-       document.getElementById('back-home').addEventListener('click', () => window.location.reload());
+       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
+       showVerifiedPage();
      }
    } catch (error) {
      message.textContent = error.message;
@@ -207,6 +213,9 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
    }
  });
   const paypalParams = new URLSearchParams(window.location.search);
+  if (!paypalParams.has('paypal') && localStorage.getItem('halo_verified_email')) {
+    showVerifiedPage();
+  }
   if (paypalParams.get('paypal') === 'success') {
     const orderId = paypalParams.get('token');
     history.replaceState(null, '', window.location.pathname);
@@ -232,9 +241,10 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
     }
   } else if (paypalParams.get('paypal') === 'cancel') {
     history.replaceState(null, '', window.location.pathname);
+    showVerifiedPage();
     const status = document.createElement('p');
     status.className = 'access-message';
-    status.textContent = 'El pago fue cancelado. Puedes volver a intentarlo cuando quieras.';
+    status.textContent = 'El pago fue cancelado. Tu correo sigue verificado; puedes volver a intentarlo.';
     document.querySelector('main').appendChild(status);
   }
 })();
