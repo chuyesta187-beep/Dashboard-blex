@@ -167,6 +167,11 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
      buyButton.textContent = 'Conectando con PayPal…';
      try {
        const payment = await postJson('/api/create-order', {});
+       if (payment.officialAccess) {
+         localStorage.setItem('halo_official_access', 'true');
+         showVerifiedPage();
+         return;
+       }
        if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
        window.location.assign(payment.approvalUrl);
      } catch (error) {
