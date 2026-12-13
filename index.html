@@ -737,6 +737,10 @@ function escapeHtml(value) {
    }
    if (email.value.trim().toLowerCase() === OWNER_EMAIL) {
      ownerArea.hidden = false;
+     codeArea.hidden = true;
+     code.value = '';
+     clearInterval(resendTimer);
+     resendTimer = null;
      sendButton.textContent = 'Acceder como owner';
      if (!ownerPassword.value) {
        message.textContent = 'Ingresa la contraseña del owner.';
