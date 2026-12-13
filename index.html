@@ -463,7 +463,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
    monochrome:!!saved.monochrome,animatedTitle:!!saved.animatedTitle,invertBoxes:!!saved.invertBoxes,
    volume:Number.isFinite(Number(saved.volume))?Math.max(0,Math.min(100,Number(saved.volume))):100,
-   discordAvatar:!!saved.discordAvatar,discordDecoration:!!saved.discordDecoration
+   discordAvatar:!!saved.discordAvatar,discordDecoration:!!saved.discordDecoration,
+   customLinkName:typeof saved.customLinkName==='string'?saved.customLinkName:'',customLinkUrl:typeof saved.customLinkUrl==='string'?saved.customLinkUrl:''
   };
   main.classList.add('app-main');
   main.innerHTML='<style>'+
@@ -491,14 +492,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
    '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" aria-current="page">Archivos</button></nav>'+
-   '<form class="username-form halo-profile-anchor" id="halo-profile-form">'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="guest-files" aria-current="page">Archivos</button><button type="button" data-profile-target="halo-general">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button></nav>'+
+   '<form class="username-form halo-profile-anchor halo-setting-card" id="halo-profile-form"><h2>Personalización general</h2>'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
    '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
    '<label for="halo-avatar" style="margin-top:16px">Foto de perfil</label><input id="halo-avatar" type="file" accept="image/png,image/jpeg,image/webp">'+
    '<button type="submit">Guardar perfil</button><p class="username-message" id="halo-profile-message" role="status"></p></form>'+
    '<div class="halo-profile-grid">'+
-    '<section class="halo-setting-card halo-profile-anchor" id="halo-colors"><h2>Colores</h2><label for="halo-primary">Color primario</label><input id="halo-primary" type="color" value="'+prefs.primary+'"><label for="halo-secondary">Color secundario</label><input id="halo-secondary" type="color" value="'+prefs.secondary+'"></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-colors"><h2>Personalización de color</h2><label for="halo-primary">Color primario</label><input id="halo-primary" type="color" value="'+prefs.primary+'"><label for="halo-secondary">Color secundario</label><input id="halo-secondary" type="color" value="'+prefs.secondary+'"></section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-preferences"><h2>Otras personalizaciones</h2>'+
      '<div class="halo-setting-row"><span>Iconos monocromos</span><input id="halo-monochrome" type="checkbox" '+(prefs.monochrome?'checked':'')+'></div>'+
      '<div class="halo-setting-row"><span>Título animado</span><input id="halo-animated-title" type="checkbox" '+(prefs.animatedTitle?'checked':'')+'></div>'+
@@ -510,6 +511,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
      '<p class="halo-setting-note">Estas dos opciones guardan tu preferencia. Para mostrar el avatar y su decoración reales, primero hay que vincular tu cuenta de Discord con Haloia.</p>'+
     '</section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-custom-links"><h2>Enlaces custom</h2><label for="halo-custom-link-name">Nombre del enlace</label><input id="halo-custom-link-name" type="text" maxlength="30" placeholder="Mi sitio web" value="'+escapeHtml(prefs.customLinkName||'')+'"><label for="halo-custom-link-url">URL del enlace</label><input id="halo-custom-link-url" type="url" maxlength="500" placeholder="https://ejemplo.com" value="'+escapeHtml(prefs.customLinkUrl||'')+'"><p class="halo-setting-note">Configura un enlace personalizado para tu perfil.</p></section>'+
     '<button class="halo-setting-save" id="halo-save-settings" type="button">Guardar personalización</button>'+
     '<p class="username-message" id="halo-settings-message" role="status" style="grid-column:1/-1"></p>'+
    '</div>'+
@@ -538,7 +540,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   document.getElementById('halo-volume').addEventListener('input',e=>{prefs.volume=Number(e.target.value);document.getElementById('halo-volume-value').textContent=prefs.volume+'%';document.querySelectorAll('audio,video').forEach(media=>{media.volume=prefs.volume/100;});});
   document.getElementById('halo-save-settings').addEventListener('click',async()=>{
    const button=document.getElementById('halo-save-settings'),message=document.getElementById('halo-settings-message');
-   Object.assign(prefs,{primary:document.getElementById('halo-primary').value,secondary:document.getElementById('halo-secondary').value,monochrome:document.getElementById('halo-monochrome').checked,animatedTitle:document.getElementById('halo-animated-title').checked,invertBoxes:document.getElementById('halo-invert-boxes').checked,volume:Number(document.getElementById('halo-volume').value),discordAvatar:document.getElementById('halo-discord-avatar').checked,discordDecoration:document.getElementById('halo-discord-decoration').checked});
+   Object.assign(prefs,{primary:document.getElementById('halo-primary').value,secondary:document.getElementById('halo-secondary').value,monochrome:document.getElementById('halo-monochrome').checked,animatedTitle:document.getElementById('halo-animated-title').checked,invertBoxes:document.getElementById('halo-invert-boxes').checked,volume:Number(document.getElementById('halo-volume').value),discordAvatar:document.getElementById('halo-discord-avatar').checked,discordDecoration:document.getElementById('halo-discord-decoration').checked,customLinkName:document.getElementById('halo-custom-link-name').value.trim(),customLinkUrl:document.getElementById('halo-custom-link-url').value.trim()});
    button.disabled=true;button.textContent='Guardando…';message.textContent='';
    try{const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});if(error)throw error;applyPrefs();message.textContent='Personalización guardada correctamente.';}
    catch(err){message.textContent=err.message||'No se pudieron guardar los ajustes.';}
