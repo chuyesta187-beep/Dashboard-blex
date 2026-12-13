@@ -647,13 +647,17 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      panel.style.display = open ? 'block' : 'none';
      trigger.setAttribute('aria-expanded',String(open));
    });
-   const closeOnOutside = event => {
-     if (!area.isConnected || !area.contains(event.target)) {
-       panel.style.display = 'none';
-       trigger.setAttribute('aria-expanded','false');
-     }
-   };
-   document.addEventListener('click',closeOnOutside);
+   if (!document.documentElement.dataset.haloiaMenuOutsideBound) {
+     document.documentElement.dataset.haloiaMenuOutsideBound = 'true';
+     document.addEventListener('click', event => {
+       const currentArea = document.getElementById('mobile-menu-area');
+       if (!currentArea || currentArea.contains(event.target)) return;
+       const currentPanel = currentArea.querySelector('#mobile-menu-panel');
+       const currentTrigger = currentArea.querySelector('#mobile-menu-trigger');
+       if (currentPanel) currentPanel.style.display = 'none';
+       if (currentTrigger) currentTrigger.setAttribute('aria-expanded','false');
+     });
+   }
  }
  function renderStandaloneSection(title, description) {
    const main = document.querySelector('main');
