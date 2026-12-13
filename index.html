@@ -85,7 +85,8 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 
 
 /* Acceso al perfil Haloia */
-.profile-area{position:fixed;z-index:20;top:18px;right:18px}
+.app-view{position:relative;padding-top:66px}
+.profile-area{position:absolute;z-index:20;top:0;right:0}
 .profile-trigger{width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid #ffffff35;border-radius:50%;background:linear-gradient(145deg,#29232f,#15121b);box-shadow:0 8px 24px #0007;cursor:pointer;overflow:hidden}
 .profile-trigger svg{width:25px;height:25px;color:#aaa4b1}
 .profile-trigger img{width:100%;height:100%;object-fit:cover}
@@ -94,22 +95,13 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .profile-menu button{width:100%;padding:12px 13px;border:0;border-radius:10px;background:transparent;color:#fff;text-align:left;font:700 14px inherit;cursor:pointer}
 .profile-menu button:hover{background:#ffffff12}
 .profile-menu .profile-menu-title{padding:9px 12px 7px;color:#bcaebe;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-@media(max-width:600px){.profile-area{top:12px;right:12px}.profile-trigger{width:44px;height:44px}}
+@media(max-width:600px){.profile-area{top:0;right:0}.profile-trigger{width:44px;height:44px}}
 
 </style>
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
 <span class="rose r1" aria-hidden="true">✦</span><span class="rose r2" aria-hidden="true">✧</span><span class="rose r3" aria-hidden="true">✧</span><span class="rose r4" aria-hidden="true">✦</span>
-<div class="profile-area" id="profile-area">
-  <button class="profile-trigger" id="profile-trigger" type="button" aria-label="Abrir perfil" aria-expanded="false" aria-controls="profile-menu">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 20c.5-4 3.4-6 7.5-6s7 2 7.5 6" fill="currentColor"/></svg>
-  </button>
-  <div class="profile-menu" id="profile-menu">
-    <div class="profile-menu-title">Mi perfil</div>
-    <button id="profile-configure" type="button">Configurar perfil</button>
-  </div>
-</div>
 
 <main>
 <div class="brand-mark"><img class="logo" src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
@@ -151,24 +143,6 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
  const message = document.getElementById('access-message');
  const OFFICIAL_EMAIL = 'halosstm@gmail.com';
 
- const profileTrigger = document.getElementById('profile-trigger');
- const profileMenu = document.getElementById('profile-menu');
- const profileConfigure = document.getElementById('profile-configure');
- profileTrigger.addEventListener('click', () => {
-   const opened = profileMenu.classList.toggle('is-open');
-   profileTrigger.setAttribute('aria-expanded', String(opened));
- });
- document.addEventListener('click', event => {
-   if (!document.getElementById('profile-area').contains(event.target)) {
-     profileMenu.classList.remove('is-open');
-     profileTrigger.setAttribute('aria-expanded', 'false');
-   }
- });
- profileConfigure.addEventListener('click', () => {
-   profileMenu.classList.remove('is-open');
-   profileTrigger.setAttribute('aria-expanded', 'false');
-   alert('La configuración del perfil se está preparando.');
- });
 
  let busy = false;
  // Si el usuario abre el enlace "Copiar código" del correo, muestra el código
@@ -237,6 +211,12 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    const currentName = account ? (registry[account] || '') : '';
    document.querySelector('main').innerHTML =
      '<section class="app-view">' +
+       '<div class="profile-area" id="profile-area">' +
+         '<button class="profile-trigger" id="profile-trigger" type="button" aria-label="Abrir perfil" aria-expanded="false" aria-controls="profile-menu">' +
+           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 20c.5-4 3.4-6 7.5-6s7 2 7.5 6" fill="currentColor"/></svg>' +
+         '</button>' +
+         '<div class="profile-menu" id="profile-menu"><div class="profile-menu-title">Mi perfil</div><button id="profile-configure" type="button">Configurar perfil</button></div>' +
+       '</div>' +
        '<div class="status"><span class="dot"></span> En construcción</div>' +
        '<h1>Bienvenido a <span>Haloia</span></h1>' +
        '<p class="description">Tu espacio está preparado. Elige el nombre con el que te conocerán en Haloia.</p>' +
@@ -245,6 +225,24 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
          : '<form class="username-form" id="username-form"><label for="halo-username">Elige tu nombre de usuario</label><input id="halo-username" name="username" type="text" minlength="3" maxlength="20" autocomplete="username" placeholder="Ej. HaloUser" required><button type="submit">Guardar nombre</button><p class="username-message" id="username-message" role="status" aria-live="polite"></p><div class="username-suggestions" id="username-suggestions"></div></form>') +
        '<button class="back-home" id="app-back" type="button">← Volver</button>' +
      '</section>';
+   const profileTrigger = document.getElementById('profile-trigger');
+   const profileMenu = document.getElementById('profile-menu');
+   profileTrigger.addEventListener('click', () => {
+     const opened = profileMenu.classList.toggle('is-open');
+     profileTrigger.setAttribute('aria-expanded', String(opened));
+   });
+   document.addEventListener('click', event => {
+     const area = document.getElementById('profile-area');
+     if (area && !area.contains(event.target)) {
+       profileMenu.classList.remove('is-open');
+       profileTrigger.setAttribute('aria-expanded', 'false');
+     }
+   });
+   document.getElementById('profile-configure').addEventListener('click', () => {
+     profileMenu.classList.remove('is-open');
+     profileTrigger.setAttribute('aria-expanded', 'false');
+     alert('La configuración del perfil se está preparando.');
+   });
    const form = document.getElementById('username-form');
    if (form) {
      const field = document.getElementById('halo-username');
