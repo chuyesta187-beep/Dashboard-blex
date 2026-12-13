@@ -7,7 +7,7 @@ function safeEqual(a, b) {
 }
 
 async function supabaseRequest(path, { method = "GET", body, admin = false } = {}) {
-  const base = String(process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+  const base = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!base || !serviceKey || !anonKey) {
@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
 
   const { email, code } = req.body || {};
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(normalized) || typeof code !== "string" || !/^\\d{6}$/.test(code)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: "Introduce un correo válido y un código de 6 dígitos." });
   }
   if (!process.env.CODE_SECRET) {
