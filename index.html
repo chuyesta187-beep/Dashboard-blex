@@ -373,12 +373,16 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      '</nav></div>';
  }
  function bindMobileMenu() {
-   const area = document.querySelector('main #mobile-menu-area');
+   // Crear el menú directamente en body evita que animaciones, tarjetas o
+   // contenedores de la pantalla interna oculten el menú fijo.
+   document.querySelectorAll('#mobile-menu-area').forEach(oldMenu => oldMenu.remove());
+   const holder = document.createElement('div');
+   holder.innerHTML = mobileMenuMarkup();
+   const area = holder.firstElementChild;
    if (!area) return;
-   document.querySelectorAll('body > #mobile-menu-area').forEach(oldMenu => oldMenu.remove());
    document.body.appendChild(area);
-   const trigger = document.getElementById('mobile-menu-trigger');
-   const panel = document.getElementById('mobile-menu-panel');
+   const trigger = area.querySelector('#mobile-menu-trigger');
+   const panel = area.querySelector('#mobile-menu-panel');
    trigger.addEventListener('click', () => {
      const opened = panel.classList.toggle('is-open');
      trigger.setAttribute('aria-expanded', String(opened));
@@ -393,12 +397,18 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
        if (destination === 'badges') renderBadgesSection();
      });
    });
-   document.addEventListener('click', event => {
-     if (!area.contains(event.target)) {
-       panel.classList.remove('is-open');
-       trigger.setAttribute('aria-expanded', 'false');
-     }
-   });
+   if (!window.__haloMenuOutsideBound) {
+     window.__haloMenuOutsideBound = true;
+     document.addEventListener('click', event => {
+       const currentArea = document.getElementById('mobile-menu-area');
+       if (!currentArea || !currentArea.contains(event.target)) {
+         const currentPanel = document.getElementById('mobile-menu-panel');
+         const currentTrigger = document.getElementById('mobile-menu-trigger');
+         if (currentPanel) currentPanel.classList.remove('is-open');
+         if (currentTrigger) currentTrigger.setAttribute('aria-expanded', 'false');
+       }
+     });
+   }
  }
  function renderStandaloneSection(title, description) {
    const main = document.querySelector('main');
