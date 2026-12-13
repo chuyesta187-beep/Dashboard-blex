@@ -183,6 +183,21 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
          '<div class="rule"></div><div class="domain">EN CONSTRUCCIÓN · HALO.LOL</div>' +
          '<button class="send-code" id="buy-button" type="button">Comprar</button>' +
          '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+       document.getElementById('buy-button').addEventListener('click', async () => {
+         const buyButton = document.getElementById('buy-button');
+         buyButton.disabled = true;
+         buyButton.textContent = 'Conectando con PayPal…';
+         try {
+           const payment = await postJson('/api/create-order', {});
+           if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
+           window.location.assign(payment.approvalUrl);
+         } catch (error) {
+           buyButton.disabled = false;
+           buyButton.textContent = 'Comprar · USD 3.00';
+           alert(error.message);
+         }
+       });
+       document.getElementById('buy-button').textContent = 'Comprar · USD 3.00';
        document.getElementById('back-home').addEventListener('click', () => window.location.reload());
      }
    } catch (error) {
@@ -191,6 +206,37 @@ h1 span{background:linear-gradient(100deg,#fff 10%,#f6a3c2 52%,#b99aff 100%);-we
      busy = false; verifyButton.disabled = false; verifyButton.textContent = 'Verificar código';
    }
  });
+  const paypalParams = new URLSearchParams(window.location.search);
+  if (paypalParams.get('paypal') === 'success') {
+    const orderId = paypalParams.get('token');
+    history.replaceState(null, '', window.location.pathname);
+    document.querySelector('main').innerHTML =
+      '<div class="status"><span class="dot"></span> Pago en revisión</div>' +
+      '<h1>Verificando tu <span>compra</span></h1>' +
+      '<p class="description" id="payment-status">Estamos confirmando el pago directamente con PayPal. No cierres esta página.</p>';
+    if (orderId) {
+      postJson('/api/capture-order', {orderId}).then(result => {
+        document.querySelector('main').innerHTML =
+          '<div class="status"><span class="dot"></span> Compra confirmada</div>' +
+          '<h1>¡Gracias por <span>comprar!</span></h1>' +
+          '<p class="description">' + result.message + '</p>' +
+          '<div class="rule"></div><div class="domain">HALO.LOL · EN DESARROLLO</div>' +
+          '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+        document.getElementById('back-home').addEventListener('click', () => window.location.reload());
+      }).catch(error => {
+        const status = document.getElementById('payment-status');
+        if (status) status.textContent = error.message + ' Si PayPal ya te cobró, contacta con el soporte de Halo.lol y conserva el recibo.';
+      });
+    } else {
+      document.getElementById('payment-status').textContent = 'No recibimos el identificador del pago. Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';
+    }
+  } else if (paypalParams.get('paypal') === 'cancel') {
+    history.replaceState(null, '', window.location.pathname);
+    const status = document.createElement('p');
+    status.className = 'access-message';
+    status.textContent = 'El pago fue cancelado. Puedes volver a intentarlo cuando quieras.';
+    document.querySelector('main').appendChild(status);
+  }
 })();
 </script>
 </body>
