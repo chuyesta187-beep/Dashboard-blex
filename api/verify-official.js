@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
 
   const { email, password } = req.body || {};
-  const officialEmail = String(process.env.GMAIL_USER || "").trim().toLowerCase();
+  const officialEmail = String(process.env.HALO_OWNER_EMAIL || "halosstm@gmail.com").trim().toLowerCase();
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
 
   if (!officialEmail || normalized !== officialEmail) {
