@@ -168,6 +168,22 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .badge-buy:disabled{opacity:.65;cursor:wait}
 .badge-footnote{margin:11px 0 0;color:#9689a2;font-size:10px;line-height:1.5;text-align:center}
 .badge-result{margin-top:12px;color:#d8c1f4;font-size:12px;line-height:1.5;text-align:center}
+
+/* Colección completa de insignias por categorías */
+.badge-category{width:100%;margin:42px 0 0;text-align:left}
+.badge-category-heading{margin:0 0 17px}
+.badge-category-heading h2{margin:0;color:#f2e9ff;font-size:clamp(19px,3vw,24px);font-weight:850;letter-spacing:-.025em}
+.badge-category-heading p{margin:7px 0 0;color:#a99bb7;font-size:12px;line-height:1.6}
+.badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.badge-item{display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:112px;padding:17px;border:1px solid #a879dc24;border-radius:17px;background:linear-gradient(145deg,#1b1425dd,#0d0b13ee);box-shadow:0 10px 28px #0003}
+.badge-item-icon{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border:1px solid #b78bea55;border-radius:13px;background:linear-gradient(145deg,#9b5cff30,#59318b55);color:#e2c7ff;font-size:21px}
+.badge-item-content{min-width:0}
+.badge-item-content h3{margin:1px 0 6px;color:#f5efff;font-size:14px;font-weight:800}
+.badge-item-content p{margin:0;color:#b4a8c0;font-size:11px;line-height:1.55}
+.badge-action-label{display:inline-flex;margin-top:10px;padding:5px 9px;border:1px solid #a879dc45;border-radius:8px;background:#9b5cff16;color:#d8baff;font-size:10px;font-weight:800;letter-spacing:.02em}
+.badge-custom-category{margin-top:48px}
+.badge-custom-category .badge-feature{margin:18px 0 0;max-width:none}
+@media(max-width:650px){.badge-grid{grid-template-columns:1fr;gap:10px}.badge-item{min-height:unset;padding:15px}.badge-category{margin-top:34px}.badge-category-heading p{font-size:11px}}
 </style>
 </head>
 <body>
@@ -397,19 +413,61 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
  function renderBadgesSection() {
    const main = document.querySelector('main');
    main.classList.add('app-main');
+   const groups = [
+     {title:'Equipo y comunidad', subtitle:'Reconocimientos por participar y ayudar a la comunidad.', items:[
+       ['✦','Staff','Forma parte del equipo de guns.lol.'],
+       ['◆','Helper','Sé activo y ayuda a los usuarios de la comunidad.'],
+       ['⌁','Bug Hunter','Reporta un error al equipo de guns.lol.','Reportar'],
+       ['↗','Unirse a Discord','Únete a la comunidad de Discord.','Unirse a Discord']
+     ]},
+     {title:'Premium y productos', subtitle:'Insignias relacionadas con compras, regalos y servicios.', items:[
+       ['♛','Premium','Compra el paquete Premium.','Comprar'],
+       ['✓','Verified','Cómpralo o sé un creador conocido.','Desbloquear'],
+       ['♡','Donor','Dona al menos 10€ a guns.lol.','Donar'],
+       ['◇','Gifter','Regala un producto de guns.lol a otro usuario.','Regalar'],
+       ['▧','Image Host','Compra el Image Host.','Comprar'],
+       ['⌘','Domain Legend','Añade un dominio público personalizado a guns.lol Image Host.','Agregar dominio'],
+       ['✧','Hone.gg','Se obtiene al canjear la recompensa de Hone.gg en guns.lol.','Desbloquear']
+     ]},
+     {title:'Antigüedad', subtitle:'Reconocimientos para los primeros miembros.', items:[
+       ['◷','OG','Sé un seguidor temprano de guns.lol.']
+     ]},
+     {title:'Eventos y temporadas', subtitle:'Insignias especiales de campañas y celebraciones.', items:[
+       ['❖','Black Week 2026','Insignia exclusiva de la oferta Black Week de 2026.'],
+       ['☀','Summer 2026','Insignia exclusiva de la venta de verano 2026.'],
+       ['卵','Easter 2026','Insignia exclusiva de la venta de Pascua 2026.'],
+       ['❄','Christmas 2025','Insignia exclusiva de la venta de invierno 2025.'],
+       ['卵','Easter 2025','Insignia exclusiva de la venta de Pascua 2025.'],
+       ['❄','Christmas 2024','Insignia exclusiva de la venta de invierno 2024.']
+     ]},
+     {title:'Logros y competencias', subtitle:'Premios por hitos, participación y resultados.', items:[
+       ['⬡','Server Booster','Impulsa el servidor de Discord de guns.lol.','Boost'],
+       ['♜','The Million','Insignia de celebración por 1M de usuarios.'],
+       ['🏆','Winner','Gana un evento de guns.lol.'],
+       ['Ⅱ','Second Place','Queda en segundo lugar en un evento de guns.lol.'],
+       ['Ⅲ','Third Place','Queda en tercer lugar en un evento de guns.lol.']
+     ]}
+   ];
+   const groupMarkup = groups.map(group =>
+     '<section class="badge-category"><div class="badge-category-heading"><h2>' + group.title + '</h2><p>' + group.subtitle + '</p></div><div class="badge-grid">' +
+     group.items.map(item => '<article class="badge-item"><div class="badge-item-icon">' + item[0] + '</div><div class="badge-item-content"><h3>' + item[1] + '</h3><p>' + item[2] + '</p>' + (item[3] ? '<span class="badge-action-label">' + item[3] + '</span>' : '') + '</div></article>').join('') +
+     '</div></section>'
+   ).join('');
    main.innerHTML = '<section class="app-view">' + mobileMenuMarkup() +
      '<div class="status"><span class="dot"></span> Haloia · Colección</div>' +
      '<h1><span>Badges</span></h1>' +
-     '<p class="description">Insignias y reconocimientos especiales de tu cuenta.</p>' +
+     '<p class="description">Insignias y reconocimientos especiales, organizados por categorías.</p>' +
+     groupMarkup +
+     '<section class="badge-category badge-custom-category"><div class="badge-category-heading"><h2>Insignias personalizadas</h2><p>Crea una insignia propia con un icono y un nombre personalizados. Podrás editarla usando créditos de edición.</p></div>' +
      '<article class="badge-feature"><div class="badge-feature-inner">' +
        '<div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div>' +
        '<h2 class="badge-feature-title">Crear insignia</h2>' +
        '<p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p>' +
        '<div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div>' +
        '<button class="badge-buy" id="buy-custom-badge" type="button">Comprar con PayPal · $10 USD</button>' +
-       '<p class="badge-footnote">Pago procesado de forma segura mediante PayPal. Precio en dólares estadounidenses.</p>' +
+       '<p class="badge-footnote">Pago procesado mediante PayPal. Precio en dólares estadounidenses.</p>' +
        '<div class="badge-result" id="badge-payment-message" role="status" aria-live="polite"></div>' +
-     '</div></article></section>';
+     '</div></article></section></section>';
    bindMobileMenu();
    const buy = document.getElementById('buy-custom-badge');
    buy.addEventListener('click', async () => {
