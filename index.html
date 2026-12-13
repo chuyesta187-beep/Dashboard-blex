@@ -1013,7 +1013,10 @@ function escapeHtml(value) {
     document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
     if(orderId){postJson('/api/capture-order',{orderId,product}).then(async()=>{
      let badgeSaved=false;
-     if(product==='image_host_access'&&supabaseClient){\n      const {data:{user}}=await supabaseClient.auth.getUser();\n      if(user){const {error}=await supabaseClient.auth.updateUser({data:{haloia_image_host_access:true}});if(error)throw error;badgeSaved=true;}\n     }\n     if(product==='premium'&&supabaseClient){
+     if(product==='image_host_access'&&supabaseClient){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(user){const {error}=await supabaseClient.auth.updateUser({data:{haloia_image_host_access:true}});if(error)throw error;badgeSaved=true;}
+     }\n     if(product==='premium'&&supabaseClient){
       const {data:{user}}=await supabaseClient.auth.getUser();
       if(user){
        const badges=Array.isArray(user.user_metadata?.haloia_badges)?[...user.user_metadata.haloia_badges]:[];
