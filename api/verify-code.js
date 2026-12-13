@@ -41,7 +41,16 @@ module.exports = async function handler(req, res) {
     if (!safeEqual(data.codeHash, expectedCode))
       return res.status(400).json({ error: "El código es incorrecto." });
 
-    res.setHeader("Set-Cookie", "halo_verify=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0");
+    const accessPayload = Buffer.from(JSON.stringify({
+      email: normalized,
+      exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+    })).toString("base64url");
+    const accessSignature = crypto.createHmac("sha256", process.env.CODE_SECRET)
+      .update(accessPayload).digest("base64url");
+    res.setHeader("Set-Cookie", [
+      "halo_verify=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0",
+      "halo_access=" + accessPayload + "." + accessSignature + "; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=2592000"
+    ]);
     return res.status(200).json({ verified: true, message: "Correo verificado correctamente." });
   } catch (error) {
     console.error("Halo verification error:", error.message);
