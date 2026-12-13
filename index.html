@@ -504,6 +504,17 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos"></section><form class="username-form halo-profile-anchor halo-setting-card" id="halo-profile-form"><h2 id="halo-general">Personalización general</h2>'+
+   '<div class="halo-setting-row"><label for="halo-description">Descripción</label><textarea id="halo-description" maxlength="300" placeholder="Esta es mi descripción">'+escapeHtml(saved.description||'')+'</textarea><button type="button" data-pref-save="description">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-profile-widget">Widget de perfil</label><input id="halo-profile-widget" type="checkbox" '+(saved.profileWidget?'checked':'')+'><button type="button" data-pref-save="profileWidget">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-discord-presence">Presencia de Discord</label><input id="halo-discord-presence" type="checkbox" '+(saved.discordPresence?'checked':'')+'><button type="button" data-pref-save="discordPresence">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-bg-effect">Efectos de fondo</label><select id="halo-bg-effect"><option value="none">Ninguno</option><option value="snow" '+(saved.bgEffect==='snow'?'selected':'')+'>Copos de nieve</option></select><button type="button" data-pref-save="bgEffect">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-name-effect">Efectos del nombre</label><select id="halo-name-effect"><option value="none">Ninguno</option><option value="glow" '+(saved.nameEffect==='glow'?'selected':'')+'>Brillo</option><option value="pulse" '+(saved.nameEffect==='pulse'?'selected':'')+'>Pulso</option></select><button type="button" data-pref-save="nameEffect">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-profile-opacity">Opacidad del perfil</label><select id="halo-profile-opacity"><option value="20" '+(Number(saved.profileOpacity)===20?'selected':'')+'>20%</option><option value="50" '+(saved.profileOpacity==null||Number(saved.profileOpacity)===50?'selected':'')+'>50%</option><option value="80" '+(Number(saved.profileOpacity)===80?'selected':'')+'>80%</option></select><button type="button" data-pref-save="profileOpacity">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-profile-blur">Desenfoque del perfil</label><select id="halo-profile-blur"><option value="20" '+(Number(saved.profileBlur)===20?'selected':'')+'>20px</option><option value="50" '+(saved.profileBlur==null||Number(saved.profileBlur)===50?'selected':'')+'>50px</option><option value="80" '+(Number(saved.profileBlur)===80?'selected':'')+'>80px</option></select><button type="button" data-pref-save="profileBlur">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-location">Ubicación</label><input id="halo-location" maxlength="80" placeholder="Mi ubicación" value="'+escapeHtml(saved.location||'')+'"><button type="button" data-pref-save="location">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-brightness">Ajustes de brillo</label><input id="halo-brightness" type="range" min="20" max="100" value="'+(Number(saved.brightness)||100)+'"><button type="button" data-pref-save="brightness">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-socials">Redes</label><input id="halo-socials" maxlength="500" placeholder="Enlace a tus redes" value="'+escapeHtml(saved.socials||'')+'"><button type="button" data-pref-save="socials">Guardar cambios</button></div>'+
+   '<div class="halo-setting-row"><label for="halo-show-badges">Insignias</label><input id="halo-show-badges" type="checkbox" '+(saved.showBadges!==false?'checked':'')+'><button type="button" data-pref-save="showBadges">Guardar cambios</button></div>'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
    '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
    ''+
@@ -538,6 +549,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    tab.setAttribute('aria-current','location');
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
    target.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  document.querySelectorAll('[data-pref-save]').forEach(button=>button.addEventListener('click',async()=>{
+   const key=button.dataset.prefSave,ids={description:'halo-description',profileWidget:'halo-profile-widget',discordPresence:'halo-discord-presence',bgEffect:'halo-bg-effect',nameEffect:'halo-name-effect',profileOpacity:'halo-profile-opacity',profileBlur:'halo-profile-blur',location:'halo-location',brightness:'halo-brightness',socials:'halo-socials',showBadges:'halo-show-badges'};
+   const field=document.getElementById(ids[key]);if(!field)return;
+   const value=field.type==='checkbox'?field.checked:(field.type==='range'||(field.tagName==='SELECT'&&['profileOpacity','profileBlur','brightness'].includes(key))?Number(field.value):field.value.trim());
+   const oldText=button.textContent;button.disabled=true;button.textContent='Guardando…';
+   try{const next={...(user.user_metadata?.haloia_preferences||{}),[key]:value};const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;Object.assign(prefs,next);button.textContent='¡Guardado!';}
+   catch(err){button.textContent='Error al guardar';const note=document.createElement('span');note.className='halo-setting-note';note.textContent=err.message||'No se pudo guardar.';button.insertAdjacentElement('afterend',note);setTimeout(()=>note.remove(),5000);}
+   finally{button.disabled=false;setTimeout(()=>{button.textContent=oldText;},1800);}
   }));
   let backgroundObjectUrl='';
   const backgroundInput=document.getElementById('halo-background-file');
