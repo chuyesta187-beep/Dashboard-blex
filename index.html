@@ -321,6 +321,10 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <label for="access-email">Ingresa tu correo electrónico</label>
 <input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
 <button class="send-code" id="send-code" type="button">Enviar código</button>
+<div id="owner-area" hidden>
+<label for="owner-password" style="margin-top:16px">Contraseña del owner</label>
+<input id="owner-password" type="password" autocomplete="current-password" placeholder="Contraseña del owner">
+</div>
 <div id="code-area" hidden>
 <label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
 <input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
@@ -347,7 +351,18 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  const sendButton = document.getElementById('send-code');
  const verifyButton = document.getElementById('verify-code');
  const codeArea = document.getElementById('code-area');
+ const ownerArea = document.getElementById('owner-area');
+ const ownerPassword = document.getElementById('owner-password');
+ const OWNER_EMAIL = 'halosstm@gmail.com';
  const message = document.getElementById('access-message');
+
+ email.addEventListener('input', () => {
+   const isOwner = email.value.trim().toLowerCase() === OWNER_EMAIL;
+   ownerArea.hidden = !isOwner;
+   codeArea.hidden = true;
+   sendButton.textContent = isOwner ? 'Acceder como owner' : 'Enviar código';
+   message.textContent = '';
+ });
 
 
  let busy = false;
@@ -718,6 +733,32 @@ function escapeHtml(value) {
    if (!email.value.trim() || !email.checkValidity()) {
      message.textContent = 'Ingresa un correo electrónico válido.';
      email.focus();
+     return;
+   }
+   if (email.value.trim().toLowerCase() === OWNER_EMAIL) {
+     if (!ownerPassword.value) {
+       message.textContent = 'Ingresa la contraseña del owner.';
+       ownerPassword.focus();
+       return;
+     }
+     busy = true; sendButton.disabled = true; sendButton.textContent = 'Verificando…';
+     message.textContent = 'Comprobando el acceso oficial…';
+     try {
+       const result = await postJson('/api/verify-official', {
+         email: email.value.trim(),
+         password: ownerPassword.value
+       });
+       if (!result.verified) throw new Error(result.error || 'No se pudo confirmar el acceso oficial.');
+       localStorage.setItem('halo_official_access', 'true');
+       localStorage.removeItem('halo_verified_email');
+       showVerifiedPage();
+     } catch (error) {
+       message.textContent = error.message;
+     } finally {
+       busy = false;
+       sendButton.disabled = false;
+       sendButton.textContent = 'Acceder como owner';
+     }
      return;
    }
    busy = true; sendButton.disabled = true; sendButton.textContent = 'Enviando…';
