@@ -1267,7 +1267,9 @@ function escapeHtml(value) {
    }
   }
  }
+ const completeLanguages=new Set(['es']);
  function applyLanguage(code){
+  if(!completeLanguages.has(code))code='es';
   active=code; const dict=translations[code]||{};
   document.documentElement.lang=code;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
@@ -1281,7 +1283,7 @@ function escapeHtml(value) {
  function render(filter=''){
   const q=filter.toLocaleLowerCase();
   const shown=languages.filter(x=>x.join(' ').toLocaleLowerCase().includes(q));
-  list.innerHTML=shown.map(x=>{const ready=x[0]==='es'||!!translations[x[0]];return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción próximamente"')+'><span>'+x[1]+'</span><small>'+(ready?x[2]:'Próximamente')+'</small></button>';}).join('');
+  list.innerHTML=shown.map(x=>{const ready=completeLanguages.has(x[0]);return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción incompleta"')+'><span>'+x[1]+'</span><small>'+(ready?x[2]:'En traducción')+'</small></button>';}).join('');
   empty.style.display=shown.length?'none':'block';
   list.querySelectorAll('button:not(:disabled)').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
  }
@@ -1290,7 +1292,7 @@ function escapeHtml(value) {
  document.addEventListener('click',e=>{if(!root.contains(e.target)){menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');}});
  render();
  let saved='es';try{saved=localStorage.getItem('haloia_language')||'es';}catch(e){}
- if(!languages.some(x=>x[0]===saved))saved='es';
+ if(!completeLanguages.has(saved))saved='es';
  applyLanguage(saved);
  const observer=new MutationObserver(records=>{
   const dict=translations[active]||{};
