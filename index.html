@@ -764,30 +764,377 @@ function escapeHtml(value) {
  ar:{'En desarrollo':'قيد التطوير','Algo ':'شيء ','increíble':'مذهل','está por llegar.':'قادم قريبًا.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'نحن نجهز تجربة جديدة. ستكتشف قريبًا كل ما تقدمه Haloia.','Comprar acceso anticipado':'شراء الوصول المبكر','Ingresa tu correo electrónico':'أدخل بريدك الإلكتروني','Enviar código':'إرسال الرمز','Contraseña oficial':'كلمة المرور الرسمية','Introduce la contraseña':'أدخل كلمة المرور','Acceder':'دخول','Código de 6 dígitos':'رمز من 6 أرقام','Verificar código':'تحقق من الرمز','Buscar idioma...':'ابحث عن لغة...','No se encontraron idiomas.':'لم يتم العثور على لغات.','Volver al inicio':'العودة للرئيسية','Crear insignia':'إنشاء شارة','Insignias personalizadas':'شارات مخصصة'},
  hi:{'En desarrollo':'विकास जारी है','Algo ':'कुछ ','increíble':'अद्भुत','está por llegar.':'जल्द आने वाला है।','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'हम एक नया अनुभव तैयार कर रहे हैं। जल्द ही आप Haloia की सभी सुविधाएँ देख सकेंगे।','Comprar acceso anticipado':'अर्ली एक्सेस खरीदें','Ingresa tu correo electrónico':'अपना ईमेल दर्ज करें','Enviar código':'कोड भेजें','Contraseña oficial':'आधिकारिक पासवर्ड','Introduce la contraseña':'पासवर्ड दर्ज करें','Acceder':'लॉग इन करें','Código de 6 dígitos':'6 अंकों का कोड','Verificar código':'कोड सत्यापित करें','Buscar idioma...':'भाषा खोजें...','No se encontraron idiomas.':'कोई भाषा नहीं मिली।','Volver al inicio':'होम पर लौटें','Crear insignia':'बैज बनाएँ','Insignias personalizadas':'कस्टम बैज'}
  };
+
+ // Textos de las vistas internas, validaciones y estados dinámicos.
+ const extra = {
+ en:{
+ 'Cambiar idioma':'Change language','Seleccionar idioma':'Select language','Idiomas disponibles':'Available languages',
+ 'Panel de Haloia':'Haloia dashboard','Estadísticas de ':'Statistics for ','Consulta el resumen general de la actividad de la plataforma.':'View an overview of platform activity.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'DEMO STATISTICS','Usuarios registrados':'Registered users','Cuentas en la plataforma':'Accounts on the platform',
+ 'Publicaciones':'Posts','Contenido compartido':'Shared content','Interacciones':'Interactions','Actividad de la comunidad':'Community activity',
+ 'Visitas':'Visits','Visitas acumuladas':'Total visits','Actividad general':'General activity','Comparación de métricas de demostración.':'Comparison of demo metrics.',
+ 'Usuarios por país':'Users by country','Distribución geográfica de demostración.':'Demo geographic distribution.',
+ 'PAÍS CON MÁS USUARIOS':'COUNTRY WITH MOST USERS','Configuración de Haloia':'Haloia settings','Configuración':'Settings',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Manage your account preferences and view help options.',
+ 'Perfil':'Profile','Información y preferencias de tu perfil.':'Your profile information and preferences.','Soporte':'Support',
+ 'Ayuda y asistencia de Haloia.':'Haloia help and assistance.','General':'General','Preferencias generales de la plataforma.':'General platform preferences.',
+ '← Volver a mi perfil':'← Back to my profile','← Volver a configuración':'← Back to settings','Inicio':'Home','NAVEGACIÓN PRINCIPAL':'MAIN NAVIGATION',
+ 'Abrir menú':'Open menu','MENÚ':'MENU','Colección':'Collection','Equipo y comunidad':'Team and community',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Recognition for participating and helping the community.',
+ 'Premium y productos':'Premium and products','Insignias relacionadas con compras, regalos y servicios.':'Badges related to purchases, gifts, and services.',
+ 'Antigüedad':'Membership','Reconocimientos para los primeros miembros.':'Recognition for early members.',
+ 'Eventos y temporadas':'Events and seasons','Insignias especiales de campañas y celebraciones.':'Special campaign and celebration badges.',
+ 'Logros y competencias':'Achievements and competitions','Premios por hitos, participación y resultados.':'Awards for milestones, participation, and results.',
+ 'Forma parte del equipo de Haloia.':'Be part of the Haloia team.','Ayuda a los usuarios de la comunidad.':'Help community users.',
+ 'Reporta errores al equipo.':'Report bugs to the team.','Únete a la comunidad de Discord.':'Join the Discord community.',
+ 'Accede a ventajas Premium.':'Get Premium benefits.','Destaca tu perfil con la insignia verificada.':'Stand out with the verified badge.',
+ 'Apoya el desarrollo de Haloia.':'Support Haloia development.','Regala una insignia a otro usuario.':'Gift a badge to another user.',
+ 'Desbloquea la insignia Image Host.':'Unlock the Image Host badge.','Insignia para dominios personalizados.':'Badge for custom domains.',
+ 'Crea una insignia propia con un icono y un nombre personalizados. Revisa la presentación antes de comprar.':'Create your own badge with a custom icon and name. Review it before purchasing.',
+ 'Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.':'Design a custom badge to make your profile stand out. Preview it before purchasing.',
+ 'Previsualizar insignia personalizada':'Preview custom badge','Vista previa · Diseño exclusivo':'Preview · Exclusive design',
+ 'Pago procesado mediante PayPal. Precio en dólares estadounidenses.':'Payment processed through PayPal. Price in US dollars.',
+ 'Vista previa de la insignia. Revisa el diseño y el precio antes de continuar.':'Badge preview. Review the design and price before continuing.',
+ 'El pago se procesa mediante PayPal. La entrega automática de insignias aún requiere conectar el inventario de Haloia.':'Payment is processed through PayPal. Automatic badge delivery still requires connecting Haloia inventory.',
+ 'Volver':'Back','Continuar con PayPal':'Continue with PayPal','Crear pago…':'Creating payment…','Reintentar con PayPal':'Retry with PayPal',
+ 'Acceso confirmado':'Access confirmed','Bienvenido a ':'Welcome to ','Tu acceso oficial está activo. No necesitas realizar ningún pago.':'Your official access is active. No payment is required.',
+ 'Tu acceso anticipado está activo. ¡Gracias por formar parte de Haloia!':'Your early access is active. Thank you for being part of Haloia!',
+ 'Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.':'Your email is verified. You will not need to repeat this step on this device.',
+ 'Abrir':'Open','Comprar · USD 3.00':'Buy · USD 3.00','← Volver al inicio':'← Back to home',
+ 'Ingresa un correo electrónico válido.':'Enter a valid email address.','Correo oficial reconocido. Introduce la contraseña para continuar.':'Official email recognized. Enter your password to continue.',
+ 'Enviando…':'Sending…','Enviando el código a tu correo…':'Sending the code to your email…','Reenviar código':'Resend code',
+ 'Código enviado. Revisa tu correo y la carpeta de spam.':'Code sent. Check your inbox and spam folder.',
+ 'Introduce la contraseña oficial.':'Enter the official password.','Comprobando…':'Checking…','Verificando acceso oficial…':'Verifying official access…',
+ 'El código debe tener exactamente 6 dígitos.':'The code must contain exactly 6 digits.','Verificando…':'Verifying…',
+ 'Comprobando tu código…':'Checking your code…','Confirmando ':'Confirming ','compra':'purchase','Pago en revisión':'Payment under review',
+ 'Verificando tu ':'Verifying your ','Estamos verificando el pago directamente con PayPal.':'We are verifying the payment directly with PayPal.',
+ '¡Pago confirmado! PayPal confirmó el importe. La entrega de insignias se habilitará cuando el inventario esté conectado.':'Payment confirmed! PayPal confirmed the amount. Badge delivery will be enabled when inventory is connected.',
+ 'Volver a Badges':'Back to Badges','PayPal no devolvió el identificador de la orden.':'PayPal did not return the order ID.',
+ 'El pago fue cancelado. Tu correo sigue verificado; puedes volver a intentarlo.':'Payment was cancelled. Your email remains verified; you can try again.',
+ 'Copiar código':'Copy code','¡Código copiado!':'Code copied!','Código de Haloia':'Haloia code',
+ 'Ocurrió un error. Inténtalo de nuevo.':'An error occurred. Please try again.'
+ },
+ pt:{
+ 'Cambiar idioma':'Alterar idioma','Seleccionar idioma':'Selecionar idioma','Idiomas disponibles':'Idiomas disponíveis',
+ 'Panel de Haloia':'Painel Haloia','Estadísticas de ':'Estatísticas de ','Consulta el resumen general de la actividad de la plataforma.':'Consulte o resumo geral da atividade da plataforma.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'ESTATÍSTICAS DE DEMONSTRAÇÃO','Usuarios registrados':'Usuários registrados','Cuentas en la plataforma':'Contas na plataforma',
+ 'Publicaciones':'Publicações','Contenido compartido':'Conteúdo compartilhado','Interacciones':'Interações','Actividad de la comunidad':'Atividade da comunidade',
+ 'Visitas':'Visitas','Visitas acumuladas':'Visitas acumuladas','Actividad general':'Atividade geral','Comparación de métricas de demostración.':'Comparação de métricas de demonstração.',
+ 'Usuarios por país':'Usuários por país','Distribución geográfica de demostración.':'Distribuição geográfica de demonstração.',
+ 'PAÍS CON MÁS USUARIOS':'PAÍS COM MAIS USUÁRIOS','Configuración de Haloia':'Configurações do Haloia','Configuración':'Configurações',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Gerencie as preferências da sua conta e consulte as opções de ajuda.',
+ 'Perfil':'Perfil','Información y preferencias de tu perfil.':'Informações e preferências do seu perfil.','Soporte':'Suporte',
+ 'Ayuda y asistencia de Haloia.':'Ajuda e assistência do Haloia.','General':'Geral','Preferencias generales de la plataforma.':'Preferências gerais da plataforma.',
+ '← Volver a mi perfil':'← Voltar ao meu perfil','← Volver a configuración':'← Voltar às configurações','Inicio':'Início','NAVEGACIÓN PRINCIPAL':'NAVEGAÇÃO PRINCIPAL',
+ 'Abrir menú':'Abrir menu','MENÚ':'MENU','Colección':'Coleção','Equipo y comunidad':'Equipe e comunidade',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Reconhecimentos por participar e ajudar a comunidade.',
+ 'Premium y productos':'Premium e produtos','Insignias relacionadas con compras, regalos y servicios.':'Insígnias relacionadas a compras, presentes e serviços.',
+ 'Antigüedad':'Tempo de comunidade','Reconocimientos para los primeros miembros.':'Reconhecimentos para os primeiros membros.',
+ 'Eventos y temporadas':'Eventos e temporadas','Insignias especiales de campañas y celebraciones.':'Insígnias especiais de campanhas e celebrações.',
+ 'Logros y competencias':'Conquistas e competições','Premios por hitos, participación y resultados.':'Prêmios por marcos, participação e resultados.',
+ 'Forma parte del equipo de Haloia.':'Faça parte da equipe Haloia.','Ayuda a los usuarios de la comunidad.':'Ajude os usuários da comunidade.',
+ 'Reporta errores al equipo.':'Relate erros à equipe.','Únete a la comunidad de Discord.':'Participe da comunidade no Discord.',
+ 'Accede a ventajas Premium.':'Acesse vantagens Premium.','Destaca tu perfil con la insignia verificada.':'Destaque seu perfil com o selo verificado.',
+ 'Apoya el desarrollo de Haloia.':'Apoie o desenvolvimento do Haloia.','Regala una insignia a otro usuario.':'Presenteie outro usuário com um selo.',
+ 'Desbloquea la insignia Image Host.':'Desbloqueie o selo Image Host.','Insignia para dominios personalizados.':'Selo para domínios personalizados.',
+ 'Vista previa · Diseño exclusivo':'Prévia · Design exclusivo','Volver':'Voltar','Continuar con PayPal':'Continuar com PayPal',
+ 'Acceso confirmado':'Acesso confirmado','Bienvenido a ':'Bem-vindo ao ','Abrir':'Abrir','← Volver al inicio':'← Voltar ao início',
+ 'Ingresa un correo electrónico válido.':'Digite um endereço de e-mail válido.','Enviando…':'Enviando…','Reenviar código':'Reenviar código',
+ 'Verificando…':'Verificando…','Comprobando tu código…':'Verificando seu código…','Copiar código':'Copiar código','¡Código copiado!':'Código copiado!'
+ },
+ fr:{
+ 'Cambiar idioma':'Changer de langue','Seleccionar idioma':'Choisir une langue','Idiomas disponibles':'Langues disponibles',
+ 'Panel de Haloia':'Tableau de bord Haloia','Estadísticas de ':'Statistiques de ','Consulta el resumen general de la actividad de la plataforma.':'Consultez le résumé général de l’activité de la plateforme.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'STATISTIQUES DE DÉMONSTRATION','Usuarios registrados':'Utilisateurs inscrits','Cuentas en la plataforma':'Comptes sur la plateforme',
+ 'Publicaciones':'Publications','Contenido compartido':'Contenu partagé','Interacciones':'Interactions','Actividad de la comunidad':'Activité de la communauté',
+ 'Visitas':'Visites','Visitas acumuladas':'Visites cumulées','Actividad general':'Activité générale','Comparación de métricas de demostración.':'Comparaison des métriques de démonstration.',
+ 'Usuarios por país':'Utilisateurs par pays','Distribución geográfica de demostración.':'Répartition géographique de démonstration.',
+ 'PAÍS CON MÁS USUARIOS':'PAYS AVEC LE PLUS D’UTILISATEURS','Configuración de Haloia':'Paramètres de Haloia','Configuración':'Paramètres',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Gérez les préférences de votre compte et consultez les options d’aide.',
+ 'Perfil':'Profil','Información y preferencias de tu perfil.':'Informations et préférences de votre profil.','Soporte':'Assistance',
+ 'Ayuda y asistencia de Haloia.':'Aide et assistance Haloia.','General':'Général','Preferencias generales de la plataforma.':'Préférences générales de la plateforme.',
+ '← Volver a mi perfil':'← Retour à mon profil','← Volver a configuración':'← Retour aux paramètres','Inicio':'Accueil','NAVEGACIÓN PRINCIPAL':'NAVIGATION PRINCIPALE',
+ 'Abrir menú':'Ouvrir le menu','MENÚ':'MENU','Colección':'Collection','Equipo y comunidad':'Équipe et communauté',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Distinctions pour la participation et l’entraide communautaire.',
+ 'Premium y productos':'Premium et produits','Insignias relacionadas con compras, regalos y servicios.':'Badges liés aux achats, cadeaux et services.',
+ 'Antigüedad':'Ancienneté','Reconocimientos para los primeros miembros.':'Distinctions pour les premiers membres.',
+ 'Eventos y temporadas':'Événements et saisons','Insignias especiales de campañas y celebraciones.':'Badges spéciaux des campagnes et célébrations.',
+ 'Logros y competencias':'Réalisations et compétitions','Premios por hitos, participación y resultados.':'Récompenses pour les étapes, la participation et les résultats.',
+ 'Forma parte del equipo de Haloia.':'Faites partie de l’équipe Haloia.','Ayuda a los usuarios de la comunidad.':'Aidez les membres de la communauté.',
+ 'Reporta errores al equipo.':'Signalez les erreurs à l’équipe.','Únete a la comunidad de Discord.':'Rejoignez la communauté Discord.',
+ 'Accede a ventajas Premium.':'Profitez des avantages Premium.','Destaca tu perfil con la insignia verificada.':'Mettez votre profil en valeur avec le badge vérifié.',
+ 'Apoya el desarrollo de Haloia.':'Soutenez le développement de Haloia.','Regala una insignia a otro usuario.':'Offrez un badge à un autre utilisateur.',
+ 'Desbloquea la insignia Image Host.':'Débloquez le badge Image Host.','Insignia para dominios personalizados.':'Badge pour les domaines personnalisés.',
+ 'Vista previa · Diseño exclusivo':'Aperçu · Design exclusif','Volver':'Retour','Continuar con PayPal':'Continuer avec PayPal',
+ 'Acceso confirmado':'Accès confirmé','Bienvenido a ':'Bienvenue sur ','Abrir':'Ouvrir','← Volver al inicio':'← Retour à l’accueil',
+ 'Ingresa un correo electrónico válido.':'Saisissez une adresse e-mail valide.','Enviando…':'Envoi…','Reenviar código':'Renvoyer le code',
+ 'Verificando…':'Vérification…','Comprobando tu código…':'Vérification de votre code…','Copiar código':'Copier le code','¡Código copiado!':'Code copié !'
+ },
+ de:{
+ 'Cambiar idioma':'Sprache ändern','Seleccionar idioma':'Sprache auswählen','Idiomas disponibles':'Verfügbare Sprachen',
+ 'Panel de Haloia':'Haloia-Dashboard','Estadísticas de ':'Statistiken für ','Consulta el resumen general de la actividad de la plataforma.':'Hier sehen Sie eine Übersicht der Plattformaktivität.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'DEMO-STATISTIKEN','Usuarios registrados':'Registrierte Nutzer','Cuentas en la plataforma':'Konten auf der Plattform',
+ 'Publicaciones':'Beiträge','Contenido compartido':'Geteilte Inhalte','Interacciones':'Interaktionen','Actividad de la comunidad':'Community-Aktivität',
+ 'Visitas':'Besuche','Visitas acumuladas':'Gesamtbesuche','Actividad general':'Allgemeine Aktivität','Comparación de métricas de demostración.':'Vergleich von Demo-Kennzahlen.',
+ 'Usuarios por país':'Nutzer nach Land','Distribución geográfica de demostración.':'Geografische Demo-Verteilung.',
+ 'PAÍS CON MÁS USUARIOS':'LAND MIT DEN MEISTEN NUTZERN','Configuración de Haloia':'Haloia-Einstellungen','Configuración':'Einstellungen',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Verwalten Sie Ihre Kontoeinstellungen und Hilfeoptionen.',
+ 'Perfil':'Profil','Información y preferencias de tu perfil.':'Profilinformationen und Einstellungen.','Soporte':'Support',
+ 'Ayuda y asistencia de Haloia.':'Hilfe und Unterstützung von Haloia.','General':'Allgemein','Preferencias generales de la plataforma.':'Allgemeine Plattform-Einstellungen.',
+ '← Volver a mi perfil':'← Zurück zu meinem Profil','← Volver a configuración':'← Zurück zu den Einstellungen','Inicio':'Startseite','NAVEGACIÓN PRINCIPAL':'HAUPTNAVIGATION',
+ 'Abrir menú':'Menü öffnen','MENÚ':'MENÜ','Colección':'Sammlung','Equipo y comunidad':'Team und Community',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Auszeichnungen für Teilnahme und Hilfe in der Community.',
+ 'Premium y productos':'Premium und Produkte','Insignias relacionadas con compras, regalos y servicios.':'Abzeichen zu Käufen, Geschenken und Diensten.',
+ 'Antigüedad':'Mitgliedsdauer','Reconocimientos para los primeros miembros.':'Auszeichnungen für frühe Mitglieder.',
+ 'Eventos y temporadas':'Events und Jahreszeiten','Insignias especiales de campañas y celebraciones.':'Spezielle Abzeichen für Kampagnen und Feiern.',
+ 'Logros y competencias':'Erfolge und Wettbewerbe','Premios por hitos, participación y resultados.':'Auszeichnungen für Meilensteine, Teilnahme und Ergebnisse.',
+ 'Forma parte del equipo de Haloia.':'Werde Teil des Haloia-Teams.','Ayuda a los usuarios de la comunidad.':'Hilf den Nutzern der Community.',
+ 'Reporta errores al equipo.':'Melde Fehler an das Team.','Únete a la comunidad de Discord.':'Tritt der Discord-Community bei.',
+ 'Accede a ventajas Premium.':'Nutze Premium-Vorteile.','Destaca tu perfil con la insignia verificada.':'Hebe dein Profil mit dem verifizierten Abzeichen hervor.',
+ 'Apoya el desarrollo de Haloia.':'Unterstütze die Entwicklung von Haloia.','Regala una insignia a otro usuario.':'Verschenke ein Abzeichen an andere Nutzer.',
+ 'Desbloquea la insignia Image Host.':'Schalte das Image-Host-Abzeichen frei.','Insignia para dominios personalizados.':'Abzeichen für benutzerdefinierte Domains.',
+ 'Vista previa · Diseño exclusivo':'Vorschau · Exklusives Design','Volver':'Zurück','Continuar con PayPal':'Mit PayPal fortfahren',
+ 'Acceso confirmado':'Zugang bestätigt','Bienvenido a ':'Willkommen bei ','Abrir':'Öffnen','← Volver al inicio':'← Zur Startseite',
+ 'Ingresa un correo electrónico válido.':'Gib eine gültige E-Mail-Adresse ein.','Enviando…':'Wird gesendet…','Reenviar código':'Code erneut senden',
+ 'Verificando…':'Wird überprüft…','Comprobando tu código…':'Dein Code wird überprüft…','Copiar código':'Code kopieren','¡Código copiado!':'Code kopiert!'
+ },
+ it:{
+ 'Cambiar idioma':'Cambia lingua','Seleccionar idioma':'Seleziona lingua','Idiomas disponibles':'Lingue disponibili',
+ 'Panel de Haloia':'Pannello Haloia','Estadísticas de ':'Statistiche di ','Consulta el resumen general de la actividad de la plataforma.':'Consulta il riepilogo generale dell’attività della piattaforma.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'STATISTICHE DIMOSTRATIVE','Usuarios registrados':'Utenti registrati','Cuentas en la plataforma':'Account sulla piattaforma',
+ 'Publicaciones':'Pubblicazioni','Contenido compartido':'Contenuti condivisi','Interacciones':'Interazioni','Actividad de la comunidad':'Attività della community',
+ 'Visitas':'Visite','Visitas acumuladas':'Visite totali','Actividad general':'Attività generale','Comparación de métricas de demostración.':'Confronto delle metriche dimostrative.',
+ 'Usuarios por país':'Utenti per paese','Distribución geográfica de demostración.':'Distribuzione geografica dimostrativa.',
+ 'PAÍS CON MÁS USUARIOS':'PAESE CON PIÙ UTENTI','Configuración de Haloia':'Impostazioni Haloia','Configuración':'Impostazioni',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Gestisci le preferenze del tuo account e consulta le opzioni di assistenza.',
+ 'Perfil':'Profilo','Información y preferencias de tu perfil.':'Informazioni e preferenze del tuo profilo.','Soporte':'Assistenza',
+ 'Ayuda y asistencia de Haloia.':'Aiuto e assistenza Haloia.','General':'Generale','Preferencias generales de la plataforma.':'Preferenze generali della piattaforma.',
+ '← Volver a mi perfil':'← Torna al mio profilo','← Volver a configuración':'← Torna alle impostazioni','Inicio':'Home','NAVEGACIÓN PRINCIPAL':'NAVIGAZIONE PRINCIPALE',
+ 'Abrir menú':'Apri menu','MENÚ':'MENU','Colección':'Collezione','Equipo y comunidad':'Team e community',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Riconoscimenti per la partecipazione e l’aiuto alla community.',
+ 'Premium y productos':'Premium e prodotti','Insignias relacionadas con compras, regalos y servicios.':'Badge relativi ad acquisti, regali e servizi.',
+ 'Antigüedad':'Anzianità','Reconocimientos para los primeros miembros.':'Riconoscimenti per i primi membri.',
+ 'Eventos y temporadas':'Eventi e stagioni','Insignias especiales de campañas y celebraciones.':'Badge speciali per campagne e celebrazioni.',
+ 'Logros y competencias':'Risultati e competizioni','Premios por hitos, participación y resultados.':'Premi per traguardi, partecipazione e risultati.',
+ 'Forma parte del equipo de Haloia.':'Entra a far parte del team Haloia.','Ayuda a los usuarios de la comunidad.':'Aiuta gli utenti della community.',
+ 'Reporta errores al equipo.':'Segnala gli errori al team.','Únete a la comunidad de Discord.':'Unisciti alla community Discord.',
+ 'Accede a ventajas Premium.':'Ottieni i vantaggi Premium.','Destaca tu perfil con la insignia verificada.':'Metti in risalto il profilo con il badge verificato.',
+ 'Apoya el desarrollo de Haloia.':'Sostieni lo sviluppo di Haloia.','Regala una insignia a otro usuario.':'Regala un badge a un altro utente.',
+ 'Desbloquea la insignia Image Host.':'Sblocca il badge Image Host.','Insignia para dominios personalizados.':'Badge per domini personalizzati.',
+ 'Vista previa · Diseño exclusivo':'Anteprima · Design esclusivo','Volver':'Indietro','Continuar con PayPal':'Continua con PayPal',
+ 'Acceso confirmado':'Accesso confermato','Bienvenido a ':'Benvenuto su ','Abrir':'Apri','← Volver al inicio':'← Torna alla home',
+ 'Ingresa un correo electrónico válido.':'Inserisci un indirizzo email valido.','Enviando…':'Invio…','Reenviar código':'Invia di nuovo il codice',
+ 'Verificando…':'Verifica…','Comprobando tu código…':'Verifica del codice in corso…','Copiar código':'Copia codice','¡Código copiado!':'Codice copiato!'
+ },
+ ru:{
+ 'Cambiar idioma':'Сменить язык','Seleccionar idioma':'Выбрать язык','Idiomas disponibles':'Доступные языки',
+ 'Panel de Haloia':'Панель Haloia','Estadísticas de ':'Статистика ','Consulta el resumen general de la actividad de la plataforma.':'Посмотрите общую сводку активности платформы.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'ДЕМОНСТРАЦИОННАЯ СТАТИСТИКА','Usuarios registrados':'Зарегистрированные пользователи','Cuentas en la plataforma':'Аккаунты на платформе',
+ 'Publicaciones':'Публикации','Contenido compartido':'Опубликованный контент','Interacciones':'Взаимодействия','Actividad de la comunidad':'Активность сообщества',
+ 'Visitas':'Посещения','Visitas acumuladas':'Всего посещений','Actividad general':'Общая активность','Comparación de métricas de demostración.':'Сравнение демонстрационных показателей.',
+ 'Usuarios por país':'Пользователи по странам','Distribución geográfica de demostración.':'Демонстрационное географическое распределение.',
+ 'PAÍS CON MÁS USUARIOS':'СТРАНА С НАИБОЛЬШИМ ЧИСЛОМ ПОЛЬЗОВАТЕЛЕЙ','Configuración de Haloia':'Настройки Haloia','Configuración':'Настройки',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'Управляйте настройками аккаунта и просматривайте варианты помощи.',
+ 'Perfil':'Профиль','Información y preferencias de tu perfil.':'Информация и настройки профиля.','Soporte':'Поддержка',
+ 'Ayuda y asistencia de Haloia.':'Помощь и поддержка Haloia.','General':'Общие','Preferencias generales de la plataforma.':'Общие настройки платформы.',
+ '← Volver a mi perfil':'← Вернуться в профиль','← Volver a configuración':'← Вернуться к настройкам','Inicio':'Главная','NAVEGACIÓN PRINCIPAL':'ГЛАВНАЯ НАВИГАЦИЯ',
+ 'Abrir menú':'Открыть меню','MENÚ':'МЕНЮ','Colección':'Коллекция','Equipo y comunidad':'Команда и сообщество',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'Награды за участие и помощь сообществу.',
+ 'Premium y productos':'Premium и продукты','Insignias relacionadas con compras, regalos y servicios.':'Значки за покупки, подарки и услуги.',
+ 'Antigüedad':'Стаж','Reconocimientos para los primeros miembros.':'Награды для первых участников.',
+ 'Eventos y temporadas':'События и сезоны','Insignias especiales de campañas y celebraciones.':'Особые значки кампаний и праздников.',
+ 'Logros y competencias':'Достижения и соревнования','Premios por hitos, participación y resultados.':'Награды за достижения, участие и результаты.',
+ 'Forma parte del equipo de Haloia.':'Станьте частью команды Haloia.','Ayuda a los usuarios de la comunidad.':'Помогайте участникам сообщества.',
+ 'Reporta errores al equipo.':'Сообщайте команде об ошибках.','Únete a la comunidad de Discord.':'Присоединяйтесь к сообществу Discord.',
+ 'Accede a ventajas Premium.':'Получите преимущества Premium.','Destaca tu perfil con la insignia verificada.':'Выделите профиль значком проверки.',
+ 'Apoya el desarrollo de Haloia.':'Поддержите развитие Haloia.','Regala una insignia a otro usuario.':'Подарите значок другому пользователю.',
+ 'Desbloquea la insignia Image Host.':'Откройте значок Image Host.','Insignia para dominios personalizados.':'Значок для собственных доменов.',
+ 'Vista previa · Diseño exclusivo':'Предпросмотр · Эксклюзивный дизайн','Volver':'Назад','Continuar con PayPal':'Продолжить с PayPal',
+ 'Acceso confirmado':'Доступ подтверждён','Bienvenido a ':'Добро пожаловать в ','Abrir':'Открыть','← Volver al inicio':'← На главную',
+ 'Ingresa un correo electrónico válido.':'Введите действительный адрес электронной почты.','Enviando…':'Отправка…','Reenviar código':'Отправить код повторно',
+ 'Verificando…':'Проверка…','Comprobando tu código…':'Проверяем ваш код…','Copiar código':'Скопировать код','¡Código copiado!':'Код скопирован!'
+ },
+ ja:{
+ 'Cambiar idioma':'言語を変更','Seleccionar idioma':'言語を選択','Idiomas disponibles':'利用可能な言語',
+ 'Panel de Haloia':'Haloia ダッシュボード','Estadísticas de ':'統計：','Consulta el resumen general de la actividad de la plataforma.':'プラットフォームのアクティビティ概要を確認できます。',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'デモ統計','Usuarios registrados':'登録ユーザー','Cuentas en la plataforma':'プラットフォームのアカウント',
+ 'Publicaciones':'投稿','Contenido compartido':'共有コンテンツ','Interacciones':'インタラクション','Actividad de la comunidad':'コミュニティの活動',
+ 'Visitas':'アクセス数','Visitas acumuladas':'累計アクセス数','Actividad general':'全体のアクティビティ','Comparación de métricas de demostración.':'デモ指標の比較。',
+ 'Usuarios por país':'国別ユーザー','Distribución geográfica de demostración.':'デモの地域別分布。',
+ 'PAÍS CON MÁS USUARIOS':'ユーザー数が最も多い国','Configuración de Haloia':'Haloia の設定','Configuración':'設定',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'アカウント設定を管理し、ヘルプを確認できます。',
+ 'Perfil':'プロフィール','Información y preferencias de tu perfil.':'プロフィール情報と設定。','Soporte':'サポート',
+ 'Ayuda y asistencia de Haloia.':'Haloia のヘルプとサポート。','General':'一般','Preferencias generales de la plataforma.':'プラットフォーム全般の設定。',
+ '← Volver a mi perfil':'← プロフィールに戻る','← Volver a configuración':'← 設定に戻る','Inicio':'ホーム','NAVEGACIÓN PRINCIPAL':'メインメニュー',
+ 'Abrir menú':'メニューを開く','MENÚ':'メニュー','Colección':'コレクション','Equipo y comunidad':'チームとコミュニティ',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'参加やコミュニティへの貢献を称えるバッジ。',
+ 'Premium y productos':'Premium と製品','Insignias relacionadas con compras, regalos y servicios.':'購入、ギフト、サービスに関するバッジ。',
+ 'Antigüedad':'メンバー歴','Reconocimientos para los primeros miembros.':'初期メンバー向けのバッジ。',
+ 'Eventos y temporadas':'イベントとシーズン','Insignias especiales de campañas y celebraciones.':'キャンペーンや祝典の特別なバッジ。',
+ 'Logros y competencias':'実績とコンテスト','Premios por hitos, participación y resultados.':'実績、参加、結果に応じた報酬。',
+ 'Forma parte del equipo de Haloia.':'Haloia チームの一員になりましょう。','Ayuda a los usuarios de la comunidad.':'コミュニティのユーザーをサポートします。',
+ 'Reporta errores al equipo.':'チームに不具合を報告します。','Únete a la comunidad de Discord.':'Discord コミュニティに参加します。',
+ 'Accede a ventajas Premium.':'Premium の特典を利用できます。','Destaca tu perfil con la insignia verificada.':'認証バッジでプロフィールを目立たせます。',
+ 'Apoya el desarrollo de Haloia.':'Haloia の開発を支援します。','Regala una insignia a otro usuario.':'他のユーザーにバッジを贈ります。',
+ 'Desbloquea la insignia Image Host.':'Image Host バッジを獲得します。','Insignia para dominios personalizados.':'カスタムドメイン用バッジ。',
+ 'Vista previa · Diseño exclusivo':'プレビュー · 限定デザイン','Volver':'戻る','Continuar con PayPal':'PayPal で続行',
+ 'Acceso confirmado':'アクセス確認済み','Bienvenido a ':'ようこそ、','Abrir':'開く','← Volver al inicio':'← ホームに戻る',
+ 'Ingresa un correo electrónico válido.':'有効なメールアドレスを入力してください。','Enviando…':'送信中…','Reenviar código':'コードを再送信',
+ 'Verificando…':'確認中…','Comprobando tu código…':'コードを確認しています…','Copiar código':'コードをコピー','¡Código copiado!':'コードをコピーしました'
+ },
+ ko:{
+ 'Cambiar idioma':'언어 변경','Seleccionar idioma':'언어 선택','Idiomas disponibles':'사용 가능한 언어',
+ 'Panel de Haloia':'Haloia 대시보드','Estadísticas de ':'통계: ','Consulta el resumen general de la actividad de la plataforma.':'플랫폼 활동의 전체 요약을 확인하세요.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'데모 통계','Usuarios registrados':'가입 사용자','Cuentas en la plataforma':'플랫폼 계정',
+ 'Publicaciones':'게시물','Contenido compartido':'공유 콘텐츠','Interacciones':'상호작용','Actividad de la comunidad':'커뮤니티 활동',
+ 'Visitas':'방문','Visitas acumuladas':'누적 방문','Actividad general':'전체 활동','Comparación de métricas de demostración.':'데모 지표 비교.',
+ 'Usuarios por país':'국가별 사용자','Distribución geográfica de demostración.':'데모 지역 분포.',
+ 'PAÍS CON MÁS USUARIOS':'사용자가 가장 많은 국가','Configuración de Haloia':'Haloia 설정','Configuración':'설정',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'계정 환경설정을 관리하고 도움말을 확인하세요.',
+ 'Perfil':'프로필','Información y preferencias de tu perfil.':'프로필 정보 및 환경설정.','Soporte':'지원',
+ 'Ayuda y asistencia de Haloia.':'Haloia 도움말 및 지원.','General':'일반','Preferencias generales de la plataforma.':'플랫폼 일반 환경설정.',
+ '← Volver a mi perfil':'← 내 프로필로 돌아가기','← Volver a configuración':'← 설정으로 돌아가기','Inicio':'홈','NAVEGACIÓN PRINCIPAL':'기본 탐색',
+ 'Abrir menú':'메뉴 열기','MENÚ':'메뉴','Colección':'컬렉션','Equipo y comunidad':'팀 및 커뮤니티',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'참여와 커뮤니티 지원에 대한 배지입니다.',
+ 'Premium y productos':'Premium 및 제품','Insignias relacionadas con compras, regalos y servicios.':'구매, 선물 및 서비스 관련 배지입니다.',
+ 'Antigüedad':'가입 기간','Reconocimientos para los primeros miembros.':'초기 가입자를 위한 배지입니다.',
+ 'Eventos y temporadas':'이벤트 및 시즌','Insignias especiales de campañas y celebraciones.':'캠페인과 기념일 특별 배지입니다.',
+ 'Logros y competencias':'업적 및 대회','Premios por hitos, participación y resultados.':'목표, 참여 및 결과에 대한 보상입니다.',
+ 'Forma parte del equipo de Haloia.':'Haloia 팀의 일원이 되어 보세요.','Ayuda a los usuarios de la comunidad.':'커뮤니티 사용자를 도와주세요.',
+ 'Reporta errores al equipo.':'팀에 오류를 신고하세요.','Únete a la comunidad de Discord.':'Discord 커뮤니티에 참여하세요.',
+ 'Accede a ventajas Premium.':'Premium 혜택을 이용하세요.','Destaca tu perfil con la insignia verificada.':'인증 배지로 프로필을 돋보이게 하세요.',
+ 'Apoya el desarrollo de Haloia.':'Haloia 개발을 후원하세요.','Regala una insignia a otro usuario.':'다른 사용자에게 배지를 선물하세요.',
+ 'Desbloquea la insignia Image Host.':'Image Host 배지를 잠금 해제하세요.','Insignia para dominios personalizados.':'사용자 지정 도메인 배지입니다.',
+ 'Vista previa · Diseño exclusivo':'미리보기 · 독점 디자인','Volver':'뒤로','Continuar con PayPal':'PayPal로 계속',
+ 'Acceso confirmado':'접근 확인 완료','Bienvenido a ':'환영합니다: ','Abrir':'열기','← Volver al inicio':'← 홈으로 돌아가기',
+ 'Ingresa un correo electrónico válido.':'올바른 이메일 주소를 입력하세요.','Enviando…':'전송 중…','Reenviar código':'코드 재전송',
+ 'Verificando…':'확인 중…','Comprobando tu código…':'코드를 확인하는 중…','Copiar código':'코드 복사','¡Código copiado!':'코드가 복사되었습니다'
+ },
+ 'zh-CN':{
+ 'Cambiar idioma':'更改语言','Seleccionar idioma':'选择语言','Idiomas disponibles':'可用语言',
+ 'Panel de Haloia':'Haloia 控制面板','Estadísticas de ':'统计：','Consulta el resumen general de la actividad de la plataforma.':'查看平台活动概览。',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'演示统计','Usuarios registrados':'注册用户','Cuentas en la plataforma':'平台账户',
+ 'Publicaciones':'帖子','Contenido compartido':'分享的内容','Interacciones':'互动','Actividad de la comunidad':'社区活动',
+ 'Visitas':'访问量','Visitas acumuladas':'累计访问量','Actividad general':'总体活动','Comparación de métricas de demostración.':'演示指标比较。',
+ 'Usuarios por país':'按国家/地区统计用户','Distribución geográfica de demostración.':'演示地理分布。',
+ 'PAÍS CON MÁS USUARIOS':'用户最多的国家/地区','Configuración de Haloia':'Haloia 设置','Configuración':'设置',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'管理账户偏好并查看帮助选项。',
+ 'Perfil':'个人资料','Información y preferencias de tu perfil.':'个人资料信息和偏好。','Soporte':'支持',
+ 'Ayuda y asistencia de Haloia.':'Haloia 帮助与支持。','General':'通用','Preferencias generales de la plataforma.':'平台通用偏好。',
+ '← Volver a mi perfil':'← 返回个人资料','← Volver a configuración':'← 返回设置','Inicio':'首页','NAVEGACIÓN PRINCIPAL':'主导航',
+ 'Abrir menú':'打开菜单','MENÚ':'菜单','Colección':'收藏','Equipo y comunidad':'团队与社区',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'表彰参与社区和帮助他人的徽章。',
+ 'Premium y productos':'Premium 与产品','Insignias relacionadas con compras, regalos y servicios.':'与购买、礼物和服务相关的徽章。',
+ 'Antigüedad':'加入时长','Reconocimientos para los primeros miembros.':'早期成员专属荣誉。',
+ 'Eventos y temporadas':'活动与季节','Insignias especiales de campañas y celebraciones.':'活动和庆典专属徽章。',
+ 'Logros y competencias':'成就与竞赛','Premios por hitos, participación y resultados.':'根据里程碑、参与度和成绩颁发奖励。',
+ 'Forma parte del equipo de Haloia.':'成为 Haloia 团队的一员。','Ayuda a los usuarios de la comunidad.':'帮助社区用户。',
+ 'Reporta errores al equipo.':'向团队报告错误。','Únete a la comunidad de Discord.':'加入 Discord 社区。',
+ 'Accede a ventajas Premium.':'享受 Premium 权益。','Destaca tu perfil con la insignia verificada.':'使用认证徽章突出你的个人资料。',
+ 'Apoya el desarrollo de Haloia.':'支持 Haloia 的开发。','Regala una insignia a otro usuario.':'向其他用户赠送徽章。',
+ 'Desbloquea la insignia Image Host.':'解锁 Image Host 徽章。','Insignia para dominios personalizados.':'自定义域名徽章。',
+ 'Vista previa · Diseño exclusivo':'预览 · 专属设计','Volver':'返回','Continuar con PayPal':'使用 PayPal 继续',
+ 'Acceso confirmado':'访问已确认','Bienvenido a ':'欢迎来到 ','Abrir':'打开','← Volver al inicio':'← 返回首页',
+ 'Ingresa un correo electrónico válido.':'请输入有效的电子邮件地址。','Enviando…':'发送中…','Reenviar código':'重新发送验证码',
+ 'Verificando…':'正在验证…','Comprobando tu código…':'正在检查验证码…','Copiar código':'复制验证码','¡Código copiado!':'验证码已复制'
+ },
+ ar:{
+ 'Cambiar idioma':'تغيير اللغة','Seleccionar idioma':'اختر اللغة','Idiomas disponibles':'اللغات المتاحة',
+ 'Panel de Haloia':'لوحة Haloia','Estadísticas de ':'إحصائيات ','Consulta el resumen general de la actividad de la plataforma.':'اطّلع على ملخص نشاط المنصة.',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'إحصائيات تجريبية','Usuarios registrados':'المستخدمون المسجلون','Cuentas en la plataforma':'الحسابات على المنصة',
+ 'Publicaciones':'المنشورات','Contenido compartido':'المحتوى المشترك','Interacciones':'التفاعلات','Actividad de la comunidad':'نشاط المجتمع',
+ 'Visitas':'الزيارات','Visitas acumuladas':'إجمالي الزيارات','Actividad general':'النشاط العام','Comparación de métricas de demostración.':'مقارنة المقاييس التجريبية.',
+ 'Usuarios por país':'المستخدمون حسب البلد','Distribución geográfica de demostración.':'توزيع جغرافي تجريبي.',
+ 'PAÍS CON MÁS USUARIOS':'البلد الذي يضم أكبر عدد من المستخدمين','Configuración de Haloia':'إعدادات Haloia','Configuración':'الإعدادات',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'أدر تفضيلات حسابك واطّلع على خيارات المساعدة.',
+ 'Perfil':'الملف الشخصي','Información y preferencias de tu perfil.':'معلومات ملفك الشخصي وتفضيلاته.','Soporte':'الدعم',
+ 'Ayuda y asistencia de Haloia.':'مساعدة ودعم Haloia.','General':'عام','Preferencias generales de la plataforma.':'التفضيلات العامة للمنصة.',
+ '← Volver a mi perfil':'العودة إلى ملفي الشخصي ←','← Volver a configuración':'العودة إلى الإعدادات ←','Inicio':'الرئيسية','NAVEGACIÓN PRINCIPAL':'التنقل الرئيسي',
+ 'Abrir menú':'فتح القائمة','MENÚ':'القائمة','Colección':'المجموعة','Equipo y comunidad':'الفريق والمجتمع',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'شارات تقدير للمشاركة ومساعدة المجتمع.',
+ 'Premium y productos':'Premium والمنتجات','Insignias relacionadas con compras, regalos y servicios.':'شارات مرتبطة بالمشتريات والهدايا والخدمات.',
+ 'Antigüedad':'مدة العضوية','Reconocimientos para los primeros miembros.':'تكريم للأعضاء الأوائل.',
+ 'Eventos y temporadas':'الفعاليات والمواسم','Insignias especiales de campañas y celebraciones.':'شارات خاصة بالحملات والاحتفالات.',
+ 'Logros y competencias':'الإنجازات والمسابقات','Premios por hitos, participación y resultados.':'جوائز للإنجازات والمشاركة والنتائج.',
+ 'Forma parte del equipo de Haloia.':'كن جزءًا من فريق Haloia.','Ayuda a los usuarios de la comunidad.':'ساعد مستخدمي المجتمع.',
+ 'Reporta errores al equipo.':'أبلغ الفريق عن الأخطاء.','Únete a la comunidad de Discord.':'انضم إلى مجتمع Discord.',
+ 'Accede a ventajas Premium.':'استفد من مزايا Premium.','Destaca tu perfil con la insignia verificada.':'ميّز ملفك بالشارة الموثقة.',
+ 'Apoya el desarrollo de Haloia.':'ادعم تطوير Haloia.','Regala una insignia a otro usuario.':'أهدِ شارة لمستخدم آخر.',
+ 'Desbloquea la insignia Image Host.':'افتح شارة Image Host.','Insignia para dominios personalizados.':'شارة للنطاقات المخصصة.',
+ 'Vista previa · Diseño exclusivo':'معاينة · تصميم حصري','Volver':'رجوع','Continuar con PayPal':'المتابعة عبر PayPal',
+ 'Acceso confirmado':'تم تأكيد الوصول','Bienvenido a ':'مرحبًا بك في ','Abrir':'فتح','← Volver al inicio':'العودة للرئيسية ←',
+ 'Ingresa un correo electrónico válido.':'أدخل عنوان بريد إلكتروني صالحًا.','Enviando…':'جارٍ الإرسال…','Reenviar código':'إعادة إرسال الرمز',
+ 'Verificando…':'جارٍ التحقق…','Comprobando tu código…':'جارٍ التحقق من الرمز…','Copiar código':'نسخ الرمز','¡Código copiado!':'تم نسخ الرمز'
+ },
+ hi:{
+ 'Cambiar idioma':'भाषा बदलें','Seleccionar idioma':'भाषा चुनें','Idiomas disponibles':'उपलब्ध भाषाएँ',
+ 'Panel de Haloia':'Haloia डैशबोर्ड','Estadísticas de ':'के आँकड़े ','Consulta el resumen general de la actividad de la plataforma.':'प्लेटफ़ॉर्म की गतिविधि का सामान्य सारांश देखें।',
+ 'ESTADÍSTICAS DE DEMOSTRACIÓN':'डेमो आँकड़े','Usuarios registrados':'पंजीकृत उपयोगकर्ता','Cuentas en la plataforma':'प्लेटफ़ॉर्म पर खाते',
+ 'Publicaciones':'पोस्ट','Contenido compartido':'साझा की गई सामग्री','Interacciones':'इंटरैक्शन','Actividad de la comunidad':'समुदाय की गतिविधि',
+ 'Visitas':'विज़िट','Visitas acumuladas':'कुल विज़िट','Actividad general':'सामान्य गतिविधि','Comparación de métricas de demostración.':'डेमो मेट्रिक्स की तुलना।',
+ 'Usuarios por país':'देश के अनुसार उपयोगकर्ता','Distribución geográfica de demostración.':'डेमो भौगोलिक वितरण।',
+ 'PAÍS CON MÁS USUARIOS':'सबसे अधिक उपयोगकर्ताओं वाला देश','Configuración de Haloia':'Haloia सेटिंग्स','Configuración':'सेटिंग्स',
+ 'Administra las preferencias de tu cuenta y consulta las opciones de ayuda.':'अपने खाते की प्राथमिकताएँ प्रबंधित करें और सहायता विकल्प देखें।',
+ 'Perfil':'प्रोफ़ाइल','Información y preferencias de tu perfil.':'आपकी प्रोफ़ाइल की जानकारी और प्राथमिकताएँ।','Soporte':'सहायता',
+ 'Ayuda y asistencia de Haloia.':'Haloia सहायता और समर्थन।','General':'सामान्य','Preferencias generales de la plataforma.':'प्लेटफ़ॉर्म की सामान्य प्राथमिकताएँ।',
+ '← Volver a mi perfil':'← मेरी प्रोफ़ाइल पर लौटें','← Volver a configuración':'← सेटिंग्स पर लौटें','Inicio':'होम','NAVEGACIÓN PRINCIPAL':'मुख्य नेविगेशन',
+ 'Abrir menú':'मेनू खोलें','MENÚ':'मेनू','Colección':'संग्रह','Equipo y comunidad':'टीम और समुदाय',
+ 'Reconocimientos por participar y ayudar a la comunidad.':'भागीदारी और समुदाय की मदद के लिए सम्मान।',
+ 'Premium y productos':'Premium और उत्पाद','Insignias relacionadas con compras, regalos y servicios.':'खरीदारी, उपहार और सेवाओं से जुड़े बैज।',
+ 'Antigüedad':'सदस्यता अवधि','Reconocimientos para los primeros miembros.':'शुरुआती सदस्यों के लिए सम्मान।',
+ 'Eventos y temporadas':'इवेंट और सीज़न','Insignias especiales de campañas y celebraciones.':'अभियानों और समारोहों के विशेष बैज।',
+ 'Logros y competencias':'उपलब्धियाँ और प्रतियोगिताएँ','Premios por hitos, participación y resultados.':'उपलब्धियों, भागीदारी और परिणामों के पुरस्कार।',
+ 'Forma parte del equipo de Haloia.':'Haloia टीम का हिस्सा बनें।','Ayuda a los usuarios de la comunidad.':'समुदाय के उपयोगकर्ताओं की मदद करें।',
+ 'Reporta errores al equipo.':'टीम को त्रुटियों की रिपोर्ट करें।','Únete a la comunidad de Discord.':'Discord समुदाय से जुड़ें।',
+ 'Accede a ventajas Premium.':'Premium लाभ प्राप्त करें।','Destaca tu perfil con la insignia verificada.':'सत्यापित बैज से अपनी प्रोफ़ाइल को खास बनाएँ।',
+ 'Apoya el desarrollo de Haloia.':'Haloia के विकास का समर्थन करें।','Regala una insignia a otro usuario.':'किसी अन्य उपयोगकर्ता को बैज उपहार में दें।',
+ 'Desbloquea la insignia Image Host.':'Image Host बैज अनलॉक करें।','Insignia para dominios personalizados.':'कस्टम डोमेन के लिए बैज।',
+ 'Vista previa · Diseño exclusivo':'पूर्वावलोकन · विशेष डिज़ाइन','Volver':'वापस','Continuar con PayPal':'PayPal के साथ जारी रखें',
+ 'Acceso confirmado':'पहुँच की पुष्टि हुई','Bienvenido a ':'स्वागत है ','Abrir':'खोलें','← Volver al inicio':'← होम पर लौटें',
+ 'Ingresa un correo electrónico válido.':'मान्य ईमेल पता दर्ज करें।','Enviando…':'भेजा जा रहा है…','Reenviar código':'कोड फिर भेजें',
+ 'Verificando…':'सत्यापन हो रहा है…','Comprobando tu código…':'आपका कोड जाँचा जा रहा है…','Copiar código':'कोड कॉपी करें','¡Código copiado!':'कोड कॉपी हो गया!'
+ }
+ };
+ Object.entries(extra).forEach(([code,dict])=>Object.assign(translations[code]||(translations[code]={}),dict));
+
  const root=document.getElementById('haloia-language-widget');
  if(!root)return;
  const toggle=document.getElementById('haloia-language-toggle'), menu=document.getElementById('haloia-language-menu');
  const search=document.getElementById('haloia-language-search'), list=document.getElementById('haloia-language-list');
  const current=document.getElementById('haloia-language-current'), empty=document.getElementById('haloia-language-empty');
  let active='es';
- const original=new WeakMap();
+ const original=new WeakMap(), rendered=new WeakMap(), originalAttrs=new WeakMap();
  function translateTextNode(node,dict){
-  if(!original.has(node))original.set(node,node.nodeValue);
-  const source=original.get(node);
-  const base=source.trim();
+  const currentValue=node.nodeValue;
+  if(!original.has(node)|| (rendered.has(node)&&currentValue!==rendered.get(node))) original.set(node,currentValue);
+  const source=original.get(node), base=source.trim();
   if(!base)return;
-  node.nodeValue=source;
   const value=dict[base];
-  if(value!==undefined)node.nodeValue=source.replace(base,value);
+  const next=value!==undefined?source.replace(base,value):source;
+  node.nodeValue=next;rendered.set(node,next);
+ }
+ function translateAttributes(scope,dict){
+  const elements=[];
+  if(scope.nodeType===Node.ELEMENT_NODE)elements.push(scope);
+  if(scope.querySelectorAll)elements.push(...scope.querySelectorAll('[placeholder],[aria-label],[title],[value]'));
+  for(const el of elements){
+   for(const attr of ['placeholder','aria-label','title','value']){
+    if(!el.hasAttribute(attr))continue;
+    let saved=originalAttrs.get(el);
+    if(!saved){saved={};originalAttrs.set(el,saved);}
+    const currentValue=el.getAttribute(attr);
+    if(!(attr in saved)|| (saved['_rendered_'+attr]!==undefined&&currentValue!==saved['_rendered_'+attr]))saved[attr]=currentValue;
+    const source=saved[attr],translated=dict[source]||source;
+    el.setAttribute(attr,translated);saved['_rendered_'+attr]=translated;
+   }
+  }
  }
  function applyLanguage(code){
   active=code; const dict=translations[code]||{};
   document.documentElement.lang=code;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;while((node=walker.nextNode())){if(root.contains(node))continue;translateTextNode(node,dict);}
-  document.querySelectorAll('input[placeholder],input[aria-label],button[aria-label]').forEach(el=>{
-   ['placeholder','aria-label'].forEach(attr=>{if(!el.dataset['orig'+attr])el.dataset['orig'+attr]=el.getAttribute(attr)||'';const v=el.dataset['orig'+attr];if(attr==='placeholder'&&v==='Buscar idioma...')el.setAttribute(attr,dict[v]||v);else if(active==='es')el.setAttribute(attr,v);});
-  });
+  translateAttributes(document.body,dict);
   current.textContent=languages.find(x=>x[0]===code)?.[1]||'Español';
   list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.code===code)));
   document.documentElement.dir=(code==='ar'||code==='he'||code==='ur'||code==='fa')?'rtl':'ltr';
@@ -807,8 +1154,22 @@ function escapeHtml(value) {
  let saved='es';try{saved=localStorage.getItem('haloia_language')||'es';}catch(e){}
  if(!languages.some(x=>x[0]===saved))saved='es';
  applyLanguage(saved);
- const observer=new MutationObserver(records=>{const dict=translations[active]||{};for(const record of records){if(record.type==='childList'){record.addedNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateTextNode(n,dict);else if(n.nodeType===Node.ELEMENT_NODE){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))translateTextNode(t,dict);}});}}});
- observer.observe(document.body,{childList:true,subtree:true});
+ const observer=new MutationObserver(records=>{
+  const dict=translations[active]||{};
+  for(const record of records){
+   if(record.type==='characterData')translateTextNode(record.target,dict);
+   if(record.type==='attributes')translateAttributes(record.target,dict);
+   if(record.type==='childList')record.addedNodes.forEach(n=>{
+    if(n.nodeType===Node.TEXT_NODE)translateTextNode(n,dict);
+    else if(n.nodeType===Node.ELEMENT_NODE){
+     const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;
+     while((t=w.nextNode()))translateTextNode(t,dict);
+     translateAttributes(n,dict);
+    }
+   });
+  }
+ });
+ observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title','value']});
 })();
 </script>
 
