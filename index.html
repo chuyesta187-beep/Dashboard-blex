@@ -84,6 +84,16 @@ main.app-main{display:flex;align-items:center;justify-content:center;width:100%;
 main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 
 
+/* Resumen estadístico provisional */
+.stats-note{margin:34px 0 16px;color:#d99bb8;font-size:11px;font-weight:850;letter-spacing:.16em}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:100%;margin:0 auto}
+.stat-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:178px;padding:23px;border:1px solid #ffffff18;border-radius:20px;background:linear-gradient(145deg,#211426dd,#100d17dd);box-shadow:0 14px 35px #0003}
+.stat-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:18px;border:1px solid #d96b9a44;border-radius:12px;background:#d83c7218;color:#f2a0c1;font-size:21px}
+.stat-label{color:#c8bacb;font-size:14px;font-weight:650}
+.stat-card strong{margin-top:8px;color:#fff;font-size:clamp(27px,4vw,38px);line-height:1.1;letter-spacing:-.04em}
+.stat-detail{margin-top:9px;color:#938698;font-size:12px}
+@media(max-width:600px){.stats-grid{gap:11px}.stat-card{min-height:156px;padding:16px;border-radius:16px}.stat-icon{width:34px;height:34px;margin-bottom:14px}.stat-label{font-size:12px}.stat-detail{font-size:11px}}
+
 /* Acceso al perfil Haloia */
 .app-view{position:relative;padding-top:66px}
 .profile-area{position:absolute;z-index:20;top:0;right:0}
@@ -203,13 +213,9 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    return data;
  }
  function renderAppSection() {
-   document.querySelector('main').classList.add('app-main');
-   const account = (localStorage.getItem('halo_verified_email') || '').trim().toLowerCase();
-   const registryKey = 'halo_usernames_v1';
-   let registry = {};
-   try { registry = JSON.parse(localStorage.getItem(registryKey) || '{}') || {}; } catch (_) { registry = {}; }
-   const currentName = account ? (registry[account] || '') : '';
-   document.querySelector('main').innerHTML =
+   const main = document.querySelector('main');
+   main.classList.add('app-main');
+   main.innerHTML =
      '<section class="app-view">' +
        '<div class="profile-area" id="profile-area">' +
          '<button class="profile-trigger" id="profile-trigger" type="button" aria-label="Abrir perfil" aria-expanded="false" aria-controls="profile-menu">' +
@@ -217,13 +223,16 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
          '</button>' +
          '<div class="profile-menu" id="profile-menu"><div class="profile-menu-title">Mi perfil</div><button id="profile-configure" type="button">Configurar perfil</button></div>' +
        '</div>' +
-       '<div class="status"><span class="dot"></span> En construcción</div>' +
-       '<h1>Bienvenido a <span>Haloia</span></h1>' +
-       '<p class="description">Tu espacio está preparado. Elige el nombre con el que te conocerán en Haloia.</p>' +
-       (currentName
-         ? '<div class="username-display">@' + escapeHtml(currentName) + '</div><p class="description">Este es tu nombre de usuario actual.</p><button class="app-action" id="change-username" type="button">Cambiar mi nombre</button>'
-         : '<form class="username-form" id="username-form"><label for="halo-username">Elige tu nombre de usuario</label><input id="halo-username" name="username" type="text" minlength="3" maxlength="20" autocomplete="username" placeholder="Ej. HaloUser" required><button type="submit">Guardar nombre</button><p class="username-message" id="username-message" role="status" aria-live="polite"></p><div class="username-suggestions" id="username-suggestions"></div></form>') +
-       '<button class="back-home" id="app-back" type="button">← Volver</button>' +
+       '<div class="status"><span class="dot"></span> Panel de Haloia</div>' +
+       '<h1>Estadísticas de <span>Haloia</span></h1>' +
+       '<p class="description">Consulta el resumen general de la actividad de la plataforma.</p>' +
+       '<div class="stats-note">ESTADÍSTICAS DE DEMOSTRACIÓN</div>' +
+       '<div class="stats-grid">' +
+         '<article class="stat-card"><span class="stat-icon">♙</span><span class="stat-label">Usuarios registrados</span><strong>1.284</strong><span class="stat-detail">Cuentas en la plataforma</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Publicaciones</span><strong>3.672</strong><span class="stat-detail">Contenido compartido</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>8.941</strong><span class="stat-detail">Actividad de la comunidad</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>12.506</strong><span class="stat-detail">Visitas acumuladas</span></article>' +
+       '</div>' +
      '</section>';
    const profileTrigger = document.getElementById('profile-trigger');
    const profileMenu = document.getElementById('profile-menu');
@@ -243,78 +252,6 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      profileTrigger.setAttribute('aria-expanded', 'false');
      renderSettingsSection();
    });
-   const form = document.getElementById('username-form');
-   if (form) {
-     const field = document.getElementById('halo-username');
-     const status = document.getElementById('username-message');
-     const suggestions = document.getElementById('username-suggestions');
-     function normalizeName(value) { return value.trim().replace(/^@+/, '').toLowerCase(); }
-     function isReservedName(value) {
-       if (account === 'halosstm@gmail.com') return false;
-       const key = normalizeName(value).replace(/[^a-z0-9]/g, '');
-       const reserved = ['haloia', 'haloiaoficial'];
-       function distance(a, b) {
-         const row = Array.from({length:b.length + 1}, (_, i) => i);
-         for (let i = 1; i <= a.length; i++) {
-           let diagonal = row[0];
-           row[0] = i;
-           for (let j = 1; j <= b.length; j++) {
-             const above = row[j];
-             row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
-             diagonal = above;
-           }
-         }
-         return row[b.length];
-       }
-       return reserved.some(root => key.includes(root) || distance(key, root) <= 1);
-     }
-     function available(value) {
-       const key = normalizeName(value);
-       return /^[a-z0-9_]{3,20}$/.test(key) && !isReservedName(key) && !Object.entries(registry).some(([owner, name]) => owner !== account && normalizeName(name) === key);
-     }
-     function suggest(value) {
-       const base = normalizeName(value).replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'haloia';
-       const options = [base + '_', base + '2', base + '7', 'soy' + base].filter(v => v.length <= 20 && available(v));
-       suggestions.innerHTML = '';
-       options.slice(0, 3).forEach(name => {
-         const option = document.createElement('button');
-         option.type = 'button'; option.textContent = '@' + name;
-         option.addEventListener('click', () => { field.value = name; status.textContent = 'Nombre sugerido seleccionado.'; });
-         suggestions.appendChild(option);
-       });
-     }
-     field.addEventListener('input', () => { status.textContent = ''; suggest(field.value); });
-     form.addEventListener('submit', event => {
-       event.preventDefault();
-       const name = normalizeName(field.value);
-       if (!/^[a-z0-9_]{3,20}$/.test(name)) {
-         status.textContent = 'Usa entre 3 y 20 caracteres: letras, números o guion bajo.';
-         return;
-       }
-       if (isReservedName(name)) {
-         status.textContent = 'Este nombre está reservado para la cuenta oficial de Haloia. No se permiten nombres iguales ni parecidos.';
-         suggestions.innerHTML = '';
-         return;
-       }
-       if (!available(name)) {
-         status.textContent = 'Ese nombre ya está ocupado. Prueba una de estas opciones:';
-         suggest(name);
-         return;
-       }
-       registry[account] = name;
-       localStorage.setItem(registryKey, JSON.stringify(registry));
-       renderAppSection();
-     });
-   }
-   const change = document.getElementById('change-username');
-   if (change) change.addEventListener('click', () => {
-     delete registry[account];
-     localStorage.setItem(registryKey, JSON.stringify(registry));
-     renderAppSection();
-     const field = document.getElementById('halo-username');
-     if (field) field.value = currentName;
-   });
-   document.getElementById('app-back').addEventListener('click', showVerifiedPage);
  }
  function renderSettingsSection() {
    const main = document.querySelector('main');
