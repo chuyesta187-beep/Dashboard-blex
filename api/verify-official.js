@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
 
   if (!officialEmail || normalized !== officialEmail) {
-    return res.status(403).json({ error: "Este acceso está reservado al correo oficial de Halo.lol." });
+    return res.status(403).json({ error: "Este acceso está reservado al correo oficial de Haloia." });
   }
   if (!process.env.CODE_SECRET || !process.env.HALO_OFFICIAL_PASSWORD) {
     return res.status(503).json({ error: "El acceso oficial todavía no está configurado en el servidor." });
