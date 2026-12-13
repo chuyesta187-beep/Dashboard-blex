@@ -588,6 +588,13 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    holder.innerHTML = mobileMenuMarkup();
    const area = holder.firstElementChild;
    if (!area) return;
+   let menuFix = document.getElementById('haloia-horizontal-menu-fix');
+   if (!menuFix) {
+     menuFix = document.createElement('style');
+     menuFix.id = 'haloia-horizontal-menu-fix';
+     menuFix.textContent = '#mobile-menu-area{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;z-index:2147483647!important;display:block!important}#mobile-menu-panel{display:block!important;position:relative!important;top:auto!important;left:auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}#mobile-menu-panel [data-nav]{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important}';
+     document.head.appendChild(menuFix);
+   }
    area.style.cssText = 'display:block;position:fixed;top:12px;left:12px;right:12px;bottom:auto;z-index:2147483647;transform:none;pointer-events:auto;max-width:calc(100vw - 24px);';
    document.body.appendChild(area);
    const trigger = area.querySelector('#mobile-menu-trigger');
