@@ -127,18 +127,6 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .settings-detail .back-home{display:block;margin:22px 0 0}
 @media(max-width:650px){.settings-options{grid-template-columns:1fr;gap:11px}.settings-option{min-height:unset;padding:17px;display:grid;grid-template-columns:40px 1fr;column-gap:13px;align-items:center}.settings-option-icon{grid-row:span 2}.settings-option small{grid-column:2}}
 
-/* Acceso al perfil Haloia */
-.app-view{position:relative;padding-top:66px}
-.profile-area{position:absolute;z-index:20;top:0;right:0}
-.profile-trigger{width:48px;height:48px;display:grid;place-items:center;padding:0;border:1px solid #ffffff35;border-radius:50%;background:linear-gradient(145deg,#29232f,#15121b);box-shadow:0 8px 24px #0007;cursor:pointer;overflow:hidden}
-.profile-trigger svg{width:25px;height:25px;color:#aaa4b1}
-.profile-trigger img{width:100%;height:100%;object-fit:cover}
-.profile-menu{display:none;position:absolute;top:58px;right:0;width:220px;padding:9px;border:1px solid #ffffff24;border-radius:15px;background:#15101cf5;box-shadow:0 16px 42px #0009;backdrop-filter:blur(16px)}
-.profile-menu.is-open{display:block;animation:panelIn .18s ease-out}
-.profile-menu button{width:100%;padding:12px 13px;border:0;border-radius:10px;background:transparent;color:#fff;text-align:left;font:700 14px inherit;cursor:pointer}
-.profile-menu button:hover{background:#ffffff12}
-.profile-menu .profile-menu-title{padding:9px 12px 7px;color:#bcaebe;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-@media(max-width:600px){.profile-area{top:0;right:0}.profile-trigger{width:44px;height:44px}}
 /* Menú móvil independiente de Configuración, dentro de Estadísticas */
 .mobile-menu-area{display:none;position:absolute;z-index:21;top:0;left:0}
 .mobile-menu-trigger{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:13px;background:linear-gradient(145deg,#29232f,#15121b);color:#f5a6c2;font-size:23px;cursor:pointer;box-shadow:0 8px 24px #0007}
@@ -146,6 +134,10 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 .mobile-menu-panel.is-open{display:block;animation:panelIn .18s ease-out}
 .mobile-menu-panel strong{display:block;margin-bottom:5px;color:#fff;font-size:14px}
 @media(max-width:600px){.mobile-menu-area{display:block}}
+.mobile-menu-panel{width:230px;padding:9px}
+.mobile-menu-panel button{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#eee;text-align:left;font:700 14px inherit;cursor:pointer}
+.mobile-menu-panel button:hover{background:#ffffff12;color:#f5a6c2}
+
 
 
 </style>
@@ -258,16 +250,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    main.classList.add('app-main');
    main.innerHTML =
      '<section class="app-view">' +
-       '<div class="mobile-menu-area" id="mobile-menu-area">' +
-         '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel">☰</button>' +
-         '<div class="mobile-menu-panel" id="mobile-menu-panel"><strong>Menú</strong><span>Próximamente podrás encontrar aquí nuevas opciones de Haloia.</span></div>' +
-       '</div>' +
-       '<div class="profile-area" id="profile-area">' +
-         '<button class="profile-trigger" id="profile-trigger" type="button" aria-label="Abrir perfil" aria-expanded="false" aria-controls="profile-menu">' +
-           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 20c.5-4 3.4-6 7.5-6s7 2 7.5 6" fill="currentColor"/></svg>' +
-         '</button>' +
-         '<div class="profile-menu" id="profile-menu"><div class="profile-menu-title">Mi perfil</div><button id="profile-configure" type="button">Configurar perfil</button></div>' +
-       '</div>' +
+       mobileMenuMarkup() +
        '<div class="status"><span class="dot"></span> Panel de Haloia</div>' +
        '<h1>Estadísticas de <span>Haloia</span></h1>' +
        '<p class="description">Consulta el resumen general de la actividad de la plataforma.</p>' +
@@ -291,41 +274,14 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
          '</section>' +
        '</div>' +
      '</section>';
-   const mobileMenuTrigger = document.getElementById('mobile-menu-trigger');
-   const mobileMenuPanel = document.getElementById('mobile-menu-panel');
-   mobileMenuTrigger.addEventListener('click', () => {
-     const opened = mobileMenuPanel.classList.toggle('is-open');
-     mobileMenuTrigger.setAttribute('aria-expanded', String(opened));
-   });
-   const profileTrigger = document.getElementById('profile-trigger');
-   const profileMenu = document.getElementById('profile-menu');
-   profileTrigger.addEventListener('click', () => {
-     const opened = profileMenu.classList.toggle('is-open');
-     profileTrigger.setAttribute('aria-expanded', String(opened));
-   });
-   document.addEventListener('click', event => {
-     const area = document.getElementById('profile-area');
-     if (area && !area.contains(event.target)) {
-       profileMenu.classList.remove('is-open');
-       profileTrigger.setAttribute('aria-expanded', 'false');
-     }
-     const mobileArea = document.getElementById('mobile-menu-area');
-     if (mobileArea && !mobileArea.contains(event.target)) {
-       mobileMenuPanel.classList.remove('is-open');
-       mobileMenuTrigger.setAttribute('aria-expanded', 'false');
-     }
-   });
-   document.getElementById('profile-configure').addEventListener('click', () => {
-     profileMenu.classList.remove('is-open');
-     profileTrigger.setAttribute('aria-expanded', 'false');
-     renderSettingsSection();
-   });
+   bindMobileMenu();
  }
  function renderSettingsSection() {
    const main = document.querySelector('main');
    main.classList.add('app-main');
    main.innerHTML =
      '<section class="app-view settings-view">' +
+       mobileMenuMarkup() +
        '<div class="status"><span class="dot"></span> Configuración de Haloia</div>' +
        '<h1><span>Configuración</span></h1>' +
        '<p class="description">Administra las preferencias de tu cuenta y consulta las opciones de ayuda.</p>' +
@@ -357,6 +313,52 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      });
    });
    document.getElementById('settings-back').addEventListener('click', renderAppSection);
+   bindMobileMenu();
+ }
+ function mobileMenuMarkup() {
+   return '<div class="mobile-menu-area" id="mobile-menu-area">' +
+     '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel">☰</button>' +
+     '<nav class="mobile-menu-panel" id="mobile-menu-panel" aria-label="Menú principal">' +
+       '<button type="button" data-nav="home">Inicio</button>' +
+       '<button type="button" data-nav="settings">Configuración</button>' +
+       '<button type="button" data-nav="profile">Perfil</button>' +
+       '<button type="button" data-nav="support">Soporte</button>' +
+     '</nav></div>';
+ }
+ function bindMobileMenu() {
+   const area = document.getElementById('mobile-menu-area');
+   if (!area) return;
+   const trigger = document.getElementById('mobile-menu-trigger');
+   const panel = document.getElementById('mobile-menu-panel');
+   trigger.addEventListener('click', () => {
+     const opened = panel.classList.toggle('is-open');
+     trigger.setAttribute('aria-expanded', String(opened));
+   });
+   panel.querySelectorAll('[data-nav]').forEach(button => {
+     button.addEventListener('click', () => {
+       const destination = button.dataset.nav;
+       if (destination === 'home') renderAppSection();
+       if (destination === 'settings') renderSettingsSection();
+       if (destination === 'profile') renderStandaloneSection('Perfil', 'Aquí encontrarás la información y las opciones para administrar tu perfil. Próximamente.');
+       if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
+     });
+   });
+   document.addEventListener('click', event => {
+     if (!area.contains(event.target)) {
+       panel.classList.remove('is-open');
+       trigger.setAttribute('aria-expanded', 'false');
+     }
+   });
+ }
+ function renderStandaloneSection(title, description) {
+   const main = document.querySelector('main');
+   main.classList.add('app-main');
+   main.innerHTML = '<section class="app-view">' + mobileMenuMarkup() +
+     '<div class="status"><span class="dot"></span> Haloia</div>' +
+     '<h1><span>' + title + '</span></h1>' +
+     '<p class="description">' + description + '</p>' +
+     '</section>';
+   bindMobileMenu();
  }
  function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
