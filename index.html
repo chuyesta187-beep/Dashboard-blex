@@ -460,7 +460,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
-  const profileSubdomain='';
+  const profileSubdomain='https://'+profileUsername+'.haloia.lol';
   const prefs={
    primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
    secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
@@ -498,8 +498,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="halo-setting-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
     '<img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
     '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
-    '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
-    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
+    '<a id="halo-share-profile" href="'+profileSubdomain+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
+    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu dirección de perfil:</p><a class="halo-setting-note" style="display:inline-block;color:#e6caff;font-weight:800" href="'+profileSubdomain+'" target="_blank" rel="noopener noreferrer">'+profileSubdomain+'</a><p class="halo-setting-note">Para que el subdominio abra, el dominio comodín *.haloia.lol debe estar añadido en Vercel y tener su registro DNS.</p></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
@@ -1106,7 +1106,10 @@ function escapeHtml(value) {
  });
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
-  const publicProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
+  const publicHost=window.location.hostname.toLowerCase();
+  const hostProfileMatch=publicHost.match(/^([a-z0-9_]{3,24})\.haloia\.lol$/i)||publicHost.match(/^([a-z0-9_]{3,24})\.haloia\.vercel\.app$/i);
+  const pathProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
+  const publicProfileMatch=hostProfileMatch||pathProfileMatch;
   if(publicProfileMatch){
     const requestedUsername=publicProfileMatch[1].toLowerCase();
     const main=document.querySelector('main');
