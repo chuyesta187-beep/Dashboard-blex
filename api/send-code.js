@@ -37,11 +37,11 @@ module.exports = async function handler(req, res) {
     });
 
     await transporter.sendMail({
-      from: '"Halo.lol" <' + process.env.GMAIL_USER + '>',
+      from: '"Haloia" <' + process.env.GMAIL_USER + '>',
       to: normalized,
-      subject: "Tu código de verificación de Halo.lol",
-      text: "Tu código de verificación de Halo.lol es:\n\n" + code + "\n\nMantén pulsados los seis dígitos para seleccionarlos y copiarlos.\n\nCaduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.",
-      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Halo.lol</h1><p>Tu código de verificación es:</p><div style="display:inline-block;background:#261526;border:1px solid #9b4778;border-radius:12px;padding:18px 22px;margin:12px 0;font-size:34px;font-weight:bold;letter-spacing:8px;color:#ffffff;user-select:all;-webkit-user-select:all">' + code + '</div><p style="color:#f4c5d8;font-weight:bold">Para copiarlo: mantén pulsados los seis dígitos y selecciona «Copiar».</p><p style="color:#cbbdce">Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
+      subject: "Tu código de verificación de Haloia",
+      text: "Tu código de verificación de Haloia es:\n\n" + code + "\n\nMantén pulsados los seis dígitos para seleccionarlos y copiarlos.\n\nCaduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.",
+      html: '<div style="font-family:Arial,sans-serif;background:#100b16;color:#fff;padding:28px;border-radius:16px"><h1 style="color:#f18ab2">Haloia</h1><p>Tu código de verificación es:</p><div style="display:inline-block;background:#261526;border:1px solid #9b4778;border-radius:12px;padding:18px 22px;margin:12px 0;font-size:34px;font-weight:bold;letter-spacing:8px;color:#ffffff;user-select:all;-webkit-user-select:all">' + code + '</div><p style="color:#f4c5d8;font-weight:bold">Para copiarlo: mantén pulsados los seis dígitos y selecciona «Copiar».</p><p style="color:#cbbdce">Caduca en 10 minutos. Si no solicitaste este código, ignora este mensaje.</p></div>'
     });
 
     const token = makeToken(normalized, code);
