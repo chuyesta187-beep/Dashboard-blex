@@ -6,6 +6,7 @@ const PRODUCTS={
  donor:{reference:"halo_badge_donor",name:"Insignia Donor de Haloia",price:"2.00"},
  gifter:{reference:"halo_badge_gifter",name:"Insignia Gifter de Haloia",price:"3.99"},
  image_host:{reference:"halo_badge_image_host",name:"Insignia Image Host de Haloia",price:"4.99"},
+ image_host_access:{reference:"halo_image_host_access",name:"Acceso a Imágenes Host de Haloia",price:"6.00"},
  domain_legend:{reference:"halo_badge_domain_legend",name:"Insignia Domain Legend de Haloia",price:"9.99"},
  custom_badge:{reference:"halo_custom_badge",name:"Insignia personalizada de Haloia",price:"10.00"}
 };
