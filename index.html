@@ -323,6 +323,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
        '<button type="button" data-nav="settings">Configuración</button>' +
        '<button type="button" data-nav="profile">Perfil</button>' +
        '<button type="button" data-nav="support">Soporte</button>' +
+       '<button type="button" data-nav="badges">Badges</button>' +
      '</nav></div>';
  }
  function bindMobileMenu() {
@@ -341,6 +342,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderStandaloneSection('Perfil', 'Aquí encontrarás la información y las opciones para administrar tu perfil. Próximamente.');
        if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
+       if (destination === 'badges') renderStandaloneSection('Badges', 'Aquí encontrarás las insignias y reconocimientos de tu cuenta en Haloia. Próximamente.');
      });
    });
    document.addEventListener('click', event => {
