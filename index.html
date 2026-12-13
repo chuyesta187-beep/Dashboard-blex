@@ -474,7 +474,174 @@ function renderBadgesSection() {
  ];
  const markup=groups.map(g=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
  let action='';
- if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">Comprar · $'+item[5]+' USD</button>';
+ if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · 
+ else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
+ else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
+ return '<article class="badge-item"><div class="badge-item-icon">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
+ }).join('')+'</div></section>').join('');
+ main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Colección</div><h1><span>Badges</span></h1><p class="description">Insignias y reconocimientos especiales, organizados por categorías.</p>'+markup+
+ '<section class="badge-category badge-custom-category"><div class="badge-category-heading"><h2>Insignias personalizadas</h2><p>Crea una insignia propia con un icono y un nombre personalizados. Revisa la presentación antes de comprar.</p></div><article class="badge-feature"><div class="badge-feature-inner"><div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div><h2 class="badge-feature-title">Crear insignia</h2><p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p><div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div><button class="badge-buy badge-purchase-trigger" id="buy-custom-badge" data-product="custom_badge" data-name="Insignia personalizada" data-price="10.00" type="button">Comprar con PayPal · $10 USD</button><p class="badge-footnote">Pago procesado mediante PayPal. Precio en dólares estadounidenses.</p></div></article></section></section>';
+ bindMobileMenu();
+ if(!document.getElementById('badge-purchase-style')){const st=document.createElement('style');st.id='badge-purchase-style';st.textContent='.badge-purchase-trigger{cursor:pointer;border:1px solid #8055bb;background:#241832;color:#d8c2ff;padding:9px 13px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;margin-top:10px}.badge-purchase-trigger:hover{background:#38234f}.badge-purchase-overlay{position:fixed;inset:0;z-index:9999;background:#05030bdc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}.badge-purchase-dialog{width:min(100%,420px);background:#12101b;border:1px solid #8055bb;border-radius:20px;padding:24px;color:white;box-shadow:0 20px 70px #0009}.badge-purchase-dialog h2{margin:0 0 8px}.badge-purchase-dialog p{color:#bdb3cc;line-height:1.5}.badge-purchase-symbol{width:54px;height:54px;display:grid;place-items:center;background:#291b3c;border-radius:15px;color:#c9a8ff;margin-bottom:15px}.badge-purchase-price{font-size:26px;font-weight:800;color:#d8c2ff;margin:18px 0}.badge-purchase-actions{display:flex;gap:10px}.badge-purchase-actions button{flex:1;padding:12px;border-radius:10px;border:1px solid #8055bb;background:#7950bd;color:white;font-weight:700}.badge-purchase-actions .badge-cancel{background:transparent;color:#ddd}.badge-purchase-error{color:#ffaaaa!important;font-size:13px}';document.head.appendChild(st);}
+ function preview(product,name,price){const overlay=document.createElement('div');overlay.className='badge-purchase-overlay';overlay.innerHTML='<section class="badge-purchase-dialog" role="dialog" aria-modal="true"><div class="badge-purchase-symbol">'+badgeIcon(product==='custom_badge'?'custom':product)+'</div><h2>'+escapeHtml(name)+'</h2><p>'+ (product==='donor'?'Apoya el desarrollo de Haloia con tu aporte y recibe el reconocimiento Donor.':'Vista previa de la insignia. Revisa el diseño y el precio antes de continuar.') +'</p><div class="badge-purchase-price">$'+price+' USD</div><p>El pago se procesa mediante PayPal. La entrega automática de insignias aún requiere conectar el inventario de Haloia.</p><p class="badge-purchase-error" id="badge-purchase-error" role="status"></p><div class="badge-purchase-actions"><button class="badge-cancel" id="badge-cancel" type="button">Volver</button><button id="badge-confirm" type="button">Continuar con PayPal</button></div></section>';document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});overlay.querySelector('#badge-cancel').onclick=()=>overlay.remove();overlay.querySelector('#badge-confirm').onclick=async()=>{const b=overlay.querySelector('#badge-confirm'),err=overlay.querySelector('#badge-purchase-error');b.disabled=true;b.textContent='Creando pago…';try{const p=await postJson('/api/create-order',{product});if(p.officialAccess){overlay.remove();alert(p.message);return;}if(!p.approvalUrl||!/^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//i.test(p.approvalUrl))throw new Error(p.error||'PayPal no devolvió un enlace de aprobación válido.');window.location.assign(p.approvalUrl);}catch(e){err.textContent=e.message;b.disabled=false;b.textContent='Reintentar con PayPal';}};}
+ main.querySelectorAll('.badge-purchase-trigger').forEach(b=>b.addEventListener('click',()=>preview(b.dataset.product,b.dataset.name,b.dataset.price)));
+}
+function escapeHtml(value) {
+   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ }
+ function showVerifiedPage() {
+   document.querySelector('main').classList.remove('app-main');
+   const isOfficial = localStorage.getItem('halo_official_access') === 'true';
+   const isPurchased = localStorage.getItem('halo_purchased_access') === 'true';
+   const hasAccess = isOfficial || isPurchased;
+   document.querySelector('main').innerHTML =
+     '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
+     '<h1>Bienvenido a <span>Haloia</span></h1>' +
+     '<p class="description">' + (isOfficial ? 'Tu acceso oficial está activo. No necesitas realizar ningún pago.' : hasAccess ? 'Tu acceso anticipado está activo. ¡Gracias por formar parte de Haloia!' : 'Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.') + '</p>' +
+     '<div class="rule"></div><div class="domain">Haloia · EN CONSTRUCCIÓN</div>' +
+     (hasAccess ? '<button class="send-code" id="open-haloia" type="button">Abrir</button>' : '<button class="send-code" id="buy-button" type="button">Comprar · USD 3.00</button>') +
+     '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+   const openHaloia = document.getElementById('open-haloia');
+   if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
+   const buyButton = document.getElementById('buy-button');
+   if (buyButton) buyButton.addEventListener('click', async () => {
+     buyButton.disabled = true;
+     buyButton.textContent = 'Conectando con PayPal…';
+     try {
+       const payment = await postJson('/api/create-order', {});
+       if (payment.officialAccess) {
+         localStorage.setItem('halo_official_access', 'true');
+         showVerifiedPage();
+         return;
+       }
+       if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
+       window.location.assign(payment.approvalUrl);
+     } catch (error) {
+       buyButton.disabled = false;
+       buyButton.textContent = 'Comprar · USD 3.00';
+       alert(error.message);
+     }
+   });
+   document.getElementById('back-home').addEventListener('click', () => {
+     localStorage.removeItem('halo_verified_email');
+     localStorage.removeItem('halo_official_access');
+     localStorage.removeItem('halo_purchased_access');
+     window.location.href = window.location.pathname;
+   });
+ }
+ sendButton.addEventListener('click', async () => {
+   if (busy) return;
+   if (!email.value.trim() || !email.checkValidity()) {
+     message.textContent = 'Ingresa un correo electrónico válido.';
+     email.focus();
+     return;
+   }
+   if (email.value.trim().toLowerCase() === OFFICIAL_EMAIL) {
+     codeArea.hidden = true;
+     officialPasswordArea.hidden = false;
+     sendButton.hidden = true;
+     message.textContent = 'Correo oficial reconocido. Introduce la contraseña para continuar.';
+     officialPassword.focus();
+     return;
+   }
+   busy = true; sendButton.disabled = true; sendButton.textContent = 'Enviando…';
+   message.textContent = 'Enviando el código a tu correo…';
+   try {
+     const result = await postJson('/api/send-code', {email:email.value.trim()});
+     codeArea.hidden = false;
+     message.textContent = result.message || 'Código enviado. Revisa tu correo y la carpeta de spam.';
+     code.focus();
+     startResendCooldown();
+   } catch (error) {
+     message.textContent = error.message;
+   } finally {
+     busy = false;
+     if (!resendTimer) { sendButton.disabled = false; sendButton.textContent = codeArea.hidden ? 'Enviar código' : 'Reenviar código'; }
+   }
+ });
+ officialButton.addEventListener('click', async () => {
+   if (busy) return;
+   if (!officialPassword.value) {
+     message.textContent = 'Introduce la contraseña oficial.';
+     officialPassword.focus();
+     return;
+   }
+   busy = true; officialButton.disabled = true; officialButton.textContent = 'Comprobando…';
+   message.textContent = 'Verificando acceso oficial…';
+   try {
+     const result = await postJson('/api/verify-official', {email:email.value.trim(),password:officialPassword.value});
+     if (result.verified) {
+       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
+       localStorage.setItem('halo_official_access', 'true');
+       showVerifiedPage();
+     }
+   } catch (error) {
+     message.textContent = error.message;
+   } finally {
+     busy = false; officialButton.disabled = false; officialButton.textContent = 'Acceder';
+   }
+ });
+ verifyButton.addEventListener('click', async () => {
+   if (busy) return;
+   if (!/^\d{6}$/.test(code.value.trim())) {
+     message.textContent = 'El código debe tener exactamente 6 dígitos.';
+     code.focus();
+     return;
+   }
+   busy = true; verifyButton.disabled = true; verifyButton.textContent = 'Verificando…';
+   message.textContent = 'Comprobando tu código…';
+   try {
+     const result = await postJson('/api/verify-code', {email:email.value.trim(),code:code.value.trim()});
+     if (result.verified) {
+       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
+       showVerifiedPage();
+     }
+   } catch (error) {
+     message.textContent = error.message;
+   } finally {
+     busy = false; verifyButton.disabled = false; verifyButton.textContent = 'Verificar código';
+   }
+ });
+  const paypalParams = new URLSearchParams(window.location.search);
+  if (!paypalParams.has('paypal') && localStorage.getItem('halo_verified_email')) {
+    showVerifiedPage();
+  }
+  if (paypalParams.get('paypal') === 'badge_success') {
+    const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
+    history.replaceState(null,'',window.location.pathname);
+    document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
+    if(orderId){postJson('/api/capture-order',{orderId,product}).then(()=>{const p=document.getElementById('payment-status');if(p)p.textContent='¡Pago confirmado! PayPal confirmó el importe. La entrega de insignias se habilitará cuando el inventario esté conectado.';const b=document.createElement('button');b.className='back-home';b.textContent='Volver a Badges';b.onclick=renderBadgesSection;document.querySelector('main').appendChild(b);}).catch(e=>{const p=document.getElementById('payment-status');if(p)p.textContent=e.message+' Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';});}
+    else document.getElementById('payment-status').textContent='PayPal no devolvió el identificador de la orden.';
+   } else if (paypalParams.get('paypal') === 'success') {
+    const orderId = paypalParams.get('token');
+    history.replaceState(null, '', window.location.pathname);
+    document.querySelector('main').innerHTML =
+      '<div class="status"><span class="dot"></span> Pago en revisión</div>' +
+      '<h1>Verificando tu <span>compra</span></h1>' +
+      '<p class="description" id="payment-status">Estamos confirmando el pago directamente con PayPal. No cierres esta página.</p>';
+    if (orderId) {
+      postJson('/api/capture-order', {orderId}).then(result => {
+        localStorage.setItem('halo_purchased_access', 'true');
+        showVerifiedPage();
+      }).catch(error => {
+        const status = document.getElementById('payment-status');
+        if (status) status.textContent = error.message + ' Si PayPal ya te cobró, contacta con el soporte de Haloia y conserva el recibo.';
+      });
+    } else {
+      document.getElementById('payment-status').textContent = 'No recibimos el identificador del pago. Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';
+    }
+  } else if (paypalParams.get('paypal') === 'cancel') {
+    history.replaceState(null, '', window.location.pathname);
+    showVerifiedPage();
+    const status = document.createElement('p');
+    status.className = 'access-message';
+    status.textContent = 'El pago fue cancelado. Tu correo sigue verificado; puedes volver a intentarlo.';
+    document.querySelector('main').appendChild(status);
+  }
+})();
+</script>
+</body>
+</html>+item[5]+' USD</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
  else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
  return '<article class="badge-item"><div class="badge-item-icon">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
