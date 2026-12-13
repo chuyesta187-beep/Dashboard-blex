@@ -502,7 +502,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-files" aria-current="location">Archivos</button><button type="button" data-profile-target="halo-general">Personalización general</button><button type="button" data-profile-target="halo-background">Fondo</button><button type="button" data-profile-target="halo-audio">Audio</button><button type="button" data-profile-target="halo-avatar">Avatar de perfil</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos"></section><form class="username-form halo-profile-anchor halo-setting-card" id="halo-profile-form"><h2 id="halo-general">Personalización general</h2>'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
    '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
@@ -664,8 +664,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
        '<button type="button" data-nav="settings">Configurar</button>' +
        '<button type="button" data-nav="profile">Perfil</button>' +
-       '<button type="button" data-nav="mypage">Mi página</button>' +
-       '<button type="button" data-nav="support">Centro de ayuda</button>' +
+       '<button type="button" data-nav="support">Soporte</button>' +
        '<div class="mobile-menu-divider"></div>' +
        '<button type="button" data-nav="badges">Badges</button>' +
      '</nav></div>';
@@ -699,7 +698,6 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
        if (destination === 'support') renderStandaloneSection('Centro de ayuda', 'Encuentra ayuda y asistencia de Haloia. El servidor de Discord es el canal de soporte.');
-       if (destination === 'mypage') renderStandaloneSection('Mi página', 'Tu perfil público tendrá un subdominio propio. La dirección estará disponible cuando se configure el dominio y se publique el sistema de perfiles.');
        if (destination === 'badges') renderBadgesSection();
      });
    });
