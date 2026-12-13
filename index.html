@@ -458,6 +458,9 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const {data:p,error}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();
   if(error)throw error;
   const saved=user.user_metadata?.haloia_preferences||{};
+  const profileUsername=p?.username||user.user_metadata?.username||'usuario';
+  const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
+  const profileSubdomain='https://'+String(profileUsername).toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.haloia.app';
   const prefs={
    primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
    secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
@@ -492,6 +495,13 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
    '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
+   '<section class="halo-setting-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+    '<img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
+    '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
+    '<button type="button" id="halo-share-profile" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:#d83c7220;color:#ffe0ec;font-weight:800">Comparte tu perfil</button>'+
+    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Vista pública mediante subdominio: '+escapeHtml(profileSubdomain)+'</p><span class="halo-setting-note">El subdominio requiere configurar el dominio y su DNS para estar activo.</span></div>'+
+    '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
+   '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-files" aria-current="location">Archivos</button><button type="button" data-profile-target="halo-general">Personalización general</button><button type="button" data-profile-target="halo-background">Fondo</button><button type="button" data-profile-target="halo-audio">Audio</button><button type="button" data-profile-target="halo-avatar">Avatar de perfil</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button></nav>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos"></section><form class="username-form halo-profile-anchor halo-setting-card" id="halo-profile-form"><h2 id="halo-general">Personalización general</h2>'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||'')+'" required>'+
@@ -520,6 +530,11 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '</div>'+
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
   bindMobileMenu();
+  document.getElementById('halo-share-profile')?.addEventListener('click',async()=>{
+   const button=document.getElementById('halo-share-profile');
+   try{await navigator.clipboard.writeText(profileSubdomain);button.textContent='Enlace copiado';}
+   catch(e){button.textContent=profileSubdomain;}
+  });
   const profileNav=document.querySelector('.halo-profile-nav');
   profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
    const target=document.getElementById(tab.dataset.profileTarget);
