@@ -1006,7 +1006,7 @@ function escapeHtml(value) {
  });
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
-  const publicProfileMatch=window.location.pathname.match(/^\\/([a-z0-9_]{3,24})\\/?$/i);
+  const publicProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
   if(publicProfileMatch){
     const requestedUsername=publicProfileMatch[1].toLowerCase();
     const main=document.querySelector('main');
