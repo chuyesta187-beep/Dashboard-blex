@@ -216,7 +216,9 @@ main.app-main.badges-page .badge-item{
 </style>
 <style>
 /* Haloia custom language selector */
-#haloia-language-widget{position:fixed;z-index:100000;top:18px;right:18px;font-family:inherit}
+#haloia-language-widget{position:fixed!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483000!important;top:max(14px,env(safe-area-inset-top))!important;right:14px!important;left:auto!important;font-family:inherit!important;pointer-events:auto!important}
+#haloia-language-toggle{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:42px!important}
+#haloia-language-menu{z-index:2147483000!important}
 #haloia-language-toggle{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #d96b9a66;border-radius:13px;background:linear-gradient(145deg,#211426f5,#100d17f5);color:#fff;font:700 13px inherit;box-shadow:0 10px 30px #0008;cursor:pointer;backdrop-filter:blur(16px)}
 #haloia-language-toggle:hover{border-color:#e99abb}
 #haloia-language-toggle .hl-globe{font-size:17px;color:#f2a0c1}
