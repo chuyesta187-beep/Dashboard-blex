@@ -1111,7 +1111,7 @@ function escapeHtml(value) {
   if(!base)return;
   const value=dict[base];
   const next=value!==undefined?source.replace(base,value):source;
-  node.nodeValue=next;rendered.set(node,next);
+  if(node.nodeValue!==next)node.nodeValue=next;rendered.set(node,next);
  }
  function translateAttributes(scope,dict){
   const elements=[];
@@ -1125,7 +1125,7 @@ function escapeHtml(value) {
     const currentValue=el.getAttribute(attr);
     if(!(attr in saved)|| (saved['_rendered_'+attr]!==undefined&&currentValue!==saved['_rendered_'+attr]))saved[attr]=currentValue;
     const source=saved[attr],translated=dict[source]||source;
-    el.setAttribute(attr,translated);saved['_rendered_'+attr]=translated;
+    if(currentValue!==translated)el.setAttribute(attr,translated);saved['_rendered_'+attr]=translated;
    }
   }
  }
