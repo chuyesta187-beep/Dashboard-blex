@@ -662,11 +662,23 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel"><span class="menu-trigger-lines" aria-hidden="true">☰</span></button>' +
      '<nav class="mobile-menu-panel" id="mobile-menu-panel" aria-label="Menú principal">' +
        '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
-       '<button type="button" data-nav="settings">Configurar</button>' +
-       '<button type="button" data-nav="profile">Perfil</button>' +
-       '<button type="button" data-nav="support">Soporte</button>' +
-       '<div class="mobile-menu-divider"></div>' +
-       '<button type="button" data-nav="badges">Badges</button>' +
+       '<div class="mobile-menu-group"><span class="mobile-menu-group-title">TU ESPACIO</span>' +
+         '<button type="button" data-nav="settings"><span class="mobile-menu-icon">⚙</span><span>Configurar</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="profile"><span class="mobile-menu-icon">◉</span><span>Perfil</span><span class="mobile-menu-arrow">›</span></button>' +
+       '</div>' +
+       '<div class="mobile-menu-group"><span class="mobile-menu-group-title">CUENTA Y SERVICIOS</span>' +
+         '<button type="button" data-nav="support"><span class="mobile-menu-icon">⌁</span><span>Soporte</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="badges"><span class="mobile-menu-icon">◇</span><span>Badges</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="premium"><span class="mobile-menu-icon">✧</span><span>Premium</span><span class="mobile-menu-arrow">›</span></button>' +
+       '</div>' +
+       '<div class="mobile-menu-group"><span class="mobile-menu-group-title">RECURSOS</span>' +
+         '<button type="button" data-nav="imagehost"><span class="mobile-menu-icon">▧</span><span>Imágenes host</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="templates"><span class="mobile-menu-icon">▤</span><span>Plantillas</span><span class="mobile-menu-arrow">›</span></button>' +
+       '</div>' +
+       '<div class="mobile-menu-group"><span class="mobile-menu-group-title">DESCUBRIR</span>' +
+         '<button type="button" data-nav="help"><span class="mobile-menu-icon">?</span><span>Centro de ayuda</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="mypage"><span class="mobile-menu-icon">↗</span><span>Mi página</span><span class="mobile-menu-arrow">›</span></button>' +
+       '</div>' +
      '</nav></div>';
  }
  function bindMobileMenu() {
@@ -689,16 +701,35 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    brand.style.cssText = 'color:#f1e7ff;font-size:14px;font-weight:950;letter-spacing:.2em;';
    const caption = panel.querySelector('.mobile-menu-caption');
    caption.style.cssText = 'color:#9c8ba9;font-size:9px;font-weight:800;letter-spacing:.15em;';
+   panel.querySelectorAll('.mobile-menu-group').forEach(group => {
+     group.style.cssText = 'margin:5px 0 13px;padding:10px 8px 8px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#ffffff08,#ffffff02);';
+   });
+   panel.querySelectorAll('.mobile-menu-group-title').forEach(label => {
+     label.style.cssText = 'display:block;padding:0 9px 8px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.16em;';
+   });
    panel.querySelectorAll('[data-nav]').forEach(button => {
-     button.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin:0;border:1px solid transparent;border-radius:12px;background:transparent;color:#e8e0ee;text-align:left;font:700 14px inherit;cursor:pointer;box-sizing:border-box;';
+     button.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;margin:2px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#e8e0ee;text-align:left;font:700 13px inherit;cursor:pointer;box-sizing:border-box;transition:background .18s,border-color .18s;';
+     const icon = button.querySelector('.mobile-menu-icon');
+     if (icon) icon.style.cssText = 'display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #a879dc35;border-radius:9px;background:linear-gradient(145deg,#a879dc20,#7142a51a);color:#d8baff;font-size:17px;font-weight:800;';
+     const label = button.querySelector('span:nth-child(2)');
+     if (label) label.style.cssText = 'flex:1;min-width:0;';
+     const arrow = button.querySelector('.mobile-menu-arrow');
+     if (arrow) arrow.style.cssText = 'color:#79698a;font-size:21px;line-height:1;';
+     button.addEventListener('mouseenter', () => { button.style.background = '#a879dc12'; button.style.borderColor = '#a879dc35'; });
+     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; button.style.borderColor = 'transparent'; });
      button.addEventListener('click', () => {
        const destination = button.dataset.nav;
        panel.style.display = 'none';
        trigger.setAttribute('aria-expanded','false');
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
-       if (destination === 'support') renderStandaloneSection('Centro de ayuda', 'Encuentra ayuda y asistencia de Haloia. El servidor de Discord es el canal de soporte.');
+       if (destination === 'support') renderStandaloneSection('Soporte', 'Accede a los canales de soporte de Haloia para solicitar asistencia.');
        if (destination === 'badges') renderBadgesSection();
+       if (destination === 'premium') renderStandaloneSection('Premium', 'Las ventajas y opciones Premium de Haloia estarán disponibles próximamente.');
+       if (destination === 'imagehost') renderStandaloneSection('Imágenes host', 'El servicio para alojar y administrar imágenes estará disponible próximamente.');
+       if (destination === 'templates') renderStandaloneSection('Plantillas', 'Aquí podrás explorar y utilizar plantillas de Haloia cuando estén disponibles.');
+       if (destination === 'help') renderStandaloneSection('Centro de ayuda', 'Consulta guías e información para aprender a utilizar Haloia.');
+       if (destination === 'mypage') renderStandaloneSection('Mi página', 'Tu página pública personalizada estará disponible cuando se habilite la publicación de perfiles.');
      });
    });
    trigger.addEventListener('click', () => {
