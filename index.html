@@ -529,6 +529,33 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
    target.scrollIntoView({behavior:'smooth',block:'start'});
   }));
+  let backgroundObjectUrl='';
+  const backgroundInput=document.getElementById('halo-background-file');
+  backgroundInput.addEventListener('change',()=>{
+   const file=backgroundInput.files[0],preview=document.getElementById('halo-background-preview'),audioRow=document.getElementById('halo-background-audio-row');
+   if(backgroundObjectUrl)URL.revokeObjectURL(backgroundObjectUrl);
+   backgroundObjectUrl='';preview.textContent='';audioRow.hidden=true;
+   if(!file)return;
+   if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){preview.textContent='Selecciona una imagen o vídeo válido.';return;}
+   backgroundObjectUrl=URL.createObjectURL(file);
+   if(file.type.startsWith('video/')){
+    audioRow.hidden=false;preview.innerHTML='<video controls muted playsinline style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>';
+    const video=preview.querySelector('video');video.src=backgroundObjectUrl;
+    document.getElementById('halo-background-audio').onchange=e=>{video.muted=!e.target.checked;};
+   }else{
+    preview.innerHTML='<img alt="Vista previa del fondo" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:10px">';
+    preview.querySelector('img').src=backgroundObjectUrl;
+   }
+  });
+  document.getElementById('halo-youtube-search-button').addEventListener('click',()=>{
+   const q=document.getElementById('halo-youtube-search').value.trim();
+   if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+  });
+  document.getElementById('halo-youtube-url').addEventListener('change',e=>{
+   const raw=e.target.value.trim(),box=document.getElementById('halo-youtube-preview');let id='';
+   try{const u=new URL(raw);if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(u.hostname.endsWith('youtube.com'))id=u.searchParams.get('v')||((u.pathname.startsWith('/embed/')||u.pathname.startsWith('/shorts/'))?u.pathname.split('/')[2]:'');}catch{}
+   box.innerHTML=id&&/^[A-Za-z0-9_-]{11}$/.test(id)?'<iframe title="Vista previa de YouTube" width="100%" height="180" src="https://www.youtube-nocookie.com/embed/'+id+'" allow="encrypted-media; picture-in-picture" allowfullscreen style="border:0;border-radius:12px;margin-top:12px"></iframe>':'<p class="halo-setting-note">Pega un enlace válido de YouTube para ver la vista previa.</p>';
+  });
   const applyPrefs=()=>{
    document.documentElement.style.setProperty('--halo-primary',prefs.primary);
    document.documentElement.style.setProperty('--halo-secondary',prefs.secondary);
@@ -556,7 +583,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    try{
     const {error}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
     const file=document.getElementById('halo-avatar').files[0];
-    if(file){if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG o WEBP y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}
+    if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':file.type==='image/gif'?'gif':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}
     m.textContent='Cambios guardados.';
    }catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}
    finally{b.disabled=false;b.textContent='Guardar perfil';}
