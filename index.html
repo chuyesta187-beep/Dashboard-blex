@@ -241,7 +241,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
    document.getElementById('profile-configure').addEventListener('click', () => {
      profileMenu.classList.remove('is-open');
      profileTrigger.setAttribute('aria-expanded', 'false');
-     alert('La configuración del perfil se está preparando.');
+     renderSettingsSection();
    });
    const form = document.getElementById('username-form');
    if (form) {
@@ -315,6 +315,18 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
      if (field) field.value = currentName;
    });
    document.getElementById('app-back').addEventListener('click', showVerifiedPage);
+ }
+ function renderSettingsSection() {
+   const main = document.querySelector('main');
+   main.classList.add('app-main');
+   main.innerHTML =
+     '<section class="app-view settings-view">' +
+       '<div class="status"><span class="dot"></span> En construcción</div>' +
+       '<h1><span>Configuración</span></h1>' +
+       '<p class="description">Estamos preparando las opciones para que puedas personalizar y administrar tu perfil de Haloia. Muy pronto estarán disponibles.</p>' +
+       '<button class="back-home" id="settings-back" type="button">← Volver a mi perfil</button>' +
+     '</section>';
+   document.getElementById('settings-back').addEventListener('click', renderAppSection);
  }
  function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
