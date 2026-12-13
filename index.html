@@ -583,47 +583,43 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '</nav></div>';
  }
  function bindMobileMenu() {
-   // El menú se monta fuera del contenido principal para que nunca quede
-   // oculto por las animaciones o los estilos de las demás secciones.
    document.querySelectorAll('#mobile-menu-area').forEach(oldMenu => oldMenu.remove());
    const holder = document.createElement('div');
    holder.innerHTML = mobileMenuMarkup();
    const area = holder.firstElementChild;
    if (!area) return;
-   area.style.cssText = 'display:block;position:fixed;top:12px;left:12px;right:auto;bottom:auto;z-index:2147483647;transform:none;pointer-events:auto;';
+   area.style.cssText = 'display:block;position:fixed;top:12px;left:12px;right:12px;bottom:auto;z-index:2147483647;transform:none;pointer-events:auto;max-width:calc(100vw - 24px);';
    document.body.appendChild(area);
    const trigger = area.querySelector('#mobile-menu-trigger');
    const panel = area.querySelector('#mobile-menu-panel');
-   trigger.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:116px;height:48px;padding:0 15px;border:1px solid #b98aff;border-radius:13px;background:#171020;color:#f3e8ff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 28px #000b;';
-   panel.style.cssText = 'display:none;position:absolute;top:56px;left:0;width:260px;max-width:calc(100vw - 24px);padding:12px;border:1px solid #a879dc;border-radius:16px;background:#130d1d;color:#f3e8ff;box-shadow:0 18px 50px #000d;';
-   trigger.addEventListener('click', () => {
-     const opened = panel.style.display !== 'block';
-     panel.style.display = opened ? 'block' : 'none';
-     trigger.setAttribute('aria-expanded', String(opened));
+   trigger.style.cssText = 'display:none;';
+   panel.style.cssText = 'display:block;position:relative;top:auto;left:auto;width:100%;max-width:100%;padding:10px 12px;border:1px solid #a879dc;border-radius:16px;background:#130d1df2;color:#f3e8ff;box-shadow:0 12px 34px #0009;overflow:hidden;';
+   const heading = panel.querySelector('.mobile-menu-heading');
+   heading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 9px;';
+   const brand = panel.querySelector('.mobile-menu-brand');
+   brand.style.cssText = 'font-size:14px;font-weight:900;letter-spacing:2px;color:#fff;';
+   const caption = panel.querySelector('.mobile-menu-caption');
+   caption.style.cssText = 'font-size:10px;font-weight:800;letter-spacing:1.2px;color:#c6a5e9;white-space:nowrap;';
+   const navButtons = [...panel.querySelectorAll('[data-nav]')];
+   navButtons.forEach(button => {
+     button.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-width:max-content;padding:11px 15px;margin:0;border:1px solid #ffffff1c;border-radius:10px;background:#ffffff09;color:#f3e8ff;text-align:center;font-size:13px;font-weight:750;white-space:nowrap;cursor:pointer;';
    });
-   panel.querySelectorAll('[data-nav]').forEach(button => {
-     button.style.cssText = 'display:flex;align-items:center;width:100%;padding:14px 12px;margin:2px 0;border:0;border-radius:9px;background:transparent;color:#f3e8ff;text-align:left;font-size:14px;font-weight:700;cursor:pointer;';
+   const divider = panel.querySelector('.mobile-menu-divider');
+   if (divider) divider.remove();
+   const scrollRow = document.createElement('div');
+   scrollRow.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#8952d8 #ffffff0d;padding:2px 1px 7px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;';
+   navButtons.forEach(button => scrollRow.appendChild(button));
+   panel.appendChild(scrollRow);
+   navButtons.forEach(button => {
      button.addEventListener('click', () => {
        const destination = button.dataset.nav;
        if (destination === 'home') renderAppSection();
        if (destination === 'settings') renderSettingsSection();
-       if(destination==='profile')renderProfileSection().catch(e=>alert(e.message));
+       if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
        if (destination === 'support') renderStandaloneSection('Soporte', 'Aquí encontrarás la ayuda y los canales de asistencia de Haloia. Próximamente.');
        if (destination === 'badges') renderBadgesSection();
      });
    });
-   if (!window.__haloMenuOutsideBound) {
-     window.__haloMenuOutsideBound = true;
-     document.addEventListener('click', event => {
-       const currentArea = document.getElementById('mobile-menu-area');
-       if (!currentArea || !currentArea.contains(event.target)) {
-         const currentPanel = document.getElementById('mobile-menu-panel');
-         const currentTrigger = document.getElementById('mobile-menu-trigger');
-         if (currentPanel) currentPanel.style.display = 'none';
-         if (currentTrigger) currentTrigger.setAttribute('aria-expanded', 'false');
-       }
-     });
-   }
  }
  function renderStandaloneSection(title, description) {
    const main = document.querySelector('main');
