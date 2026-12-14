@@ -573,6 +573,16 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '.halo-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;color:#f5dce7;font-size:14px}'+
    '.halo-setting-row:last-child{border-bottom:0}.halo-setting-row input{width:19px;height:19px;accent-color:#d83c72}'+
    '.halo-setting-note{margin:10px 0 0;color:#b9aebd;font-size:12px;line-height:1.55}'+
+   '.halo-setting-card textarea{width:100%;min-height:132px;resize:vertical;padding:16px 18px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#17121d,#0d0b12);color:#fff;font:500 15px/1.6 inherit;outline:none;box-shadow:inset 0 1px 0 #ffffff08;transition:border-color .2s,box-shadow .2s}'+
+   '.halo-setting-card textarea:focus{border-color:#b66bda;box-shadow:0 0 0 3px #9b5cff25}'+
+   '.halo-setting-card textarea::placeholder{color:#887d91}'+
+   '.halo-pending-bar{position:sticky;bottom:12px;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:920px;margin:18px auto;padding:14px 16px;border:1px solid #b66bda66;border-radius:16px;background:#17101fee;backdrop-filter:blur(16px);box-shadow:0 12px 36px #0009;text-align:left}'+
+   '.halo-pending-bar.is-visible{display:flex}'+
+   '.halo-pending-bar p{margin:0;color:#f4eafa;font-size:13px;font-weight:700}'+
+   '.halo-pending-actions{display:flex;gap:8px;flex-wrap:wrap}'+
+   '.halo-pending-actions button{padding:10px 14px;border-radius:10px;font-weight:800;border:1px solid #ffffff24;color:#fff;background:#ffffff0c}'+
+   '.halo-pending-actions #halo-save-pending{border:0;background:linear-gradient(100deg,#d83c72,#8952d8)}'+
+   '.halo-pending-actions button:disabled{opacity:.55}'+
    '.halo-setting-save{grid-column:1/-1;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#d83c72,#8952d8);color:white;font-weight:800;font-size:15px}'+
    '.halo-monochrome-icons svg,.halo-monochrome-icons [data-icon]{filter:grayscale(1)}'+
    '.halo-invert-boxes .halo-setting-card,.halo-invert-boxes .username-form,.halo-invert-boxes .status,.halo-invert-boxes .back-home{filter:invert(1) hue-rotate(180deg)}'+
@@ -581,14 +591,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
    '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
-   '<section class="halo-setting-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+   '<section class="halo-setting-card halo-profile-intro-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
     '<img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
     '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
     '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'
+   '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'++
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
    '<label for="halo-library-files">Subir archivos</label><input id="halo-library-files" type="file" accept="image/*,video/*,audio/*" multiple>'+
@@ -641,6 +652,58 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const profileNav=document.querySelector('.halo-profile-nav');
   const profileForm=document.getElementById('halo-profile-form');
   const profileGrid=document.querySelector('.halo-profile-grid');
+  const avatarSection=document.getElementById('halo-avatar');
+  if(avatarSection&&profileForm)profileForm.appendChild(avatarSection);
+  const pendingBar=document.getElementById('halo-pending-bar');
+  const pendingSave=document.getElementById('halo-save-pending');
+  const pendingDiscard=document.getElementById('halo-discard-pending');
+  let hasPendingChanges=false;
+  const markPending=()=>{hasPendingChanges=true;pendingBar?.classList.add('is-visible');};
+  const clearPending=()=>{hasPendingChanges=false;pendingBar?.classList.remove('is-visible');};
+  profileForm?.querySelectorAll('input,textarea,select').forEach(field=>{field.addEventListener('input',markPending);field.addEventListener('change',markPending);});
+  profileGrid?.querySelectorAll('input,textarea,select').forEach(field=>{field.addEventListener('input',markPending);field.addEventListener('change',markPending);});
+  document.querySelectorAll('[data-pref-save]').forEach(button=>{button.hidden=true;});
+  pendingDiscard?.addEventListener('click',()=>{if(!hasPendingChanges)return;if(!confirm('¿Salir sin guardar los cambios?'))return;location.reload();});
+  pendingSave?.addEventListener('click',async()=>{
+   if(!hasPendingChanges)return;
+   pendingSave.disabled=true;pendingDiscard.disabled=true;pendingSave.textContent='Guardando…';
+   try{
+    const username=document.getElementById('halo-username')?.value.trim().toLowerCase()||'usuario';
+    const display_name=document.getElementById('halo-display-name')?.value.trim()||username;
+    if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('El usuario debe tener entre 3 y 24 caracteres: letras, números o _.');
+    const next={...(user.user_metadata?.haloia_preferences||{}),
+     description:document.getElementById('halo-description')?.value.trim()||'',
+     profileWidget:!!document.getElementById('halo-profile-widget')?.checked,
+     discordPresence:!!document.getElementById('halo-discord-presence')?.checked,
+     bgEffect:document.getElementById('halo-bg-effect')?.value||'none',
+     nameEffect:document.getElementById('halo-name-effect')?.value||'none',
+     profileOpacity:Number(document.getElementById('halo-profile-opacity')?.value||50),
+     profileBlur:Number(document.getElementById('halo-profile-blur')?.value||50),
+     location:document.getElementById('halo-location')?.value.trim()||'',
+     brightness:Number(document.getElementById('halo-brightness')?.value||100),
+     socials:document.getElementById('halo-socials')?.value.trim()||'',
+     showBadges:!!document.getElementById('halo-show-badges')?.checked,
+     primary:document.getElementById('halo-primary')?.value||prefs.primary,
+     secondary:document.getElementById('halo-secondary')?.value||prefs.secondary,
+     monochrome:!!document.getElementById('halo-monochrome')?.checked,
+     animatedTitle:!!document.getElementById('halo-animated-title')?.checked,
+     invertBoxes:!!document.getElementById('halo-invert-boxes')?.checked,
+     volume:Number(document.getElementById('halo-volume')?.value||100),
+     discordAvatar:!!document.getElementById('halo-discord-avatar')?.checked,
+     discordDecoration:!!document.getElementById('halo-discord-decoration')?.checked,
+     youtubeUrl:document.getElementById('halo-youtube-url')?.value.trim()||'',
+     customLinkName:document.getElementById('halo-custom-link-name')?.value.trim()||'',
+     customLinkUrl:document.getElementById('halo-custom-link-url')?.value.trim()||''
+    };
+    const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,haloia_preferences:next}});
+    if(error)throw error;
+    user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.haloia_preferences=next;
+    Object.assign(prefs,next);applyPrefs();clearPending();
+    const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent='Todos los cambios se guardaron correctamente.';
+   }catch(err){const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent=err.message||'No se pudieron guardar los cambios.';}
+   finally{pendingSave.disabled=false;pendingDiscard.disabled=false;pendingSave.textContent='Guardar cambios';}
+  });
+
   const preferenceSection=document.getElementById('halo-preferences');
   ['halo-profile-widget','halo-discord-presence','halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-location','halo-brightness','halo-socials','halo-show-badges'].forEach(id=>{
    const field=document.getElementById(id);
