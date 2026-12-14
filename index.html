@@ -1428,10 +1428,10 @@ function escapeHtml(value) {
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
           const equipped=Array.isArray(data.equipped_badges)?data.equipped_badges:[];
-          const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image_host:'Image Host',domain_legend:'Domain Legend',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The Million',winner:'Winner',second:'Second Place',third:'Third Place'};
+          const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image:'Image Host',image_host:'Image Host',domain:'Domain Legend',domain_legend:'Domain Legend',hone:'Hone.gg',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The Million',winner:'Winner',second:'Second Place',third:'Third Place'};
           const badgeNames=equipped.map(value=>{
             const raw=String(value);
-            if(raw.includes('-')){const parts=raw.split('-');const key=parts.slice(1,-1).join('-')||parts[1];return badgeLabels[key]||parts.slice(2).join(' ').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
+            if(raw.includes('-')){const key=Object.keys(badgeLabels).find(candidate=>raw.includes('-'+candidate+'-'));const parts=raw.split('-');return badgeLabels[key]||parts.slice(2).join(' ').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
             return badgeLabels[raw]||raw;
           }).filter(Boolean).slice(0,12);
           const chips=badgeNames.map(name=>'<span class="halo-public-badge">✦ '+escapeHtml(name)+'</span>').join('');
