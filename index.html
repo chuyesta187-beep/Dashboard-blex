@@ -1561,17 +1561,34 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const youtubeCommand=(func,args=[])=>{if(youtubeFrame?.contentWindow)youtubeFrame.contentWindow.postMessage(JSON.stringify({event:'command',func,args}), 'https://www.youtube-nocookie.com');};
           let mediaUnlocked=false;
           const mediaVolume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));
+          const playBackgroundVideoWithSound=()=>{
+            if(!backgroundVideo||!prefs.backgroundAudio||!mediaUnlocked)return;
+            backgroundVideo.muted=false;
+            backgroundVideo.defaultMuted=false;
+            backgroundVideo.volume=mediaVolume;
+            const attempt=backgroundVideo.play();
+            if(attempt?.catch)attempt.catch(()=>{backgroundVideo.muted=true;});
+          };
           const startYoutubeMusic=()=>{if(!youtubeFrame)return;youtubeCommand('playVideo');if(mediaUnlocked){youtubeCommand('unMute');youtubeCommand('setVolume',[Math.round(mediaVolume*100)]);}};
           const unlockProfileMedia=()=>{
             mediaUnlocked=true;
             if(profileAudio){profileAudio.volume=mediaVolume;const attempt=profileAudio.play();if(attempt?.catch)attempt.catch(()=>{});}
-            if(backgroundVideo&&prefs.backgroundAudio){backgroundVideo.muted=false;backgroundVideo.volume=mediaVolume;const attempt=backgroundVideo.play();if(attempt?.catch)attempt.catch(()=>{backgroundVideo.muted=true;});}
+            playBackgroundVideoWithSound();
             if(youtubeFrame){youtubeCommand('unMute');youtubeCommand('setVolume',[Math.round(mediaVolume*100)]);youtubeCommand('playVideo');}
           };
           if(profileAudio){profileAudio.volume=mediaVolume;profileAudio.addEventListener('canplay',()=>{if(mediaUnlocked)profileAudio.play().catch(()=>{});});profileAudio.play().catch(()=>{});}
-          if(backgroundVideo){backgroundVideo.volume=mediaVolume;backgroundVideo.muted=!prefs.backgroundAudio;backgroundVideo.addEventListener('canplay',()=>{if(mediaUnlocked&&prefs.backgroundAudio){backgroundVideo.muted=false;backgroundVideo.volume=mediaVolume;backgroundVideo.play().catch(()=>{});}});backgroundVideo.play().catch(()=>{backgroundVideo.muted=true;});}
+          if(backgroundVideo){
+            backgroundVideo.volume=mediaVolume;
+            backgroundVideo.muted=true;
+            backgroundVideo.defaultMuted=true;
+            backgroundVideo.addEventListener('canplay',playBackgroundVideoWithSound);
+            backgroundVideo.addEventListener('loadeddata',playBackgroundVideoWithSound);
+            backgroundVideo.play().catch(()=>{});
+          }
           if(youtubeFrame)youtubeFrame.addEventListener('load',startYoutubeMusic);
           document.addEventListener('pointerdown',unlockProfileMedia,{capture:true,passive:true});
+          document.addEventListener('touchstart',unlockProfileMedia,{capture:true,passive:true});
+          document.addEventListener('click',unlockProfileMedia,{capture:true});
           document.addEventListener('keydown',unlockProfileMedia,{capture:true});
         }
       }catch(error){
