@@ -5,6 +5,7 @@ create table if not exists public.profiles (
  username text unique,
  display_name text,
  avatar_url text,
+ public_data jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  constraint profiles_username_length check (username is null or char_length(username) between 3 and 24)
