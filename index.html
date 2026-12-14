@@ -634,22 +634,38 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
   bindMobileMenu();
   const profileNav=document.querySelector('.halo-profile-nav');
+  const profileForm=document.getElementById('halo-profile-form');
+  const profileGrid=document.querySelector('.halo-profile-grid');
+  const profileIntro=profileNav?.previousElementSibling;
+  const profileSections={
+   general:['halo-background','halo-audio','halo-avatar'],
+   colors:['halo-colors'],
+   preferences:['halo-preferences','halo-volume','halo-discord'],
+   links:['halo-custom-links'],
+   files:['halo-files']
+  };
+  const showProfileSection=(key)=>{
+   const groups=profileSections;
+   const active=(groups[key]||groups.general);
+   if(profileIntro)profileIntro.hidden=false;
+   if(profileForm)profileForm.hidden=key!=='general';
+   if(profileGrid)profileGrid.hidden=false;
+   profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=!active.includes(section.id);});
+   const files=document.getElementById('halo-files');
+   if(files)files.hidden=key!=='files';
+   if(key==='files'&&profileForm)profileForm.hidden=true;
+   profileNav?.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
+   const selected=profileNav?.querySelector('[data-profile-target="'+({general:'halo-general',colors:'halo-colors',preferences:'halo-preferences',links:'halo-custom-links',files:'halo-files'}[key]||'halo-general')+'"]');
+   selected?.setAttribute('aria-current','location');
+  };
   profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
-   const target=document.getElementById(tab.dataset.profileTarget);
-   if(!target)return;
-   const filesOnly=tab.dataset.profileTarget==='halo-files';
-   const intro=profileNav.previousElementSibling;
-   if(intro)intro.hidden=filesOnly;
-   const profileForm=document.getElementById('halo-profile-form');
-   const profileGrid=document.querySelector('.halo-profile-grid');
-   if(profileForm)profileForm.hidden=filesOnly;
-   if(profileGrid)profileGrid.hidden=filesOnly;
-   target.hidden=false;
-   profileNav.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
-   tab.setAttribute('aria-current','location');
+   const key=({ 'halo-general':'general','halo-colors':'colors','halo-preferences':'preferences','halo-custom-links':'links','halo-files':'files' })[tab.dataset.profileTarget]||'general';
+   showProfileSection(key);
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
-   target.scrollIntoView({behavior:'smooth',block:'start'});
+   const first=key==='general'?profileForm:document.getElementById(profileSections[key][0]);
+   first?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
+  showProfileSection('general');
   document.querySelectorAll('[data-pref-save]').forEach(button=>button.addEventListener('click',async()=>{
    const key=button.dataset.prefSave,ids={description:'halo-description',profileWidget:'halo-profile-widget',discordPresence:'halo-discord-presence',bgEffect:'halo-bg-effect',nameEffect:'halo-name-effect',profileOpacity:'halo-profile-opacity',profileBlur:'halo-profile-blur',location:'halo-location',brightness:'halo-brightness',socials:'halo-socials',showBadges:'halo-show-badges'};
    const field=document.getElementById(ids[key]);if(!field)return;
