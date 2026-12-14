@@ -473,14 +473,27 @@ main{min-width:0;width:min(100%,560px);margin:auto}
          .eq('username', 'haloiaoficial')
          .maybeSingle();
        if (reservedProfileError) throw reservedProfileError;
-       const ownerUsername = reservedProfile && reservedProfile.id !== ownerAuth.user.id
-         ? (currentOwnerProfile?.username || null)
-         : 'haloiaoficial';
+       let ownerUsername = currentOwnerProfile?.username || 'haloiaoficial';
+       if (reservedProfile && reservedProfile.id !== ownerAuth.user.id) {
+         const alternatives = ['haloia-owner','haloia-owner-oficial','haloia-founder'];
+         ownerUsername = null;
+         for (const candidate of alternatives) {
+           const { data: taken, error: candidateError } = await supabaseClient.from('profiles').select('id').eq('username',candidate).maybeSingle();
+           if (candidateError) throw candidateError;
+           if (!taken || taken.id === ownerAuth.user.id) { ownerUsername = candidate; break; }
+         }
+         if (!ownerUsername) throw new Error('No hay un identificador público disponible para el perfil Owner. No se modificó ningún perfil existente.');
+       }
+       const ownerPublicData = {
+         preferences: ownerAuth.user.user_metadata?.haloia_preferences || {},
+         equipped_badges: JSON.parse(localStorage.getItem('halo_owner_equipped_badges') || '[]')
+       };
        const { error: ownerProfileError } = await supabaseClient.from('profiles').upsert({
          id: ownerAuth.user.id,
-         ...(ownerUsername ? { username: ownerUsername } : {}),
+         username: ownerUsername,
          display_name: 'Haloia',
-         avatar_url: ownerAuth.user.user_metadata?.avatar_url || null
+         avatar_url: ownerAuth.user.user_metadata?.avatar_url || null,
+         public_data: ownerPublicData
        }, { onConflict: 'id' });
        if (ownerProfileError) throw ownerProfileError;
        localStorage.setItem('halo_official_access', 'true');
@@ -1312,7 +1325,7 @@ async function renderBadgesSection() {
    button.outerHTML='<span class="badge-action-label">Reclamada</span>';
  }));
  if(isOwner){
-   main.querySelectorAll('.halo-owner-equip').forEach(button=>button.addEventListener('click',()=>{
+   main.querySelectorAll('.halo-owner-equip').forEach(button=>button.addEventListener('click',async()=>{
      const key=button.dataset.ownerEquip;
      const equipped=new Set(JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'));
      if(equipped.has(key)){equipped.delete(key);button.textContent='Equipar';button.setAttribute('aria-pressed','false');}
