@@ -634,8 +634,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '</div>'+
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
   const audioSection=document.getElementById('halo-audio');
-  const profileGrid=document.querySelector('.halo-profile-grid');
-  if(audioSection&&profileGrid)profileGrid.appendChild(audioSection);
+  if(audioSection)document.querySelector('.halo-profile-grid')?.appendChild(audioSection);
   const filesSection=document.getElementById('halo-files');
   if(filesSection)filesSection.hidden=true;
   bindMobileMenu();
