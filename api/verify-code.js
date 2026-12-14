@@ -14,7 +14,12 @@ async function supabaseRequest(path, { method = "GET", body, admin = false } = {
     throw new Error("Falta configurar Supabase en Vercel (URL, anon key o service role key).");
   }
   const key = admin ? serviceKey : anonKey;
-  const response = await fetch(base + path, {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  let response;
+  try {
+  response = await fetch(base + path, {
+    signal: controller.signal,
     method,
     headers: {
       apikey: key,
@@ -23,6 +28,10 @@ async function supabaseRequest(path, { method = "GET", body, admin = false } = {
     },
     ...(body ? { body: JSON.stringify(body) } : {})
   });
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("Supabase tardó demasiado en responder. Inténtalo de nuevo.");
+    throw new Error("No se pudo conectar con Supabase. Comprueba la configuración del servidor.");
+  } finally { clearTimeout(timeout); }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(data.msg || data.message || data.error_description || data.error || "Supabase no pudo completar la autenticación.");
@@ -46,14 +55,9 @@ async function ensureUserExists(email) {
     });
   } catch (error) {
     if (error.status !== 422 && !/already|registered|exists/i.test(error.message)) throw error;
-    for (let page = 1; page <= 20; page++) {
-      const result = await supabaseRequest("/auth/v1/admin/users?page=" + page + "&per_page=100", { admin: true });
-      const users = Array.isArray(result.users) ? result.users : [];
-      const existing = users.find(user => String(user.email || "").toLowerCase() === email);
-      if (existing) return { user: existing };
-      if (users.length < 100) break;
-    }
-    throw new Error("No se pudo localizar la cuenta existente en Supabase.");
+    // La cuenta ya existe: generate_link la localizará por correo.
+    return { user: null };
+
   }
 }
 
