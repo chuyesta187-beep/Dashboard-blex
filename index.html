@@ -656,7 +656,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<img id="halo-profile-avatar" src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
     '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
     '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
-    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
+    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá su propio enlace: haloia.vercel.app/tu-usuario.</p><span class="halo-setting-note">Comparte el enlace de tu perfil para que otras personas puedan visitarlo.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'+
@@ -1117,7 +1117,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (destination === 'imagehost') renderImageHostSection().catch(e => alert(e.message));
        if (destination === 'templates') renderStandaloneSection('Plantillas', 'Aquí podrás explorar y utilizar plantillas de Haloia cuando estén disponibles.');
        if (destination === 'help') renderStandaloneSection('Centro de ayuda', 'Consulta guías e información para aprender a utilizar Haloia.');
-       if (destination === 'mypage') renderStandaloneSection('Mi página', 'Tu página pública personalizada estará disponible cuando se habilite la publicación de perfiles.');
+       if (destination === 'mypage') { if (!supabaseClient) { renderStandaloneSection('Mi página', 'No se pudo conectar con tu cuenta.'); } else { supabaseClient.auth.getUser().then(({data}) => { const username=data?.user?.user_metadata?.username; if(username) window.location.href='/' + encodeURIComponent(username); else renderStandaloneSection('Mi página', 'Primero configura tu nombre de usuario en Perfil.'); }).catch(() => renderStandaloneSection('Mi página', 'No se pudo cargar tu usuario.')); } }
      });
    });
    trigger.addEventListener('click', () => {
@@ -1337,9 +1337,9 @@ function escapeHtml(value) {
  }
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
-  const publicProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
+  const publicProfileMatch=window.location.pathname.match(/^\/([^/]{1,96})\/?$/);
   if(publicProfileMatch){
-    const requestedUsername=publicProfileMatch[1].toLowerCase();
+    let requestedUsername=''; try { requestedUsername=decodeURIComponent(publicProfileMatch[1]).trim(); } catch (_) { requestedUsername=''; } if(!requestedUsername || requestedUsername==='.' || requestedUsername==='..') { document.querySelector('main').innerHTML='<h1 class="halo-public-name">Enlace no válido</h1>'; return; }
     const main=document.querySelector('main');
     main.classList.add('app-main');
     document.title='@'+requestedUsername+' · Haloia';
