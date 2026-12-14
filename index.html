@@ -539,8 +539,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   if(!supabaseClient){renderStandaloneSection('Perfil','La gestión del perfil estará disponible próximamente.');return;}
   const {data:{user}}=await supabaseClient.auth.getUser();
   if(!user){renderStandaloneSection('Perfil','Personaliza la apariencia de tu perfil en Haloia.');return;}
-  const {data:p,error}=await supabaseClient.from('profiles').select('username,display_name,avatar_url').eq('id',user.id).maybeSingle();
-  if(error)throw error;
+  const metadata=user.user_metadata||{};
+  const p={username:metadata.username||'',display_name:metadata.display_name||'',avatar_url:metadata.avatar_url||''};
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
@@ -792,9 +792,9 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    if(!/^[a-z0-9_]{3,24}$/.test(username)){m.textContent='Usa 3–24 caracteres: letras, números o _. ';return;}
    b.disabled=true;b.textContent='Guardando…';
    try{
-    const {error}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,updated_at:new Date().toISOString()},{onConflict:'id'});if(error)throw error;
+    const {error}=await supabaseClient.auth.updateUser({data:{username,display_name}});if(error)throw error;
     const file=document.getElementById('halo-avatar').files[0];
-    if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':file.type==='image/gif'?'gif':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.from('profiles').update({avatar_url:data.publicUrl}).eq('id',user.id);if(urlErr)throw urlErr;}
+    if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':file.type==='image/gif'?'gif':'jpg',path=user.id+'/'+Date.now()+'.'+ext;const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);const {error:urlErr}=await supabaseClient.auth.updateUser({data:{avatar_url:data.publicUrl}});if(urlErr)throw urlErr;}
     m.textContent='Cambios guardados.';
    }catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}
    finally{b.disabled=false;b.textContent='Guardar perfil';}
