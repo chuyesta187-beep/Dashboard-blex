@@ -588,7 +588,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
    '<label for="halo-library-files">Subir archivos</label><input id="halo-library-files" type="file" accept="image/*,video/*,audio/*" multiple>'+
@@ -634,42 +634,40 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '</div>'+
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
   const audioSection=document.getElementById('halo-audio');
+  const profileGrid=document.querySelector('.halo-profile-grid');
+  if(audioSection&&profileGrid)profileGrid.appendChild(audioSection);
   const filesSection=document.getElementById('halo-files');
-  if(audioSection&&filesSection)filesSection.appendChild(audioSection);
+  if(filesSection)filesSection.hidden=true;
   bindMobileMenu();
   const profileNav=document.querySelector('.halo-profile-nav');
   const profileForm=document.getElementById('halo-profile-form');
   const profileGrid=document.querySelector('.halo-profile-grid');
   const profileIntro=profileNav?.previousElementSibling;
   const profileSections={
-   general:['halo-background','halo-avatar'],
-   colors:['halo-colors'],
-   preferences:['halo-preferences','halo-volume','halo-discord'],
-   links:['halo-custom-links'],
-   files:['halo-files']
+   profile:[],
+   appearance:['halo-background','halo-colors'],
+   music:['halo-audio'],
+   personalization:['halo-preferences','halo-volume','halo-discord'],
+   links:['halo-custom-links']
   };
   const showProfileSection=(key)=>{
-   const groups=profileSections;
-   const active=(groups[key]||groups.general);
+   const active=profileSections[key]||profileSections.profile;
    if(profileIntro)profileIntro.hidden=false;
-   if(profileForm)profileForm.hidden=key!=='general';
-   if(profileGrid)profileGrid.hidden=false;
+   if(profileForm)profileForm.hidden=key!=='profile';
+   if(profileGrid)profileGrid.hidden=key==='profile';
    profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=!active.includes(section.id);});
-   const files=document.getElementById('halo-files');
-   if(files)files.hidden=key!=='files';
-   if(key==='files'&&profileForm)profileForm.hidden=true;
+   if(filesSection)filesSection.hidden=true;
    profileNav?.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
-   const selected=profileNav?.querySelector('[data-profile-target="'+({general:'halo-general',colors:'halo-colors',preferences:'halo-preferences',links:'halo-custom-links',files:'halo-files'}[key]||'halo-general')+'"]');
-   selected?.setAttribute('aria-current','location');
+   profileNav?.querySelector('[data-profile-target="'+key+'"]')?.setAttribute('aria-current','location');
   };
   profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
-   const key=({ 'halo-general':'general','halo-colors':'colors','halo-preferences':'preferences','halo-custom-links':'links','halo-files':'files' })[tab.dataset.profileTarget]||'general';
+   const key=tab.dataset.profileTarget;
    showProfileSection(key);
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
-   const first=key==='general'?profileForm:document.getElementById(profileSections[key][0]);
+   const first=key==='profile'?profileForm:document.getElementById(profileSections[key]?.[0]||'halo-profile-form');
    first?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
-  showProfileSection('general');
+  showProfileSection('profile');
   document.querySelectorAll('[data-pref-save]').forEach(button=>button.addEventListener('click',async()=>{
    const key=button.dataset.prefSave,ids={description:'halo-description',profileWidget:'halo-profile-widget',discordPresence:'halo-discord-presence',bgEffect:'halo-bg-effect',nameEffect:'halo-name-effect',profileOpacity:'halo-profile-opacity',profileBlur:'halo-profile-blur',location:'halo-location',brightness:'halo-brightness',socials:'halo-socials',showBadges:'halo-show-badges'};
    const field=document.getElementById(ids[key]);if(!field)return;
