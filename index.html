@@ -824,12 +824,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     if(bannerFile){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(bannerFile.type)||bannerFile.size>8388608)throw new Error('El banner debe ser PNG, JPG, WEBP o GIF y pesar máximo 8 MB.');const ext=bannerFile.type==='image/png'?'png':bannerFile.type==='image/webp'?'webp':bannerFile.type==='image/gif'?'gif':'jpg';const path=user.id+'/banner-'+Date.now()+'.'+ext;const {error:bannerError}=await supabaseClient.storage.from('haloia-avatars').upload(path,bannerFile,{upsert:true,contentType:bannerFile.type});if(bannerError)throw bannerError;next.bannerUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;}
     const backgroundFile=document.getElementById('halo-background-file')?.files?.[0];
     if(backgroundFile){
-     if(!backgroundFile.type.startsWith('image/')&&!backgroundFile.type.startsWith('video/'))throw new Error('El fondo debe ser una imagen o un vídeo.');
-     const ext=backgroundFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
-     const path=user.id+'/background-'+Date.now()+'.'+ext;
-     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,backgroundFile,{upsert:true,contentType:backgroundFile.type});
-     if(uploadError)throw uploadError;
+     const ext=backgroundFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'';
+     const mime=backgroundFile.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[ext]||'');
+     if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
+     if(backgroundFile.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El fondo supera el límite permitido: 100 MB para vídeo y 15 MB para imagen.');
+     const path=user.id+'/background-'+Date.now()+'.'+(ext||'bin');
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,backgroundFile,{upsert:true,contentType:mime});
+     if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
      next.backgroundUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+     next.backgroundType=mime.startsWith('video/')?'video':'image';
      next.backgroundAudio=!!document.getElementById('halo-background-audio')?.checked;
     }
     const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
@@ -989,7 +992,10 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    if(backgroundObjectUrl)URL.revokeObjectURL(backgroundObjectUrl);
    backgroundObjectUrl='';preview.textContent='';audioRow.hidden=true;
    if(!file)return;
-   if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){preview.textContent='Selecciona una imagen o vídeo válido.';return;}
+   const ext=file.name.split('.').pop().toLowerCase();
+   const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[ext]||'');
+   if(!mime.startsWith('image/')&&!mime.startsWith('video/')){preview.textContent='Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.';return;}
+   if(file.size>(mime.startsWith('video/')?104857600:15728640)){preview.textContent='El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.';return;}
    backgroundObjectUrl=URL.createObjectURL(file);
    if(file.type.startsWith('video/')){
     audioRow.hidden=false;preview.innerHTML='<video controls muted playsinline style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>';
@@ -1000,6 +1006,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     preview.querySelector('img').src=backgroundObjectUrl;
    }
   });
+  if(prefs.backgroundUrl){
+   const preview=document.getElementById('halo-background-preview'),audioRow=document.getElementById('halo-background-audio-row');
+   const isSavedVideo=prefs.backgroundType==='video'||/\\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(prefs.backgroundUrl);
+   preview.innerHTML=isSavedVideo?'<video controls muted playsinline preload="metadata" style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>':'<img alt="Fondo guardado" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:10px">';
+   const savedMedia=preview.querySelector(isSavedVideo?'video':'img');savedMedia.src=prefs.backgroundUrl;
+   if(isSavedVideo){audioRow.hidden=false;document.getElementById('halo-background-audio').checked=!!prefs.backgroundAudio;}
+   const savedNote=document.createElement('p');savedNote.className='halo-setting-note';savedNote.textContent='Fondo guardado. Se conservará al volver a entrar.';preview.appendChild(savedNote);
+  }
   document.getElementById('halo-youtube-search-button').addEventListener('click',()=>{
    const q=document.getElementById('halo-youtube-search').value.trim();
    if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
@@ -1015,11 +1029,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    button.disabled=true;button.textContent='Subiendo…';message.textContent='';
    try{
     const safeExt=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+    const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[safeExt]||'');
+    if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
+    if(file.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.');
     const path=user.id+'/background-'+Date.now()+'.'+safeExt;
-    const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});
-    if(uploadError)throw uploadError;
+    const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:mime});
+    if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
     const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);
-    prefs.backgroundUrl=data.publicUrl;prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
+    prefs.backgroundUrl=data.publicUrl;prefs.backgroundType=mime.startsWith('video/')?'video':'image';prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
     const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});
     if(error)throw error;
     user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;
@@ -1436,6 +1453,8 @@ body:has(.halo-public-profile){padding:0!important;display:block!important;min-h
 body:has(.halo-public-profile) main.app-main{display:block!important;min-height:100svh!important;padding:0!important;background:transparent!important}
 body:has(.halo-public-profile) .halo-public-profile{position:relative;display:flex;flex-direction:column;justify-content:center;isolation:isolate;overflow:hidden;width:100%!important;max-width:none!important;min-height:100svh;margin:0!important;padding:0 22px 58px!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 42%,#241332 0%,#0b0912 48%,#06050a 100%)!important;box-shadow:none!important}
 body:has(.halo-public-profile) .halo-public-profile{background-color:#080611!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important}
+body:has(.halo-public-profile) .halo-public-background-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;min-height:100%;object-fit:cover;pointer-events:none;opacity:.88}
+body:has(.halo-public-profile) .halo-public-profile>#halo-public-content,body:has(.halo-public-profile) .halo-public-profile>.halo-public-back{position:relative;z-index:1}
 body:has(.halo-public-profile) .halo-public-profile:before{position:fixed;inset:-25%;background:radial-gradient(circle at 20% 20%,#9958ff28,transparent 34%),radial-gradient(circle at 80% 70%,#db55a51c,transparent 36%);pointer-events:none}
 body:has(.halo-public-profile) #halo-public-content{position:relative;z-index:1;width:min(100%,1050px);margin:0 auto;text-align:center}
 body:has(.halo-public-profile) .halo-public-brand{position:relative;z-index:4;justify-content:flex-start;width:min(100%,1050px);margin:0 auto;padding:24px 2px 16px;font-size:11px;letter-spacing:.3em}
@@ -1504,10 +1523,12 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const brightness=Math.max(20,Math.min(100,Number(prefs.brightness)||100));
           const effect=String(prefs.bgEffect||'glow').toLowerCase().replace(/[^a-z0-9_-]/g,'');
           const bg=prefs.backgroundUrl&&/^https:\/\//i.test(prefs.backgroundUrl)?prefs.backgroundUrl:'';
+          const bgIsVideo=!!bg&&(prefs.backgroundType==='video'||/\\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(bg));
           const banner=prefs.bannerUrl&&/^https:\/\//i.test(prefs.bannerUrl)?prefs.bannerUrl:'';
           const publicSections=Array.isArray(prefs.profileSections)?prefs.profileSections.slice(0,12).map(section=>'<section class="halo-public-custom-section"><h2>'+escapeHtml(String(section.title||'').slice(0,60))+'</h2><div>'+escapeHtml(String(section.content||'').slice(0,2000))+'</div></section>').filter(section=>!section.includes('<h2></h2><div></div>')).join(''):'';
           const publicPage=main.querySelector('.halo-public-profile');
-          if(publicPage&&bg){publicPage.style.setProperty('background-image','linear-gradient(180deg,#08061199,#080611bb),url("'+bg.replace(/["\\\\]/g,'')+'")','important');publicPage.style.setProperty('background-size','cover','important');publicPage.style.setProperty('background-position','center center','important');}
+          if(publicPage&&bg&&!bgIsVideo){publicPage.style.setProperty('background-image','linear-gradient(180deg,#08061199,#080611bb),url("'+bg.replace(/["\\\\]/g,'')+'")','important');publicPage.style.setProperty('background-size','cover','important');publicPage.style.setProperty('background-position','center center','important');}
+          if(publicPage&&bgIsVideo){const bgVideo=document.createElement('video');bgVideo.className='halo-public-background-video';bgVideo.src=bg;bgVideo.autoplay=true;bgVideo.loop=true;bgVideo.playsInline=true;bgVideo.muted=!prefs.backgroundAudio;bgVideo.preload='auto';bgVideo.setAttribute('aria-hidden','true');publicPage.prepend(bgVideo);bgVideo.play().catch(()=>{bgVideo.muted=true;bgVideo.play().catch(()=>{});});}
           const audio=prefs.activeAudioUrl&&/^https:\/\//i.test(prefs.activeAudioUrl)?prefs.activeAudioUrl:'';
           const customUrl=prefs.customLinkUrl&&/^https:\/\//i.test(prefs.customLinkUrl)?prefs.customLinkUrl:'';
           const socials=String(prefs.socials||'').trim();
