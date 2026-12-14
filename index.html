@@ -1415,7 +1415,7 @@ function escapeHtml(value) {
         }else{
           const data=publicProfile.public_data&&typeof publicProfile.public_data==='object'?publicProfile.public_data:{};
           const prefs=data.preferences&&typeof data.preferences==='object'?data.preferences:{};
-          const owner=String(publicProfile.username).toLowerCase()==='haloiaoficial';
+          const owner=['haloiaoficial','haloia-owner','haloia-owner-oficial','haloia-founder'].includes(String(publicProfile.username).toLowerCase());
           const avatar=publicProfile.avatar_url||'/assets/halo-logo.jpg';
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
