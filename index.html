@@ -587,14 +587,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
-   '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">
-<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>
-<label for="halo-library-files">Subir archivos</label><input id="halo-library-files" type="file" accept="image/*,video/*,audio/*" multiple>
-<button type="button" id="halo-upload-library" class="halo-setting-save" style="margin-top:14px">Subir archivos</button>
-<p class="username-message" id="halo-library-message" role="status"></p>
-<div id="halo-library-list" style="display:grid;gap:10px;margin-top:18px"><p class="halo-setting-note">Cargando tus archivos…</p></div>
-<p class="halo-setting-note" id="halo-active-audio-note"></p></section>
-<form class="halo-profile-anchor halo-setting-card" style="width:100%;max-width:760px;margin:0 auto" id="halo-profile-form"><h2 id="halo-general">Personalización general</h2>'+
+   '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
+   '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
+   '<label for="halo-library-files">Subir archivos</label><input id="halo-library-files" type="file" accept="image/*,video/*,audio/*" multiple>'+
+   '<button type="button" id="halo-upload-library" class="halo-setting-save" style="margin-top:14px">Subir archivos</button>'+
+   '<p class="username-message" id="halo-library-message" role="status"></p>'+
+   '<div id="halo-library-list" style="display:grid;gap:10px;margin-top:18px"><p class="halo-setting-note">Cargando tus archivos…</p></div>'+
+   '<p class="halo-setting-note" id="halo-active-audio-note"></p></section>'+
+   '<form class="halo-profile-anchor halo-setting-card" style="width:100%;max-width:760px;margin:0 auto" id="halo-profile-form"><h2 id="halo-general">Personalización general</h2>'+
    '<div class="halo-setting-row"><label for="halo-description">Descripción</label><textarea id="halo-description" maxlength="300" placeholder="Esta es mi descripción">'+escapeHtml(saved.description||'')+'</textarea><button type="button" data-pref-save="description">Guardar cambios</button></div>'+
    '<div class="halo-setting-row"><label for="halo-profile-widget">Widget de perfil</label><input id="halo-profile-widget" type="checkbox" '+(saved.profileWidget?'checked':'')+'><button type="button" data-pref-save="profileWidget">Guardar cambios</button></div>'+
    '<div class="halo-setting-row"><label for="halo-discord-presence">Presencia de Discord</label><input id="halo-discord-presence" type="checkbox" '+(saved.discordPresence?'checked':'')+'><button type="button" data-pref-save="discordPresence">Guardar cambios</button></div>'+
