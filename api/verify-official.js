@@ -6,6 +6,21 @@ function safeEqual(a, b) {
   return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
 }
 
+async function supabaseRequest(url, key, path, options = {}) {
+  const response = await fetch(url + path, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: "Bearer " + key,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    },
+    cache: "no-store"
+  });
+  const data = await response.json().catch(() => ({}));
+  return { response, data };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
@@ -24,16 +39,77 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: "La contraseña es incorrecta." });
   }
 
-  const payload = Buffer.from(JSON.stringify({
-    email: normalized,
-    exp: Date.now() + 30 * 24 * 60 * 60 * 1000
-  })).toString("base64url");
-  const signature = crypto.createHmac("sha256", process.env.CODE_SECRET)
-    .update(payload).digest("base64url");
+  const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !serviceKey || !anonKey) {
+    return res.status(503).json({ error: "Falta configurar SUPABASE_SERVICE_ROLE_KEY, SUPABASE_URL o SUPABASE_ANON_KEY en Vercel. El acceso oficial no se modificó." });
+  }
 
-  res.setHeader("Set-Cookie", [
-    "halo_verify=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0",
-    "halo_access=" + payload + "." + signature + "; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=2592000"
-  ]);
-  return res.status(200).json({ verified: true, message: "Acceso oficial confirmado." });
+  try {
+    let existingUser = null;
+    for (let page = 1; page <= 10 && !existingUser; page++) {
+      const listed = await supabaseRequest(supabaseUrl, serviceKey,
+        "/auth/v1/admin/users?page=" + page + "&per_page=100");
+      if (!listed.response.ok) {
+        return res.status(502).json({ error: "No se pudo consultar la cuenta de Haloia en Supabase." });
+      }
+      const users = Array.isArray(listed.data.users) ? listed.data.users : [];
+      existingUser = users.find(user => String(user.email || "").toLowerCase() === normalized) || null;
+      if (users.length < 100) break;
+    }
+
+    if (!existingUser) {
+      const created = await supabaseRequest(supabaseUrl, serviceKey, "/auth/v1/admin/users", {
+        method: "POST",
+        body: JSON.stringify({
+          email: normalized,
+          password,
+          email_confirm: true,
+          user_metadata: {
+            username: "haloiaoficial",
+            display_name: "Haloia",
+            haloia_owner: true
+          }
+        })
+      });
+      if (!created.response.ok && created.response.status !== 422) {
+        return res.status(502).json({ error: "No se pudo crear la cuenta oficial de Haloia en Supabase." });
+      }
+    }
+
+    const signedIn = await fetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: normalized, password }),
+      cache: "no-store"
+    });
+    const session = await signedIn.json().catch(() => ({}));
+    if (!signedIn.ok || !session.access_token || !session.refresh_token) {
+      return res.status(409).json({ error: "La cuenta oficial ya existe, pero su contraseña de Supabase no coincide con la contraseña oficial. No se cambió la contraseña de la cuenta." });
+    }
+
+    const payload = Buffer.from(JSON.stringify({
+      email: normalized,
+      exp: Date.now() + 30 * 24 * 60 * 60 * 1000
+    })).toString("base64url");
+    const signature = crypto.createHmac("sha256", process.env.CODE_SECRET)
+      .update(payload).digest("base64url");
+
+    res.setHeader("Set-Cookie", [
+      "halo_verify=; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=0",
+      "halo_access=" + payload + "." + signature + "; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=2592000"
+    ]);
+    return res.status(200).json({
+      verified: true,
+      message: "Acceso oficial confirmado y vinculado con Supabase.",
+      session: {
+        access_token: session.access_token,
+        refresh_token: session.refresh_token
+      }
+    });
+  } catch (error) {
+    console.error("Fallo al vincular la cuenta oficial de Haloia:", error?.message || "Error desconocido");
+    return res.status(500).json({ error: "No se pudo completar la vinculación con Supabase. Inténtalo de nuevo." });
+  }
 };
