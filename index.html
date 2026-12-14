@@ -938,7 +938,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
       const publicData=publicRow?.public_data&&typeof publicRow.public_data==='object'?publicRow.public_data:{};
       const equipped=localStorage.getItem('halo_official_access')==='true'
        ? JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')
-       : (Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[]);
+       : (Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
       const {error:publicWriteError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:next,equipped_badges:equipped}}).eq('id',user.id);
       if(publicWriteError)throw publicWriteError;
       libraryMessage.textContent='Audio seleccionado y sincronizado con tu perfil público.';
@@ -1509,7 +1509,7 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const avatar=publicProfile.avatar_url||'/assets/halo-logo.jpg';
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
-          const equipped=owner?(Array.isArray(data.equipped_badges)?data.equipped_badges:[]):(Array.isArray(data.owned_badges)&&Array.isArray(data.equipped_badges)?data.equipped_badges.filter(value=>data.owned_badges.includes(String(value))):[]);
+          const equipped=Array.isArray(data.equipped_badges)?data.equipped_badges.filter(value=>owner||!Array.isArray(data.owned_badges)||data.owned_badges.includes(String(value))):[];
           const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image:'Image Host',image_host:'Image Host',domain:'Domain Legend',domain_legend:'Domain Legend',hone:'Hone.gg',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The Million',winner:'Winner',second:'Second Place',third:'Third Place'};
           const badgeNames=equipped.map(value=>{
             const raw=String(value);
