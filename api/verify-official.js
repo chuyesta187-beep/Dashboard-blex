@@ -78,15 +78,43 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    const signedIn = await fetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
-      method: "POST",
-      headers: { apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: normalized, password }),
-      cache: "no-store"
-    });
-    const session = await signedIn.json().catch(() => ({}));
-    if (!signedIn.ok || !session.access_token || !session.refresh_token) {
-      return res.status(409).json({ error: "La cuenta oficial ya existe, pero su contraseña de Supabase no coincide con la contraseña oficial. No se cambió la contraseña de la cuenta." });
+    // La contraseña oficial ya fue validada arriba. Para una cuenta existente,
+    // generar y verificar un magic link internamente crea una sesión sin cambiar
+    // la contraseña guardada en Supabase ni exponer la service-role key al cliente.
+    let session = null;
+    if (existingUser) {
+      const generated = await supabaseRequest(supabaseUrl, serviceKey, "/auth/v1/admin/generate_link", {
+        method: "POST",
+        body: JSON.stringify({ type: "magiclink", email: normalized })
+      });
+      const tokenHash = generated.data?.hashed_token || generated.data?.properties?.hashed_token;
+      if (!generated.response.ok || !tokenHash) {
+        console.error("No se pudo generar el enlace interno de acceso oficial:", generated.data?.msg || generated.data?.message || generated.response.status);
+        return res.status(502).json({ error: "No se pudo preparar una sesión segura para la cuenta oficial. La contraseña de Supabase no se modificó." });
+      }
+
+      const verified = await fetch(supabaseUrl + "/auth/v1/verify", {
+        method: "POST",
+        headers: { apikey: anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "magiclink", token_hash: tokenHash }),
+        cache: "no-store"
+      });
+      session = await verified.json().catch(() => ({}));
+      if (!verified.ok || !session.access_token || !session.refresh_token) {
+        console.error("No se pudo verificar el enlace interno de acceso oficial:", session?.msg || session?.message || verified.status);
+        return res.status(502).json({ error: "Supabase no pudo completar la sesión segura de la cuenta oficial. La contraseña no se modificó." });
+      }
+    } else {
+      const signedIn = await fetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
+        method: "POST",
+        headers: { apikey: anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalized, password }),
+        cache: "no-store"
+      });
+      session = await signedIn.json().catch(() => ({}));
+      if (!signedIn.ok || !session.access_token || !session.refresh_token) {
+        return res.status(502).json({ error: "La cuenta oficial se creó, pero no se pudo iniciar su sesión en Supabase." });
+      }
     }
 
     const payload = Buffer.from(JSON.stringify({
