@@ -643,8 +643,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '<div class="halo-setting-row"><label for="halo-socials">Redes</label><input id="halo-socials" maxlength="500" placeholder="Enlace a tus redes" value="'+escapeHtml(saved.socials||'')+'"><button type="button" data-pref-save="socials">Guardar cambios</button></div>'+
    '<div class="halo-setting-row"><label for="halo-show-badges">Insignias</label><input id="halo-show-badges" type="checkbox" '+(saved.showBadges!==false?'checked':'')+'><button type="button" data-pref-save="showBadges">Guardar cambios</button></div>'+
    '<label for="halo-display-name">Nombre visible</label><input id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||profileUsername)+'" required>'+
-   '<label for="halo-username" style="margin-top:16px">Nombre de usuario</label><input id="halo-username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" value="'+escapeHtml(p?.username||'')+'" placeholder="usuario" required>'+
-   ''+
+
    '<button type="submit">Guardar perfil</button><p class="username-message" id="halo-profile-message" role="status"></p></form>'+
    '<div class="halo-profile-grid">'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-background"><h2>Fondo</h2><label for="halo-background-file">Sube una imagen o vídeo personalizado</label><input id="halo-background-file" type="file" accept="image/*,video/*"><div id="halo-background-preview" class="halo-setting-note">Vista previa del fondo.</div><div class="halo-setting-row" id="halo-background-audio-row" hidden><span>Permitir audio del vídeo</span><input id="halo-background-audio" type="checkbox"></div><p class="halo-setting-note">Si el vídeo tiene audio, puedes decidir si se reproduce o permanece silenciado.</p><button type="button" id="halo-save-background">Guardar fondo</button><p class="username-message" id="halo-background-message" role="status"></p></section>'+
@@ -938,9 +937,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   document.getElementById('halo-profile-form').addEventListener('submit',async e=>{
    e.preventDefault();
    const b=e.currentTarget.querySelector('button[type=submit]'),m=document.getElementById('halo-profile-message');
-   const username=document.getElementById('halo-username').value.trim().toLowerCase();
+   const username=profileUsername;
    const display_name=document.getElementById('halo-display-name').value.trim()||username;
-   if(!/^[a-z0-9_]{3,24}$/.test(username)){m.textContent='Usa 3–24 caracteres: letras, números o _. ';return;}
    b.disabled=true;b.textContent='Guardando…';
    try{
     let avatarUrl=user.user_metadata?.avatar_url||'';
