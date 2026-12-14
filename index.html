@@ -505,19 +505,34 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    }
  });
 
+ function normalizeHaloName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+ function validateHaloUsername(value,email){
+  const name=String(value||'').trim().replace(/\\s+/g,' ');
+  if(name.length<2||name.length>32)return 'El nombre debe tener entre 2 y 32 caracteres.';
+  if(/[<>\\/\\\\@#]/.test(name))return 'Quita los símbolos no permitidos.';
+  const normalized=normalizeHaloName(name);
+  const officialEmail='halosstm@gmail.com';
+  const isOfficial=String(email||'').trim().toLowerCase()===officialEmail;
+  const officialLike=normalized==='haloiaoficial'||normalized==='haloiaofficial'||normalized==='officialhaloia'||normalized==='haloiaadmin'||normalized==='haloiasupport'||normalized==='haloiasoporte'||(normalized.startsWith('haloia')&&(normalized.includes('oficial')||normalized.includes('official')));
+  if(officialLike&&!isOfficial)return 'Este nombre está reservado para la cuenta oficial de Haloia.';
+  const blocked=['puta','puto','putas','putos','mierda','coño','joder','jodido','cabron','cabrona','pendejo','pendeja','idiota','imbecil','maricon','marica','perra','zorra','verga','culero','fuck','fucker','shit','bullshit','bitch','bastard','asshole','porn','porno','pornografia','xxx','hentai','nudes','onlyfans','escort','sexcam','sexting'];
+  if(blocked.some(word=>normalized.includes(normalizeHaloName(word))))return 'Ese nombre contiene palabras no permitidas. Prueba con otro.';
+  return '';
+ }
  async function renderAppSection() {
    const main = document.querySelector('main');
    if(supabaseClient){
     const {data:{user}}=await supabaseClient.auth.getUser();
-    if(user&&(!/^[a-z0-9_]{3,24}$/i.test(user.user_metadata?.username||'')||['usuario','user',''].includes(String(user.user_metadata?.username||'').trim().toLowerCase()))){
+    if(user&&(!String(user.user_metadata?.username||'').trim()||['usuario','user'].includes(String(user.user_metadata?.username||'').trim().toLowerCase()))){
      main.classList.add('app-main');
-     main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia · Configuración inicial</div><h1>Elige tu <span>usuario</span></h1><p class="description">Este será tu identificador único y aparecerá en tu perfil público.</p><form class="username-form" id="halo-first-username-form"><label for="halo-first-username">Nombre de usuario</label><input id="halo-first-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="haloiaoficial" required><p class="username-message" id="halo-first-username-message" role="status"></p><button type="submit" id="halo-first-username-save">Guardar y continuar</button></form></section>';
+     main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia · Configuración inicial</div><h1>Elige tu <span>usuario</span></h1><p class="description">Este será tu identificador único y aparecerá en tu perfil público.</p><form class="username-form" id="halo-first-username-form"><label for="halo-first-username">Nombre de usuario</label><input id="halo-first-username" name="username" minlength="2" maxlength="32" autocomplete="username" placeholder="Tu nombre de usuario" required><p class="username-message" id="halo-first-username-message" role="status"></p><button type="submit" id="halo-first-username-save">Guardar y continuar</button></form></section>';
      const form=main.querySelector('#halo-first-username-form');
      form.addEventListener('submit',async event=>{
       event.preventDefault();
       const input=main.querySelector('#halo-first-username'),message=main.querySelector('#halo-first-username-message'),button=main.querySelector('#halo-first-username-save');
-      const username=input.value.trim().toLowerCase();
-      if(!/^[a-z0-9_]{3,24}$/.test(username)){message.textContent='Usa entre 3 y 24 caracteres: letras, números o guion bajo.';return;}
+      const username=input.value.trim().replace(/\\s+/g,' ');
+      const validation=validateHaloUsername(username,user.email);
+      if(validation){message.textContent=validation;return;}
       button.disabled=true;button.textContent='Guardando…';message.textContent='Guardando tu nombre de usuario…';
       try{
        const {data:updated,error}=await supabaseClient.auth.updateUser({data:{...(user.user_metadata||{}),username,display_name:user.user_metadata?.display_name||username}});
@@ -716,7 +731,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    try{
     const username=user.user_metadata?.username||profileUsername;
     const display_name=document.getElementById('halo-display-name')?.value.trim()||username;
-    if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('El usuario debe tener entre 3 y 24 caracteres: letras, números o _.');
+    
     const next={...(user.user_metadata?.haloia_preferences||{}),
      description:document.getElementById('halo-description')?.value.trim()||'',
      profileWidget:!!document.getElementById('halo-profile-widget')?.checked,
