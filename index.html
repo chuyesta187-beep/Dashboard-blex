@@ -1043,7 +1043,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
     if(readError)throw readError;
     const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
-    const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_badges)?user.user_metadata.haloia_badges:[]);
+    const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
     const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);
     if(writeError)throw writeError;
     message.textContent='Fondo guardado y sincronizado con tu perfil público.';
