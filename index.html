@@ -591,7 +591,6 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
    monochrome:!!saved.monochrome,animatedTitle:!!saved.animatedTitle,invertBoxes:!!saved.invertBoxes,
    volume:Number.isFinite(Number(saved.volume))?Math.max(0,Math.min(100,Number(saved.volume))):100,
-   discordAvatar:!!saved.discordAvatar,discordDecoration:!!saved.discordDecoration,
    customLinkName:typeof saved.customLinkName==='string'?saved.customLinkName:'',customLinkUrl:typeof saved.customLinkUrl==='string'?saved.customLinkUrl:'',youtubeUrl:typeof saved.youtubeUrl==='string'?saved.youtubeUrl:'',backgroundUrl:typeof saved.backgroundUrl==='string'?saved.backgroundUrl:'',backgroundAudio:!!saved.backgroundAudio
   };
   main.classList.add('app-main');
@@ -696,9 +695,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '</section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-volume"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-discord"><h2>Discord</h2>'+
-     '<div class="halo-setting-row"><span>Usar avatar de Discord</span><input id="halo-discord-avatar" type="checkbox" '+(prefs.discordAvatar?'checked':'')+'></div>'+
      '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
-     '<p class="halo-setting-note">Estas dos opciones guardan tu preferencia. Para mostrar el avatar y su decoración reales, primero hay que vincular tu cuenta de Discord con Haloia.</p>'+
+     '<p class="halo-setting-note">La decoración de avatar se aplicará cuando vincules tu cuenta de Discord con Haloia.</p>'+
     '</section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-custom-links"><h2>Enlaces custom</h2><label for="halo-custom-link-name">Nombre del enlace</label><input id="halo-custom-link-name" type="text" maxlength="30" placeholder="Mi sitio web" value="'+escapeHtml(prefs.customLinkName||'')+'"><label for="halo-custom-link-url">URL del enlace</label><input id="halo-custom-link-url" type="url" maxlength="500" placeholder="https://ejemplo.com" value="'+escapeHtml(prefs.customLinkUrl||'')+'"><p class="halo-setting-note">Configura un enlace personalizado para tu perfil.</p></section>'+
     '<button class="halo-setting-save" id="halo-save-settings" type="button">Guardar personalización</button>'+
@@ -756,7 +754,6 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      animatedTitle:!!document.getElementById('halo-animated-title')?.checked,
      invertBoxes:!!document.getElementById('halo-invert-boxes')?.checked,
      volume:Number(document.getElementById('halo-volume')?.value||100),
-     discordAvatar:!!document.getElementById('halo-discord-avatar')?.checked,
      discordDecoration:!!document.getElementById('halo-discord-decoration')?.checked,
      youtubeUrl:document.getElementById('halo-youtube-url')?.value.trim()||'',
      customLinkName:document.getElementById('halo-custom-link-name')?.value.trim()||'',
