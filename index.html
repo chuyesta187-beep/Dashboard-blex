@@ -364,14 +364,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     const remaining = Math.max(1, deadline - Date.now());
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), remaining);
-    let response;
+    let response, data;
     try {
       response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
+      data = await response.json().catch(() => ({}));
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.');
       throw new Error('No se pudo conectar con Haloia. Comprueba tu conexión e inténtalo de nuevo.');
     } finally { clearTimeout(timer); }
-    const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
     return data;
   }
@@ -420,12 +420,13 @@ main{min-width:0;width:min(100%,560px);margin:auto}
       if(!result.verified||!result.session)throw new Error(result.error||'No se pudo validar el código.');
       const cfgController=new AbortController();
       const cfgTimer=setTimeout(()=>cfgController.abort(),Math.max(1,deadline-Date.now()));
-      let cfgResponse;
-      try { cfgResponse=await fetch('/api/supabase-config',{cache:'no-store',signal:cfgController.signal}); }
-      catch(error) { if(error.name==='AbortError')throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.'); throw new Error('No se pudo conectar con Haloia.'); }
+      let cfgResponse, cfg;
+      try {
+        cfgResponse=await fetch('/api/supabase-config',{cache:'no-store',signal:cfgController.signal});
+        if(cfgResponse.ok)cfg=await cfgResponse.json();
+      } catch(error) { if(error.name==='AbortError')throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.'); throw new Error('No se pudo conectar con Haloia.'); }
       finally { clearTimeout(cfgTimer); }
       if(!cfgResponse.ok)throw new Error('No se pudo cargar la configuración de acceso.');
-      const cfg=await cfgResponse.json();
       if(!window.supabase?.createClient)throw new Error('No se pudo iniciar el servicio de acceso.');
       const client=window.supabase.createClient(cfg.url,cfg.anonKey);
       const remaining=deadline-Date.now();
