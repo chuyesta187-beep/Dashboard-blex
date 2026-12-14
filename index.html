@@ -1025,18 +1025,23 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   });
   document.getElementById('halo-save-background').addEventListener('click',async()=>{
    const file=backgroundInput.files[0],button=document.getElementById('halo-save-background'),message=document.getElementById('halo-background-message');
-   if(!file){message.textContent='Selecciona primero una imagen o un vídeo.';return;}
-   button.disabled=true;button.textContent='Subiendo…';message.textContent='';
+   button.disabled=true;button.textContent='Guardando…';message.textContent='';
    try{
-    const safeExt=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
-    const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[safeExt]||'');
-    if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
-    if(file.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.');
-    const path=user.id+'/background-'+Date.now()+'.'+safeExt;
-    const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:mime});
-    if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
-    const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);
-    prefs.backgroundUrl=data.publicUrl;prefs.backgroundType=mime.startsWith('video/')?'video':'image';prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
+    if(file){
+     const safeExt=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+     const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[safeExt]||'');
+     if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
+     if(file.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.');
+     const path=user.id+'/background-'+Date.now()+'.'+safeExt;
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:mime});
+     if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
+     const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);
+     prefs.backgroundUrl=data.publicUrl;
+     prefs.backgroundType=mime.startsWith('video/')?'video':'image';
+    }else if(!prefs.backgroundUrl){
+     throw new Error('Selecciona primero una imagen o un vídeo.');
+    }
+    prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
     const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});
     if(error)throw error;
     user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;
@@ -1046,7 +1051,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
     const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);
     if(writeError)throw writeError;
-    message.textContent='Fondo guardado y sincronizado con tu perfil público.';
+    message.textContent=file?'Fondo guardado y sincronizado con tu perfil público.':'Preferencia de audio del fondo guardada.';
    }catch(err){message.textContent=err.message||'No se pudo guardar el fondo.';}
    finally{button.disabled=false;button.textContent='Guardar fondo';}
   });
