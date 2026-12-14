@@ -632,13 +632,16 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<p class="username-message" id="halo-settings-message" role="status" style="grid-column:1/-1"></p>'+
    '</div>'+
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
+  const audioSection=document.getElementById('halo-audio');
+  const filesSection=document.getElementById('halo-files');
+  if(audioSection&&filesSection)filesSection.appendChild(audioSection);
   bindMobileMenu();
   const profileNav=document.querySelector('.halo-profile-nav');
   const profileForm=document.getElementById('halo-profile-form');
   const profileGrid=document.querySelector('.halo-profile-grid');
   const profileIntro=profileNav?.previousElementSibling;
   const profileSections={
-   general:['halo-background','halo-audio','halo-avatar'],
+   general:['halo-background','halo-avatar'],
    colors:['halo-colors'],
    preferences:['halo-preferences','halo-volume','halo-discord'],
    links:['halo-custom-links'],
