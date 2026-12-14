@@ -1339,6 +1339,14 @@ async function renderBadgesSection() {
  ];
  const isOwner = localStorage.getItem('halo_official_access') === 'true';
  const ownerEquipped = new Set(JSON.parse(localStorage.getItem('halo_owner_equipped_badges') || '[]'));
+ if(isOwner&&currentUser&&supabaseClient){
+   const ownerEquippedSnapshot=[...ownerEquipped];
+   supabaseClient.from('profiles').select('public_data').eq('id',currentUser.id).maybeSingle().then(({data:row,error})=>{
+     if(error){console.warn('No se pudo verificar la colección Owner:',error.message);return;}
+     const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+     return supabaseClient.from('profiles').update({public_data:{...publicData,equipped_badges:ownerEquippedSnapshot}}).eq('id',currentUser.id);
+   }).catch(error=>console.warn('No se pudo sincronizar la colección Owner:',error));
+ }
  const markup=groups.map((g,groupIndex)=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
  let action='';
  const badgeKey=groupIndex+'-'+item[0]+'-'+item[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -1530,12 +1538,16 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           if(publicPage&&bg&&!bgIsVideo){publicPage.style.setProperty('background-image','linear-gradient(180deg,#08061199,#080611bb),url("'+bg.replace(/["\\\\]/g,'')+'")','important');publicPage.style.setProperty('background-size','cover','important');publicPage.style.setProperty('background-position','center center','important');}
           if(publicPage&&bgIsVideo){const bgVideo=document.createElement('video');bgVideo.className='halo-public-background-video';bgVideo.src=bg;bgVideo.autoplay=true;bgVideo.loop=true;bgVideo.playsInline=true;bgVideo.muted=!prefs.backgroundAudio;bgVideo.preload='auto';bgVideo.setAttribute('aria-hidden','true');publicPage.prepend(bgVideo);bgVideo.play().catch(()=>{bgVideo.muted=true;bgVideo.play().catch(()=>{});});}
           const audio=prefs.activeAudioUrl&&/^https:\/\//i.test(prefs.activeAudioUrl)?prefs.activeAudioUrl:'';
+          let youtubeMusicId='';
+          try{const youtubeUrl=new URL(String(prefs.youtubeUrl||''));if(youtubeUrl.hostname==='youtu.be')youtubeMusicId=youtubeUrl.pathname.slice(1);else if(youtubeUrl.hostname.endsWith('youtube.com'))youtubeMusicId=youtubeUrl.searchParams.get('v')||((youtubeUrl.pathname.startsWith('/embed/')||youtubeUrl.pathname.startsWith('/shorts/'))?youtubeUrl.pathname.split('/')[2]:'');}catch{}
+          if(!/^[A-Za-z0-9_-]{11}$/.test(youtubeMusicId))youtubeMusicId='';
           const customUrl=prefs.customLinkUrl&&/^https:\/\//i.test(prefs.customLinkUrl)?prefs.customLinkUrl:'';
           const socials=String(prefs.socials||'').trim();
           const music=audio?'<audio id="halo-profile-background-audio" src="'+escapeHtml(audio)+'" autoplay loop preload="auto" playsinline style="display:none" aria-hidden="true"></audio>':'';
+          const youtubeMusic=youtubeMusicId?'<iframe id="halo-profile-youtube-audio" title="Música de fondo" src="https://www.youtube-nocookie.com/embed/'+youtubeMusicId+'?autoplay=1&mute=1&controls=0&loop=1&playlist='+youtubeMusicId+'&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" style="position:fixed;width:1px;height:1px;opacity:.001;pointer-events:none;left:-10px;bottom:-10px;border:0" aria-hidden="true"></iframe>':'';
           const link=customUrl?'<a class="halo-public-link" href="'+escapeHtml(customUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(prefs.customLinkName||'Visitar enlace')+' ↗</a>':'';
           const socialsLink=/^https:\/\//i.test(socials)?'<a class="halo-public-link" href="'+escapeHtml(socials)+'" target="_blank" rel="noopener noreferrer">Red social ↗</a>':'';
-          target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+'<section class="halo-public-links">'+link+socialsLink+'</section>'+publicSections;
+          target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+youtubeMusic+'<section class="halo-public-links">'+link+socialsLink+'</section>'+publicSections;
           const publicCover=target.querySelector('.halo-public-cover');
           if(publicCover&&banner)publicCover.style.setProperty('background-image','linear-gradient(180deg,#08061122,#08061199),url("'+banner.replace(/["\\]/g,'')+'")','important');
           const heading=target.querySelector('.halo-public-heading');
@@ -1544,14 +1556,18 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           if(heading&&publicName&&badgeBox){const nameRow=document.createElement('div');nameRow.className='halo-public-name-row';publicName.parentNode.insertBefore(nameRow,publicName);nameRow.appendChild(publicName);const ownerLabel=heading.querySelector('.halo-public-owner');if(ownerLabel)nameRow.appendChild(ownerLabel);nameRow.appendChild(badgeBox);}
           const profileAudio=target.querySelector('#halo-profile-background-audio');
           const backgroundVideo=target.querySelector('.halo-public-background-video');
+          const youtubeFrame=target.querySelector('#halo-profile-youtube-audio');
+          const youtubeCommand=func=>{if(youtubeFrame?.contentWindow)youtubeFrame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}), 'https://www.youtube-nocookie.com');};
           const unlockProfileMedia=()=>{
             if(profileAudio){profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));profileAudio.play().catch(()=>{});}
             if(backgroundVideo&&prefs.backgroundAudio){backgroundVideo.muted=false;backgroundVideo.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));backgroundVideo.play().catch(()=>{});}
+            if(youtubeFrame){youtubeCommand('unMute');youtubeCommand('playVideo');}
             document.removeEventListener('pointerdown',unlockProfileMedia,true);
             document.removeEventListener('keydown',unlockProfileMedia,true);
           };
           if(profileAudio){profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));profileAudio.play().catch(()=>{});}
-          if(backgroundVideo){backgroundVideo.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));if(prefs.backgroundAudio){backgroundVideo.muted=true;backgroundVideo.play().catch(()=>{});}}
+          if(backgroundVideo){backgroundVideo.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));backgroundVideo.muted=true;backgroundVideo.play().catch(()=>{});}
+          if(youtubeFrame)youtubeFrame.addEventListener('load',()=>youtubeCommand('playVideo'),{once:true});
           document.addEventListener('pointerdown',unlockProfileMedia,{once:true,capture:true,passive:true});
           document.addEventListener('keydown',unlockProfileMedia,{once:true,capture:true});
         }
