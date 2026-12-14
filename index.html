@@ -331,7 +331,7 @@ body.access-screen-open{overflow:hidden!important;}
 <div class="status"><span class="dot"></span> En desarrollo</div>
 <h1>Algo <span>increíble</span><br>está por llegar.</h1>
 <p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
-<button class="early-access" id="open-access" type="button">Comprar acceso anticipado</button>
+<button class="early-access" id="open-access" type="button" onclick="const p=document.getElementById('access-panel');if(p){p.classList.add('is-open');document.body.classList.add('access-screen-open');const m=document.getElementById('access-message');if(m)m.textContent='';setTimeout(()=>document.getElementById('access-email')?.focus(),80);}">Comprar acceso anticipado</button>
 <section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
 <div class="access-screen-brand">HALOIA</div>
 <h2 class="access-screen-title">Acceso anticipado</h2>
