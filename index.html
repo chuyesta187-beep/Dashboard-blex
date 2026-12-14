@@ -1325,8 +1325,9 @@ async function renderBadgesSection() {
  const markup=groups.map((g,groupIndex)=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
  let action='';
  const badgeKey=groupIndex+'-'+item[0]+'-'+item[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');
- if(item[0]==='old_year') action=purchasedBadges.has('old_year')?'<span class="badge-action-label">Reclamada</span>':(oldYearClaimOpen?'<button class="badge-action-label halo-old-year-claim" type="button">Reclamar</button>':'<span class="badge-action-label">Disponible el 31 de diciembre · 00:00</span>');
- else if(item[3]==='buy'&&purchasedBadges.has(item[4])) action=isOwner?'<span class="badge-action-label">Adquirida</span>':'<button class="badge-action-label halo-user-equip" type="button" data-user-equip="'+item[4]+'" aria-pressed="'+userEquipped.has(item[4])+'">'+(userEquipped.has(item[4])?'Equipada':'Equipar')+'</button>';
+ if(item[0]==='old_year') action=purchasedBadges.has('old_year')?'<button class="badge-action-label halo-user-equip" type="button" data-user-equip="old_year" aria-pressed="'+userEquipped.has('old_year')+'">'+(userEquipped.has('old_year')?'Equipada':'Equipar')+'</button>':(oldYearClaimOpen?'<button class="badge-action-label halo-old-year-claim" type="button">Reclamar</button>':'<span class="badge-action-label">Disponible el 31 de diciembre · 00:00</span>');
+ else if(!isOwner&&(purchasedBadges.has(item[0])||purchasedBadges.has(item[4]))) {const key=purchasedBadges.has(item[4])?item[4]:item[0];action='<button class="badge-action-label halo-user-equip" type="button" data-user-equip="'+key+'" aria-pressed="'+userEquipped.has(key)+'">'+(userEquipped.has(key)?'Equipada':'Equipar')+'</button>';}
+ else if(item[3]==='buy'&&purchasedBadges.has(item[4])) action='<span class="badge-action-label">Adquirida</span>';
  else if(isOwner) action='<button class="badge-action-label halo-owner-equip" type="button" data-owner-equip="'+badgeKey+'" aria-pressed="'+ownerEquipped.has(badgeKey)+'">'+(ownerEquipped.has(badgeKey)?'Equipado':'Equipar')+'</button>';
  else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · USD '+item[5]+'</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
@@ -1489,7 +1490,7 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const avatar=publicProfile.avatar_url||'/assets/halo-logo.jpg';
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
-          const equipped=Array.isArray(data.equipped_badges)?data.equipped_badges:[];
+          const equipped=owner?(Array.isArray(data.equipped_badges)?data.equipped_badges:[]):(Array.isArray(data.owned_badges)&&Array.isArray(data.equipped_badges)?data.equipped_badges.filter(value=>data.owned_badges.includes(String(value))):[]);
           const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image:'Image Host',image_host:'Image Host',domain:'Domain Legend',domain_legend:'Domain Legend',hone:'Hone.gg',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The Million',winner:'Winner',second:'Second Place',third:'Third Place'};
           const badgeNames=equipped.map(value=>{
             const raw=String(value);
