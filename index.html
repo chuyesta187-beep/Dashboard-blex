@@ -920,7 +920,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
       const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});
       if(error)throw error;
       user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=next;
-      libraryMessage.textContent='Audio seleccionado. Este reemplaza al audio anterior.';
+      const {data:publicRow,error:publicReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+      if(publicReadError)throw publicReadError;
+      const publicData=publicRow?.public_data&&typeof publicRow.public_data==='object'?publicRow.public_data:{};
+      const equipped=localStorage.getItem('halo_official_access')==='true'
+       ? JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')
+       : (Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[]);
+      const {error:publicWriteError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:next,equipped_badges:equipped}}).eq('id',user.id);
+      if(publicWriteError)throw publicWriteError;
+      libraryMessage.textContent='Audio seleccionado y sincronizado con tu perfil público.';
       await refreshHaloLibrary();
      }catch(err){libraryMessage.textContent=err.message||'No se pudo seleccionar el audio.';}
      finally{btn.disabled=false;}
