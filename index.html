@@ -542,7 +542,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const {data:{user}}=await supabaseClient.auth.getUser();
   if(!user){renderStandaloneSection('Perfil','Personaliza la apariencia de tu perfil en Haloia.');return;}
   const metadata=user.user_metadata||{};
-  const p={username:metadata.username||'',display_name:metadata.display_name||'',avatar_url:metadata.avatar_url||''};
+  const p={username:metadata.username||'',display_name:metadata.display_name||metadata.full_name||metadata.name||metadata.username||'',avatar_url:metadata.avatar_url||''};
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
@@ -741,6 +741,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
     if(error)throw error;
     user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.avatar_url=avatarUrl;user.user_metadata.haloia_preferences=next;
+    const profileAvatar=document.getElementById('halo-profile-avatar');if(profileAvatar&&avatarUrl)profileAvatar.src=avatarUrl;
+    const profileName=document.querySelector('.halo-profile-intro-card strong');if(profileName)profileName.textContent=display_name||username;
     Object.assign(prefs,next);applyPrefs();clearPending();
     const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent='Todos los cambios se guardaron correctamente.';
    }catch(err){const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent=err.message||'No se pudieron guardar los cambios.';}
