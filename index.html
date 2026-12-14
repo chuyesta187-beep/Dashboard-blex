@@ -345,7 +345,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    document.getElementById('access-email').focus();
    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
  });
- let supabaseClient=null;const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('Perfil no disponible:',error.message);}})();
+ let supabaseClient=null;const supabaseReady=(async()=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store',signal:controller.signal});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}else{console.warn('Supabase config respondió:',cfgRes.status);}}catch(error){console.warn('Perfil no disponible:',error.name==='AbortError'?'Tiempo de espera agotado':error.message);}finally{clearTimeout(timer);}})();
  const email = document.getElementById('access-email');
  const code = document.getElementById('access-code');
  const sendButton = document.getElementById('send-code');
@@ -1096,7 +1096,7 @@ function escapeHtml(value) {
      if(result.verified){
        await supabaseReady;
        if(!supabaseClient||!result.session)throw new Error('No se pudo iniciar sesión en Supabase. Revisa su configuración en Vercel.');
-       const {error:sessionError}=await supabaseClient.auth.setSession(result.session);
+       const sessionResult=await Promise.race([supabaseClient.auth.setSession(result.session),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase no respondió al iniciar sesión. Inténtalo de nuevo.')),8000))]);const {error:sessionError}=sessionResult;
        if(sessionError)throw sessionError;
        localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
        showVerifiedPage();
