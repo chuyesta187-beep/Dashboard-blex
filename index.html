@@ -421,7 +421,7 @@ body.access-screen-open{overflow:hidden!important;}
   if (verify && code) verify.addEventListener('click', async (event) => {
     event.preventDefault();event.stopImmediatePropagation();
     if(busy)return;
-    if(!/^\\d{6}$/.test(code.value.trim())){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
+    if(!/^\d{6}$/.test(code.value.trim())){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
     busy=true;verify.disabled=true;verify.textContent='Verificando…';message.textContent='Comprobando tu código…';
     try {
       const result=await post('/api/verify-code',{email:email.value.trim(),code:code.value.trim()});
