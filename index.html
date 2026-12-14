@@ -1140,7 +1140,7 @@ function escapeHtml(value) {
      window.location.href = window.location.pathname;
    });
  }
- window.addEventListener('haloia:verified', showVerifiedPage);
+ window.addEventListener('haloia:verified', renderAppSection);
  sendButton.addEventListener('click', async () => {
    if (busy) return;
    if (!email.value.trim() || !email.checkValidity()) {
