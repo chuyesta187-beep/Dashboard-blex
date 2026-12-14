@@ -1114,6 +1114,8 @@ function escapeHtml(value) {
      window.location.href = window.location.pathname;
    });
  }
+ // Conecta la confirmación del flujo independiente con la pantalla de Haloia.
+ window.addEventListener('haloia:verified', showVerifiedPage);
  sendButton.addEventListener('click', async () => {
    if (busy) return;
    if (!email.value.trim() || !email.checkValidity()) {
