@@ -636,6 +636,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
    const target=document.getElementById(tab.dataset.profileTarget);
    if(!target)return;
+   const filesOnly=tab.dataset.profileTarget==='halo-files';
+   const intro=profileNav.previousElementSibling;
+   if(intro)intro.hidden=filesOnly;
+   const profileForm=document.getElementById('halo-profile-form');
+   const profileGrid=document.querySelector('.halo-profile-grid');
+   if(profileForm)profileForm.hidden=filesOnly;
+   if(profileGrid)profileGrid.hidden=filesOnly;
+   target.hidden=false;
    profileNav.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
    tab.setAttribute('aria-current','location');
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
