@@ -1239,14 +1239,23 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    }
  }
  async function renderStoreSection() {
-  await renderBadgesSection();
+  await renderBadgesSection({storeOnly:true});
   const main=document.querySelector('main');
   const status=main.querySelector('.status');
   const heading=main.querySelector('h1');
   const description=main.querySelector('.description');
   if(status)status.innerHTML='<span class="dot"></span> Haloia · Tienda';
   if(heading)heading.innerHTML='<span>Tienda</span>';
-  if(description)description.textContent='Explora los productos de Haloia: insignias, plan Plus y artículos digitales disponibles para comprar.';
+  if(description)description.textContent='Explora las insignias de pago, Haloia Plus y productos digitales disponibles para comprar.';
+  const storeView=main.querySelector('.app-view');
+  if(storeView&&!storeView.querySelector('.halo-store-plus')){
+   const plus=document.createElement('section');
+   plus.className='badge-category halo-store-plus';
+   plus.innerHTML='<div class="badge-category-heading"><h2>Planes</h2><p>Ventajas y funciones exclusivas para tu cuenta.</p></div><article class="badge-feature"><div class="badge-feature-inner"><div class="badge-feature-top"><span class="badge-feature-label">HALOIA PLUS</span></div><h2 class="badge-feature-title">Plan Plus</h2><p class="badge-feature-copy">Descubre las ventajas del plan Plus de Haloia.</p><button type="button" class="badge-buy halo-store-plus-open">Ver plan Plus</button></div></article>';
+   const custom=storeView.querySelector('.badge-custom-category');
+   if(custom)storeView.insertBefore(plus,custom);else storeView.appendChild(plus);
+   plus.querySelector('.halo-store-plus-open').addEventListener('click',()=>renderPremiumSection());
+  }
  }
  function renderPremiumSection() {
  const main=document.querySelector('main');
@@ -1333,7 +1342,8 @@ function renderStandaloneSection(title, description) {
   const path = paths[name] || paths.custom;
   return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 }
-async function renderBadgesSection() {
+async function renderBadgesSection(options = {}) {
+ const storeOnly = options.storeOnly === true;
  const main=document.querySelector('main'); main.classList.add('app-main','badges-page');
  let currentUser=null;
  if(supabaseClient){try{const {data}=await supabaseClient.auth.getUser();currentUser=data.user||null;}catch(_){}}
@@ -1364,7 +1374,8 @@ async function renderBadgesSection() {
      return supabaseClient.from('profiles').update({public_data:{...publicData,equipped_badges:ownerEquippedSnapshot}}).eq('id',currentUser.id);
    }).catch(error=>console.warn('No se pudo sincronizar la colección Owner:',error));
  }
- const markup=groups.map((g,groupIndex)=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
+ const visibleGroups = storeOnly ? groups.map(g=>({...g,items:g.items.filter(item=>item[3]==='buy')})).filter(g=>g.items.length) : groups;
+ const markup=visibleGroups.map((g,groupIndex)=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
  let action='';
  const badgeKey=groupIndex+'-'+item[0]+'-'+item[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');
  if(item[0]==='old_year') action=purchasedBadges.has('old_year')?'<button class="badge-action-label halo-user-equip" type="button" data-user-equip="old_year" aria-pressed="'+userEquipped.has('old_year')+'">'+(userEquipped.has('old_year')?'Equipada':'Equipar')+'</button>':(oldYearClaimOpen?'<button class="badge-action-label halo-old-year-claim" type="button">Reclamar</button>':'<span class="badge-action-label">Disponible el 31 de diciembre · 00:00</span>');
