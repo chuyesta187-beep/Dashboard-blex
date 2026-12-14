@@ -87,8 +87,12 @@ module.exports = async function handler(req, res) {
     });
     const tokenHash = generated.data?.hashed_token || generated.data?.properties?.hashed_token;
     if (!generated.response.ok || !tokenHash) {
-      console.error("No se pudo generar el enlace interno de acceso oficial:", generated.data?.msg || generated.data?.message || generated.response.status);
-      return res.status(502).json({ error: "No se pudo preparar una sesión segura para la cuenta oficial. La contraseña de Supabase no se modificó." });
+      const detail = String(generated.data?.code || generated.data?.error_code || generated.data?.msg || generated.data?.message || "respuesta_sin_token").slice(0, 100);
+      console.error("Owner auth stage=generate_link status=" + generated.response.status + " code=" + detail);
+      return res.status(502).json({
+        error: "No se pudo preparar una sesión segura para la cuenta oficial. La contraseña de Supabase no se modificó.",
+        diagnostic: { stage: "generate_link", status: generated.response.status, code: detail }
+      });
     }
 
     const verified = await fetch(supabaseUrl + "/auth/v1/verify", {
@@ -99,8 +103,12 @@ module.exports = async function handler(req, res) {
     });
     const session = await verified.json().catch(() => ({}));
     if (!verified.ok || !session.access_token || !session.refresh_token) {
-      console.error("No se pudo verificar el enlace interno de acceso oficial:", session?.msg || session?.message || verified.status);
-      return res.status(502).json({ error: "Supabase no pudo completar la sesión segura de la cuenta oficial. La contraseña no se modificó." });
+      const detail = String(session?.code || session?.error_code || session?.msg || session?.message || "sesion_no_devuelta").slice(0, 100);
+      console.error("Owner auth stage=verify status=" + verified.status + " code=" + detail);
+      return res.status(502).json({
+        error: "Supabase no pudo completar la sesión segura de la cuenta oficial. La contraseña no se modificó.",
+        diagnostic: { stage: "verify", status: verified.status, code: detail }
+      });
     }
 
     const payload = Buffer.from(JSON.stringify({
