@@ -721,8 +721,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   let hasPendingChanges=false;
   const markPending=()=>{hasPendingChanges=true;pendingBar?.classList.add('is-visible');};
   const clearPending=()=>{hasPendingChanges=false;pendingBar?.classList.remove('is-visible');};
-  profileForm?.querySelectorAll('input,textarea,select').forEach(field=>{field.addEventListener('input',markPending);field.addEventListener('change',markPending);});
-  profileGrid?.querySelectorAll('input,textarea,select').forEach(field=>{field.addEventListener('input',markPending);field.addEventListener('change',markPending);});
+  // Delegación: las opciones se mueven entre tarjetas y secciones después de renderizar.
+  // Escuchar en main evita que los controles reubicados queden fuera del guardado.
+  const trackProfileChange=event=>{
+   const field=event.target;
+   if(field instanceof HTMLElement&&field.matches('input,textarea,select')&&field.id.startsWith('halo-'))markPending();
+  };
+  main.addEventListener('input',trackProfileChange);
+  main.addEventListener('change',trackProfileChange);
   document.querySelectorAll('[data-pref-save]').forEach(button=>{button.hidden=true;});
   pendingDiscard?.addEventListener('click',()=>{if(!hasPendingChanges)return;if(!confirm('¿Salir sin guardar los cambios?'))return;location.reload();});
   pendingSave?.addEventListener('click',async()=>{
