@@ -409,12 +409,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    }, 1000);
  }
   async function postJson(url, payload) {
-   const headers={'Content-Type':'application/json'};if(supabaseClient){try{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.access_token)headers.Authorization='Bearer '+session.access_token;}catch(_){}}
-   const response = await fetch(url, {
-     method: 'POST',
-     headers,
-     body: JSON.stringify(payload)
-   });
+   const headers={'Content-Type':'application/json'};
+   const isAccessRequest=/^\/api\/(send-code|verify-code|verify-official)$/.test(url);
+   if(!isAccessRequest&&supabaseClient){try{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.access_token)headers.Authorization='Bearer '+session.access_token;}catch(_){}}
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),15000);
+   let response;
+   try{response=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'});}
+   catch(error){if(error.name==='AbortError')throw new Error('El servidor tardó demasiado en responder. Inténtalo de nuevo.');throw new Error('No se pudo conectar con Haloia. Comprueba tu conexión e inténtalo de nuevo.');}
+   finally{clearTimeout(timeout);}
    const data = await response.json().catch(() => ({}));
    if (!response.ok) throw new Error(data.error || 'Ocurrió un error. Inténtalo de nuevo.');
    return data;
