@@ -621,7 +621,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'+
    '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
@@ -656,7 +656,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<div class="halo-setting-row"><span>Título animado</span><input id="halo-animated-title" type="checkbox" '+(prefs.animatedTitle?'checked':'')+'></div>'+
      '<div class="halo-setting-row"><span>Invertir colores de cajas</span><input id="halo-invert-boxes" type="checkbox" '+(prefs.invertBoxes?'checked':'')+'></div>'+
     '</section>'+
-    '<section class="halo-setting-card"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-volume"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-discord"><h2>Discord</h2>'+
      '<div class="halo-setting-row"><span>Usar avatar de Discord</span><input id="halo-discord-avatar" type="checkbox" '+(prefs.discordAvatar?'checked':'')+'></div>'+
      '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
@@ -748,15 +748,23 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   });
 
   const preferenceSection=document.getElementById('halo-preferences');
-  ['halo-profile-widget','halo-discord-presence','halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-location','halo-brightness','halo-socials','halo-show-badges'].forEach(id=>{
+  const appearanceSection=document.getElementById('halo-background');
+  const linksSection=document.getElementById('halo-custom-links');
+  ['halo-profile-widget','halo-discord-presence','halo-location','halo-show-badges','halo-brightness','halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-socials'].forEach(id=>{
    const field=document.getElementById(id);
    const row=field?.closest('.halo-setting-row');
-   if(row&&preferenceSection)preferenceSection.appendChild(row);
+   if(!row)return;
+   if(['halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-brightness'].includes(id)){
+    let effects=document.getElementById('halo-effects');
+    if(!effects){effects=document.createElement('section');effects.id='halo-effects';effects.className='halo-setting-card halo-profile-anchor';effects.innerHTML='<h2>Efectos y presentación</h2>';appearanceSection?.after(effects);}
+    effects.appendChild(row);
+   }else if(id==='halo-socials'&&linksSection){linksSection.appendChild(row);}
+   else if(preferenceSection)preferenceSection.appendChild(row);
   });
   const profileIntro=profileNav?.previousElementSibling;
   const profileSections={
    profile:[],
-   appearance:['halo-background','halo-colors'],
+   appearance:['halo-background','halo-effects','halo-colors'],
    music:['halo-audio'],
    personalization:['halo-preferences','halo-volume','halo-discord'],
    links:['halo-custom-links']
