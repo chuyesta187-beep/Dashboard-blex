@@ -641,6 +641,12 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const profileNav=document.querySelector('.halo-profile-nav');
   const profileForm=document.getElementById('halo-profile-form');
   const profileGrid=document.querySelector('.halo-profile-grid');
+  const preferenceSection=document.getElementById('halo-preferences');
+  ['halo-profile-widget','halo-discord-presence','halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-location','halo-brightness','halo-socials','halo-show-badges'].forEach(id=>{
+   const field=document.getElementById(id);
+   const row=field?.closest('.halo-setting-row');
+   if(row&&preferenceSection)preferenceSection.appendChild(row);
+  });
   const profileIntro=profileNav?.previousElementSibling;
   const profileSections={
    profile:[],
