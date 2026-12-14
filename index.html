@@ -341,6 +341,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 (async () => {
  const openButton = document.getElementById('open-access');
  const panel = document.getElementById('access-panel');
+ if (!openButton || !panel) return;
  openButton.addEventListener('click', () => {
    panel.classList.add('is-open');
    document.getElementById('access-email').focus();
