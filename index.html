@@ -834,10 +834,11 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     }
     const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
     if(error)throw error;
+    const ownedBadges=Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[];
     const equippedBadges=localStorage.getItem('halo_official_access')==='true'
      ? (JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'))
-     : (Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[]);
-    const publicData={preferences:next,equipped_badges:equippedBadges};
+     : (Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+    const publicData={preferences:next,owned_badges:ownedBadges,equipped_badges:equippedBadges};
     const {error:publicProfileError}=await supabaseClient.from('profiles').upsert({
      id:user.id,username,display_name,avatar_url:avatarUrl||null,public_data:publicData
     },{onConflict:'id'});
@@ -1303,6 +1304,7 @@ async function renderBadgesSection() {
  let currentUser=null;
  if(supabaseClient){try{const {data}=await supabaseClient.auth.getUser();currentUser=data.user||null;}catch(_){}}
  const purchasedBadges=new Set(Array.isArray(currentUser?.user_metadata?.haloia_badges)?currentUser.user_metadata.haloia_badges:[]);
+ const userEquipped=new Set(Array.isArray(currentUser?.user_metadata?.haloia_equipped_badges)?currentUser.user_metadata.haloia_equipped_badges:[]);
  const oldYearNow=new Date();
  const oldYearStart=new Date(oldYearNow.getFullYear(),11,31,0,0,0,0);
  const oldYearEnd=new Date(oldYearNow.getFullYear(),11,31,0,20,0,0);
@@ -1324,7 +1326,7 @@ async function renderBadgesSection() {
  let action='';
  const badgeKey=groupIndex+'-'+item[0]+'-'+item[1].toLowerCase().replace(/[^a-z0-9]+/g,'-');
  if(item[0]==='old_year') action=purchasedBadges.has('old_year')?'<span class="badge-action-label">Reclamada</span>':(oldYearClaimOpen?'<button class="badge-action-label halo-old-year-claim" type="button">Reclamar</button>':'<span class="badge-action-label">Disponible el 31 de diciembre · 00:00</span>');
- else if(item[3]==='buy'&&purchasedBadges.has(item[4])) action='<span class="badge-action-label">Adquirida</span>';
+ else if(item[3]==='buy'&&purchasedBadges.has(item[4])) action=isOwner?'<span class="badge-action-label">Adquirida</span>':'<button class="badge-action-label halo-user-equip" type="button" data-user-equip="'+item[4]+'" aria-pressed="'+userEquipped.has(item[4])+'">'+(userEquipped.has(item[4])?'Equipada':'Equipar')+'</button>';
  else if(isOwner) action='<button class="badge-action-label halo-owner-equip" type="button" data-owner-equip="'+badgeKey+'" aria-pressed="'+ownerEquipped.has(badgeKey)+'">'+(ownerEquipped.has(badgeKey)?'Equipado':'Equipar')+'</button>';
  else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · USD '+item[5]+'</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
@@ -1369,6 +1371,7 @@ async function renderBadgesSection() {
      document.head.appendChild(ownerStyle);
    }
  }
+ main.querySelectorAll('.halo-user-equip').forEach(button=>button.addEventListener('click',async()=>{if(!currentUser||!supabaseClient)return;const key=button.dataset.userEquip;const equipped=new Set(Array.isArray(currentUser.user_metadata?.haloia_equipped_badges)?currentUser.user_metadata.haloia_equipped_badges:[]);if(equipped.has(key))equipped.delete(key);else equipped.add(key);button.disabled=true;try{const next=[...equipped];const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_equipped_badges:next}});if(error)throw error;currentUser=data.user||currentUser;const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',currentUser.id).maybeSingle();if(readError)throw readError;const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};const owned=Array.isArray(currentUser.user_metadata?.haloia_badges)?currentUser.user_metadata.haloia_badges:[];const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,owned_badges:owned,equipped_badges:next,preferences:currentUser.user_metadata?.haloia_preferences||publicData.preferences||{}}}).eq('id',currentUser.id);if(writeError)throw writeError;button.setAttribute('aria-pressed',String(equipped.has(key)));button.textContent=equipped.has(key)?'Equipada':'Equipar';}catch(error){alert(error.message||'No se pudo actualizar la insignia.');}finally{button.disabled=false;}}));
  if(!document.getElementById('badge-purchase-style')){const st=document.createElement('style');st.id='badge-purchase-style';st.textContent='.badge-purchase-trigger{cursor:pointer;border:1px solid #8055bb;background:#241832;color:#d8c2ff;padding:9px 13px;border-radius:10px;font:inherit;font-size:12px;font-weight:700;margin-top:10px}.badge-purchase-trigger:hover{background:#38234f}.badge-purchase-overlay{position:fixed;inset:0;z-index:9999;background:#05030bdc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}.badge-purchase-dialog{width:min(100%,420px);background:#12101b;border:1px solid #8055bb;border-radius:20px;padding:24px;color:white;box-shadow:0 20px 70px #0009}.badge-purchase-dialog h2{margin:0 0 8px}.badge-purchase-dialog p{color:#bdb3cc;line-height:1.5}.badge-purchase-symbol{width:54px;height:54px;display:grid;place-items:center;background:#291b3c;border-radius:15px;color:#c9a8ff;margin-bottom:15px}.badge-purchase-price{font-size:26px;font-weight:800;color:#d8c2ff;margin:18px 0}.badge-purchase-actions{display:flex;gap:10px}.badge-purchase-actions button{flex:1;padding:12px;border-radius:10px;border:1px solid #8055bb;background:#7950bd;color:white;font-weight:700}.badge-purchase-actions .badge-cancel{background:transparent;color:#ddd}.badge-purchase-error{color:#ffaaaa!important;font-size:13px}';document.head.appendChild(st);}
  function preview(product,name,price){const overlay=document.createElement('div');overlay.className='badge-purchase-overlay';overlay.innerHTML='<section class="badge-purchase-dialog" role="dialog" aria-modal="true"><div class="badge-purchase-symbol">'+badgeIcon(product==='custom_badge'?'custom':product)+'</div><h2>'+escapeHtml(name)+'</h2><p>Vista previa de la insignia. Revisa el diseño y el precio antes de continuar.</p><div class="badge-purchase-price">$'+price+' USD</div><p>El pago se procesa mediante PayPal. La entrega automática de insignias aún requiere conectar el inventario de Haloia.</p><p class="badge-purchase-error" id="badge-purchase-error" role="status"></p><div class="badge-purchase-actions"><button class="badge-cancel" id="badge-cancel" type="button">Volver</button><button id="badge-confirm" type="button">Continuar con PayPal</button></div></section>';document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});overlay.querySelector('#badge-cancel').onclick=()=>overlay.remove();overlay.querySelector('#badge-confirm').onclick=async()=>{const b=overlay.querySelector('#badge-confirm'),err=overlay.querySelector('#badge-purchase-error');b.disabled=true;b.textContent='Creando pago…';try{const p=await postJson('/api/create-order',{product});if(p.officialAccess){overlay.remove();alert(p.message);return;}if(!p.approvalUrl||!/^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//i.test(p.approvalUrl))throw new Error(p.error||'PayPal no devolvió un enlace de aprobación válido.');window.location.assign(p.approvalUrl);}catch(e){err.textContent=e.message;b.disabled=false;b.textContent='Reintentar con PayPal';}};}
  main.querySelectorAll('.badge-purchase-trigger').forEach(b=>b.addEventListener('click',()=>preview(b.dataset.product,b.dataset.name,b.dataset.price)));
@@ -1440,6 +1443,8 @@ body:has(.halo-public-profile) .halo-public-cover:before{inset:-50%;border-color
 body:has(.halo-public-profile) .halo-public-cover:after{inset:-24%;border-color:#e2a9ff22}
 body:has(.halo-public-profile) .halo-public-avatar{width:clamp(116px,17vw,164px);height:clamp(116px,17vw,164px);border:3px solid #f1e4ff;box-shadow:0 0 0 9px #a45cff20,0 0 70px #a45cff99,0 18px 48px #0009}
 body:has(.halo-public-profile) .halo-public-heading{display:flex;flex-direction:column;align-items:center;gap:9px;margin:0 auto;padding:24px 12px 0}
+body:has(.halo-public-profile) .halo-public-name-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+body:has(.halo-public-profile) .halo-public-name-row .halo-public-badges{margin:0}
 body:has(.halo-public-profile) .halo-public-name{font-size:clamp(34px,7vw,64px);font-weight:950;letter-spacing:-.06em;line-height:1.05}
 body:has(.halo-public-profile) .halo-public-owner{padding:7px 13px;border-radius:999px;letter-spacing:.17em}
 body:has(.halo-public-profile) .halo-public-user{color:#c4acd9;font-size:14px;letter-spacing:.04em}
@@ -1511,6 +1516,10 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+'<section class="halo-public-links">'+link+socialsLink+'</section>'+publicSections;
           const publicCover=target.querySelector('.halo-public-cover');
           if(publicCover&&banner)publicCover.style.setProperty('background-image','linear-gradient(180deg,#08061122,#08061199),url("'+banner.replace(/["\\]/g,'')+'")','important');
+          const heading=target.querySelector('.halo-public-heading');
+          const publicName=heading?.querySelector('.halo-public-name');
+          const badgeBox=heading?.querySelector('.halo-public-badges');
+          if(heading&&publicName&&badgeBox){const nameRow=document.createElement('div');nameRow.className='halo-public-name-row';publicName.parentNode.insertBefore(nameRow,publicName);nameRow.appendChild(publicName);const ownerLabel=heading.querySelector('.halo-public-owner');if(ownerLabel)nameRow.appendChild(ownerLabel);nameRow.appendChild(badgeBox);}
           const profileAudio=target.querySelector('#halo-profile-background-audio');
           if(profileAudio){
             profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));
