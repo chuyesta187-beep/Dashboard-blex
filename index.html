@@ -1008,7 +1008,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   });
   if(prefs.backgroundUrl){
    const preview=document.getElementById('halo-background-preview'),audioRow=document.getElementById('halo-background-audio-row');
-   const isSavedVideo=prefs.backgroundType==='video'||/\\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(prefs.backgroundUrl);
+   const isSavedVideo=prefs.backgroundType==='video'||/\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(prefs.backgroundUrl);
    preview.innerHTML=isSavedVideo?'<video controls muted playsinline preload="metadata" style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>':'<img alt="Fondo guardado" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:10px">';
    const savedMedia=preview.querySelector(isSavedVideo?'video':'img');savedMedia.src=prefs.backgroundUrl;
    if(isSavedVideo){audioRow.hidden=false;document.getElementById('halo-background-audio').checked=!!prefs.backgroundAudio;}
@@ -1453,7 +1453,7 @@ body:has(.halo-public-profile){padding:0!important;display:block!important;min-h
 body:has(.halo-public-profile) main.app-main{display:block!important;min-height:100svh!important;padding:0!important;background:transparent!important}
 body:has(.halo-public-profile) .halo-public-profile{position:relative;display:flex;flex-direction:column;justify-content:center;isolation:isolate;overflow:hidden;width:100%!important;max-width:none!important;min-height:100svh;margin:0!important;padding:0 22px 58px!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 42%,#241332 0%,#0b0912 48%,#06050a 100%)!important;box-shadow:none!important}
 body:has(.halo-public-profile) .halo-public-profile{background-color:#080611!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important}
-body:has(.halo-public-profile) .halo-public-background-video{position:absolute;z-index:0;inset:0;width:100%;height:100%;min-height:100%;object-fit:cover;pointer-events:none;opacity:.88}
+body:has(.halo-public-profile) .halo-public-background-video{position:fixed;z-index:0;inset:0;width:100vw;height:100vh;object-fit:cover;pointer-events:none;opacity:.88}
 body:has(.halo-public-profile) .halo-public-profile>#halo-public-content,body:has(.halo-public-profile) .halo-public-profile>.halo-public-back{position:relative;z-index:1}
 body:has(.halo-public-profile) .halo-public-profile:before{position:fixed;inset:-25%;background:radial-gradient(circle at 20% 20%,#9958ff28,transparent 34%),radial-gradient(circle at 80% 70%,#db55a51c,transparent 36%);pointer-events:none}
 body:has(.halo-public-profile) #halo-public-content{position:relative;z-index:1;width:min(100%,1050px);margin:0 auto;text-align:center}
@@ -1523,7 +1523,7 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const brightness=Math.max(20,Math.min(100,Number(prefs.brightness)||100));
           const effect=String(prefs.bgEffect||'glow').toLowerCase().replace(/[^a-z0-9_-]/g,'');
           const bg=prefs.backgroundUrl&&/^https:\/\//i.test(prefs.backgroundUrl)?prefs.backgroundUrl:'';
-          const bgIsVideo=!!bg&&(prefs.backgroundType==='video'||/\\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(bg));
+          const bgIsVideo=!!bg&&(prefs.backgroundType==='video'||/\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(bg));
           const banner=prefs.bannerUrl&&/^https:\/\//i.test(prefs.bannerUrl)?prefs.bannerUrl:'';
           const publicSections=Array.isArray(prefs.profileSections)?prefs.profileSections.slice(0,12).map(section=>'<section class="halo-public-custom-section"><h2>'+escapeHtml(String(section.title||'').slice(0,60))+'</h2><div>'+escapeHtml(String(section.content||'').slice(0,2000))+'</div></section>').filter(section=>!section.includes('<h2></h2><div></div>')).join(''):'';
           const publicPage=main.querySelector('.halo-public-profile');
