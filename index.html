@@ -1155,6 +1155,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">CUENTA Y SERVICIOS</span>' +
          '<button type="button" data-nav="support"><span class="mobile-menu-icon">⌁</span><span>Soporte</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="store"><span class="mobile-menu-icon">🛍</span><span>Tienda</span><span class="mobile-menu-arrow">›</span></button>' +
          '<button type="button" data-nav="badges"><span class="mobile-menu-icon">◇</span><span>Badges</span><span class="mobile-menu-arrow">›</span></button>' +
          '<button type="button" data-nav="premium"><span class="mobile-menu-icon">✧</span><span>Premium</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
@@ -1211,6 +1212,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
        if (destination === 'support') renderStandaloneSection('Soporte', 'Accede a los canales de soporte de Haloia para solicitar asistencia.');
+       if (destination === 'store') renderStoreSection().catch(e => alert(e.message));
        if (destination === 'badges') renderBadgesSection();
        if (destination === 'premium') renderPremiumSection();
        if (destination === 'imagehost') renderImageHostSection().catch(e => alert(e.message));
@@ -1235,6 +1237,16 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (currentTrigger) currentTrigger.setAttribute('aria-expanded','false');
      });
    }
+ }
+ async function renderStoreSection() {
+  await renderBadgesSection();
+  const main=document.querySelector('main');
+  const status=main.querySelector('.status');
+  const heading=main.querySelector('h1');
+  const description=main.querySelector('.description');
+  if(status)status.innerHTML='<span class="dot"></span> Haloia · Tienda';
+  if(heading)heading.innerHTML='<span>Tienda</span>';
+  if(description)description.textContent='Explora los productos de Haloia: insignias, plan Plus y artículos digitales disponibles para comprar.';
  }
  function renderPremiumSection() {
  const main=document.querySelector('main');
