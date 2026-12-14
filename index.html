@@ -1012,7 +1012,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     prefs.backgroundUrl=data.publicUrl;prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
     const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});
     if(error)throw error;
-    message.textContent='Fondo guardado correctamente.';
+    user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;
+    const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+    if(readError)throw readError;
+    const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+    const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_badges)?user.user_metadata.haloia_badges:[]);
+    const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);
+    if(writeError)throw writeError;
+    message.textContent='Fondo guardado y sincronizado con tu perfil público.';
    }catch(err){message.textContent=err.message||'No se pudo guardar el fondo.';}
    finally{button.disabled=false;button.textContent='Guardar fondo';}
   });
