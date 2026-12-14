@@ -369,7 +369,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
       response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
       data = await response.json().catch(() => ({}));
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.');
+      if (error.name === 'AbortError') throw new Error('La solicitud superó el límite de 5 segundos. Inténtalo de nuevo.');
       throw new Error('No se pudo conectar con Haloia. Comprueba tu conexión e inténtalo de nuevo.');
     } finally { clearTimeout(timer); }
     if (!response.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
@@ -381,7 +381,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     if (busy) return;
     const address=email.value.trim();
     if (!address || !email.checkValidity()) { message.textContent='Ingresa un correo electrónico válido.'; email.focus(); return; }
-    const deadline = Date.now() + 30000;
+    const deadline = Date.now() + 5000;
     if (isOwner()) {
       if (ownerArea) ownerArea.hidden=false;
       if (!ownerPassword || !ownerPassword.value) { message.textContent='Ingresa la contraseña del owner.'; ownerPassword?.focus(); return; }
@@ -414,7 +414,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     if(busy)return;
     if(!/^\d{6}$/.test(code.value.trim())){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
     busy=true;verify.disabled=true;verify.textContent='Verificando…';message.textContent='Comprobando tu código…';
-    const deadline = Date.now() + 30000;
+    const deadline = Date.now() + 5000;
     try {
       const result=await post('/api/verify-code',{email:email.value.trim(),code:code.value.trim()},deadline);
       if(!result.verified||!result.session)throw new Error(result.error||'No se pudo validar el código.');
@@ -424,18 +424,18 @@ main{min-width:0;width:min(100%,560px);margin:auto}
       try {
         cfgResponse=await fetch('/api/supabase-config',{cache:'no-store',signal:cfgController.signal});
         if(cfgResponse.ok)cfg=await cfgResponse.json();
-      } catch(error) { if(error.name==='AbortError')throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.'); throw new Error('No se pudo conectar con Haloia.'); }
+      } catch(error) { if(error.name==='AbortError')throw new Error('La solicitud superó el límite de 5 segundos. Inténtalo de nuevo.'); throw new Error('No se pudo conectar con Haloia.'); }
       finally { clearTimeout(cfgTimer); }
       if(!cfgResponse.ok)throw new Error('No se pudo cargar la configuración de acceso.');
       if(!window.supabase?.createClient)throw new Error('No se pudo iniciar el servicio de acceso.');
       const client=window.supabase.createClient(cfg.url,cfg.anonKey);
       const remaining=deadline-Date.now();
-      if(remaining<=0)throw new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.');
+      if(remaining<=0)throw new Error('La solicitud superó el límite de 5 segundos. Inténtalo de nuevo.');
       let sessionResult;
       try {
         sessionResult=await Promise.race([
           client.auth.setSession(result.session),
-          new Promise((_,reject)=>setTimeout(()=>reject(new Error('La solicitud superó el límite de 30 segundos. Inténtalo de nuevo.')),remaining))
+          new Promise((_,reject)=>setTimeout(()=>reject(new Error('La solicitud superó el límite de 5 segundos. Inténtalo de nuevo.')),remaining))
         ]);
       } catch(error) { throw error; }
       const {error}=sessionResult;
