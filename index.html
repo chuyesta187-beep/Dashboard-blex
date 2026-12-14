@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09060d">
-<link rel="icon" type="image/png" href="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png?v=haloia-logo-2">
-<link rel="apple-touch-icon" href="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png?v=haloia-logo-2">
 <meta name="description" content="Haloia — Estamos preparando algo especial.">
 <title>Haloia — Próximamente</title>
 <style>
@@ -298,19 +296,6 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  h1{margin:10px 0 7px}
 }
 </style>
-<style>
-body.access-screen-open{overflow:hidden!important;}
-.access-panel.is-open{position:fixed!important;inset:0!important;z-index:100000!important;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;width:100%;max-width:none;height:100vh;height:100svh;max-height:100vh;max-height:100svh;overflow-y:auto;margin:0;padding:clamp(28px,7vh,76px) max(22px,calc((100vw - 430px)/2));border:0;border-radius:0;background:radial-gradient(ellipse at 50% 28%,#29102b 0%,#130b1b 48%,#08070c 100%);text-align:left;animation:panelIn .24s ease-out;}
-.access-screen-brand{margin-bottom:22px;color:#c49aff;font-size:12px;font-weight:950;letter-spacing:.32em;text-align:center}.access-screen-brand img{max-width:30vw;max-height:112px}
-.access-screen-title{margin:0 0 10px;color:#fff;font-size:clamp(30px,7vw,42px);font-weight:900;letter-spacing:-.04em;text-align:center;}
-.access-screen-copy{max-width:370px;margin:0 auto 30px;color:#b9aebd;font-size:14px;line-height:1.7;text-align:center;}
-.access-panel.is-open label{margin:0 0 9px;color:#f0dcff;font-size:13px;font-weight:750;}
-.access-panel.is-open input{min-height:49px;border-color:#a879dc55;border-radius:12px;background:#ffffff0b;}
-.access-panel.is-open input:focus{border-color:#b779ff;box-shadow:0 0 0 3px #9b5cff25;}
-.access-panel.is-open .send-code{min-height:49px;margin-top:14px;border-radius:12px;background:linear-gradient(100deg,#7540c9,#a15be8 55%,#bd7aff);}
-.access-panel.is-open .back-home{width:100%;margin-top:18px;border-color:#a879dc55;background:#ffffff08;color:#e8d8ff;}
-.access-panel.is-open .access-message{min-height:20px;text-align:center;}
-</style>
 </head>
 <body>
 
@@ -327,16 +312,13 @@ body.access-screen-open{overflow:hidden!important;}
 <span class="rose r1" aria-hidden="true">✦</span><span class="rose r2" aria-hidden="true">✧</span><span class="rose r3" aria-hidden="true">✧</span><span class="rose r4" aria-hidden="true">✦</span>
 
 <main>
-<div class="brand-mark"><img class="logo" src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png?v=haloia-logo-2" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
+<div class="brand-mark"><img class="logo" src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
 <div class="status"><span class="dot"></span> En desarrollo</div>
 <h1>Algo <span>increíble</span><br>está por llegar.</h1>
 <p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
-<button class="early-access" id="open-access" type="button" onclick="const p=document.getElementById('access-panel');if(p){p.classList.add('is-open');document.body.classList.add('access-screen-open');const m=document.getElementById('access-message');if(m)m.textContent='';setTimeout(()=>document.getElementById('access-email')?.focus(),80);}">Comprar acceso anticipado</button>
+<button class="early-access" id="open-access" type="button" onclick="(function(){var p=document.getElementById('access-panel');p.classList.add('is-open');document.getElementById('access-email').focus();p.scrollIntoView({behavior:'smooth',block:'nearest'});})()">Comprar acceso anticipado</button>
 <section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
-<div class="access-screen-brand"><img src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png?v=haloia-access-logo-1" alt="Logo de Haloia" width="112" height="112" style="display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 8px 24px #9b5cff55)"><span style="display:block">HALOIA</span></div>
-<h2 class="access-screen-title">Acceso anticipado</h2>
-<p class="access-screen-copy">Introduce tu correo electrónico. Te enviaremos un código de verificación para continuar.</p>
-<label for="access-email">Correo electrónico</label>
+<label for="access-email">Ingresa tu correo electrónico</label>
 <input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
 <button class="send-code" id="send-code" type="button">Enviar código</button>
 <div id="owner-area" hidden>
@@ -349,102 +331,20 @@ body.access-screen-open{overflow:hidden!important;}
 <button class="send-code" id="verify-code" type="button">Verificar código</button>
 </div>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
-<button class="back-home" id="close-access" type="button">← Volver al inicio</button>
 </section>
 <div class="rule"></div>
 <div class="domain">Haloia</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Acceso anticipado independiente: evita que errores de otras funciones bloqueen los botones. */
-(() => {
-  const email = document.getElementById('access-email');
-  const send = document.getElementById('send-code');
-  const ownerArea = document.getElementById('owner-area');
-  const ownerPassword = document.getElementById('owner-password');
-  const codeArea = document.getElementById('code-area');
-  const code = document.getElementById('access-code');
-  const verify = document.getElementById('verify-code');
-  const message = document.getElementById('access-message');
-  if (!email || !send || !message) return;
-  const ownerEmail = 'halosstm@gmail.com';
-  let busy = false, cooldown = null;
-  const isOwner = () => email.value.trim().toLowerCase() === ownerEmail;
-  const showOwner = () => {
-    if (ownerArea) ownerArea.hidden = !isOwner();
-    if (isOwner() && codeArea) codeArea.hidden = true;
-    send.textContent = isOwner() ? 'Acceder como owner' : (codeArea && !codeArea.hidden ? 'Reenviar código' : 'Enviar código');
-  };
-  email.addEventListener('input', showOwner);
-  email.addEventListener('change', showOwner);
-  email.addEventListener('blur', showOwner);
-  showOwner();
-  async function post(url, body) {
-    const response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
-    return data;
-  }
-  send.addEventListener('click', async (event) => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (busy) return;
-    const address=email.value.trim();
-    if (!address || !email.checkValidity()) { message.textContent='Ingresa un correo electrónico válido.'; email.focus(); return; }
-    if (isOwner()) {
-      if (ownerArea) ownerArea.hidden=false;
-      if (!ownerPassword || !ownerPassword.value) { message.textContent='Ingresa la contraseña del owner.'; ownerPassword?.focus(); return; }
-      busy=true;send.disabled=true;send.textContent='Verificando…';message.textContent='Comprobando el acceso oficial…';
-      try {
-        const result=await post('/api/verify-official',{email:address,password:ownerPassword.value});
-        if(!result.verified) throw new Error(result.error||'No se pudo confirmar el acceso oficial.');
-        localStorage.setItem('halo_official_access','true');
-        localStorage.removeItem('halo_verified_email');
-        window.haloiaAccessVerified = true;
-        window.dispatchEvent(new Event('haloia:verified'));
-      } catch(error) { message.textContent=error.message; }
-      finally { busy=false;send.disabled=false;send.textContent='Acceder como owner'; }
-      return;
-    }
-    busy=true;send.disabled=true;send.textContent='Enviando…';message.textContent='Enviando el código a tu correo…';
-    try {
-      const result=await post('/api/send-code',{email:address});
-      if(codeArea) codeArea.hidden=false;
-      message.textContent=result.message||'Código enviado. Revisa tu correo y la carpeta de spam.';
-      code?.focus();
-      clearInterval(cooldown);let seconds=60;
-      send.textContent='Reenviar código (60s)';
-      cooldown=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(cooldown);cooldown=null;send.disabled=false;send.textContent='Reenviar código';}else send.textContent='Reenviar código ('+seconds+'s)';},1000);
-    } catch(error) { message.textContent=error.message; }
-    finally { busy=false;if(!cooldown){send.disabled=false;send.textContent='Enviar código';} }
-  }, true);
-  if (verify && code) verify.addEventListener('click', async (event) => {
-    event.preventDefault();event.stopImmediatePropagation();
-    if(busy)return;
-    if(!/^\d{6}$/.test(code.value.trim())){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
-    busy=true;verify.disabled=true;verify.textContent='Verificando…';message.textContent='Comprobando tu código…';
-    try {
-      const result=await post('/api/verify-code',{email:email.value.trim(),code:code.value.trim()});
-      if(!result.verified||!result.session)throw new Error(result.error||'No se pudo validar el código.');
-      const cfgResponse=await fetch('/api/supabase-config',{cache:'no-store'});
-      if(!cfgResponse.ok)throw new Error('No se pudo cargar la configuración de acceso.');
-      const cfg=await cfgResponse.json();
-      if(!window.supabase?.createClient)throw new Error('No se pudo iniciar el servicio de acceso.');
-      const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-      const {error}=await client.auth.setSession(result.session);
-      if(error)throw error;
-      localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
-      window.haloiaAccessVerified = true;window.dispatchEvent(new Event('haloia:verified'));
-    } catch(error) {message.textContent=error.message;}
-    finally {busy=false;verify.disabled=false;verify.textContent='Verificar código';}
-  }, true);
-})();
-</script>
-<script>
 (async () => {
  const openButton = document.getElementById('open-access');
  const panel = document.getElementById('access-panel');
- const closeAccessButton = document.getElementById('close-access');
+ openButton.addEventListener('click', () => {
+   panel.classList.add('is-open');
+   document.getElementById('access-email').focus();
+   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
  let supabaseClient=null;const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('Perfil no disponible:',error.message);}})();
  const email = document.getElementById('access-email');
  const code = document.getElementById('access-code');
@@ -455,20 +355,6 @@ body.access-screen-open{overflow:hidden!important;}
  const ownerPassword = document.getElementById('owner-password');
  const OWNER_EMAIL = 'halosstm@gmail.com';
  const message = document.getElementById('access-message');
- if (openButton && panel) {
-   openButton.addEventListener('click', () => {
-     panel.classList.add('is-open');
-     document.body.classList.add('access-screen-open');
-     message.textContent = '';
-     requestAnimationFrame(() => email.focus());
-   });
- }
- if (closeAccessButton && panel) {
-   closeAccessButton.addEventListener('click', () => {
-     panel.classList.remove('is-open');
-     document.body.classList.remove('access-screen-open');
-   });
- }
 
  email.addEventListener('input', () => {
    const isOwner = email.value.trim().toLowerCase() === OWNER_EMAIL;
@@ -574,7 +460,7 @@ body.access-screen-open{overflow:hidden!important;}
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
-  const profileSubdomain='https://'+profileUsername+'.haloia.lol';
+  const profileSubdomain='';
   const prefs={
    primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
    secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
@@ -612,8 +498,8 @@ body.access-screen-open{overflow:hidden!important;}
    '<section class="halo-setting-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
     '<img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
     '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
-    '<a id="halo-share-profile" href="'+profileSubdomain+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
-    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu dirección de perfil:</p><a class="halo-setting-note" style="display:inline-block;color:#e6caff;font-weight:800" href="'+profileSubdomain+'" target="_blank" rel="noopener noreferrer">'+profileSubdomain+'</a><p class="halo-setting-note">Para que el subdominio abra, el dominio comodín *.haloia.lol debe estar añadido en Vercel y tener su registro DNS.</p></div>'+
+    '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
+    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá un subdominio propio con tu nombre de usuario.</p><span class="halo-setting-note">Pendiente: conectar un dominio propio, configurar DNS y publicar la página pública.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
    '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="halo-general" aria-current="location">Personalización general</button><button type="button" data-profile-target="halo-colors">Personalización de color</button><button type="button" data-profile-target="halo-preferences">Otras personalizaciones</button><button type="button" data-profile-target="halo-custom-links">Enlaces custom</button><button type="button" data-profile-target="halo-files">Archivos</button></nav>'+
@@ -1140,8 +1026,6 @@ function escapeHtml(value) {
      window.location.href = window.location.pathname;
    });
  }
- window.addEventListener('haloia:verified', renderAppSection);
-  if (window.haloiaAccessVerified) renderAppSection();
  sendButton.addEventListener('click', async () => {
    if (busy) return;
    if (!email.value.trim() || !email.checkValidity()) {
@@ -1222,10 +1106,7 @@ function escapeHtml(value) {
  });
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
-  const publicHost=window.location.hostname.toLowerCase();
-  const hostProfileMatch=publicHost.match(/^([a-z0-9_]{3,24})\.haloia\.lol$/i)||publicHost.match(/^([a-z0-9_]{3,24})\.haloia\.vercel\.app$/i);
-  const pathProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
-  const publicProfileMatch=hostProfileMatch||pathProfileMatch;
+  const publicProfileMatch=window.location.pathname.match(/^\/([a-z0-9_]{3,24})\/?$/i);
   if(publicProfileMatch){
     const requestedUsername=publicProfileMatch[1].toLowerCase();
     const main=document.querySelector('main');
