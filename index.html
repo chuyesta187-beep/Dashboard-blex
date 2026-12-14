@@ -695,9 +695,29 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      customLinkName:document.getElementById('halo-custom-link-name')?.value.trim()||'',
      customLinkUrl:document.getElementById('halo-custom-link-url')?.value.trim()||''
     };
-    const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,haloia_preferences:next}});
+    let avatarUrl=user.user_metadata?.avatar_url||'';
+    const avatarFile=document.getElementById('halo-avatar')?.files?.[0];
+    if(avatarFile){
+     if(!['image/png','image/jpeg','image/webp','image/gif'].includes(avatarFile.type)||avatarFile.size>5242880)throw new Error('El avatar debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');
+     const ext=avatarFile.type==='image/png'?'png':avatarFile.type==='image/webp'?'webp':avatarFile.type==='image/gif'?'gif':'jpg';
+     const path=user.id+'/'+Date.now()+'.'+ext;
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,avatarFile,{upsert:true,contentType:avatarFile.type});
+     if(uploadError)throw uploadError;
+     avatarUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+    }
+    const backgroundFile=document.getElementById('halo-background-file')?.files?.[0];
+    if(backgroundFile){
+     if(!backgroundFile.type.startsWith('image/')&&!backgroundFile.type.startsWith('video/'))throw new Error('El fondo debe ser una imagen o un vídeo.');
+     const ext=backgroundFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+     const path=user.id+'/background-'+Date.now()+'.'+ext;
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,backgroundFile,{upsert:true,contentType:backgroundFile.type});
+     if(uploadError)throw uploadError;
+     next.backgroundUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+     next.backgroundAudio=!!document.getElementById('halo-background-audio')?.checked;
+    }
+    const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
     if(error)throw error;
-    user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.haloia_preferences=next;
+    user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.avatar_url=avatarUrl;user.user_metadata.haloia_preferences=next;
     Object.assign(prefs,next);applyPrefs();clearPending();
     const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent='Todos los cambios se guardaron correctamente.';
    }catch(err){const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent=err.message||'No se pudieron guardar los cambios.';}
