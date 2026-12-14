@@ -453,8 +453,13 @@ main{min-width:0;width:min(100%,560px);margin:auto}
          password: ownerPassword.value
        });
        if (!result.verified) throw new Error(result.error || 'No se pudo confirmar el acceso oficial.');
+       await supabaseReady;
+       if (!supabaseClient || !result.session) throw new Error('El acceso oficial se verificó, pero no se pudo vincular con la cuenta Haloia. Revisa la configuración de Supabase en Vercel.');
+       const linkedSession = await supabaseClient.auth.setSession(result.session);
+       if (linkedSession.error) throw linkedSession.error;
        localStorage.setItem('halo_official_access', 'true');
-       localStorage.removeItem('halo_verified_email');
+       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
+       localStorage.removeItem('halo_force_home');
        showVerifiedPage();
      } catch (error) {
        message.textContent = error.message;
