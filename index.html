@@ -1071,6 +1071,7 @@ function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  }
  function showVerifiedPage() {
+   localStorage.removeItem('halo_force_home');
    document.querySelector('main').classList.remove('app-main');
    const isOfficial = localStorage.getItem('halo_official_access') === 'true';
    const isPurchased = localStorage.getItem('halo_purchased_access') === 'true';
@@ -1107,6 +1108,7 @@ function escapeHtml(value) {
      localStorage.removeItem('halo_verified_email');
      localStorage.removeItem('halo_official_access');
      localStorage.removeItem('halo_purchased_access');
+     localStorage.setItem('halo_force_home','true');
      window.location.href = window.location.pathname;
    });
  }
@@ -1140,7 +1142,7 @@ function escapeHtml(value) {
     return;
   }
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
-  if(!paypalParams.has('paypal')&&initialSession?.user){localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
+  if(!paypalParams.has('paypal')&&initialSession?.user&&!localStorage.getItem('halo_force_home')){localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
   if (paypalParams.get('paypal') === 'badge_success') {
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
