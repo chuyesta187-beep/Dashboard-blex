@@ -30,6 +30,9 @@ module.exports = async function handler(req, res) {
   try {
     const transporter = nodemailer.createTransport({
       service: "gmail",
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 12000,
       auth: {
         user: process.env.GMAIL_USER,
         pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, "")
