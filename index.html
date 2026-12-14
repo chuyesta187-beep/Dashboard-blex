@@ -1438,16 +1438,21 @@ function escapeHtml(value) {
           const effect=String(prefs.bgEffect||'glow').toLowerCase().replace(/[^a-z0-9_-]/g,'');
           const bg=prefs.backgroundUrl&&/^https:\/\//i.test(prefs.backgroundUrl)?prefs.backgroundUrl:'';
           const audio=prefs.activeAudioUrl&&/^https:\/\//i.test(prefs.activeAudioUrl)?prefs.activeAudioUrl:'';
-          let youtubeId='';
-          try{const yu=new URL(String(prefs.youtubeUrl||''));if(yu.hostname==='youtu.be')youtubeId=yu.pathname.slice(1);else if(yu.hostname.endsWith('youtube.com'))youtubeId=yu.searchParams.get('v')||((yu.pathname.startsWith('/embed/')||yu.pathname.startsWith('/shorts/'))?yu.pathname.split('/')[2]:'');}catch(_){}
-          if(!/^[A-Za-z0-9_-]{11}$/.test(youtubeId))youtubeId='';
-
           const customUrl=prefs.customLinkUrl&&/^https:\/\//i.test(prefs.customLinkUrl)?prefs.customLinkUrl:'';
           const socials=String(prefs.socials||'').trim();
-          const music=audio?'<section class="halo-public-panel halo-public-music"><div><small>♫ AHORA EN EL PERFIL</small><strong>'+escapeHtml(prefs.activeAudioName||'Música de Haloia')+'</strong><span class="halo-public-music-sub">Reproduce la selección del perfil</span></div><audio controls preload="none" src="'+escapeHtml(audio)+'"></audio></section>':youtubeId?'<section class="halo-public-panel halo-public-music halo-public-youtube"><div><small>♫ MÚSICA DEL OWNER</small><strong>'+escapeHtml(prefs.activeAudioName||'Escucha en Haloia')+'</strong></div><iframe title="Música del perfil Haloia" src="https://www.youtube-nocookie.com/embed/'+youtubeId+'?autoplay=0&rel=0" allow="encrypted-media; picture-in-picture" loading="lazy"></iframe></section>':owner?'<section class="halo-public-panel halo-public-music"><div><small>♫ ESPACIO MUSICAL</small><strong>La música de Haloia</strong><span class="halo-public-music-sub">Añade una canción desde Perfil → Música para que suene aquí.</span></div><a class="halo-public-link" href="/#profile">Configurar música</a></section>':'';
+          const music=audio?'<audio id="halo-profile-background-audio" src="'+escapeHtml(audio)+'" autoplay loop preload="auto" playsinline style="display:none" aria-hidden="true"></audio>':'';
           const link=customUrl?'<a class="halo-public-link" href="'+escapeHtml(customUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(prefs.customLinkName||'Visitar enlace')+' ↗</a>':'';
           const socialsLink=/^https:\/\//i.test(socials)?'<a class="halo-public-link" href="'+escapeHtml(socials)+'" target="_blank" rel="noopener noreferrer">Red social ↗</a>':'';
           target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="'+(bg?'background-image:linear-gradient(180deg,#09061155,#090611dd),url(&quot;'+escapeHtml(bg)+'&quot;);':'')+'"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div><div class="halo-public-badges">'+chips+'</div></div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+'<section class="halo-public-links">'+link+socialsLink+'</section>';
+          const profileAudio=target.querySelector('#halo-profile-background-audio');
+          if(profileAudio){
+            profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));
+            const tryPlayProfileAudio=()=>profileAudio.play().catch(()=>{});
+            tryPlayProfileAudio();
+            const unlockProfileAudio=()=>{tryPlayProfileAudio();document.removeEventListener('pointerdown',unlockProfileAudio);document.removeEventListener('keydown',unlockProfileAudio);};
+            document.addEventListener('pointerdown',unlockProfileAudio,{once:true,passive:true});
+            document.addEventListener('keydown',unlockProfileAudio,{once:true});
+          }
         }
       }catch(error){
         console.warn('No se pudo cargar el perfil público:',error);
