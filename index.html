@@ -400,7 +400,7 @@ body.access-screen-open{overflow:hidden!important;}
         if(!result.verified) throw new Error(result.error||'No se pudo confirmar el acceso oficial.');
         localStorage.setItem('halo_official_access','true');
         localStorage.removeItem('halo_verified_email');
-        message.textContent='Acceso oficial confirmado. Cargando Haloia…';
+        window.haloiaAccessVerified = true;
         window.dispatchEvent(new Event('haloia:verified'));
       } catch(error) { message.textContent=error.message; }
       finally { busy=false;send.disabled=false;send.textContent='Acceder como owner'; }
@@ -434,7 +434,7 @@ body.access-screen-open{overflow:hidden!important;}
       const {error}=await client.auth.setSession(result.session);
       if(error)throw error;
       localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
-      message.textContent='Código confirmado. Cargando Haloia…';window.dispatchEvent(new Event('haloia:verified'));
+      window.haloiaAccessVerified = true;window.dispatchEvent(new Event('haloia:verified'));
     } catch(error) {message.textContent=error.message;}
     finally {busy=false;verify.disabled=false;verify.textContent='Verificar código';}
   }, true);
@@ -1141,6 +1141,7 @@ function escapeHtml(value) {
    });
  }
  window.addEventListener('haloia:verified', renderAppSection);
+  if (window.haloiaAccessVerified) renderAppSection();
  sendButton.addEventListener('click', async () => {
    if (busy) return;
    if (!email.value.trim() || !email.checkValidity()) {
