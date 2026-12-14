@@ -301,7 +301,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <style>
 body.access-screen-open{overflow:hidden!important;}
 .access-panel.is-open{position:fixed!important;inset:0!important;z-index:100000!important;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;width:100%;max-width:none;height:100vh;height:100svh;max-height:100vh;max-height:100svh;overflow-y:auto;margin:0;padding:clamp(28px,7vh,76px) max(22px,calc((100vw - 430px)/2));border:0;border-radius:0;background:radial-gradient(ellipse at 50% 28%,#29102b 0%,#130b1b 48%,#08070c 100%);text-align:left;animation:panelIn .24s ease-out;}
-.access-screen-brand{margin-bottom:22px;color:#c49aff;font-size:12px;font-weight:950;letter-spacing:.32em;text-align:center;}
+.access-screen-brand{margin-bottom:22px;color:#c49aff;font-size:12px;font-weight:950;letter-spacing:.32em;text-align:center}.access-screen-brand img{max-width:30vw;max-height:112px}
 .access-screen-title{margin:0 0 10px;color:#fff;font-size:clamp(30px,7vw,42px);font-weight:900;letter-spacing:-.04em;text-align:center;}
 .access-screen-copy{max-width:370px;margin:0 auto 30px;color:#b9aebd;font-size:14px;line-height:1.7;text-align:center;}
 .access-panel.is-open label{margin:0 0 9px;color:#f0dcff;font-size:13px;font-weight:750;}
@@ -333,7 +333,7 @@ body.access-screen-open{overflow:hidden!important;}
 <p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
 <button class="early-access" id="open-access" type="button" onclick="const p=document.getElementById('access-panel');if(p){p.classList.add('is-open');document.body.classList.add('access-screen-open');const m=document.getElementById('access-message');if(m)m.textContent='';setTimeout(()=>document.getElementById('access-email')?.focus(),80);}">Comprar acceso anticipado</button>
 <section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
-<div class="access-screen-brand">HALOIA</div>
+<div class="access-screen-brand"><img src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png?v=haloia-access-logo-1" alt="Logo de Haloia" width="112" height="112" style="display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 8px 24px #9b5cff55)"><span style="display:block">HALOIA</span></div>
 <h2 class="access-screen-title">Acceso anticipado</h2>
 <p class="access-screen-copy">Introduce tu correo electrónico. Te enviaremos un código de verificación para continuar.</p>
 <label for="access-email">Correo electrónico</label>
