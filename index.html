@@ -457,6 +457,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (!supabaseClient || !result.session) throw new Error('El acceso oficial se verificó, pero no se pudo vincular con la cuenta Haloia. Revisa la configuración de Supabase en Vercel.');
        const linkedSession = await supabaseClient.auth.setSession(result.session);
        if (linkedSession.error) throw linkedSession.error;
+       const { data: ownerAuth } = await supabaseClient.auth.getUser();
+       if (!ownerAuth?.user) throw new Error('La sesión oficial se creó, pero no se pudo recuperar el perfil de Owner.');
+       const { error: ownerProfileError } = await supabaseClient.from('profiles').upsert({
+         id: ownerAuth.user.id,
+         username: 'haloiaoficial',
+         display_name: 'Haloia',
+         avatar_url: ownerAuth.user.user_metadata?.avatar_url || null
+       }, { onConflict: 'id' });
+       if (ownerProfileError) throw ownerProfileError;
        localStorage.setItem('halo_official_access', 'true');
        localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
        localStorage.removeItem('halo_force_home');
@@ -786,6 +795,10 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     }
     const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
     if(error)throw error;
+    const {error:publicProfileError}=await supabaseClient.from('profiles').upsert({
+     id:user.id,username,display_name,avatar_url:avatarUrl||null
+    },{onConflict:'id'});
+    if(publicProfileError)throw publicProfileError;
     user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.avatar_url=avatarUrl;user.user_metadata.haloia_preferences=next;
     const profileAvatar=document.getElementById('halo-profile-avatar');if(profileAvatar&&avatarUrl)profileAvatar.src=avatarUrl;
     const profileName=document.querySelector('.halo-profile-intro-card strong');if(profileName)profileName.textContent=display_name||username;
