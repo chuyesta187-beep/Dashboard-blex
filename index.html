@@ -505,8 +505,32 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    }
  });
 
- function renderAppSection() {
+ async function renderAppSection() {
    const main = document.querySelector('main');
+   if(supabaseClient){
+    const {data:{user}}=await supabaseClient.auth.getUser();
+    if(user&&!/^[a-z0-9_]{3,24}$/i.test(user.user_metadata?.username||'')){
+     main.classList.add('app-main');
+     main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia · Configuración inicial</div><h1>Elige tu <span>usuario</span></h1><p class="description">Este será tu identificador único y aparecerá en tu perfil público.</p><form class="username-form" id="halo-first-username-form"><label for="halo-first-username">Nombre de usuario</label><input id="halo-first-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="haloiaoficial" required><p class="username-message" id="halo-first-username-message" role="status"></p><button type="submit" id="halo-first-username-save">Guardar y continuar</button></form></section>';
+     const form=main.querySelector('#halo-first-username-form');
+     form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const input=main.querySelector('#halo-first-username'),message=main.querySelector('#halo-first-username-message'),button=main.querySelector('#halo-first-username-save');
+      const username=input.value.trim().toLowerCase();
+      if(!/^[a-z0-9_]{3,24}$/.test(username)){message.textContent='Usa entre 3 y 24 caracteres: letras, números o guion bajo.';return;}
+      button.disabled=true;button.textContent='Guardando…';message.textContent='Guardando tu nombre de usuario…';
+      try{
+       const {data:updated,error}=await supabaseClient.auth.updateUser({data:{...(user.user_metadata||{}),username,display_name:user.user_metadata?.display_name||username}});
+       if(error)throw error;
+       const savedUser=updated?.user||user;
+       const {error:profileError}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name:savedUser.user_metadata?.display_name||username,avatar_url:savedUser.user_metadata?.avatar_url||null},{onConflict:'id'});
+       if(profileError)console.warn('No se pudo sincronizar la tabla pública profiles:',profileError.message);
+       renderAppSection();
+      }catch(error){message.textContent=error.message||'No se pudo guardar el usuario. Inténtalo de nuevo.';button.disabled=false;button.textContent='Guardar y continuar';}
+     });
+     return;
+    }
+   }
    main.classList.add('app-main');
    main.innerHTML =
      '<section class="app-view">' +
@@ -690,7 +714,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    if(!hasPendingChanges)return;
    pendingSave.disabled=true;pendingDiscard.disabled=true;pendingSave.textContent='Guardando…';
    try{
-    const username=document.getElementById('halo-username')?.value.trim().toLowerCase()||'usuario';
+    const username=user.user_metadata?.username||profileUsername;
     const display_name=document.getElementById('halo-display-name')?.value.trim()||username;
     if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('El usuario debe tener entre 3 y 24 caracteres: letras, números o _.');
     const next={...(user.user_metadata?.haloia_preferences||{}),
@@ -951,7 +975,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      if(upErr)throw upErr;
      avatarUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
     }
-    const {data,error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl}});
+    const {data,error}=await supabaseClient.auth.updateUser({data:{...(user.user_metadata||{}),username,display_name,avatar_url:avatarUrl}});
     if(error)throw error;
     const avatar=document.getElementById('halo-profile-avatar');
     if(avatar&&avatarUrl)avatar.src=avatarUrl;
