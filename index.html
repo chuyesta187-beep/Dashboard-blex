@@ -1359,7 +1359,7 @@ function escapeHtml(value) {
         }
       }catch(error){
         console.warn('No se pudo cargar el perfil público:',error);
-        main.querySelector('#halo-public-content').innerHTML='<h1 class="halo-public-name">Perfil no disponible</h1><p class="halo-public-note">No se pudo consultar este perfil. Comprueba que la tabla profiles permita consultar los perfiles públicos.</p>';
+        const safeErrorCode=String(error?.code||'').replace(/[^a-z0-9_-]/gi,'').slice(0,24); const safeErrorMessage=String(error?.message||'Error desconocido').replace(/[<>]/g,'').slice(0,180); main.querySelector('#halo-public-content').innerHTML='<h1 class="halo-public-name">Perfil no disponible</h1><p class="halo-public-note">No se pudo consultar este perfil.</p><p class="halo-public-note" style="overflow-wrap:anywhere">'+escapeHtml(safeErrorCode?('Código: '+safeErrorCode+' · '):'')+escapeHtml(safeErrorMessage)+'</p>';
       }
     }
     return;
