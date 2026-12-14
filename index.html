@@ -459,9 +459,26 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (linkedSession.error) throw linkedSession.error;
        const { data: ownerAuth } = await supabaseClient.auth.getUser();
        if (!ownerAuth?.user) throw new Error('La sesión oficial se creó, pero no se pudo recuperar el perfil de Owner.');
+       // No reclamar un username que pudiera pertenecer a otra cuenta.
+       // La sesión Owner debe continuar aunque el slug público esté en conflicto.
+       const { data: currentOwnerProfile, error: currentOwnerProfileError } = await supabaseClient
+         .from('profiles')
+         .select('id,username')
+         .eq('id', ownerAuth.user.id)
+         .maybeSingle();
+       if (currentOwnerProfileError) throw currentOwnerProfileError;
+       const { data: reservedProfile, error: reservedProfileError } = await supabaseClient
+         .from('profiles')
+         .select('id')
+         .eq('username', 'haloiaoficial')
+         .maybeSingle();
+       if (reservedProfileError) throw reservedProfileError;
+       const ownerUsername = reservedProfile && reservedProfile.id !== ownerAuth.user.id
+         ? (currentOwnerProfile?.username || null)
+         : 'haloiaoficial';
        const { error: ownerProfileError } = await supabaseClient.from('profiles').upsert({
          id: ownerAuth.user.id,
-         username: 'haloiaoficial',
+         ...(ownerUsername ? { username: ownerUsername } : {}),
          display_name: 'Haloia',
          avatar_url: ownerAuth.user.user_metadata?.avatar_url || null
        }, { onConflict: 'id' });
