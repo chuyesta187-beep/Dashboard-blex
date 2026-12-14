@@ -337,6 +337,91 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* Acceso anticipado independiente: evita que errores de otras funciones bloqueen los botones. */
+(() => {
+  const email = document.getElementById('access-email');
+  const send = document.getElementById('send-code');
+  const ownerArea = document.getElementById('owner-area');
+  const ownerPassword = document.getElementById('owner-password');
+  const codeArea = document.getElementById('code-area');
+  const code = document.getElementById('access-code');
+  const verify = document.getElementById('verify-code');
+  const message = document.getElementById('access-message');
+  if (!email || !send || !message) return;
+  const ownerEmail = 'halosstm@gmail.com';
+  let busy = false, cooldown = null;
+  const isOwner = () => email.value.trim().toLowerCase() === ownerEmail;
+  const showOwner = () => {
+    if (ownerArea) ownerArea.hidden = !isOwner();
+    if (isOwner() && codeArea) codeArea.hidden = true;
+    send.textContent = isOwner() ? 'Acceder como owner' : (codeArea && !codeArea.hidden ? 'Reenviar código' : 'Enviar código');
+  };
+  email.addEventListener('input', showOwner);
+  email.addEventListener('change', showOwner);
+  email.addEventListener('blur', showOwner);
+  showOwner();
+  async function post(url, body) {
+    const response = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
+    return data;
+  }
+  send.addEventListener('click', async (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (busy) return;
+    const address=email.value.trim();
+    if (!address || !email.checkValidity()) { message.textContent='Ingresa un correo electrónico válido.'; email.focus(); return; }
+    if (isOwner()) {
+      if (ownerArea) ownerArea.hidden=false;
+      if (!ownerPassword || !ownerPassword.value) { message.textContent='Ingresa la contraseña del owner.'; ownerPassword?.focus(); return; }
+      busy=true;send.disabled=true;send.textContent='Verificando…';message.textContent='Comprobando el acceso oficial…';
+      try {
+        const result=await post('/api/verify-official',{email:address,password:ownerPassword.value});
+        if(!result.verified) throw new Error(result.error||'No se pudo confirmar el acceso oficial.');
+        localStorage.setItem('halo_official_access','true');
+        localStorage.removeItem('halo_verified_email');
+        window.haloiaAccessVerified = true;
+        window.dispatchEvent(new Event('haloia:verified'));
+      } catch(error) { message.textContent=error.message; }
+      finally { busy=false;send.disabled=false;send.textContent='Acceder como owner'; }
+      return;
+    }
+    busy=true;send.disabled=true;send.textContent='Enviando…';message.textContent='Enviando el código a tu correo…';
+    try {
+      const result=await post('/api/send-code',{email:address});
+      if(codeArea) codeArea.hidden=false;
+      message.textContent=result.message||'Código enviado. Revisa tu correo y la carpeta de spam.';
+      code?.focus();
+      clearInterval(cooldown);let seconds=60;
+      send.textContent='Reenviar código (60s)';
+      cooldown=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(cooldown);cooldown=null;send.disabled=false;send.textContent='Reenviar código';}else send.textContent='Reenviar código ('+seconds+'s)';},1000);
+    } catch(error) { message.textContent=error.message; }
+    finally { busy=false;if(!cooldown){send.disabled=false;send.textContent='Enviar código';} }
+  }, true);
+  if (verify && code) verify.addEventListener('click', async (event) => {
+    event.preventDefault();event.stopImmediatePropagation();
+    if(busy)return;
+    if(!/^\d{6}$/.test(code.value.trim())){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
+    busy=true;verify.disabled=true;verify.textContent='Verificando…';message.textContent='Comprobando tu código…';
+    try {
+      const result=await post('/api/verify-code',{email:email.value.trim(),code:code.value.trim()});
+      if(!result.verified||!result.session)throw new Error(result.error||'No se pudo validar el código.');
+      const cfgResponse=await fetch('/api/supabase-config',{cache:'no-store'});
+      if(!cfgResponse.ok)throw new Error('No se pudo cargar la configuración de acceso.');
+      const cfg=await cfgResponse.json();
+      if(!window.supabase?.createClient)throw new Error('No se pudo iniciar el servicio de acceso.');
+      const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+      const {error}=await client.auth.setSession(result.session);
+      if(error)throw error;
+      localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
+      window.haloiaAccessVerified = true;window.dispatchEvent(new Event('haloia:verified'));
+    } catch(error) {message.textContent=error.message;}
+    finally {busy=false;verify.disabled=false;verify.textContent='Verificar código';}
+  }, true);
+})();
+</script>
+<script>
 (async () => {
  const openButton = document.getElementById('open-access');
  const panel = document.getElementById('access-panel');
