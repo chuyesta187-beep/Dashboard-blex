@@ -296,6 +296,19 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  h1{margin:10px 0 7px}
 }
 </style>
+<style>
+body.access-screen-open{overflow:hidden!important;}
+.access-panel.is-open{position:fixed!important;inset:0!important;z-index:100000!important;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;width:100%;max-width:none;height:100vh;height:100svh;max-height:100vh;max-height:100svh;overflow-y:auto;margin:0;padding:clamp(28px,7vh,76px) max(22px,calc((100vw - 430px)/2));border:0;border-radius:0;background:radial-gradient(ellipse at 50% 28%,#29102b 0%,#130b1b 48%,#08070c 100%);text-align:left;animation:panelIn .24s ease-out;}
+.access-screen-brand{margin-bottom:22px;color:#c49aff;font-size:12px;font-weight:950;letter-spacing:.32em;text-align:center;}
+.access-screen-title{margin:0 0 10px;color:#fff;font-size:clamp(30px,7vw,42px);font-weight:900;letter-spacing:-.04em;text-align:center;}
+.access-screen-copy{max-width:370px;margin:0 auto 30px;color:#b9aebd;font-size:14px;line-height:1.7;text-align:center;}
+.access-panel.is-open label{margin:0 0 9px;color:#f0dcff;font-size:13px;font-weight:750;}
+.access-panel.is-open input{min-height:49px;border-color:#a879dc55;border-radius:12px;background:#ffffff0b;}
+.access-panel.is-open input:focus{border-color:#b779ff;box-shadow:0 0 0 3px #9b5cff25;}
+.access-panel.is-open .send-code{min-height:49px;margin-top:14px;border-radius:12px;background:linear-gradient(100deg,#7540c9,#a15be8 55%,#bd7aff);}
+.access-panel.is-open .back-home{width:100%;margin-top:18px;border-color:#a879dc55;background:#ffffff08;color:#e8d8ff;}
+.access-panel.is-open .access-message{min-height:20px;text-align:center;}
+</style>
 </head>
 <body>
 
@@ -316,9 +329,12 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <div class="status"><span class="dot"></span> En desarrollo</div>
 <h1>Algo <span>increíble</span><br>está por llegar.</h1>
 <p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
-<button class="early-access" id="open-access" type="button" onclick="(function(){var p=document.getElementById('access-panel');p.classList.add('is-open');document.getElementById('access-email').focus();p.scrollIntoView({behavior:'smooth',block:'nearest'});})()">Comprar acceso anticipado</button>
+<button class="early-access" id="open-access" type="button">Comprar acceso anticipado</button>
 <section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
-<label for="access-email">Ingresa tu correo electrónico</label>
+<div class="access-screen-brand">HALOIA</div>
+<h2 class="access-screen-title">Acceso anticipado</h2>
+<p class="access-screen-copy">Introduce tu correo electrónico. Te enviaremos un código de verificación para continuar.</p>
+<label for="access-email">Correo electrónico</label>
 <input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
 <button class="send-code" id="send-code" type="button">Enviar código</button>
 <div id="owner-area" hidden>
@@ -331,6 +347,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <button class="send-code" id="verify-code" type="button">Verificar código</button>
 </div>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
+<button class="back-home" id="close-access" type="button">← Volver al inicio</button>
 </section>
 <div class="rule"></div>
 <div class="domain">Haloia</div>
@@ -342,8 +359,14 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  const panel = document.getElementById('access-panel');
  openButton.addEventListener('click', () => {
    panel.classList.add('is-open');
-   document.getElementById('access-email').focus();
-   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+   document.body.classList.add('access-screen-open');
+   message.textContent = '';
+   setTimeout(() => email.focus(), 80);
+ });
+ const closeAccessButton = document.getElementById('close-access');
+ closeAccessButton.addEventListener('click', () => {
+   panel.classList.remove('is-open');
+   document.body.classList.remove('access-screen-open');
  });
  let supabaseClient=null;const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('Perfil no disponible:',error.message);}})();
  const email = document.getElementById('access-email');
