@@ -29,12 +29,14 @@ module.exports = async function handler(req, res) {
   const code = String(crypto.randomInt(100000, 1000000));
   try {
     const transporter = nodemailer.createTransport({
-      service: "gmail",
-      connectionTimeout: 8000,
-      greetingTimeout: 8000,
-      socketTimeout: 12000,
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
-        user: process.env.GMAIL_USER,
+        user: process.env.GMAIL_USER.trim(),
         pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, "")
       }
     });
@@ -51,7 +53,16 @@ module.exports = async function handler(req, res) {
     res.setHeader("Set-Cookie", "halo_verify=" + token + "; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=600");
     return res.status(200).json({ message: "Código enviado. Revisa tu bandeja de entrada y spam." });
   } catch (error) {
-    console.error("Halo mail error:", error.message);
-    return res.status(500).json({ error: "No se pudo enviar el código. Revisa la configuración del correo e inténtalo de nuevo." });
+    console.error("Halo mail error:", error.code || "UNKNOWN", error.message);
+    const code = String(error.code || "");
+    let message = "No se pudo enviar el código. Inténtalo de nuevo más tarde.";
+    if (code === "EAUTH" || /authentication|credentials|username and password/i.test(error.message || "")) {
+      message = "Gmail rechazó el acceso. Revisa GMAIL_USER y la contraseña de aplicación GMAIL_APP_PASSWORD en Vercel.";
+    } else if (["ETIMEDOUT", "ESOCKET", "ECONNECTION", "ECONNRESET"].includes(code)) {
+      message = "Haloia no pudo conectar con Gmail. La conexión SMTP agotó el tiempo de espera; inténtalo de nuevo.";
+    } else if (code === "ENOTFOUND" || code === "EAI_AGAIN") {
+      message = "El servidor no pudo localizar Gmail. Revisa la conexión SMTP del despliegue.";
+    }
+    return res.status(500).json({ error: message });
   }
 };
