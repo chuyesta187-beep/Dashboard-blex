@@ -509,7 +509,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    const main = document.querySelector('main');
    if(supabaseClient){
     const {data:{user}}=await supabaseClient.auth.getUser();
-    if(user&&!/^[a-z0-9_]{3,24}$/i.test(user.user_metadata?.username||'')){
+    if(user&&(!/^[a-z0-9_]{3,24}$/i.test(user.user_metadata?.username||'')||['usuario','user',''].includes(String(user.user_metadata?.username||'').trim().toLowerCase()))){
      main.classList.add('app-main');
      main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia · Configuración inicial</div><h1>Elige tu <span>usuario</span></h1><p class="description">Este será tu identificador único y aparecerá en tu perfil público.</p><form class="username-form" id="halo-first-username-form"><label for="halo-first-username">Nombre de usuario</label><input id="halo-first-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="haloiaoficial" required><p class="username-message" id="halo-first-username-message" role="status"></p><button type="submit" id="halo-first-username-save">Guardar y continuar</button></form></section>';
      const form=main.querySelector('#halo-first-username-form');
