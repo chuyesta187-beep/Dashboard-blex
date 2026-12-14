@@ -1066,7 +1066,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    const button=document.getElementById('halo-save-settings'),message=document.getElementById('halo-settings-message');
    Object.assign(prefs,{primary:document.getElementById('halo-primary').value,secondary:document.getElementById('halo-secondary').value,monochrome:document.getElementById('halo-monochrome').checked,animatedTitle:document.getElementById('halo-animated-title').checked,invertBoxes:document.getElementById('halo-invert-boxes').checked,volume:Number(document.getElementById('halo-volume').value),discordDecoration:document.getElementById('halo-discord-decoration').checked,youtubeUrl:document.getElementById('halo-youtube-url').value.trim(),activeAudioUrl:document.getElementById('halo-audio-direct-url').value.trim(),customLinkName:document.getElementById('halo-custom-link-name').value.trim(),customLinkUrl:document.getElementById('halo-custom-link-url').value.trim()});
    button.disabled=true;button.textContent='Guardando…';message.textContent='';
-   try{const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});if(error)throw error;user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(readError)throw readError;const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_badges)?user.user_metadata.haloia_badges:[]);const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);if(writeError)throw writeError;applyPrefs();message.textContent='Personalización guardada y sincronizada con tu perfil público.';}
+   try{const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});if(error)throw error;user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(readError)throw readError;const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);if(writeError)throw writeError;applyPrefs();message.textContent='Personalización guardada y sincronizada con tu perfil público.';}
    catch(err){message.textContent=err.message||'No se pudieron guardar los ajustes.';}
    finally{button.disabled=false;button.textContent='Guardar personalización';}
   });
@@ -1543,14 +1543,17 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const badgeBox=heading?.querySelector('.halo-public-badges');
           if(heading&&publicName&&badgeBox){const nameRow=document.createElement('div');nameRow.className='halo-public-name-row';publicName.parentNode.insertBefore(nameRow,publicName);nameRow.appendChild(publicName);const ownerLabel=heading.querySelector('.halo-public-owner');if(ownerLabel)nameRow.appendChild(ownerLabel);nameRow.appendChild(badgeBox);}
           const profileAudio=target.querySelector('#halo-profile-background-audio');
-          if(profileAudio){
-            profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));
-            const tryPlayProfileAudio=()=>profileAudio.play().catch(()=>{});
-            tryPlayProfileAudio();
-            const unlockProfileAudio=()=>{tryPlayProfileAudio();document.removeEventListener('pointerdown',unlockProfileAudio);document.removeEventListener('keydown',unlockProfileAudio);};
-            document.addEventListener('pointerdown',unlockProfileAudio,{once:true,passive:true});
-            document.addEventListener('keydown',unlockProfileAudio,{once:true});
-          }
+          const backgroundVideo=target.querySelector('.halo-public-background-video');
+          const unlockProfileMedia=()=>{
+            if(profileAudio){profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));profileAudio.play().catch(()=>{});}
+            if(backgroundVideo&&prefs.backgroundAudio){backgroundVideo.muted=false;backgroundVideo.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));backgroundVideo.play().catch(()=>{});}
+            document.removeEventListener('pointerdown',unlockProfileMedia,true);
+            document.removeEventListener('keydown',unlockProfileMedia,true);
+          };
+          if(profileAudio){profileAudio.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));profileAudio.play().catch(()=>{});}
+          if(backgroundVideo){backgroundVideo.volume=Math.max(0,Math.min(1,Number(prefs.volume??70)/100));if(prefs.backgroundAudio){backgroundVideo.muted=true;backgroundVideo.play().catch(()=>{});}}
+          document.addEventListener('pointerdown',unlockProfileMedia,{once:true,capture:true,passive:true});
+          document.addEventListener('keydown',unlockProfileMedia,{once:true,capture:true});
         }
       }catch(error){
         console.warn('No se pudo cargar el perfil público:',error);
