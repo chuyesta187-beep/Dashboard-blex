@@ -595,6 +595,31 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#b98bdf55;background:#17101fee;box-shadow:0 14px 38px #0009}'+
    '.app-view:has(#halo-profile-form) .halo-pending-actions #halo-save-pending{background:linear-gradient(110deg,#8246bd,#56318b)!important}'+
    '@media(max-width:650px){.app-view:has(#halo-profile-form){padding:22px 13px 54px}.app-view:has(#halo-profile-form) .halo-profile-intro-card{padding:17px!important}.app-view:has(#halo-profile-form) .halo-profile-nav{justify-content:flex-start}.app-view:has(#halo-profile-form) .halo-profile-nav button{flex:0 0 auto;min-width:90px;padding:11px 12px}.app-view:has(#halo-profile-form) .halo-setting-card{padding:17px!important}}'+
+   /* Haloia Profile Studio: interfaz original inspirada en la claridad de los editores de perfiles */
+   '.app-view:has(#halo-profile-form){--profile-accent:#a879dc;--profile-accent-2:#d65b9d;color:#f7f1fc}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:7px;border-radius:18px;background:linear-gradient(145deg,#17121f,#0a0910);border-color:#b98bdf2b}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button{min-width:0;min-height:46px;padding:10px 8px;font-size:12px;white-space:normal;line-height:1.25}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button[aria-current=location]{background:linear-gradient(120deg,#a45cff36,#d65b9d26);border-color:#c69aff72;box-shadow:0 7px 20px #8c50c42b,inset 0 1px #ffffff17}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:first-of-type{min-width:0}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:last-of-type{grid-column:1/-1;padding-top:16px!important;border-top:1px solid #ffffff12!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px;margin:0 auto 22px}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>.halo-setting-card{min-width:0;height:100%;margin:0!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form{max-width:100%!important;margin:0 auto 20px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row{display:grid;grid-template-columns:1fr;gap:8px;padding:0 0 18px;border:0}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor{margin-top:18px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-files{max-width:100%!important;margin:0 auto 22px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-library-list>div{padding:14px!important;border:1px solid #ffffff16!important;border-radius:14px!important;background:linear-gradient(130deg,#ffffff08,#ffffff02)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-background-preview{min-height:90px;margin:12px 0;padding:12px;border:1px dashed #a879dc55;border-radius:15px;background:#ffffff05}'+
+   '.app-view:has(#halo-profile-form) #halo-background-preview:empty{display:none}'+
+   '.app-view:has(#halo-profile-form) .halo-audio-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}'+
+   '.app-view:has(#halo-profile-form) .halo-audio-search button{white-space:nowrap}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-links-list>[data-custom-link-row]{padding:16px!important;border:1px solid #ffffff16!important;border-radius:15px!important;background:linear-gradient(135deg,#ffffff08,#ffffff02)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-save-settings,.app-view:has(#halo-profile-form) #halo-save-background,.app-view:has(#halo-profile-form) #halo-upload-library{width:100%;min-height:49px;margin-top:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#c69aff66;background:#17101ff2;backdrop-filter:blur(20px)}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{font-size:12px}'+
+   '@media(max-width:760px){.app-view:has(#halo-profile-form) .halo-profile-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-profile-intro-card{grid-template-columns:auto minmax(0,1fr)!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card>a#halo-share-profile{grid-column:1/-1;text-align:center}.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:last-of-type{grid-column:1/-1}}'+
+   '@media(max-width:430px){.app-view:has(#halo-profile-form) .halo-profile-nav button{font-size:11px;padding:10px 5px}.app-view:has(#halo-profile-form) #halo-files,.app-view:has(#halo-profile-form) #halo-profile-form{padding:17px!important}.app-view:has(#halo-profile-form) .halo-audio-search{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-audio-search button{width:100%}}'+
    '</style>'+
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
@@ -606,7 +631,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá su propio enlace: haloia.vercel.app/tu-usuario.</p><span class="halo-setting-note">Comparte el enlace de tu perfil para que otras personas puedan visitarlo.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button><button type="button" data-profile-target="files">Archivos</button></nav>'+
    '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
@@ -785,15 +810,16 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    appearance:['halo-background','halo-effects','halo-colors'],
    music:['halo-audio'],
    personalization:['halo-preferences','halo-volume','halo-discord'],
-   links:['halo-custom-links']
+   links:['halo-custom-links'],
+   files:['halo-files']
   };
   const showProfileSection=(key)=>{
    const active=profileSections[key]||profileSections.profile;
    if(profileIntro)profileIntro.hidden=false;
    if(profileForm)profileForm.hidden=key!=='profile';
-   if(profileGrid)profileGrid.hidden=key==='profile';
+   if(profileGrid)profileGrid.hidden=key==='profile'||key==='files';
    profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=!active.includes(section.id);});
-   if(filesSection)filesSection.hidden=true;
+   if(filesSection)filesSection.hidden=key!=='files';
    profileNav?.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
    profileNav?.querySelector('[data-profile-target="'+key+'"]')?.setAttribute('aria-current','location');
   };
