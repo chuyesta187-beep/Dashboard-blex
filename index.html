@@ -1270,28 +1270,822 @@ function renderSupportNew(){
  m.querySelector('#halo-support-home').onclick=renderAppSection;
 }
 
+async function renderProfileSection() {
+  const main=document.querySelector('main');
+  if(!supabaseClient){renderStandaloneSection('Perfil','La gestión del perfil estará disponible próximamente.');return;}
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(!user){renderStandaloneSection('Perfil','Personaliza la apariencia de tu perfil en Haloia.');return;}
+  const metadata=user.user_metadata||{};
+  const p={username:metadata.username||'',display_name:metadata.display_name||metadata.full_name||metadata.name||metadata.username||'',avatar_url:metadata.avatar_url||''};
+
+  // Se conserva intacta la colección de insignias existente del usuario.
+  const saved=user.user_metadata?.haloia_preferences||{};
+  const profileUsername=p?.username||user.user_metadata?.username||'usuario';
+  const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
+  const profileSubdomain='';
+  const prefs={
+   primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
+   secondary:/^#[0-9a-f]{6}$/i.test(saved.secondary||'')?saved.secondary:'#000000',
+   monochrome:!!saved.monochrome,animatedTitle:!!saved.animatedTitle,invertBoxes:!!saved.invertBoxes,
+   volume:Number.isFinite(Number(saved.volume))?Math.max(0,Math.min(100,Number(saved.volume))):100,
+   customLinks:Array.isArray(saved.customLinks)?saved.customLinks.filter(x=>x&&typeof x==='object').map(x=>({name:String(x.name||''),url:String(x.url||'')})).slice(0,20):((saved.customLinkName||saved.customLinkUrl)?[{name:String(saved.customLinkName||''),url:String(saved.customLinkUrl||'')}]:[]),customLinkName:typeof saved.customLinkName==='string'?saved.customLinkName:'',customLinkUrl:typeof saved.customLinkUrl==='string'?saved.customLinkUrl:'',youtubeUrl:typeof saved.youtubeUrl==='string'?saved.youtubeUrl:'',activeAudioUrl:typeof saved.activeAudioUrl==='string'?saved.activeAudioUrl:'',backgroundUrl:typeof saved.backgroundUrl==='string'?saved.backgroundUrl:'',backgroundAudio:!!saved.backgroundAudio
+  };
+  main.classList.add('app-main');
+  main.innerHTML='<style>'+
+   '.halo-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;width:100%;max-width:760px;margin:26px auto;text-align:left}'+
+   '.halo-profile-nav{display:flex;align-items:center;gap:7px;width:100%;max-width:920px;margin:26px auto 24px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(110deg,#17101dcc,#0b0a10ee);box-shadow:0 12px 32px #0005;text-align:left}'+
+   '.halo-profile-nav::-webkit-scrollbar{display:none}'+
+   '.halo-profile-nav button{position:relative;flex:0 0 auto;min-width:112px;padding:11px 17px;border:1px solid transparent;border-radius:11px;background:transparent;color:#bdb2c8;font:700 13px inherit;white-space:nowrap;scroll-snap-align:start;transition:background .2s,border-color .2s,color .2s,transform .2s}'+
+   '.halo-profile-nav button:hover{color:#fff;background:#ffffff0b}'+
+   '.halo-profile-nav button[aria-current=location]{border-color:#d96b9a70;background:linear-gradient(105deg,#d83c7240,#8952d840);color:#fff;box-shadow:inset 0 0 18px #d83c7210}'+
+   '.halo-profile-nav button:focus-visible{outline:2px solid #d96b9a;outline-offset:2px}'+
+   '.halo-profile-anchor{scroll-margin-top:24px}'+
+   '[hidden]{display:none!important}'+
+   '.halo-setting-card{padding:20px;border:1px solid var(--halo-secondary,#000);border-radius:16px;background:var(--halo-primary,#0c0c0c);text-align:left}'+
+   '.halo-setting-card h2{margin:0 0 16px;font-size:17px;color:#fff}'+
+   '.halo-setting-card label{display:block;margin:12px 0 7px;color:#f5dce7;font-size:13px;font-weight:700}'+
+   '.halo-setting-card input[type=color]{display:block;width:100%;height:44px;padding:4px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0b}'+
+   '.halo-setting-card input[type=range]{width:100%;accent-color:#d83c72}'+
+   '.halo-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;color:#f5dce7;font-size:14px}'+
+   '.halo-setting-row:last-child{border-bottom:0}.halo-setting-row input{width:19px;height:19px;accent-color:#d83c72}'+
+   '.halo-setting-note{margin:10px 0 0;color:#b9aebd;font-size:12px;line-height:1.55}'+
+   '.halo-setting-card textarea{width:100%;min-height:132px;resize:vertical;padding:16px 18px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#17121d,#0d0b12);color:#fff;font:500 15px/1.6 inherit;outline:none;box-shadow:inset 0 1px 0 #ffffff08;transition:border-color .2s,box-shadow .2s}'+
+   '.halo-setting-card textarea:focus{border-color:#b66bda;box-shadow:0 0 0 3px #9b5cff25}'+
+   '.halo-setting-card textarea::placeholder{color:#887d91}'+
+   '.app-main .halo-setting-card{border:1px solid #ffffff18!important;border-radius:20px!important;background:linear-gradient(145deg,#15111b 0%,#0b0a10 72%)!important;box-shadow:0 18px 48px #0006,inset 0 1px 0 #ffffff08!important}'+
+   '.app-main .halo-setting-card h2{font-size:19px;letter-spacing:-.02em}'+
+   '.app-main .halo-setting-card input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),.app-main .halo-setting-card select,.app-main .halo-setting-card textarea{box-sizing:border-box;width:100%;min-height:48px;padding:13px 15px;border:1px solid #ffffff20!important;border-radius:13px!important;background:#100d16!important;color:#fff!important;font:500 15px/1.45 system-ui,sans-serif!important;box-shadow:inset 0 1px 0 #ffffff08!important;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}'+
+   '.app-main .halo-setting-card input:focus,.app-main .halo-setting-card select:focus,.app-main .halo-setting-card textarea:focus{border-color:#bd70d9!important;background:#171020!important;box-shadow:0 0 0 3px #a34fd52b!important}'+
+   '.app-main .halo-setting-card textarea{min-height:145px;resize:vertical}'+
+   '.app-main .halo-setting-card input::placeholder,.app-main .halo-setting-card textarea::placeholder{color:#8f829a!important}'+
+   '.app-main .halo-setting-card select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#d9b6ed 50%),linear-gradient(135deg,#d9b6ed 50%,transparent 50%)!important;background-position:calc(100% - 18px) 21px,calc(100% - 12px) 21px!important;background-size:6px 6px,6px 6px!important;background-repeat:no-repeat!important;padding-right:38px!important}'+
+   '.app-main .halo-setting-card input[type=file]{display:block;width:100%;padding:12px;border:1px dashed #a66bc766;border-radius:13px;background:#120e19;color:#cfc0d8}'+
+   '.app-main .halo-setting-card input[type=file]::file-selector-button{margin-right:12px;padding:10px 14px;border:0;border-radius:10px;background:linear-gradient(105deg,#d83c72,#8952d8);color:#fff;font-weight:750}'+
+   '.app-main .halo-setting-card button:not(.halo-profile-nav button){min-height:44px;padding:11px 17px;border:1px solid #ffffff18!important;border-radius:12px!important;background:linear-gradient(105deg,#d83c72,#8952d8)!important;color:#fff!important;font:750 14px/1.2 system-ui,sans-serif!important;box-shadow:0 8px 22px #8c3b8c26!important;transition:transform .18s,filter .18s,box-shadow .18s}'+
+   '.app-main .halo-setting-card button:hover{filter:brightness(1.1);transform:translateY(-1px)}'+
+   '.app-main .halo-setting-card button:disabled{opacity:.55;transform:none}'+
+   '.app-main .halo-setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1.2fr) auto;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #ffffff10}'+
+   '.app-main .halo-setting-row label{margin:0;color:#eee2f5;font-size:13px;font-weight:700}'+
+   '.app-main .halo-setting-row input[type=checkbox]{appearance:none;width:44px;height:25px;border:1px solid #ffffff30;border-radius:20px;background:#332b3a;position:relative;cursor:pointer;transition:.2s}'+
+   '.app-main .halo-setting-row input[type=checkbox]::after{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:#b9aebe;transition:.2s}'+
+   '.app-main .halo-setting-row input[type=checkbox]:checked{background:linear-gradient(100deg,#d83c72,#8952d8);border-color:#d78be8}'+
+   '.app-main .halo-setting-row input[type=checkbox]:checked::after{left:22px;background:#fff}'+
+   '.app-main .halo-setting-row input[type=range]{accent-color:#c15ad2;width:100%}'+
+   '.app-main .halo-pending-bar{position:sticky;bottom:12px;z-index:50}'+
+   '.app-main .halo-profile-intro-card{border-color:#ffffff18!important}'+
+   '@media(max-width:620px){.app-main .halo-setting-row{grid-template-columns:1fr;gap:8px}.app-main .halo-setting-row button{width:100%}.app-main .halo-setting-row input[type=checkbox]{justify-self:start}}'+
+   '.halo-pending-bar{position:sticky;bottom:12px;z-index:30;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:920px;margin:18px auto;padding:14px 16px;border:1px solid #b66bda66;border-radius:16px;background:#17101fee;backdrop-filter:blur(16px);box-shadow:0 12px 36px #0009;text-align:left}'+
+   '.halo-pending-bar.is-visible{display:flex}'+
+   '.halo-pending-bar p{margin:0;color:#f4eafa;font-size:13px;font-weight:700}'+
+   '.halo-pending-actions{display:flex;gap:8px;flex-wrap:wrap}'+
+   '.halo-pending-actions button{padding:10px 14px;border-radius:10px;font-weight:800;border:1px solid #ffffff24;color:#fff;background:#ffffff0c}'+
+   '.halo-pending-actions #halo-save-pending{border:0;background:linear-gradient(100deg,#d83c72,#8952d8)}'+
+   '.halo-pending-actions button:disabled{opacity:.55}'+
+   '.halo-setting-save{grid-column:1/-1;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(100deg,#d83c72,#8952d8);color:white;font-weight:800;font-size:15px}'+
+   '.halo-monochrome-icons svg,.halo-monochrome-icons [data-icon]{filter:grayscale(1)}'+
+   '.halo-invert-boxes .halo-setting-card,.halo-invert-boxes .username-form,.halo-invert-boxes .status,.halo-invert-boxes .back-home{filter:invert(1) hue-rotate(180deg)}'+
+   '@media(max-width:520px){.halo-setting-card{padding:16px}}'+
+   /* Perfil del menú lateral: editor Haloia renovado, aislado de otras secciones */
+   '.app-view:has(#halo-profile-form){max-width:1120px;margin:0 auto;padding:30px 22px 70px}'+
+   '.app-view:has(#halo-profile-form)>.status{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #a879dc38;border-radius:999px;background:#a879dc12;color:#d9c3f2;font-size:11px;font-weight:850;letter-spacing:.12em}'+
+   '.app-view:has(#halo-profile-form)>h1{margin:18px 0 6px;font-size:clamp(30px,5vw,43px);font-weight:950;letter-spacing:-.055em}'+
+   '.app-view:has(#halo-profile-form)>.description{max-width:660px;margin:0 0 24px;color:#a99bb8;font-size:14px;line-height:1.7}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{position:relative;overflow:hidden;max-width:100%!important;margin:0 auto 20px!important;padding:22px!important;border:1px solid #b98bdf36!important;border-radius:23px!important;background:radial-gradient(circle at 90% 0%,#9257c52a,transparent 38%),linear-gradient(135deg,#191321,#0d0b13 72%)!important;box-shadow:0 20px 55px #0006,inset 0 1px #ffffff0c!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>img{width:82px!important;height:82px!important;border:2px solid #d8b5ff!important;box-shadow:0 0 0 7px #a45cff1c,0 0 35px #a45cff55!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card strong{font-size:20px!important;letter-spacing:-.025em}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card a#halo-share-profile{border:1px solid #c69aff66!important;border-radius:13px!important;background:linear-gradient(110deg,#8e4bcf,#59338c)!important;box-shadow:0 8px 24px #8e4bcf35!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{position:sticky;top:12px;z-index:20;max-width:100%;margin:18px auto 22px;padding:7px;border:1px solid #ffffff1d;border-radius:16px;background:#100d17eF;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0007}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button{min-width:0;flex:1;padding:12px 14px;border-radius:11px;font-size:12px;font-weight:850;color:#aa9ab9}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button[aria-current=location]{border:1px solid #b98bdf5c;background:linear-gradient(110deg,#8f4ecb35,#d65b9d22);color:#fff;box-shadow:inset 0 1px #ffffff12,0 5px 18px #8f4ecb18}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card{padding:23px!important;border:1px solid #ffffff17!important;border-radius:20px!important;background:linear-gradient(145deg,#17131e,#0c0a11 75%)!important;box-shadow:0 16px 42px #0005,inset 0 1px #ffffff08!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card h2{margin-bottom:17px;color:#f4eaff;font-size:19px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card h3{color:#f2e8fa;font-size:16px;font-weight:850}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{color:#a99bb7;line-height:1.65}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-row{padding:17px 0;border-bottom:1px solid #ffffff10}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-row label,.app-view:has(#halo-profile-form) .halo-setting-card>label{color:#e7d9f2;font-size:13px;font-weight:800}'+
+   '.app-view:has(#halo-profile-form) input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),.app-view:has(#halo-profile-form) select,.app-view:has(#halo-profile-form) textarea{border:1px solid #ffffff20!important;border-radius:12px!important;background:#0b0911!important;color:#fff!important}'+
+   '.app-view:has(#halo-profile-form) input:focus,.app-view:has(#halo-profile-form) select:focus,.app-view:has(#halo-profile-form) textarea:focus{border-color:#bd8be8!important;box-shadow:0 0 0 3px #a45cff20!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card button,.app-view:has(#halo-profile-form) #halo-profile-form>button[type=submit]{border:1px solid #c69aff36!important;border-radius:12px!important;background:linear-gradient(110deg,#8246bd,#56318b)!important;color:#fff!important;font-weight:850!important;box-shadow:0 8px 22px #6d3b9d28!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card button:hover{filter:brightness(1.13);box-shadow:0 10px 26px #8e50c43b!important}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor{margin-top:18px;padding:19px!important;border-color:#a879dc2b!important;background:#100d17!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{max-width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:17px;margin:20px auto}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#b98bdf55;background:#17101fee;box-shadow:0 14px 38px #0009}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions #halo-save-pending{background:linear-gradient(110deg,#8246bd,#56318b)!important}'+
+   '@media(max-width:650px){.app-view:has(#halo-profile-form){padding:22px 13px 54px}.app-view:has(#halo-profile-form) .halo-profile-intro-card{padding:17px!important}.app-view:has(#halo-profile-form) .halo-profile-nav{justify-content:flex-start}.app-view:has(#halo-profile-form) .halo-profile-nav button{flex:0 0 auto;min-width:90px;padding:11px 12px}.app-view:has(#halo-profile-form) .halo-setting-card{padding:17px!important}}'+
+   /* Haloia Profile Studio: interfaz original inspirada en la claridad de los editores de perfiles */
+   '.app-view:has(#halo-profile-form){--profile-accent:#a879dc;--profile-accent-2:#d65b9d;color:#f7f1fc}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:7px;border-radius:18px;background:linear-gradient(145deg,#17121f,#0a0910);border-color:#b98bdf2b}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button{min-width:0;min-height:46px;padding:10px 8px;font-size:12px;white-space:normal;line-height:1.25}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button[aria-current=location]{background:linear-gradient(120deg,#a45cff36,#d65b9d26);border-color:#c69aff72;box-shadow:0 7px 20px #8c50c42b,inset 0 1px #ffffff17}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:first-of-type{min-width:0}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:last-of-type{grid-column:1/-1;padding-top:16px!important;border-top:1px solid #ffffff12!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px;margin:0 auto 22px}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>.halo-setting-card{min-width:0;height:100%;margin:0!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form{max-width:100%!important;margin:0 auto 20px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row{display:grid;grid-template-columns:1fr;gap:8px;padding:0 0 18px;border:0}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor{margin-top:18px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-files{max-width:100%!important;margin:0 auto 22px!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-library-list>div{padding:14px!important;border:1px solid #ffffff16!important;border-radius:14px!important;background:linear-gradient(130deg,#ffffff08,#ffffff02)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-background-preview{min-height:90px;margin:12px 0;padding:12px;border:1px dashed #a879dc55;border-radius:15px;background:#ffffff05}'+
+   '.app-view:has(#halo-profile-form) #halo-background-preview:empty{display:none}'+
+   '.app-view:has(#halo-profile-form) .halo-audio-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}'+
+   '.app-view:has(#halo-profile-form) .halo-audio-search button{white-space:nowrap}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-links-list>[data-custom-link-row]{padding:16px!important;border:1px solid #ffffff16!important;border-radius:15px!important;background:linear-gradient(135deg,#ffffff08,#ffffff02)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-save-settings,.app-view:has(#halo-profile-form) #halo-save-background,.app-view:has(#halo-profile-form) #halo-upload-library{width:100%;min-height:49px;margin-top:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#c69aff66;background:#17101ff2;backdrop-filter:blur(20px)}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{font-size:12px}'+
+   '@media(max-width:760px){.app-view:has(#halo-profile-form) .halo-profile-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-profile-intro-card{grid-template-columns:auto minmax(0,1fr)!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card>a#halo-share-profile{grid-column:1/-1;text-align:center}.app-view:has(#halo-profile-form) .halo-profile-intro-card>div:last-of-type{grid-column:1/-1}}'+
+   '@media(max-width:430px){.app-view:has(#halo-profile-form) .halo-profile-nav button{font-size:11px;padding:10px 5px}.app-view:has(#halo-profile-form) #halo-files,.app-view:has(#halo-profile-form) #halo-profile-form{padding:17px!important}.app-view:has(#halo-profile-form) .halo-audio-search{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-audio-search button{width:100%}}'+
+   /* Rediseño de Personalización general: descripción, secciones, nombre, avatar y banner */
+   '.app-view:has(#halo-profile-form) #halo-profile-form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:clamp(18px,3vw,30px)!important;border:1px solid #b98bdf35!important;border-radius:26px!important;background:radial-gradient(ellipse at 100% 0%,#8952d81c,transparent 42%),linear-gradient(145deg,#17121f,#0b0911 78%)!important;box-shadow:0 24px 70px #0008,inset 0 1px #ffffff0b!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>h2{display:flex;align-items:center;gap:12px;margin:0 0 2px!important;padding:0 0 17px;border-bottom:1px solid #ffffff14;font-size:clamp(21px,3vw,26px)!important;letter-spacing:-.04em}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>h2:before{content:"✦";display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid #c69aff55;border-radius:13px;background:linear-gradient(135deg,#a45cff30,#d65b9d25);color:#e4c7ff;font-size:17px}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:17px;border:1px solid #ffffff14;border-radius:17px;background:linear-gradient(130deg,#ffffff08,#ffffff03)}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row>label{display:block;margin:0;color:#f2e7fb;font-size:14px;font-weight:850}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row>textarea{min-height:125px;line-height:1.65}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row>button{justify-self:start;min-width:150px;margin-top:2px}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor{margin:0!important;padding:20px!important;border:1px solid #bd8be844!important;border-radius:19px!important;background:linear-gradient(140deg,#a45cff12,#d65b9d08 55%,#09080f)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:17px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-section-list{display:grid;gap:12px;margin:16px 0}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-section-list>div,.app-view:has(#halo-profile-form) #halo-custom-section-list>[data-section-row]{padding:16px!important;border:1px solid #ffffff17!important;border-radius:15px!important;background:#0c0913!important}'+
+   '.app-view:has(#halo-profile-form) #halo-add-custom-section{width:100%;min-height:48px;border-style:dashed!important;background:linear-gradient(110deg,#a45cff25,#d65b9d1c)!important;box-shadow:none!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>label[for="halo-display-name"]{display:block;margin:2px 0 -8px;color:#f2e7fb;font-size:14px;font-weight:850}'+
+   '.app-view:has(#halo-profile-form) #halo-display-name{min-height:52px!important;font-size:16px!important;font-weight:700!important;letter-spacing:.01em}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>button[type=submit]{width:100%;min-height:54px;margin-top:2px;font-size:15px!important;background:linear-gradient(105deg,#a45cff,#7040b7 55%,#d65b9d)!important;box-shadow:0 12px 28px #8c50c43b!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-message{min-height:20px;margin:0;text-align:center;color:#d9c2ef;font-size:13px}'+
+   '.app-view:has(#halo-profile-form) #halo-avatar-section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:22px!important;border-color:#b98bdf38!important;background:radial-gradient(ellipse at 90% 0%,#a45cff18,transparent 45%),linear-gradient(145deg,#17121f,#0b0911)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-avatar-section h2{margin-bottom:6px!important}'+
+   '.app-view:has(#halo-profile-form) #halo-avatar-section>label{margin:8px 0 0!important;color:#f1e5fb!important;font-size:13px!important;font-weight:850!important}'+
+   '.app-view:has(#halo-profile-form) #halo-avatar-section input[type=file]{min-height:54px;padding:10px!important;border:1px dashed #b98bdf70!important;border-radius:14px!important;background:#0c0913!important}'+
+   '.app-view:has(#halo-profile-form) #halo-avatar-section .halo-setting-note{margin:0 0 4px;padding-left:2px}'+
+   '@media(max-width:600px){.app-view:has(#halo-profile-form) #halo-profile-form{padding:16px!important;border-radius:20px!important}.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row{padding:14px!important}.app-view:has(#halo-profile-form) #halo-profile-form>.halo-setting-row>button{width:100%}.app-view:has(#halo-profile-form) #halo-custom-sections-editor{padding:15px!important}.app-view:has(#halo-profile-form) #halo-avatar-section{padding:16px!important}}'+
+   /* Haloia Profile Studio: nueva estructura para identidad, bloques y recursos visuales */
+   '.app-view:has(#halo-profile-form) .halo-profile-studio{display:grid;gap:18px;max-width:100%!important;padding:clamp(16px,3vw,30px)!important;border:1px solid #a879dc42!important;border-radius:26px!important;background:radial-gradient(ellipse at 92% 0%,#914edc20,transparent 38%),linear-gradient(145deg,#17121f,#09080e 78%)!important;box-shadow:0 26px 75px #0008!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px 2px 20px;border-bottom:1px solid #ffffff17}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-kicker{display:block;margin-bottom:8px;color:#c79bea;font-size:10px;font-weight:900;letter-spacing:.18em}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-heading h2{margin:0!important;color:#fff;font-size:clamp(24px,4vw,32px)!important;letter-spacing:-.05em}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-heading p{max-width:600px;margin:8px 0 0;color:#a99bb7;font-size:13px;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-mark{display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border:1px solid #c69aff45;border-radius:19px;background:linear-gradient(145deg,#a45cff30,#d65b9d22);color:#e6caff;font-size:27px;font-weight:950;box-shadow:0 12px 30px #8b4bd52a}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section{padding:20px;border:1px solid #ffffff14;border-radius:19px;background:linear-gradient(140deg,#ffffff08,#ffffff02)}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title{display:flex;align-items:center;gap:13px;margin-bottom:18px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title>span{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border:1px solid #b98bdf55;border-radius:11px;background:#a45cff19;color:#d8b6f5;font-size:12px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title h3{margin:0;color:#f8efff;font-size:16px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title p{margin:4px 0 0;color:#9e91aa;font-size:12px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-label{display:block;margin:14px 0 8px!important;color:#e9ddf4!important;font-size:12px!important;font-weight:850!important;letter-spacing:.02em}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-input{box-sizing:border-box;width:100%;min-height:50px;padding:14px 15px;border:1px solid #ffffff1e!important;border-radius:13px!important;background:#0b0911!important;color:#fff!important;font:500 14px system-ui,sans-serif!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-textarea{min-height:118px!important;resize:vertical;line-height:1.65!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-inline-action{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-inline-action>span{color:#8f839b;font-size:11px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-custom-intro{padding:15px;border:1px solid #b98bdf25;border-radius:14px;background:linear-gradient(110deg,#9b5de51b,#d65b9d0c)}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-custom-intro strong{color:#f4eaff;font-size:13px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-custom-intro p{margin:5px 0 0;color:#a99bb7;font-size:12px;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-list{display:grid;gap:12px;margin:14px 0}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-add-section{width:100%;min-height:52px;border:1px dashed #b98bdf77!important;border-radius:14px!important;background:#a45cff12!important;color:#e8d6fa!important;box-shadow:none!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-add-section span{margin-right:8px;font-size:18px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-options{display:grid;gap:0}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #ffffff12}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option:last-child{border:0}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option strong,.app-view:has(#halo-profile-form) .halo-studio-option small{display:block}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option strong{color:#eee3f6;font-size:13px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option small{margin-top:4px;color:#91869c;font-size:11px;line-height:1.4}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option input{width:19px;height:19px;accent-color:#a45cff}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-option button{min-height:36px!important;padding:8px 11px!important;font-size:11px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-submit{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;min-height:56px!important;border:0!important;border-radius:15px!important;background:linear-gradient(105deg,#a45cff,#7040b7 55%,#d65b9d)!important;color:#fff!important;font-size:15px!important;font-weight:900!important;box-shadow:0 14px 32px #8c50c43b!important}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-submit span{font-size:18px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced{border:1px solid #ffffff14;border-radius:16px;background:#0c0912}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced summary{padding:16px;color:#cdb8df;font-size:12px;font-weight:850;cursor:pointer}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:0 16px 16px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced-grid>div{display:grid;gap:8px;align-content:start}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced-grid label{color:#e4d5f0;font-size:12px;font-weight:800}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-advanced-grid button{min-height:35px!important;padding:8px!important;font-size:11px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-visual-assets{max-width:100%!important;padding:24px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card{display:grid;gap:12px;align-content:start;min-width:0;padding:16px;border:1px solid #ffffff17;border-radius:17px;background:#0c0912}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-preview{display:grid;place-items:center;min-height:145px;border:1px dashed #b98bdf55;border-radius:13px;background:radial-gradient(circle,#a45cff20,transparent 65%),#100c17}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-preview img{width:86px;height:86px;object-fit:cover;border:2px solid #cda9ef;border-radius:50%;box-shadow:0 0 0 7px #a45cff17}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-banner-preview{display:flex;align-items:center;justify-content:center;min-height:145px;border:1px dashed #b98bdf55;border-radius:13px;background:linear-gradient(125deg,#a45cff28,#d65b9d20 48%,#09080e)}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-banner-preview span{color:#e2c9f7;font-size:10px;font-weight:900;letter-spacing:.2em}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card strong{color:#f4eaff;font-size:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card p{margin:4px 0 0;color:#998ca5;font-size:11px;line-height:1.5}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-upload{display:grid;place-items:center;min-height:42px;margin:0!important;border:1px solid #b98bdf45;border-radius:11px;background:#a45cff1c;color:#ead8fa!important;font-size:12px!important;font-weight:850!important;cursor:pointer}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card input[type=file]{width:100%;min-width:0;padding:9px;font-size:10px}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card input[type=file]::file-selector-button{display:none}'+
+   '@media(max-width:620px){.app-view:has(#halo-profile-form) .halo-studio-section{padding:15px}.app-view:has(#halo-profile-form) .halo-studio-option{grid-template-columns:minmax(0,1fr) auto}.app-view:has(#halo-profile-form) .halo-studio-option button{grid-column:1/-1;width:100%}.app-view:has(#halo-profile-form) .halo-studio-advanced-grid,.app-view:has(#halo-profile-form) .halo-asset-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-studio-mark{width:45px;height:45px;flex-basis:45px}.app-view:has(#halo-profile-form) .halo-studio-heading{align-items:flex-start}}'+
+
+   /* Haloia Profile Studio — unified redesign */
+   '.app-view:has(#halo-profile-form){max-width:1180px!important;padding:26px 22px 80px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{display:none!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;max-width:100%!important;margin:24px 0 18px!important;padding:24px!important;border:1px solid #a879dc42!important;border-radius:24px!important;background:radial-gradient(ellipse at 88% 0%,#9858d52c,transparent 42%),linear-gradient(125deg,#1a1424,#100d17 58%,#0c0b12)!important;box-shadow:0 22px 60px #0006,inset 0 1px #ffffff12!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>img{width:88px!important;height:88px!important;border:3px solid #b77bdf!important;box-shadow:0 0 0 7px #a879dc16,0 12px 30px #0008!important}'+
+   '.halo-profile-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;margin:18px auto 0;text-align:left}'+
+   '.halo-workspace-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:5px 2px 0}'+
+   '.halo-workspace-heading span{display:block;color:#c49be9;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}'+
+   '.halo-workspace-heading h2{margin:7px 0 0;color:#fff;font-size:clamp(21px,3vw,28px);letter-spacing:-.04em}'+
+   '.halo-workspace-heading p{margin:6px 0 0;color:#a99bb8;font-size:13px;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:100%!important;margin:0!important;padding:20px!important;border:1px solid #ffffff17!important;border-radius:22px!important;background:linear-gradient(145deg,#15111d,#0d0b12)!important;box-shadow:0 18px 48px #0005!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-heading{grid-column:1/-1;margin:0 0 4px!important;padding:4px 2px 16px!important;border-bottom:1px solid #ffffff12}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section{align-self:stretch;margin:0!important;padding:17px!important;border:1px solid #ffffff13!important;border-radius:17px!important;background:linear-gradient(145deg,#ffffff08,#ffffff03)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section:nth-of-type(2),.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section:last-of-type{grid-column:1/-1}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form #halo-avatar-section{grid-column:1/-1;margin:0!important;padding:18px!important;border:1px solid #a879dc2b!important;border-radius:18px!important;background:linear-gradient(130deg,#21172d,#110e18)!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:100%!important;margin:0!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>.halo-setting-card,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-files{align-self:stretch;min-width:0;margin:0!important;padding:19px!important;border:1px solid #ffffff17!important;border-radius:19px!important;background:linear-gradient(145deg,#17121f,#0e0c14)!important;box-shadow:0 14px 36px #0004!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-background,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-audio,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-files{grid-column:1/-1}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid h2{margin-top:0;font-size:17px;letter-spacing:-.02em}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid label,.app-view:has(#halo-profile-form) #halo-profile-form label{display:block;margin:12px 0 7px;color:#d7c9e4;font-size:12px;font-weight:750}'+
+   '.app-view:has(#halo-profile-form) input:not([type=file]):not([type=color]),.app-view:has(#halo-profile-form) textarea,.app-view:has(#halo-profile-form) select{min-width:0;max-width:100%;border:1px solid #ffffff20!important;border-radius:11px!important;background:#0b0911!important;color:#fff!important}'+
+   '.app-view:has(#halo-profile-form) input:focus,.app-view:has(#halo-profile-form) textarea:focus,.app-view:has(#halo-profile-form) select:focus{outline:2px solid #a879dc88!important;outline-offset:1px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title{margin-bottom:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title>span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#a879dc20;color:#d9b8fa;font-size:11px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{position:sticky;top:12px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:100%;margin:0 0 16px;padding:12px 15px;border:1px solid #a879dc55;border-radius:15px;background:#171020ed;box-shadow:0 12px 32px #0008;backdrop-filter:blur(16px)}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar p{margin:0;font-size:12px;color:#e2d5ee}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions{display:flex;gap:8px;flex-wrap:wrap}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions button,.app-view:has(#halo-profile-form) .halo-setting-save,.app-view:has(#halo-profile-form) .halo-studio-add-section{border:1px solid #a879dc70!important;border-radius:10px!important;background:linear-gradient(110deg,#8c4dc8,#6336a2)!important;color:#fff!important;font-weight:800!important}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions button:first-child{background:#ffffff0a!important;border-color:#ffffff20!important;color:#d5c8df!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{color:#a99bb8;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card{border:1px solid #ffffff17!important;border-radius:15px!important;background:#ffffff06!important}'+
+   '@media(max-width:700px){.app-view:has(#halo-profile-form){padding:18px 13px 55px!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card{grid-template-columns:auto minmax(0,1fr)!important;padding:17px!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card>#halo-share-profile{grid-column:1/-1;text-align:center}.app-view:has(#halo-profile-form) #halo-profile-form{grid-template-columns:1fr;padding:13px!important}.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section,.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-heading,.app-view:has(#halo-profile-form) #halo-profile-form #halo-avatar-section{grid-column:1!important}.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-profile-grid>*{grid-column:1!important}.app-view:has(#halo-profile-form) .halo-pending-bar{align-items:flex-start;flex-direction:column}.app-view:has(#halo-profile-form) .halo-pending-actions{width:100%}.app-view:has(#halo-profile-form) .halo-pending-actions button{flex:1}}'+
+   '</style>'+
+   '<section class="app-view">'+mobileMenuMarkup()+
+   '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
+   '<h1><span>Mi perfil</span></h1><p class="description">Administra tu cuenta y personaliza tu experiencia.</p>'+
+   '<section class="halo-setting-card halo-profile-intro-card" style="max-width:760px;margin:24px auto;text-align:left;display:flex;align-items:center;gap:16px;flex-wrap:wrap">'+
+    '<img id="halo-profile-avatar" src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil" style="width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #d96b9a">'+
+    '<div style="flex:1;min-width:160px"><strong style="display:block;font-size:18px;color:#fff">'+escapeHtml(p?.display_name||profileUsername)+'</strong><span style="display:block;margin-top:5px;color:#c5b5cc">@'+escapeHtml(profileUsername)+'</span><span style="display:block;margin-top:5px;color:#a99bab;font-size:12px">UID '+escapeHtml(profileUid)+'</span></div>'+
+    '<a id="halo-share-profile" href="/'+encodeURIComponent(profileUsername)+'" target="_blank" rel="noopener noreferrer" style="padding:11px 15px;border:1px solid #d96b9a66;border-radius:11px;background:linear-gradient(100deg,#d83c7230,#8952d830);color:#fff;font-weight:800;text-decoration:none">Ver mi página ↗</a>'+
+    '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá su propio enlace: haloia.vercel.app/tu-usuario.</p><span class="halo-setting-note">Comparte el enlace de tu perfil para que otras personas puedan visitarlo.</span></div>'+
+    '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
+   '</section>'+
+   '<nav class="halo-profile-nav" aria-label="Perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button></nav>'+
+   '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'+
+   '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
+   '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
+   '<label for="halo-library-files">Subir archivos</label><input id="halo-library-files" type="file" accept="image/*,video/*,audio/*" multiple>'+
+   '<button type="button" id="halo-upload-library" class="halo-setting-save" style="margin-top:14px">Subir archivos</button>'+
+   '<p class="username-message" id="halo-library-message" role="status"></p>'+
+   '<div id="halo-library-list" style="display:grid;gap:10px;margin-top:18px"><p class="halo-setting-note">Cargando tus archivos…</p></div>'+
+   '<p class="halo-setting-note" id="halo-active-audio-note"></p></section>'+
+   '<form class="halo-profile-anchor halo-setting-card halo-profile-studio" style="width:100%;max-width:100%;margin:0 auto" id="halo-profile-form">'+
+   '<div class="halo-studio-heading"><div><span class="halo-studio-kicker">PROFILE STUDIO / 01</span><h2 id="halo-general">Identidad de tu perfil</h2><p>Construye una página que se sienta tuya. Organiza tu presentación y los detalles que quieres compartir.</p></div><span class="halo-studio-mark">H</span></div>'+
+   '<div class="halo-studio-section"><div class="halo-studio-section-title"><span>01</span><div><h3>Presentación</h3><p>Lo primero que verán cuando visiten tu página.</p></div></div>'+
+    '<label class="halo-studio-label" for="halo-display-name">Nombre que se muestra</label><input class="halo-studio-input" id="halo-display-name" maxlength="40" value="'+escapeHtml(p?.display_name||profileUsername)+'" required placeholder="Tu nombre visible">'+
+    '<label class="halo-studio-label" for="halo-description">Sobre ti</label><textarea class="halo-studio-input halo-studio-textarea" id="halo-description" maxlength="300" placeholder="Cuéntale algo a quienes visiten tu perfil">'+escapeHtml(saved.description||'')+'</textarea><div class="halo-studio-inline-action"><span>Máximo 300 caracteres</span><button type="button" data-pref-save="description">Guardar descripción</button></div></div>'+
+   '<div class="halo-studio-section"><div class="halo-studio-section-title"><span>02</span><div><h3>Bloques personalizados</h3><p>Añade contenido propio debajo de tu presentación.</p></div></div><div class="halo-studio-custom-intro"><strong>Tu página, tus secciones</strong><p>Crea bloques con título y contenido. Puedes usarlos para presentarte, compartir información o destacar lo que quieras.</p></div><div id="halo-custom-section-list" class="halo-studio-section-list"></div><button type="button" id="halo-add-custom-section" class="halo-studio-add-section"><span>＋</span> Crear nueva sección</button></div>'+
+   '<div class="halo-studio-section"><div class="halo-studio-section-title"><span>03</span><div><h3>Detalles de tu página</h3><p>Opciones adicionales que complementan tu perfil.</p></div></div>'+
+    '<div class="halo-studio-options">'+
+     '<div class="halo-studio-option"><div><strong>Widget de perfil</strong><small>Mostrar el widget disponible en tu página.</small></div><input id="halo-profile-widget" type="checkbox" '+(saved.profileWidget?'checked':'')+'><button type="button" data-pref-save="profileWidget">Guardar</button></div>'+
+     '<div class="halo-studio-option"><div><strong>Presencia de Discord</strong><small>Mostrar tu presencia de Discord.</small></div><input id="halo-discord-presence" type="checkbox" '+(saved.discordPresence?'checked':'')+'><button type="button" data-pref-save="discordPresence">Guardar</button></div>'+
+     '<div class="halo-studio-option"><div><strong>Mostrar insignias</strong><small>Enseñar las insignias que tengas equipadas.</small></div><input id="halo-show-badges" type="checkbox" '+(saved.showBadges!==false?'checked':'')+'><button type="button" data-pref-save="showBadges">Guardar</button></div>'+
+    '</div></div>'+
+   '<div class="halo-studio-section"><div class="halo-studio-section-title"><span>04</span><div><h3>Ubicación y redes</h3><p>Información opcional para que te encuentren.</p></div></div>'+
+    '<label class="halo-studio-label" for="halo-location">Ubicación</label><input class="halo-studio-input" id="halo-location" maxlength="80" placeholder="Ciudad o país" value="'+escapeHtml(saved.location||'')+'"><button type="button" data-pref-save="location">Guardar ubicación</button>'+
+    '<label class="halo-studio-label" for="halo-socials">Redes y otros enlaces</label><input class="halo-studio-input" id="halo-socials" maxlength="500" placeholder="https://..." value="'+escapeHtml(saved.socials||'')+'"><button type="button" data-pref-save="socials">Guardar redes</button></div>'+
+   '<div class="halo-studio-section"><div class="halo-studio-section-title"><span>05</span><div><h3>Guardar cambios</h3><p>Aplica la información de tu perfil.</p></div></div><button class="halo-studio-submit" type="submit">Guardar mi perfil <span>↗</span></button><p class="username-message" id="halo-profile-message" role="status"></p></div>'+
+   '<div class="halo-studio-advanced"><details><summary>Configuración avanzada de presentación</summary>'+
+    '<div class="halo-studio-advanced-grid">'+
+     '<div><label for="halo-bg-effect">Efecto de fondo</label><select id="halo-bg-effect"><option value="none" '+((saved.bgEffect||'none')==='none'?'selected':'')+'>Ninguno</option><option value="snow" '+(saved.bgEffect==='snow'?'selected':'')+'>Nieve Haloia</option><option value="petals" '+(saved.bgEffect==='petals'?'selected':'')+'>Pétalos flotantes</option><option value="stars" '+(saved.bgEffect==='stars'?'selected':'')+'>Cielo estrellado</option><option value="embers" '+(saved.bgEffect==='embers'?'selected':'')+'>Chispas de luz</option><option value="bubbles" '+(saved.bgEffect==='bubbles'?'selected':'')+'>Burbujas</option><option value="aurora" '+(saved.bgEffect==='aurora'?'selected':'')+'>Aurora violeta</option><option value="matrix" '+(saved.bgEffect==='matrix'?'selected':'')+'>Lluvia digital</option></select><button type="button" data-pref-save="bgEffect">Guardar</button></div>'+
+     '<div><label for="halo-name-effect">Efecto del nombre</label><select id="halo-name-effect"><option value="none" '+((saved.nameEffect||'none')==='none'?'selected':'')+'>Ninguno</option><option value="glow" '+(saved.nameEffect==='glow'?'selected':'')+'>Resplandor</option><option value="pulse" '+(saved.nameEffect==='pulse'?'selected':'')+'>Pulso suave</option><option value="gradient" '+(saved.nameEffect==='gradient'?'selected':'')+'>Degradado animado</option><option value="neon" '+(saved.nameEffect==='neon'?'selected':'')+'>Neón violeta</option><option value="glitch" '+(saved.nameEffect==='glitch'?'selected':'')+'>Glitch</option><option value="typewriter" '+(saved.nameEffect==='typewriter'?'selected':'')+'>Máquina de escribir</option></select><button type="button" data-pref-save="nameEffect">Guardar</button></div>'+
+     '<div><label for="halo-profile-opacity">Opacidad del perfil</label><select id="halo-profile-opacity"><option value="20" '+(Number(saved.profileOpacity)===20?'selected':'')+'>20%</option><option value="50" '+(saved.profileOpacity==null||Number(saved.profileOpacity)===50?'selected':'')+'>50%</option><option value="80" '+(Number(saved.profileOpacity)===80?'selected':'')+'>80%</option></select><button type="button" data-pref-save="profileOpacity">Guardar</button></div>'+
+     '<div><label for="halo-profile-blur">Desenfoque del perfil</label><select id="halo-profile-blur"><option value="20" '+(Number(saved.profileBlur)===20?'selected':'')+'>20px</option><option value="50" '+(saved.profileBlur==null||Number(saved.profileBlur)===50?'selected':'')+'>50px</option><option value="80" '+(Number(saved.profileBlur)===80?'selected':'')+'>80px</option></select><button type="button" data-pref-save="profileBlur">Guardar</button></div>'+
+     '<div><label for="halo-brightness">Brillo</label><input id="halo-brightness" type="range" min="20" max="100" value="'+(Number(saved.brightness)||100)+'"><button type="button" data-pref-save="brightness">Guardar</button></div>'+
+    '</div></details></div></form>'+
+   '<div class="halo-profile-grid">'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-background"><h2>Fondo</h2><label for="halo-background-file">Sube una imagen o vídeo personalizado</label><input id="halo-background-file" type="file" accept="image/*,video/*"><div id="halo-background-preview" class="halo-setting-note">Vista previa del fondo.</div><div class="halo-setting-row" id="halo-background-audio-row" hidden><span>Permitir audio del vídeo</span><input id="halo-background-audio" type="checkbox"></div><p class="halo-setting-note">Si el vídeo tiene audio, puedes decidir si se reproduce o permanece silenciado.</p><button type="button" id="halo-save-background">Guardar fondo</button><p class="username-message" id="halo-background-message" role="status"></p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-audio"><h2>Audio</h2><label for="halo-audio-direct-url">Enlace directo de música</label><input id="halo-audio-direct-url" type="url" placeholder="https://servidor.com/cancion.mp3" value="'+escapeHtml(prefs.activeAudioUrl||'')+'"><p class="halo-setting-note">Usa un enlace directo a un archivo MP3, OGG, WAV o M4A. Los enlaces normales de YouTube no entregan un archivo de audio y no pueden reproducirse como música invisible.</p><label for="halo-youtube-search">Buscar audio en YouTube</label><div class="halo-audio-search"><input id="halo-youtube-search" type="search" maxlength="120" placeholder="Busca una canción o audio"><button type="button" id="halo-youtube-search-button">Buscar en YouTube</button></div><label for="halo-youtube-url">Enlace de YouTube (solo referencia)</label><input id="halo-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." value="'+escapeHtml(prefs.youtubeUrl||'')+'"><div id="halo-youtube-preview"></div><p class="halo-setting-note">La búsqueda abre YouTube. Para reproducción oculta, usa el enlace directo de audio o sube el archivo en tu biblioteca.</p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor halo-visual-assets" id="halo-avatar-section"><div class="halo-studio-heading"><div><span class="halo-studio-kicker">VISUAL IDENTITY / 02</span><h2>Imagen de tu página</h2><p>Personaliza la portada y la imagen que representa tu perfil.</p></div><span class="halo-studio-mark">✧</span></div><div class="halo-asset-grid"><div class="halo-asset-card halo-asset-avatar"><div class="halo-asset-preview"><img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Vista previa del avatar"></div><div><strong>Foto de perfil</strong><p>Imagen o GIF animado. Máximo 5 MB.</p></div><label class="halo-asset-upload" for="halo-avatar-file">Elegir avatar</label><input id="halo-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="halo-asset-card halo-asset-banner"><div class="halo-asset-banner-preview"><span>PORTADA DE TU PERFIL</span></div><div><strong>Banner</strong><p>Una imagen panorámica detrás de tu avatar. Máximo 8 MB.</p></div><label class="halo-asset-upload" for="halo-banner-file">Elegir banner</label><input id="halo-banner-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div></div><p class="halo-setting-note">Los cambios se aplican cuando guardas tu perfil. Puedes reemplazar las imágenes cuando quieras.</p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-colors"><h2>Personalización de color</h2><label for="halo-primary">Color primario</label><input id="halo-primary" type="color" value="'+prefs.primary+'"><label for="halo-secondary">Color secundario</label><input id="halo-secondary" type="color" value="'+prefs.secondary+'"></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-preferences"><h2>Otras personalizaciones</h2>'+
+     '<div class="halo-setting-row"><span>Iconos monocromos</span><input id="halo-monochrome" type="checkbox" '+(prefs.monochrome?'checked':'')+'></div>'+
+     '<div class="halo-setting-row"><span>Título animado</span><input id="halo-animated-title" type="checkbox" '+(prefs.animatedTitle?'checked':'')+'></div>'+
+     '<div class="halo-setting-row"><span>Invertir colores de cajas</span><input id="halo-invert-boxes" type="checkbox" '+(prefs.invertBoxes?'checked':'')+'></div>'+
+    '</section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-volume-section"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-discord"><h2>Discord</h2>'+
+     '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
+     '<p class="halo-setting-note">La decoración de avatar se aplicará cuando vincules tu cuenta de Discord con Haloia.</p>'+
+    '</section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-custom-links"><h2>Enlaces custom</h2><p class="halo-setting-note">Agrega varios enlaces a tu perfil. Cada uno puede tener su propio nombre y dirección.</p><div id="halo-custom-links-list" style="display:grid;gap:12px"></div><button type="button" class="halo-setting-save" id="halo-add-custom-link">+ Añadir enlace</button></section>'+
+    '<button class="halo-setting-save" id="halo-save-settings" type="button">Guardar personalización</button>'+
+    '<p class="username-message" id="halo-settings-message" role="status" style="grid-column:1/-1"></p>'+
+   '</div>'+
+   '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
+  // Selector de archivos unificado: muestra el nombre real elegido y distingue archivos ya guardados.
+  const filePickerStyle=document.createElement('style');
+  filePickerStyle.textContent='.halo-file-picker-label{display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 16px!important;margin:8px 0!important;border:0!important;border-radius:12px!important;background:linear-gradient(105deg,#ff365f,#d33b91 52%,#8747ff)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}.halo-file-picker-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;clip-path:inset(50%)!important}.halo-file-picker-input:focus-visible+.halo-file-picker-status{outline:2px solid #c69aff;outline-offset:4px}.halo-file-picker-status{display:block!important;margin:5px 0 12px!important;color:#aaa1b6!important;font-size:12px!important;overflow-wrap:anywhere}.halo-file-picker-status.is-selected{color:#d8baff!important;font-weight:700!important}';
+  document.head.appendChild(filePickerStyle);
+  document.querySelectorAll('input[type="file"]').forEach((picker,index)=>{
+   if(picker.dataset.haloPickerReady)return;
+   picker.dataset.haloPickerReady='1';
+   if(!picker.id)picker.id='halo-file-picker-'+index;
+   let label=document.querySelector('label[for="'+picker.id+'"]');
+   if(!label){label=document.createElement('label');label.htmlFor=picker.id;label.textContent='Seleccionar archivo';picker.insertAdjacentElement('beforebegin',label);}
+   label.classList.add('halo-file-picker-label');
+   picker.classList.add('halo-file-picker-input');
+   const status=document.createElement('span');status.className='halo-file-picker-status';status.setAttribute('aria-live','polite');
+   const savedText=picker.id==='halo-background-file'&&prefs.backgroundUrl?'Fondo guardado. Selecciona otro archivo para reemplazarlo.':picker.id==='halo-banner-file'&&prefs.bannerUrl?'Banner guardado. Selecciona otro archivo para reemplazarlo.':picker.id==='halo-avatar-file'&&(p?.avatar_url||user.user_metadata?.avatar_url)?'Avatar actual guardado. Selecciona otro para reemplazarlo.':'Sin archivo nuevo seleccionado.';
+   status.textContent=savedText;
+   picker.insertAdjacentElement('afterend',status);
+   picker.addEventListener('change',()=>{
+    const files=Array.from(picker.files||[]);
+    status.textContent=files.length?files.map(file=>file.name).join(', '):savedText;
+    status.classList.toggle('is-selected',files.length>0);
+   });
+  });
+  // Previsualización real de identidad y audio antes de publicar.
+  const avatarPicker=document.getElementById('halo-avatar-file');
+  const bannerPicker=document.getElementById('halo-banner-file');
+  const avatarPreview=document.querySelector('.halo-asset-avatar .halo-asset-preview img');
+  const bannerPreview=document.querySelector('.halo-asset-banner-preview');
+  const makeLocalPreview=(picker,callback)=>{
+   picker?.addEventListener('change',()=>{
+    const file=picker.files?.[0];if(!file)return;
+    const valid=file.type.startsWith('image/');
+    if(!valid){alert('Selecciona un archivo de imagen válido.');picker.value='';return;}
+    callback(URL.createObjectURL(file));
+   });
+  };
+  makeLocalPreview(avatarPicker,url=>{if(avatarPreview)avatarPreview.src=url;});
+  makeLocalPreview(bannerPicker,url=>{
+   if(bannerPreview){bannerPreview.style.backgroundImage='linear-gradient(90deg,#08061055,#08061022),url("'+url+'")';bannerPreview.style.backgroundSize='cover';bannerPreview.style.backgroundPosition='center';bannerPreview.textContent='VISTA PREVIA DE PORTADA';}
+  });
+  if(prefs.bannerUrl&&bannerPreview){bannerPreview.style.backgroundImage='linear-gradient(90deg,#08061055,#08061022),url("'+String(prefs.bannerUrl).replace(/["\\]/g,'')+'")';bannerPreview.style.backgroundSize='cover';bannerPreview.style.backgroundPosition='center';bannerPreview.textContent='PORTADA GUARDADA';}
+  const directAudioInput=document.getElementById('halo-audio-direct-url');
+  if(directAudioInput){
+   const preview=document.createElement('div');preview.className='halo-audio-live-preview';preview.style.cssText='display:grid;gap:8px;padding:14px;margin-top:12px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08';
+   preview.innerHTML='<strong>Probar audio antes de guardar</strong><audio controls preload="none" style="width:100%"></audio><span class="halo-setting-note" role="status">Pega un enlace directo compatible para escucharlo.</span>';
+   directAudioInput.insertAdjacentElement('afterend',preview);
+   const player=preview.querySelector('audio'),note=preview.querySelector('[role=status]');
+   const updateAudioPreview=()=>{const url=directAudioInput.value.trim();player.pause();player.removeAttribute('src');player.load();if(!url){note.textContent='Pega un enlace directo compatible para escucharlo.';return;}try{const parsed=new URL(url);if(!/^https?:$/.test(parsed.protocol))throw 0;player.src=url;player.volume=(Number(document.getElementById('halo-volume')?.value??100))/100;note.textContent='Reproductor de prueba. Si el servidor bloquea el audio, prueba con otro archivo.';}catch{note.textContent='El enlace no parece válido.';}};
+   directAudioInput.addEventListener('change',updateAudioPreview);directAudioInput.addEventListener('input',updateAudioPreview);updateAudioPreview();
+  }
+  const customLinksList=document.getElementById('halo-custom-links-list');
+  const readCustomLinks=()=>Array.from(customLinksList?.querySelectorAll('[data-custom-link-row]')||[]).map(row=>({name:row.querySelector('[data-custom-link-name]')?.value.trim()||'',url:row.querySelector('[data-custom-link-url]')?.value.trim()||''})).filter(item=>item.name&&/^https?:\/\//i.test(item.url)).slice(0,20);
+  const addCustomLinkRow=(item={name:'',url:''})=>{if(!customLinksList||customLinksList.children.length>=20)return;const row=document.createElement('div');row.setAttribute('data-custom-link-row','');row.style.cssText='display:grid;gap:7px;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff05';row.innerHTML='<label>Nombre del enlace</label><input data-custom-link-name type="text" maxlength="30" placeholder="Mi sitio web" value="'+escapeHtml(item.name||'')+'"><label>URL del enlace</label><input data-custom-link-url type="url" maxlength="500" placeholder="https://ejemplo.com" value="'+escapeHtml(item.url||'')+'"><button type="button" data-remove-custom-link style="justify-self:start">Eliminar enlace</button>';customLinksList.appendChild(row);};
+  (prefs.customLinks.length?prefs.customLinks:[{name:'',url:''}]).forEach(addCustomLinkRow);
+  document.getElementById('halo-add-custom-link')?.addEventListener('click',()=>addCustomLinkRow());
+  customLinksList?.addEventListener('click',event=>{const remove=event.target.closest('[data-remove-custom-link]');if(remove){remove.closest('[data-custom-link-row]')?.remove();if(!customLinksList.children.length)addCustomLinkRow();}});
+  const audioSection=document.getElementById('halo-audio');
+  if(audioSection)document.querySelector('.halo-profile-grid')?.appendChild(audioSection);
+  const filesSection=document.getElementById('halo-files');
+  if(filesSection)filesSection.hidden=true;
+  bindMobileMenu();
+  const profileNav=document.querySelector('.halo-profile-nav');
+  const profileForm=document.getElementById('halo-profile-form');
+  const profileGrid=document.querySelector('.halo-profile-grid');
+  if(filesSection&&profileGrid)profileGrid.appendChild(filesSection);
+  const avatarSection=document.getElementById('halo-avatar-section');
+  if(avatarSection&&profileForm)profileForm.appendChild(avatarSection);
+  const customSectionList=document.getElementById('halo-custom-section-list');
+  const addCustomSection=(section={})=>{if(!customSectionList||customSectionList.children.length>=12)return;const card=document.createElement('article');card.className='halo-custom-section-editor-item';card.style.cssText='display:grid;gap:9px;padding:14px;margin:12px 0;border:1px solid #8055bb66;border-radius:14px;background:#100d19';const title=document.createElement('input');title.type='text';title.maxLength=60;title.placeholder='Título de la sección';title.value=String(section.title||'');title.dataset.sectionTitle='';const content=document.createElement('textarea');content.maxLength=2000;content.rows=4;content.placeholder='Escribe lo que quieras mostrar en esta sección…';content.value=String(section.content||'');content.dataset.sectionContent='';const mode=document.createElement('select');mode.dataset.sectionMode='';mode.innerHTML='<option value="inline">Mostrar dentro del perfil</option><option value="page">Abrir como página independiente</option>';mode.value=section.mode==='page'?'page':'inline';mode.addEventListener('change',markPending);const remove=document.createElement('button');remove.type='button';remove.textContent='Eliminar sección';remove.addEventListener('click',()=>{card.remove();markPending();});card.append(title,content,mode,remove);customSectionList.appendChild(card);};
+  (Array.isArray(saved.profileSections)?saved.profileSections:[]).forEach(addCustomSection);
+  document.getElementById('halo-add-custom-section')?.addEventListener('click',()=>{addCustomSection();markPending();});
+  const pendingBar=document.getElementById('halo-pending-bar');
+  const pendingSave=document.getElementById('halo-save-pending');
+  const pendingDiscard=document.getElementById('halo-discard-pending');
+  let hasPendingChanges=false;
+  const markPending=()=>{hasPendingChanges=true;pendingBar?.classList.add('is-visible');};
+  const clearPending=()=>{hasPendingChanges=false;pendingBar?.classList.remove('is-visible');};
+  // Delegación: las opciones se mueven entre tarjetas y secciones después de renderizar.
+  // Escuchar en main evita que los controles reubicados queden fuera del guardado.
+  const trackProfileChange=event=>{
+   const field=event.target;
+   if(field instanceof HTMLElement&&field.matches('input,textarea,select')&&field.id.startsWith('halo-'))markPending();
+  };
+  main.addEventListener('input',trackProfileChange);
+  main.addEventListener('change',trackProfileChange);
+  document.querySelectorAll('[data-pref-save]').forEach(button=>{button.hidden=true;});
+  pendingDiscard?.addEventListener('click',()=>{if(!hasPendingChanges)return;if(!confirm('¿Salir sin guardar los cambios?'))return;location.reload();});
+  pendingSave?.addEventListener('click',async()=>{
+   if(!hasPendingChanges)return;
+   pendingSave.disabled=true;pendingDiscard.disabled=true;pendingSave.textContent='Guardando…';
+   try{
+    const username=user.user_metadata?.username||profileUsername;
+    const display_name=document.getElementById('halo-display-name')?.value.trim()||username;
+    
+    const next={...(user.user_metadata?.haloia_preferences||{}),
+     description:document.getElementById('halo-description')?.value.trim()||'',
+     profileWidget:!!document.getElementById('halo-profile-widget')?.checked,
+     discordPresence:!!document.getElementById('halo-discord-presence')?.checked,
+     bgEffect:document.getElementById('halo-bg-effect')?.value||'none',
+     nameEffect:document.getElementById('halo-name-effect')?.value||'none',
+     profileOpacity:Number(document.getElementById('halo-profile-opacity')?.value||50),
+     profileBlur:Number(document.getElementById('halo-profile-blur')?.value||50),
+     location:document.getElementById('halo-location')?.value.trim()||'',
+     brightness:Number(document.getElementById('halo-brightness')?.value||100),
+     socials:document.getElementById('halo-socials')?.value.trim()||'',
+     showBadges:!!document.getElementById('halo-show-badges')?.checked,
+     primary:document.getElementById('halo-primary')?.value||prefs.primary,
+     secondary:document.getElementById('halo-secondary')?.value||prefs.secondary,
+     monochrome:!!document.getElementById('halo-monochrome')?.checked,
+     animatedTitle:!!document.getElementById('halo-animated-title')?.checked,
+     invertBoxes:!!document.getElementById('halo-invert-boxes')?.checked,
+     volume:Number(document.getElementById('halo-volume')?.value||100),
+     discordDecoration:!!document.getElementById('halo-discord-decoration')?.checked,
+     youtubeUrl:document.getElementById('halo-youtube-url')?.value.trim()||'',
+     activeAudioUrl:document.getElementById('halo-audio-direct-url')?.value.trim()||'',
+     profileSections:Array.from(document.querySelectorAll('.halo-custom-section-editor-item')).map(item=>({title:item.querySelector('[data-section-title]')?.value.trim()||'',content:item.querySelector('[data-section-content]')?.value.trim()||'',mode:item.querySelector('[data-section-mode]')?.value==='page'?'page':'inline'})).filter(item=>item.title||item.content).slice(0,12),
+     customLinks:readCustomLinks(),
+     customLinkName:readCustomLinks()[0]?.name||'',
+     customLinkUrl:readCustomLinks()[0]?.url||''
+    };
+    let avatarUrl=user.user_metadata?.avatar_url||'';
+    const avatarFile=document.getElementById('halo-avatar-file')?.files?.[0];
+    if(avatarFile){
+     if(!['image/png','image/jpeg','image/webp','image/gif'].includes(avatarFile.type)||avatarFile.size>5242880)throw new Error('El avatar debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');
+     const ext=avatarFile.type==='image/png'?'png':avatarFile.type==='image/webp'?'webp':avatarFile.type==='image/gif'?'gif':'jpg';
+     const path=user.id+'/'+Date.now()+'.'+ext;
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,avatarFile,{upsert:true,contentType:avatarFile.type});
+     if(uploadError)throw uploadError;
+     avatarUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+    }
+    const bannerFile=document.getElementById('halo-banner-file')?.files?.[0];
+    if(bannerFile){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(bannerFile.type)||bannerFile.size>8388608)throw new Error('El banner debe ser PNG, JPG, WEBP o GIF y pesar máximo 8 MB.');const ext=bannerFile.type==='image/png'?'png':bannerFile.type==='image/webp'?'webp':bannerFile.type==='image/gif'?'gif':'jpg';const path=user.id+'/banner-'+Date.now()+'.'+ext;const {error:bannerError}=await supabaseClient.storage.from('haloia-avatars').upload(path,bannerFile,{upsert:true,contentType:bannerFile.type});if(bannerError)throw bannerError;next.bannerUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;}
+    const backgroundFile=document.getElementById('halo-background-file')?.files?.[0];
+    if(backgroundFile){
+     const ext=backgroundFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'';
+     const mime=backgroundFile.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[ext]||'');
+     if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
+     if(backgroundFile.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El fondo supera el límite permitido: 100 MB para vídeo y 15 MB para imagen.');
+     const path=user.id+'/background-'+Date.now()+'.'+(ext||'bin');
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,backgroundFile,{upsert:true,contentType:mime});
+     if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
+     next.backgroundUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+     next.backgroundType=mime.startsWith('video/')?'video':'image';
+     next.backgroundAudio=!!document.getElementById('halo-background-audio')?.checked;
+    }
+    const {error}=await supabaseClient.auth.updateUser({data:{username,display_name,avatar_url:avatarUrl,haloia_preferences:next}});
+    if(error)throw error;
+    const ownedBadges=Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[];
+    const equippedBadges=localStorage.getItem('halo_official_access')==='true'
+     ? (JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'))
+     : (Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+    const {data:existingProfile,error:existingProfileError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+    if(existingProfileError)throw existingProfileError;
+    const existingPublicData=existingProfile?.public_data&&typeof existingProfile.public_data==='object'?existingProfile.public_data:{};
+    const publicData={...existingPublicData,preferences:next,owned_badges:ownedBadges,equipped_badges:equippedBadges};
+    const {error:publicProfileError}=await supabaseClient.from('profiles').upsert({
+     id:user.id,username,display_name,avatar_url:avatarUrl||null,public_data:publicData
+    },{onConflict:'id'});
+    if(publicProfileError)throw publicProfileError;
+    user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.avatar_url=avatarUrl;user.user_metadata.haloia_preferences=next;
+    const profileAvatar=document.getElementById('halo-profile-avatar');if(profileAvatar&&avatarUrl)profileAvatar.src=avatarUrl;
+    const profileName=document.querySelector('.halo-profile-intro-card strong');if(profileName)profileName.textContent=display_name||username;
+    Object.assign(prefs,next);applyPrefs();clearPending();
+    const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent='Todos los cambios se guardaron correctamente.';
+   }catch(err){const msg=document.getElementById('halo-settings-message');if(msg)msg.textContent=err.message||'No se pudieron guardar los cambios.';}
+   finally{pendingSave.disabled=false;pendingDiscard.disabled=false;pendingSave.textContent='Guardar cambios';}
+  });
+
+  const preferenceSection=document.getElementById('halo-preferences');
+  const appearanceSection=document.getElementById('halo-background');
+  const linksSection=document.getElementById('halo-custom-links');
+  ['halo-profile-widget','halo-discord-presence','halo-location','halo-show-badges','halo-brightness','halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-socials'].forEach(id=>{
+   const field=document.getElementById(id);
+   const row=field?.closest('.halo-setting-row');
+   if(!row)return;
+   if(['halo-bg-effect','halo-name-effect','halo-profile-opacity','halo-profile-blur','halo-brightness'].includes(id)){
+    let effects=document.getElementById('halo-effects');
+    if(!effects){effects=document.createElement('section');effects.id='halo-effects';effects.className='halo-setting-card halo-profile-anchor';effects.innerHTML='<h2>Efectos y presentación</h2>';appearanceSection?.after(effects);}
+    effects.appendChild(row);
+   }else if(id==='halo-socials'&&linksSection){linksSection.appendChild(row);}
+   else if(preferenceSection)preferenceSection.appendChild(row);
+  });
+  const profileIntro=profileNav?.previousElementSibling;
+  const profileSections={profile:[]};
+  const showProfileSection=()=>{
+   if(profileIntro)profileIntro.hidden=false;
+   if(profileForm)profileForm.hidden=false;
+   if(profileGrid)profileGrid.hidden=false;
+   profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=false;});
+   if(filesSection)filesSection.hidden=false;
+   profileNav?.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
+   profileNav?.querySelector('[data-profile-target="profile"]')?.setAttribute('aria-current','location');
+  };
+  profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
+   showProfileSection();
+   tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+   const first=profileForm;
+   first?.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+  showProfileSection('profile');
+  const profilePendingBar=document.getElementById('halo-pending-bar');
+  if(profileForm&&profileGrid&&profilePendingBar&&!document.querySelector('.halo-profile-workspace')){
+   profileNav?.remove();
+   const workspace=document.createElement('div');workspace.className='halo-profile-workspace halo-atelier';profilePendingBar.insertAdjacentElement('afterend',workspace);
+   const hero=document.createElement('header');hero.className='atelier-hero';hero.innerHTML='<div class="atelier-copy"><span class="atelier-eyebrow">HALOIA · CREATIVE ATELIER</span><h2>Diseña tu<br><em>espacio digital.</em></h2><p>Personaliza tu página con controles para recursos, apariencia, colores, efectos y enlaces. Cada cambio conserva tu identidad Haloia.</p><div class="atelier-hero-meta"><span>01 — PERFIL</span><span>02 — DISEÑO</span><span>03 — EXPERIENCIA</span></div></div><div class="atelier-art" aria-hidden="true"><div class="atelier-orbit orbit-one"></div><div class="atelier-orbit orbit-two"></div><div class="atelier-art-core">H<span>✦</span></div><i class="atelier-spark spark-a">✧</i><i class="atelier-spark spark-b">✦</i><i class="atelier-spark spark-c">·</i></div>';workspace.appendChild(hero);
+   const nav=document.createElement('nav');nav.className='atelier-nav';nav.setAttribute('aria-label','Categorías del editor de perfil');const profilePanels={};[['preview','01','Vista previa'],['profile','02','General'],['appearance','03','Apariencia'],['audio','04','Audio'],['social','05','Enlaces'],['stats','06','Estadísticas'],['badges','07','Insignias'],['advanced','08','Avanzado']].forEach(([key,num,label])=>{const b=document.createElement('button');b.type='button';b.dataset.profileTab=key;b.innerHTML='<span>'+num+'</span>'+label;b.addEventListener('click',()=>activateProfileTab(key));nav.appendChild(b);});workspace.appendChild(nav);
+   profileForm.querySelector('.halo-studio-heading')?.remove();
+   const sections=[...profileForm.querySelectorAll(':scope > .halo-studio-section')],advanced=profileForm.querySelector(':scope > .halo-studio-advanced'),canvas=document.createElement('div');canvas.className='atelier-identity-grid';
+   const wrap=(section,index,title,desc)=>{if(!section)return;const card=document.createElement('section');card.className='atelier-card';const head=document.createElement('header');head.className='atelier-card-head';head.innerHTML='<span>'+String(index).padStart(2,'0')+'</span><div><h3>'+title+'</h3><p>'+desc+'</p></div>';const body=document.createElement('div');body.className='atelier-card-body';while(section.firstChild)body.appendChild(section.firstChild);section.remove();card.append(head,body);canvas.appendChild(card);};
+   wrap(sections[0],1,'Tu presentación','El nombre y la primera impresión de tu página.');wrap(sections[1],2,'Contenido propio','Crea bloques para contar lo que quieras.');wrap(sections[2],3,'Lo que muestras','Controla los elementos visibles de tu perfil.');wrap(sections[3],4,'Tu información','Ubicación y presencia en otros espacios.');wrap(sections[4],5,'Publicar cambios','Guarda tu identidad y sincronízala.');
+   const avatarBlock=document.getElementById('halo-avatar-section');if(avatarBlock){const card=document.createElement('section');card.className='atelier-card atelier-avatar-card';const head=document.createElement('header');head.className='atelier-card-head';head.innerHTML='<span>✦</span><div><h3>Imagen de identidad</h3><p>Avatar y portada que representan tu página.</p></div>';card.append(head,avatarBlock);canvas.appendChild(card);}
+   if(advanced){const card=document.createElement('section');card.className='atelier-card atelier-advanced';const head=document.createElement('header');head.className='atelier-card-head';head.innerHTML='<span>＋</span><div><h3>Laboratorio visual</h3><p>Controles avanzados para afinar el resultado.</p></div>';card.append(head,advanced);canvas.appendChild(card);}profileForm.appendChild(canvas);profileForm.classList.add('atelier-form');workspace.appendChild(profileForm);
+   const assets=document.createElement('div');assets.className='atelier-assets';[...profileGrid.children].forEach(node=>{if(node.id!=='halo-files'){const card=document.createElement('section');card.className='atelier-asset-card';card.appendChild(node);assets.appendChild(card);}});const files=document.getElementById('halo-files');if(files){const card=document.createElement('section');card.className='atelier-asset-card atelier-library';card.appendChild(files);assets.appendChild(card);}profileGrid.remove();
+   const panelHost=document.createElement('div');panelHost.className='halo-profile-panels';panelHost.style.cssText='display:grid;gap:18px;min-width:0';
+   const panelNames={profile:'General',resources:'Recursos',appearance:'Apariencia',colors:'Colores',effects:'Efectos',social:'Enlaces',audio:'Audio',badges:'Insignias',preview:'Vista previa',stats:'Estadísticas',advanced:'Avanzado'};
+   Object.entries(panelNames).forEach(([key,label])=>{const panel=document.createElement('section');panel.className='halo-profile-panel';panel.dataset.profilePanel=key;panel.setAttribute('aria-label',label);panel.style.cssText='display:grid;gap:16px;min-width:0';profilePanels[key]=panel;panelHost.appendChild(panel);});
+   workspace.appendChild(panelHost);
+   const move=(selector,target)=>{const node=workspace.querySelector(selector);if(node)profilePanels[target].appendChild(node.closest('.atelier-asset-card')||node.closest('.atelier-card')||node);};
+   const identityCards=[...canvas.children];
+   profileForm.appendChild(panelHost);
+   if(identityCards[0])profilePanels.profile.appendChild(identityCards[0]);
+   if(identityCards[1])profilePanels.profile.appendChild(identityCards[1]);
+   if(identityCards[4])profilePanels.profile.appendChild(identityCards[4]);
+   if(identityCards[2])profilePanels.appearance.appendChild(identityCards[2]);
+   if(identityCards[3])profilePanels.social.appendChild(identityCards[3]);
+   move('.atelier-avatar-card','resources');
+   move('#halo-background','resources');
+   move('.atelier-library','resources');
+   move('#halo-preferences','appearance');
+   move('#halo-colors','colors');
+   move('.atelier-advanced','effects');
+   move('#halo-custom-links','social');
+   move('#halo-audio','audio');
+   move('#halo-volume-section','audio');
+   const assetCards=[...assets.children];
+   assetCards.forEach(card=>{if(card.parentElement===assets)profilePanels.resources.appendChild(card);});
+   move('#halo-preferences','appearance');
+   move('#halo-colors','colors');
+   move('#halo-custom-links','social');
+   move('#halo-audio','audio');
+   move('#halo-volume-section','audio');
+   const sectionDescriptions={profile:['IDENTIDAD','Tu nombre, presentación y bloques personales.'],resources:['RECURSOS','Avatar, portada, fondos y biblioteca multimedia.'],appearance:['PRESENTACIÓN','Widgets, presencia y elementos visibles.'],colors:['SISTEMA VISUAL','Define la paleta y el estilo de tu página.'],effects:['DETALLES','Ajusta efectos y comportamiento visual.'],social:['CONEXIONES','Organiza tus redes, ubicación y widgets.'],audio:['EXPERIENCIA SONORA','Configura música y niveles de audio.'],badges:['COLECCIÓN','Consulta y administra tus insignias.'],preview:['PUBLICACIÓN','Comprueba cómo se ve tu página pública.'],stats:['ANÁLISIS','Consulta las métricas que estén registradas.'],advanced:['AVANZADO','Recursos, archivos y controles adicionales.']};
+   profilePanels.appearance.append(...Array.from(profilePanels.colors.childNodes));
+   profilePanels.colors.remove();delete profilePanels.colors;
+   profilePanels.advanced.append(...Array.from(profilePanels.resources.childNodes),...Array.from(profilePanels.effects.childNodes));
+   profilePanels.resources.remove();profilePanels.effects.remove();delete profilePanels.resources;delete profilePanels.effects;
+   const statsPanel=profilePanels.stats;
+   statsPanel.innerHTML='<section class="atelier-card"><header class="atelier-card-head"><span>↗</span><div><h3>Actividad de tu perfil</h3><p>Datos disponibles guardados en tu perfil de Haloia.</p></div></header><div class="hp-stat-grid"><div class="hp-stat"><strong id="hp-views">—</strong><span>Visitas</span></div><div class="hp-stat"><strong id="hp-unique">—</strong><span>Visitantes únicos</span></div><div class="hp-stat"><strong id="hp-audio-plays">—</strong><span>Reproducciones de audio</span></div><div class="hp-stat"><strong id="hp-link-clicks">—</strong><span>Clics en enlaces</span></div></div><p class="halo-setting-note" id="hp-stats-note">Las métricas que no estén registradas aparecerán como “Sin datos”.</p></section>';
+   (async()=>{try{const {data:row,error}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(error)throw error;const d=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};const read=(keys)=>{for(const k of keys){const n=Number(d[k]);if(d[k]!==undefined&&d[k]!==null&&Number.isFinite(n))return n.toLocaleString('es-CO');}return 'Sin datos';};document.getElementById('hp-views').textContent=read(['views','view_count','total_views']);document.getElementById('hp-unique').textContent=read(['unique_visitors','unique_views']);document.getElementById('hp-audio-plays').textContent=read(['audio_plays','audio_play_count']);document.getElementById('hp-link-clicks').textContent=read(['link_clicks','link_click_count']);}catch(error){const note=document.getElementById('hp-stats-note');if(note)note.textContent='No se pudieron cargar las métricas: '+(error.message||'Error de conexión');}})();
+   Object.entries(profilePanels).forEach(([key,panel])=>{const meta=sectionDescriptions[key];const heading=document.createElement('header');heading.className='atelier-panel-heading';heading.innerHTML='<span>'+meta[0]+'</span><h2>'+panelNames[key]+'</h2><p>'+meta[1]+'</p>';panel.insertBefore(heading,panel.firstChild);});
+   const badgePanel=profilePanels.badges;badgePanel.innerHTML='<section class="atelier-card"><header class="atelier-card-head"><span>✦</span><div><h3>Insignias de Haloia</h3><p>Consulta tus insignias, equipa las que tengas desbloqueadas y administra tu colección.</p></div></header><p class="halo-setting-note">La administración de insignias ya está conectada al módulo oficial para conservar las reglas de propiedad y equipamiento.</p><button type="button" id="halo-open-badges" style="width:100%;padding:14px;border:1px solid #b98bdf55;border-radius:12px;background:linear-gradient(110deg,#8246bd,#56318b);color:#fff;font-weight:850">Administrar mis insignias ↗</button></section>';
+   badgePanel.querySelector('#halo-open-badges').addEventListener('click',()=>renderBadgesSection());
+   const previewPanel=profilePanels.preview;const previewCard=document.createElement('section');previewCard.className='atelier-card';previewCard.innerHTML='<header class="atelier-card-head"><span>↗</span><div><h3>Vista previa pública</h3><p>Comprueba cómo se ve tu página publicada sin modificar el perfil público.</p></div></header><div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px"><a id="halo-editor-preview-open" target="_blank" rel="noopener noreferrer" style="padding:11px 15px;border-radius:11px;background:linear-gradient(110deg,#8246bd,#56318b);color:#fff;font-weight:800;text-decoration:none">Abrir perfil público ↗</a><button type="button" id="halo-editor-preview-refresh">Actualizar vista previa</button></div><iframe id="halo-editor-preview-frame" title="Vista previa del perfil público" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:680px;border:1px solid #ffffff20;border-radius:15px;background:#0c0a11"></iframe><p class="halo-setting-note">La vista previa carga la página pública existente. Si el sitio bloquea la inserción en iframe, utiliza el botón para abrirla en otra pestaña.</p>';
+   previewPanel.appendChild(previewCard);
+   const previewUrl=document.getElementById('halo-share-profile')?.href||('https://haloia.vercel.app/'+encodeURIComponent(profileUsername));
+   const previewFrame=previewPanel.querySelector('#halo-editor-preview-frame');previewPanel.querySelector('#halo-editor-preview-open').href=previewUrl;previewFrame.src=previewUrl;
+   previewPanel.querySelector('#halo-editor-preview-refresh').addEventListener('click',()=>{previewFrame.src=previewUrl+(previewUrl.includes('?')?'&':'?')+'preview_refresh='+Date.now();});
+   function activateProfileTab(key){Object.entries(profilePanels).forEach(([name,panel])=>{panel.hidden=name!==key;});nav.querySelectorAll('[data-profile-tab]').forEach(button=>{if(button.dataset.profileTab===key)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});}
+   nav.querySelectorAll('[data-profile-tab]').forEach(button=>button.addEventListener('click',()=>activateProfileTab(button.dataset.profileTab)));
+   const tabStyle=document.createElement('style');tabStyle.textContent='.halo-profile-panels{min-width:0}.halo-profile-panel[hidden]{display:none!important}.halo-profile-panel{align-content:start}.atelier-panel-heading{padding:5px 3px 15px;border-bottom:1px solid #ffffff12;margin-bottom:2px}.atelier-panel-heading>span{color:#c59aff;font-size:9px;font-weight:950;letter-spacing:.2em}.atelier-panel-heading h2{margin:7px 0 5px;color:#fff;font-size:clamp(22px,3vw,30px);letter-spacing:-.045em}.atelier-panel-heading p{margin:0;color:#a99db5;font-size:12px;line-height:1.6}.halo-profile-panel .atelier-identity-grid{display:contents}.halo-profile-panel .atelier-card{width:100%;min-width:0}.halo-profile-panel .atelier-card-body{min-width:0}.halo-profile-panel .atelier-asset-card{width:100%;min-width:0}.halo-profile-panel .atelier-asset-card>.halo-setting-card{padding:20px!important}.atelier-nav button[aria-current=page]{background:linear-gradient(110deg,#ff365f35,#8747ff3d)!important;border-color:#c17bdf88!important;color:#fff!important;box-shadow:0 7px 22px #8c50c42b}.halo-profile-panel .atelier-asset-card{width:100%}@media(max-width:650px){#halo-editor-preview-frame{height:520px!important}}';document.head.appendChild(tabStyle);activateProfileTab('preview');
+   const style=document.createElement('style');style.id='haloia-atelier-style';style.textContent=".halo-profile-workspace.halo-atelier{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:18px;width:100%;max-width:1180px;margin:22px auto 120px;text-align:left;color:#f7f3ff}.halo-profile-workspace.halo-atelier>.atelier-hero{grid-column:1/-1}.halo-profile-workspace.halo-atelier>.halo-profile-panels{min-width:0}.halo-profile-workspace.halo-atelier>.atelier-nav{grid-column:1;grid-row:2;align-self:start;position:sticky;top:14px;display:grid;overflow:visible;max-height:calc(100vh - 30px);overflow-y:auto;scrollbar-width:thin}.halo-profile-workspace.halo-atelier>.halo-profile-panels{grid-column:2;grid-row:2}.halo-profile-workspace.halo-atelier>.atelier-section-title,.halo-profile-workspace.halo-atelier>.atelier-assets{grid-column:1/-1}.atelier-hero{position:relative;min-height:310px;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:clamp(25px,5vw,56px);border:1px solid #a88aff38;border-radius:28px;background:linear-gradient(115deg,#111018 0%,#171126 54%,#21123b 100%);box-shadow:0 25px 75px #0008}.atelier-copy{position:relative;z-index:2}.atelier-eyebrow{font-size:10px;font-weight:900;letter-spacing:.24em;color:#b9a0ff}.atelier-copy h2{margin:17px 0 12px;font-size:clamp(34px,6vw,58px);line-height:.99;letter-spacing:-.065em;color:#fff}.atelier-copy h2 em{font-style:normal;color:#b69aff}.atelier-copy p{max-width:410px;color:#b7afc4;font-size:14px;line-height:1.75}.atelier-hero-meta{display:flex;gap:17px;flex-wrap:wrap;margin-top:27px;color:#8f849f;font-size:9px;font-weight:800;letter-spacing:.12em}.atelier-art{position:relative;min-height:220px;display:grid;place-items:center}.atelier-orbit{position:absolute;width:210px;height:210px;border:1px solid #b99aff38;border-radius:50%;transform:rotate(-28deg) scaleY(.52)}.orbit-two{width:270px;height:270px;transform:rotate(48deg) scaleY(.48);border-color:#b99aff20}.atelier-art-core{width:112px;height:112px;display:grid;place-items:center;position:relative;border:1px solid #d0bdff88;border-radius:32px;background:linear-gradient(145deg,#9b78e944,#3c286a99);box-shadow:0 0 75px #9165e655,inset 0 1px #fff5;color:#fff;font-size:54px;font-weight:900;transform:rotate(-8deg)}.atelier-art-core span{position:absolute;right:-14px;top:-15px;color:#e3d5ff;font-size:22px}.atelier-spark{position:absolute;color:#cbb7ff;font-style:normal;font-size:25px}.spark-a{top:22%;right:24%}.spark-b{bottom:19%;left:18%}.spark-c{top:18%;left:20%;font-size:40px}.atelier-nav{position:sticky;top:8px;z-index:25;display:flex;flex-direction:column;gap:7px;overflow:visible;padding:9px;border:1px solid #ffffff17;border-radius:17px;background:#111019ed;backdrop-filter:blur(18px)}.atelier-nav button{width:100%;justify-content:flex-start;text-align:left;min-height:45px}.atelier-nav button[aria-current=page]{background:linear-gradient(110deg,#ff365f35,#8747ff3d)!important;border-color:#c17bdf88!important;color:#fff!important;box-shadow:0 7px 22px #8c50c42b}.atelier-nav button{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:11px 15px;border:1px solid transparent;border-radius:11px;background:#ffffff06;color:#c7bed5;font-size:12px;font-weight:800}.atelier-nav button span{color:#a88bfa;font-size:9px}.atelier-nav button:hover{background:#a88bfa18;border-color:#a88bfa55;color:#fff}.atelier-section-title{padding:10px 3px 0}.atelier-section-title>span{font-size:10px;color:#b99aff;font-weight:900;letter-spacing:.2em}.atelier-section-title h2{margin:7px 0;color:#fff;font-size:26px;letter-spacing:-.04em}.atelier-section-title p{margin:0;color:#aaa1b6;font-size:13px;line-height:1.6}.app-view:has(#halo-profile-form) #halo-profile-form.atelier-form{display:block!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}.atelier-identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.atelier-card,.atelier-asset-card{min-width:0;padding:21px;border:1px solid #ffffff16;border-radius:20px;background:linear-gradient(145deg,#17151f,#0e0d14);box-shadow:0 14px 38px #0004}.atelier-card-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}.atelier-card-head>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #a88bfa55;border-radius:11px;background:#9b78e91a;color:#c9b5ff;font-size:11px;font-weight:900}.atelier-card-head h3{margin:1px 0 5px;color:#fff;font-size:16px}.atelier-card-head p{margin:0;color:#9990a7;font-size:12px;line-height:1.5}.atelier-card-body{display:grid;gap:10px}.atelier-card-body .halo-studio-inline-action{display:flex;justify-content:space-between;gap:10px;align-items:center}.atelier-card-body .halo-studio-option{border-top:1px solid #ffffff12;padding:12px 0}.atelier-card-body .halo-studio-submit{width:100%}.atelier-advanced{grid-column:1/-1}.atelier-advanced details{width:100%}.atelier-advanced summary{cursor:pointer;color:#d4c6ee;font-weight:800}.atelier-assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.atelier-asset-card{padding:0;overflow:hidden}.atelier-asset-card>.halo-setting-card{margin:0!important;max-width:none!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:21px!important}.atelier-library{grid-column:1/-1}.app-view:has(#halo-profile-form) .atelier-asset-card input:not([type=checkbox]),.app-view:has(#halo-profile-form) .atelier-card input:not([type=checkbox]),.app-view:has(#halo-profile-form) .atelier-card textarea,.app-view:has(#halo-profile-form) .atelier-card select{max-width:100%;border:1px solid #ffffff22!important;border-radius:11px!important;background:#0a0910!important;color:#fff!important}.app-view:has(#halo-profile-form) .halo-pending-bar{max-width:1120px;border-color:#a88bfa77;background:#15111ff5}.atelier-card .halo-studio-section-title{display:none!important}@media(max-width:820px){.halo-profile-workspace.halo-atelier{grid-template-columns:minmax(0,1fr)}.halo-profile-workspace.halo-atelier>.atelier-hero,.halo-profile-workspace.halo-atelier>.atelier-nav,.halo-profile-workspace.halo-atelier>.halo-profile-panels,.halo-profile-workspace.halo-atelier>.atelier-section-title,.halo-profile-workspace.halo-atelier>.atelier-assets{grid-column:1;grid-row:auto}.halo-profile-workspace.halo-atelier>.atelier-nav{position:sticky;top:6px;display:flex;flex-direction:row;overflow-x:auto;max-height:none}.atelier-nav button{width:auto;min-width:max-content}.atelier-hero{grid-template-columns:1fr;min-height:0;padding:25px}.atelier-art{min-height:150px}.atelier-art-core{width:85px;height:85px;font-size:42px}.atelier-identity-grid,.atelier-assets{grid-template-columns:1fr}.atelier-advanced,.atelier-library{grid-column:auto}.atelier-card,.atelier-asset-card>.halo-setting-card{padding:17px!important}.atelier-hero-meta{gap:10px}}"+"\n.atelier-hero{background:radial-gradient(ellipse at 82% 18%,#8747ff55,transparent 42%),radial-gradient(ellipse at 8% 90%,#ff365f38,transparent 46%),linear-gradient(115deg,#170d16 0%,#1a1025 52%,#170f2b 100%)!important;border-color:#c15bba66!important}\n.atelier-copy h2 em,.atelier-eyebrow,.atelier-section-title>span{background:linear-gradient(100deg,#ff6680,#d56bdf 52%,#a98aff);-webkit-background-clip:text;background-clip:text;color:transparent}\n.atelier-art-core{background:linear-gradient(135deg,#ff365f88 0%,#c13eaa88 52%,#8747ff99 100%)!important;border-color:#e5a2ff88!important;box-shadow:0 0 75px #b044d866,inset 0 1px #fff5!important}\n.atelier-orbit{border-color:#ed70b755}.orbit-two{border-color:#9563ff44}\n.atelier-card-head>span{background:linear-gradient(135deg,#ff365f28,#8747ff35)!important;border-color:#ba68d477!important;color:#f0c6ff!important}\n.atelier-nav button:hover{background:linear-gradient(105deg,#ff365f24,#8747ff2e)!important;border-color:#ba68d477!important}\n.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#c15bba!important}\n.app-view:has(#halo-profile-form) .halo-pending-bar button,.app-view:has(#halo-profile-form) #halo-save-settings,.app-view:has(#halo-profile-form) #halo-save-background{background:linear-gradient(105deg,#ff365f,#d33b91 52%,#8747ff)!important;border-color:transparent!important;color:#fff!important}\n.atelier-asset-card,.atelier-card{border-color:#a95cba30!important}\n";;document.head.appendChild(style);
+  }
+  document.querySelectorAll('[data-pref-save]').forEach(button=>button.addEventListener('click',async()=>{
+   const key=button.dataset.prefSave,ids={description:'halo-description',profileWidget:'halo-profile-widget',discordPresence:'halo-discord-presence',bgEffect:'halo-bg-effect',nameEffect:'halo-name-effect',profileOpacity:'halo-profile-opacity',profileBlur:'halo-profile-blur',location:'halo-location',brightness:'halo-brightness',socials:'halo-socials',showBadges:'halo-show-badges'};
+   const field=document.getElementById(ids[key]);if(!field)return;
+   const value=field.type==='checkbox'?field.checked:(field.type==='range'||(field.tagName==='SELECT'&&['profileOpacity','profileBlur','brightness'].includes(key))?Number(field.value):field.value.trim());
+   const oldText=button.textContent;button.disabled=true;button.textContent='Guardando…';
+   try{const next={...(user.user_metadata?.haloia_preferences||{}),[key]:value};const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;Object.assign(prefs,next);user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=next;button.textContent='¡Guardado!';}
+   catch(err){button.textContent='Error al guardar';const note=document.createElement('span');note.className='halo-setting-note';note.textContent=err.message||'No se pudo guardar.';button.insertAdjacentElement('afterend',note);setTimeout(()=>note.remove(),5000);}
+   finally{button.disabled=false;setTimeout(()=>{button.textContent=oldText;},1800);}
+  }));
+  const libraryInput=document.getElementById('halo-library-files');
+  const libraryList=document.getElementById('halo-library-list');
+  const libraryMessage=document.getElementById('halo-library-message');
+  const activeAudioNote=document.getElementById('halo-active-audio-note');
+  async function refreshHaloLibrary(){
+   libraryList.innerHTML='<p class="halo-setting-note">Cargando tus archivos…</p>';
+   try{
+    const {data,error}=await supabaseClient.storage.from('haloia-avatars').list(user.id+'/files',{limit:100,sortBy:{column:'created_at',order:'desc'}});
+    if(error)throw error;
+    const items=(data||[]).filter(item=>item.name&&!item.name.startsWith('.'));
+    const active=user.user_metadata?.haloia_preferences||{};
+    activeAudioNote.textContent=active.activeAudioUrl?'Audio activo en tu perfil: '+(active.activeAudioName||'Audio seleccionado'):'No tienes un audio seleccionado para tu perfil.';
+    if(!items.length){libraryList.innerHTML='<p class="halo-setting-note">Todavía no has subido archivos.</p>';return;}
+    libraryList.innerHTML=items.map(item=>{
+     const path=user.id+'/files/'+item.name;
+     const url=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+     const type=item.metadata?.mimetype||'';
+     const audio=type.startsWith('audio/')||/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(item.name);
+     const image=type.startsWith('image/')||/\.(png|jpe?g|gif|webp|avif)$/i.test(item.name);
+     const kind=audio?'Audio':image?'Imagen':type.startsWith('video/')?'Vídeo':'Archivo';
+     const preview=image?'<img src="'+escapeHtml(url)+'" alt="" loading="lazy" style="width:76px;height:64px;object-fit:cover;border-radius:9px">':audio?'<span aria-hidden="true" style="font-size:28px">♫</span>':type.startsWith('video/')?'<span aria-hidden="true" style="font-size:28px">▶</span>':'<span aria-hidden="true" style="font-size:28px">▤</span>';
+     return '<article style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff06">'+preview+'<div style="flex:1;min-width:150px"><strong style="display:block;color:#fff;overflow-wrap:anywhere">'+escapeHtml(item.name)+'</strong><span class="halo-setting-note">'+kind+(item.metadata?.size?' · '+(item.metadata.size/1048576).toFixed(2)+' MB':'')+'</span></div><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:12px;font-weight:800">Abrir</a>'+(audio?'<button type="button" data-library-audio="'+escapeHtml(item.name)+'" data-library-url="'+escapeHtml(url)+'">Usar como música</button><button type="button" data-library-preview="'+escapeHtml(url)+'">Reproducir</button>':'')+(image||type.startsWith('video/')?'<button type="button" data-library-background="'+escapeHtml(item.name)+'" data-library-url="'+escapeHtml(url)+'" data-library-kind="'+(image?'image':'video')+'">Usar como fondo</button>':'')+'<button type="button" data-library-delete="'+escapeHtml(item.name)+'">Eliminar</button></article>';
+    }).join('');
+    libraryList.querySelectorAll('[data-library-preview]').forEach(btn=>btn.addEventListener('click',()=>{
+     const old=document.getElementById('halo-library-audio-preview');if(old)old.remove();
+     const player=document.createElement('audio');player.id='halo-library-audio-preview';player.controls=true;player.autoplay=true;player.src=btn.dataset.libraryPreview;player.volume=(Number(document.getElementById('halo-volume')?.value??100))/100;player.style.cssText='width:100%;margin:10px 0';libraryList.prepend(player);
+    }));
+    libraryList.querySelectorAll('[data-library-background]').forEach(btn=>btn.addEventListener('click',async()=>{
+     btn.disabled=true;
+     try{
+      const next={...(user.user_metadata?.haloia_preferences||{}),backgroundUrl:btn.dataset.libraryUrl,backgroundType:btn.dataset.libraryKind,backgroundAudio:false};
+      const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;
+      const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(readError)throw readError;
+      const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+      const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+      const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:next,equipped_badges:equipped}}).eq('id',user.id);if(writeError)throw writeError;
+      user.user_metadata.haloia_preferences=next;Object.assign(prefs,next);
+      libraryMessage.textContent='Fondo seleccionado y publicado en tu perfil.';
+      const preview=document.getElementById('halo-background-preview');if(preview){preview.innerHTML=next.backgroundType==='video'?'<video controls muted playsinline style="width:100%;max-height:240px;border-radius:12px"></video>':'<img alt="Fondo seleccionado" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px">';preview.querySelector(next.backgroundType==='video'?'video':'img').src=next.backgroundUrl;}
+     }catch(err){libraryMessage.textContent=err.message||'No se pudo aplicar el fondo.';}
+     finally{btn.disabled=false;}
+    }));
+    libraryList.querySelectorAll('[data-library-audio]').forEach(btn=>btn.addEventListener('click',async()=>{
+     btn.disabled=true;
+     try{
+      const next={...(user.user_metadata?.haloia_preferences||{}),activeAudioUrl:btn.dataset.libraryUrl,activeAudioName:btn.dataset.libraryAudio};
+      const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});
+      if(error)throw error;
+      user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=next;
+      const {data:publicRow,error:publicReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+      if(publicReadError)throw publicReadError;
+      const publicData=publicRow?.public_data&&typeof publicRow.public_data==='object'?publicRow.public_data:{};
+      const equipped=localStorage.getItem('halo_official_access')==='true'
+       ? JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')
+       : (Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+      const {error:publicWriteError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:next,equipped_badges:equipped}}).eq('id',user.id);
+      if(publicWriteError)throw publicWriteError;
+      libraryMessage.textContent='Audio seleccionado y sincronizado con tu perfil público.';
+      await refreshHaloLibrary();
+     }catch(err){libraryMessage.textContent=err.message||'No se pudo seleccionar el audio.';}
+     finally{btn.disabled=false;}
+    }));
+    libraryList.querySelectorAll('[data-library-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
+     if(!confirm('¿Eliminar este archivo de tu cuenta?'))return;
+     btn.disabled=true;
+     try{
+      const name=btn.dataset.libraryDelete;
+      const {error}=await supabaseClient.storage.from('haloia-avatars').remove([user.id+'/files/'+name]);
+      if(error)throw error;
+      const current=user.user_metadata?.haloia_preferences||{};
+      if(current.activeAudioName===name){
+       const next={...current,activeAudioUrl:'',activeAudioName:''};
+       const {error:prefError}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});
+       if(prefError)throw prefError;
+       user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=next;
+      }
+      libraryMessage.textContent='Archivo eliminado.';
+      await refreshHaloLibrary();
+     }catch(err){libraryMessage.textContent=err.message||'No se pudo eliminar el archivo.';btn.disabled=false;}
+    }));
+   }catch(err){libraryList.innerHTML='<p class="halo-setting-note">No se pudieron cargar los archivos: '+escapeHtml(err.message||'Error de almacenamiento')+'</p>';}
+  }
+  document.getElementById('halo-upload-library').addEventListener('click',async()=>{
+   const files=Array.from(libraryInput.files||[]);
+   if(!files.length){libraryMessage.textContent='Selecciona al menos un archivo.';return;}
+   if(files.some(file=>!file.type.startsWith('image/')&&!file.type.startsWith('video/')&&!file.type.startsWith('audio/'))){libraryMessage.textContent='Solo puedes subir imágenes, vídeos y audios.';return;}
+   const button=document.getElementById('halo-upload-library');
+   button.disabled=true;button.textContent='Subiendo…';libraryMessage.textContent='';
+   try{
+    for(const file of files){
+     const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'archivo';
+     const path=user.id+'/files/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'-'+safeName;
+     const {error}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+     if(error)throw error;
+    }
+    libraryInput.value='';libraryMessage.textContent='Archivos subidos correctamente.';
+    await refreshHaloLibrary();
+   }catch(err){libraryMessage.textContent=err.message||'No se pudieron subir los archivos.';}
+   finally{button.disabled=false;button.textContent='Subir archivos';}
+  });
+  refreshHaloLibrary();
+  let backgroundObjectUrl='';
+  const backgroundInput=document.getElementById('halo-background-file');
+  backgroundInput.addEventListener('change',()=>{
+   const file=backgroundInput.files[0],preview=document.getElementById('halo-background-preview'),audioRow=document.getElementById('halo-background-audio-row');
+   if(backgroundObjectUrl)URL.revokeObjectURL(backgroundObjectUrl);
+   backgroundObjectUrl='';preview.textContent='';audioRow.hidden=true;
+   if(!file)return;
+   const ext=file.name.split('.').pop().toLowerCase();
+   const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[ext]||'');
+   if(!mime.startsWith('image/')&&!mime.startsWith('video/')){preview.textContent='Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.';return;}
+   if(file.size>(mime.startsWith('video/')?104857600:15728640)){preview.textContent='El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.';return;}
+   backgroundObjectUrl=URL.createObjectURL(file);
+   if(file.type.startsWith('video/')){
+    audioRow.hidden=false;preview.innerHTML='<video controls muted playsinline style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>';
+    const video=preview.querySelector('video');video.src=backgroundObjectUrl;
+    document.getElementById('halo-background-audio').onchange=e=>{video.muted=!e.target.checked;};
+   }else{
+    preview.innerHTML='<img alt="Vista previa del fondo" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:10px">';
+    preview.querySelector('img').src=backgroundObjectUrl;
+   }
+  });
+  if(prefs.backgroundUrl){
+   const preview=document.getElementById('halo-background-preview'),audioRow=document.getElementById('halo-background-audio-row');
+   const isSavedVideo=prefs.backgroundType==='video'||/\.(mp4|webm|ogv|mov)(?:[?#]|$)/i.test(prefs.backgroundUrl);
+   preview.innerHTML=isSavedVideo?'<video controls muted playsinline preload="metadata" style="width:100%;max-height:240px;border-radius:12px;margin-top:10px"></video>':'<img alt="Fondo guardado" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:10px">';
+   const savedMedia=preview.querySelector(isSavedVideo?'video':'img');savedMedia.src=prefs.backgroundUrl;
+   if(isSavedVideo){audioRow.hidden=false;document.getElementById('halo-background-audio').checked=!!prefs.backgroundAudio;}
+   const savedNote=document.createElement('p');savedNote.className='halo-setting-note';savedNote.textContent='Fondo guardado. Se conservará al volver a entrar.';preview.appendChild(savedNote);
+  }
+  document.getElementById('halo-youtube-search-button').addEventListener('click',()=>{
+   const q=document.getElementById('halo-youtube-search').value.trim();
+   if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+  });
+  document.getElementById('halo-youtube-url').addEventListener('change',e=>{
+   const raw=e.target.value.trim(),box=document.getElementById('halo-youtube-preview');let id='';
+   try{const u=new URL(raw);if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(u.hostname.endsWith('youtube.com'))id=u.searchParams.get('v')||((u.pathname.startsWith('/embed/')||u.pathname.startsWith('/shorts/'))?u.pathname.split('/')[2]:'');}catch{}
+   box.innerHTML=id&&/^[A-Za-z0-9_-]{11}$/.test(id)?'<iframe title="Vista previa de YouTube" width="100%" height="180" src="https://www.youtube-nocookie.com/embed/'+id+'" allow="encrypted-media; picture-in-picture" allowfullscreen style="border:0;border-radius:12px;margin-top:12px"></iframe>':'<p class="halo-setting-note">Pega un enlace válido de YouTube para ver la vista previa.</p>';
+  });
+  document.getElementById('halo-save-background').addEventListener('click',async()=>{
+   const file=backgroundInput.files[0],button=document.getElementById('halo-save-background'),message=document.getElementById('halo-background-message');
+   button.disabled=true;button.textContent='Guardando…';message.textContent='';
+   try{
+    if(file){
+     const safeExt=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+     const mime=file.type||({mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[safeExt]||'');
+     if(!mime.startsWith('image/')&&!mime.startsWith('video/'))throw new Error('Formato no compatible. Usa JPG, PNG, WEBP, GIF, MP4 o WEBM.');
+     if(file.size>(mime.startsWith('video/')?104857600:15728640))throw new Error('El archivo supera el límite: 100 MB para vídeo y 15 MB para imagen.');
+     const path=user.id+'/background-'+Date.now()+'.'+safeExt;
+     const {error:uploadError}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:mime});
+     if(uploadError){if(/mime type .* not supported/i.test(uploadError.message||''))throw new Error('Supabase está bloqueando este formato. Ajusta los MIME permitidos del bucket haloia-avatars en SQL Editor y vuelve a subirlo.');throw uploadError;}
+     const {data}=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path);
+     prefs.backgroundUrl=data.publicUrl;
+     prefs.backgroundType=mime.startsWith('video/')?'video':'image';
+    }else if(!prefs.backgroundUrl){
+     throw new Error('Selecciona primero una imagen o un vídeo.');
+    }
+    prefs.backgroundAudio=!!document.getElementById('halo-background-audio').checked;
+    const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});
+    if(error)throw error;
+    user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;
+    const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+    if(readError)throw readError;
+    const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+    const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+    const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);
+    if(writeError)throw writeError;
+    message.textContent=file?'Fondo guardado y sincronizado con tu perfil público.':'Preferencia de audio del fondo guardada.';
+   }catch(err){message.textContent=err.message||'No se pudo guardar el fondo.';}
+   finally{button.disabled=false;button.textContent='Guardar fondo';}
+  });
+  const applyPrefs=()=>{
+   document.documentElement.style.setProperty('--halo-primary',prefs.primary);
+   document.documentElement.style.setProperty('--halo-secondary',prefs.secondary);
+   main.classList.toggle('halo-monochrome-icons',prefs.monochrome);
+   main.classList.toggle('halo-invert-boxes',prefs.invertBoxes);
+   document.querySelectorAll('audio,video').forEach(media=>{media.volume=prefs.volume/100;});
+   if(window.haloTitleTimer){clearInterval(window.haloTitleTimer);window.haloTitleTimer=null;}
+   if(prefs.animatedTitle){let flip=false;window.haloTitleTimer=setInterval(()=>{flip=!flip;document.title=flip?'✦ Haloia':'Haloia — '+(p?.display_name||'Perfil');},1200);}
+   else document.title='Haloia — '+(p?.display_name||'Perfil');
+  };
+  applyPrefs();
+  document.getElementById('halo-volume').addEventListener('input',e=>{prefs.volume=Number(e.target.value);document.getElementById('halo-volume-value').textContent=prefs.volume+'%';document.querySelectorAll('audio,video').forEach(media=>{media.volume=prefs.volume/100;});});
+  document.getElementById('halo-save-settings').addEventListener('click',async()=>{
+   const button=document.getElementById('halo-save-settings'),message=document.getElementById('halo-settings-message');
+   Object.assign(prefs,{primary:document.getElementById('halo-primary').value,secondary:document.getElementById('halo-secondary').value,monochrome:document.getElementById('halo-monochrome').checked,animatedTitle:document.getElementById('halo-animated-title').checked,invertBoxes:document.getElementById('halo-invert-boxes').checked,volume:Number(document.getElementById('halo-volume').value),discordDecoration:document.getElementById('halo-discord-decoration').checked,youtubeUrl:document.getElementById('halo-youtube-url').value.trim(),activeAudioUrl:document.getElementById('halo-audio-direct-url').value.trim(),customLinks:readCustomLinks(),customLinkName:readCustomLinks()[0]?.name||'',customLinkUrl:readCustomLinks()[0]?.url||''});
+   button.disabled=true;button.textContent='Guardando…';message.textContent='';
+   try{const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:prefs}});if(error)throw error;user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_preferences=prefs;const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(readError)throw readError;const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:prefs,equipped_badges:equipped}}).eq('id',user.id);if(writeError)throw writeError;applyPrefs();message.textContent='Personalización guardada y sincronizada con tu perfil público.';}
+   catch(err){message.textContent=err.message||'No se pudieron guardar los ajustes.';}
+   finally{button.disabled=false;button.textContent='Guardar personalización';}
+  });
+  document.getElementById('halo-profile-form').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const b=e.currentTarget.querySelector('button[type=submit]'),m=document.getElementById('halo-profile-message');
+   const username=profileUsername;
+   const display_name=document.getElementById('halo-display-name').value.trim()||username;
+   b.disabled=true;b.textContent='Guardando…';
+   try{
+    let avatarUrl=user.user_metadata?.avatar_url||'';
+    const file=document.getElementById('halo-avatar-file')?.files?.[0];
+    if(file){
+     if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>5242880)throw new Error('La imagen debe ser PNG, JPG, WEBP o GIF y pesar máximo 5 MB.');
+     const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':file.type==='image/gif'?'gif':'jpg';
+     const path=user.id+'/'+Date.now()+'.'+ext;
+     const {error:upErr}=await supabaseClient.storage.from('haloia-avatars').upload(path,file,{upsert:true,contentType:file.type});
+     if(upErr)throw upErr;
+     avatarUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+    }
+    let bannerUrl=user.user_metadata?.haloia_preferences?.bannerUrl||'';
+    const bannerFile=document.getElementById('halo-banner-file')?.files?.[0];
+    if(bannerFile){
+     if(!['image/png','image/jpeg','image/webp','image/gif'].includes(bannerFile.type)||bannerFile.size>8388608)throw new Error('El banner debe ser PNG, JPG, WEBP o GIF y pesar máximo 8 MB.');
+     const ext=bannerFile.type==='image/png'?'png':bannerFile.type==='image/webp'?'webp':bannerFile.type==='image/gif'?'gif':'jpg';
+     const path=user.id+'/banner-'+Date.now()+'.'+ext;
+     const {error:bannerError}=await supabaseClient.storage.from('haloia-avatars').upload(path,bannerFile,{upsert:true,contentType:bannerFile.type});
+     if(bannerError)throw bannerError;
+     bannerUrl=supabaseClient.storage.from('haloia-avatars').getPublicUrl(path).data.publicUrl;
+    }
+    const nextPrefs={...(user.user_metadata?.haloia_preferences||{}),bannerUrl,
+     description:document.getElementById('halo-description')?.value.trim()||''};
+    const {data,error}=await supabaseClient.auth.updateUser({data:{...(user.user_metadata||{}),username,display_name,avatar_url:avatarUrl,haloia_preferences:nextPrefs}});
+    if(error)throw error;
+    user.user_metadata=user.user_metadata||{};user.user_metadata.username=username;user.user_metadata.display_name=display_name;user.user_metadata.avatar_url=avatarUrl;user.user_metadata.haloia_preferences=nextPrefs;
+    const {data:existingProfile,error:profileReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+    if(profileReadError)throw profileReadError;
+    const currentPublic=existingProfile?.public_data&&typeof existingProfile.public_data==='object'?existingProfile.public_data:{};
+    const equipped=localStorage.getItem('halo_official_access')==='true'?JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]'):(Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[]);
+    const {error:profileWriteError}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name,avatar_url:avatarUrl||null,public_data:{...currentPublic,preferences:nextPrefs,equipped_badges:equipped}},{onConflict:'id'});
+    if(profileWriteError)throw profileWriteError;
+    Object.assign(prefs,nextPrefs);
+    const avatar=document.getElementById('halo-profile-avatar');
+    if(avatar&&avatarUrl)avatar.src=avatarUrl;
+    const name=document.querySelector('.halo-profile-intro-card strong');
+    if(name)name.textContent=display_name;
+    m.textContent='Perfil, avatar, portada y presentación sincronizados con tu página pública.';
+   }catch(err){m.textContent=err.message||'No se pudieron guardar los cambios.';}
+   finally{b.disabled=false;b.textContent='Guardar perfil';}
+  });
+  document.getElementById('halo-signout').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();localStorage.removeItem('halo_verified_email');localStorage.removeItem('halo_supabase_user_id');window.location.href=window.location.pathname;});
+ }
+ 
 function renderStandaloneSection(title, description) {
+ if(title==='Perfil'){renderProfileSection().catch(error=>{const main=document.querySelector('main');main.classList.add('app-main');main.innerHTML='<section class="app-view"><div class="hp-empty">No se pudo abrir el editor de perfil: '+String(error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div></section>';});return;}
  const main=document.querySelector('main');main.classList.add('app-main');
- if(title!=='Perfil'){main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia</div><h1><span>'+title+'</span></h1><p class="description">'+description+'</p></section>';bindMobileMenu();return;}
- main.innerHTML=`<section class="app-view halo-profile-editor">${mobileMenuMarkup()}<style>
- .halo-profile-editor{max-width:1180px!important}.hp-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#c49bea}.hp-intro{margin:12px 0 22px;color:#b8a9c7;font-size:13px}.hp-nav{display:flex;gap:7px;overflow-x:auto;padding:8px;margin:22px 0;border:1px solid #ffffff18;border-radius:16px;background:#100d17;scrollbar-width:none}.hp-nav button{flex:0 0 auto;padding:11px 15px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bdb2c8;font-weight:750;font-size:12px;cursor:pointer}.hp-nav button[aria-selected=true]{color:#fff;border-color:#a879dc70;background:linear-gradient(110deg,#8d50d535,#c35b9d22)}.hp-panel{max-width:1000px;margin:0 auto;padding:clamp(17px,3vw,26px);border:1px solid #ffffff18;border-radius:19px;background:linear-gradient(145deg,#191321f2,#0d0b12f5);text-align:left}.hp-panel[hidden]{display:none!important}.hp-panel h2{margin:0 0 8px;color:#fff;font-size:20px}.hp-panel p{color:#a99db2;font-size:13px;line-height:1.65}.hp-preview-frame{display:block;width:100%;height:min(76vh,780px);min-height:500px;border:1px solid #ffffff20;border-radius:14px;background:#08070d}.hp-empty{padding:22px;border:1px dashed #a879dc55;border-radius:13px;color:#b8a9c7;background:#ffffff05}.hp-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}.hp-stat{padding:17px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff06}.hp-stat strong{display:block;color:#fff;font-size:23px}.hp-stat span{color:#a99db2;font-size:11px}.hp-action{padding:11px 15px;border:1px solid #a879dc66;border-radius:10px;background:#8d50d52b;color:#f4eaff;font-weight:800;cursor:pointer}@media(max-width:600px){.hp-preview-frame{min-height:430px;height:68vh}}</style>
- <div class="hp-kicker">HALOIA / PERFIL</div><h1><span>Personaliza tu perfil</span></h1><p class="hp-intro">Configura tu espacio y comprueba cómo lo verán los demás.</p>
- <nav class="hp-nav" aria-label="Secciones del perfil"><button type="button" data-hp-tab="preview" aria-selected="true">Vista previa</button><button type="button" data-hp-tab="general" aria-selected="false">General</button><button type="button" data-hp-tab="appearance" aria-selected="false">Apariencia</button><button type="button" data-hp-tab="audio" aria-selected="false">Audio</button><button type="button" data-hp-tab="links" aria-selected="false">Enlaces</button><button type="button" data-hp-tab="stats" aria-selected="false">Estadísticas</button><button type="button" data-hp-tab="badges" aria-selected="false">Insignias</button><button type="button" data-hp-tab="advanced" aria-selected="false">Avanzado</button></nav>
- <section class="hp-panel" data-hp-panel="preview"><h2>Vista previa</h2><p>Así se muestra tu página pública de Haloia. La vista previa carga tu perfil actual.</p><div id="hp-preview-status" class="hp-empty">Cargando tu perfil…</div><iframe id="hp-profile-preview" class="hp-preview-frame" title="Vista previa de mi perfil" hidden loading="lazy"></iframe></section>
- <section class="hp-panel" data-hp-panel="general" hidden><h2>General</h2><p>Administra la información principal que identifica tu perfil.</p><div class="hp-empty">Aquí se organizarán tu nombre visible, nombre de usuario, descripción y avatar.</div></section>
- <section class="hp-panel" data-hp-panel="appearance" hidden><h2>Apariencia</h2><p>Personaliza la presentación visual de tu página.</p><div class="hp-empty">Aquí estarán los colores, fondos, tipografías, efectos, animaciones y cursor.</div></section>
- <section class="hp-panel" data-hp-panel="audio" hidden><h2>Audio</h2><p>Configura la música y el reproductor de tu perfil.</p><label for="hp-audio-search">Buscar música en YouTube</label><input id="hp-audio-search" type="search" placeholder="Nombre de canción o artista" style="width:100%;padding:12px;border:1px solid #ffffff22;border-radius:10px;background:#08070d;color:#fff"><button class="hp-action" id="hp-audio-search-btn" type="button" style="margin-top:12px">Buscar audio ↗</button></section>
- <section class="hp-panel" data-hp-panel="links" hidden><h2>Enlaces</h2><p>Organiza los enlaces externos que aparecen en tu perfil.</p><div class="hp-empty">Aquí podrás añadir y administrar tus enlaces personalizados.</div></section>
- <section class="hp-panel" data-hp-panel="stats" hidden><h2>Estadísticas</h2><p>Consulta el alcance y la actividad de tu perfil.</p><div class="hp-stat-grid"><div class="hp-stat"><strong id="hp-views">—</strong><span>Visitas totales</span></div><div class="hp-stat"><strong id="hp-unique">—</strong><span>Visitantes únicos</span></div><div class="hp-stat"><strong id="hp-audio-plays">—</strong><span>Reproducciones de audio</span></div><div class="hp-stat"><strong id="hp-link-clicks">—</strong><span>Clics en enlaces</span></div></div><p style="margin-top:14px">Las métricas aparecerán cuando el sistema de seguimiento esté conectado.</p></section>
- <section class="hp-panel" data-hp-panel="badges" hidden><h2>Insignias</h2><p>Administra las insignias que se muestran en tu página.</p><button class="hp-action" id="hp-open-badges" type="button">Administrar insignias</button></section>
- <section class="hp-panel" data-hp-panel="advanced" hidden><h2>Avanzado</h2><p>Opciones adicionales para ajustar la experiencia de tu perfil.</p><div class="hp-empty">Aquí estarán las opciones avanzadas y de presentación.</div></section></section>`;
- bindMobileMenu();const tabs=[...main.querySelectorAll('[data-hp-tab]')],panels=[...main.querySelectorAll('[data-hp-panel]')];
- tabs.forEach(tab=>tab.addEventListener('click',()=>{tabs.forEach(t=>t.setAttribute('aria-selected',String(t===tab)));panels.forEach(p=>p.hidden=p.dataset.hpPanel!==tab.dataset.hpTab);}));
- main.querySelector('#hp-audio-search-btn').addEventListener('click',()=>{const q=main.querySelector('#hp-audio-search').value.trim();if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');});
- main.querySelector('#hp-open-badges').addEventListener('click',()=>renderBadgesSection());
- (async()=>{const status=main.querySelector('#hp-preview-status'),frame=main.querySelector('#hp-profile-preview');try{if(!supabaseClient)throw new Error('No se pudo conectar con tu cuenta.');const {data:{user},error}=await supabaseClient.auth.getUser();if(error)throw error;if(!user)throw new Error('Inicia sesión para ver tu perfil.');let username=String(user.user_metadata?.username||'').trim();const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('username,public_data').eq('id',user.id).maybeSingle();if(profileError)throw profileError;username=String(profile?.username||username).trim();if(!username)throw new Error('Tu cuenta todavía no tiene un nombre de usuario público.');frame.src='/'+encodeURIComponent(username)+'?preview='+Date.now();frame.hidden=false;status.hidden=true;const stats=profile?.public_data&&typeof profile.public_data==='object'?profile.public_data:{};const metric=(...keys)=>{for(const k of keys)if(stats[k]!==undefined&&Number.isFinite(Number(stats[k])))return Number(stats[k]).toLocaleString('es-CO');return '0';};main.querySelector('#hp-views').textContent=metric('views','view_count');main.querySelector('#hp-unique').textContent=metric('unique_visitors','unique_views');main.querySelector('#hp-audio-plays').textContent=metric('audio_plays','audio_play_count');main.querySelector('#hp-link-clicks').textContent=metric('link_clicks','link_click_count');}catch(error){status.textContent=error.message||'No se pudo cargar la vista previa.';}})();
+ main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia</div><h1><span>'+String(title||'')+'</span></h1><p class="description">'+String(description||'')+'</p></section>';bindMobileMenu();
 }
- function badgeIcon(name) {
+function badgeIcon(name) {
   const paths = {"staff":"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4","helper":"M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M23 11h-6","bug":"M8 2l1.5 2 M16 2l-1.5 2 M9 9h6 M9 13h6 M12 6v15 M4 10H2 M22 10h-2 M4 16H2 M22 16h-2 M7 6l-2-2 M17 6l2-2 M7 20l-2 2 M17 20l2 2 M12 6a7 7 0 0 0-7 7v2a7 7 0 0 0 14 0v-2a7 7 0 0 0-7-7Z","discord":"M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5Z M8.5 11h.01 M15.5 11h.01","premium":"M2 8l5 5 5-9 5 9 5-5-2 13H4L2 8Z","verified":"M12 2l2.2 2 3-.1 1.2 2.8 2.6 1.5-.6 3 1.6 2.5-2 2.3-.3 3-3 .7-1.8 2.4-2.9-1-2.9 1-1.8-2.4-3-.7-.3-3-2-2.3 1.6-2.5-.6-3 2.6-1.5L9 3.9 12 2Z M9 12l2 2 4-4","donor":"M6 3h12l4 6-10 13L2 9l4-6Z M2 9h20 M12 22 8 9l4-6 4 6-4 13","gifter":"M20 12v10H4V12 M2 7h20v5H2z M12 22V7 M12 7H7.5a2.5 2.5 0 1 1 2.5-2c0 2 2 2 2 2Zm0 0h4.5a2.5 2.5 0 1 0-2.5-2c0 2-2 2-2 2Z","image":"M3 3h18v18H3z M8.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M21 15l-5-5L5 21","domain":"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z","hone":"M13 2 4 14h7l-1 8 10-13h-7l1-7Z","og":"M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z","booster":"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2 2 0 0 0-2.91-.09Z M12 15l-3-3a22 22 0 0 1 2-3.95A12.9 12.9 0 0 1 22 2c0 2.72-.78 7.5-6.05 11A22 22 0 0 1 12 15Z M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0 M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5","million":"M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z M5 21h14","winner":"M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0V4Z M7 6H4v2a4 4 0 0 0 4 4 M17 6h3v2a4 4 0 0 1-4 4","second":"M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z M8 21h8","third":"M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 3Z M8 21h8","blackweek":"M12 3v18 M3 12h18 M5.6 5.6l12.8 12.8 M18.4 5.6 5.6 18.4","summer":"M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6 7 7 M17 17l1.4 1.4 M18.4 5.6 17 7 M7 17l-1.4 1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z","easter":"M12 3c-3 0-5 4-5 8a5 5 0 0 0 10 0c0-4-2-8-5-8Z M9 11h.01 M15 11h.01 M10 15c1 1 3 1 4 0","christmas":"M12 2v20 M4.9 4.9l14.2 14.2 M19.1 4.9 4.9 19.1 M2 12h20 M8 2l4 4 4-4 M8 22l4-4 4 4","old_year":"M12 2v20 M4 6h16 M5 6l1 15h12l1-15 M9 10v7 M15 10v7","owner":"M2 8l5 5 5-9 5 9 5-5-2 13H4L2 8Z M7 21h10","custom":"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z M19 14l1.2 3.8L24 19l-3.8 1.2L19 24l-1.2-3.8L14 19l3.8-1.2L19 14Z"};
   const path = paths[name] || paths.custom;
   return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
