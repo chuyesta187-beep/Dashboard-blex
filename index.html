@@ -706,7 +706,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá su propio enlace: haloia.vercel.app/tu-usuario.</p><span class="halo-setting-note">Comparte el enlace de tu perfil para que otras personas puedan visitarlo.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Secciones del perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button><button type="button" data-profile-target="appearance">Apariencia</button><button type="button" data-profile-target="music">Música</button><button type="button" data-profile-target="personalization">Personalización</button><button type="button" data-profile-target="links">Enlaces</button><button type="button" data-profile-target="files">Archivos</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button></nav>'+
    '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
@@ -773,6 +773,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   const profileNav=document.querySelector('.halo-profile-nav');
   const profileForm=document.getElementById('halo-profile-form');
   const profileGrid=document.querySelector('.halo-profile-grid');
+  if(filesSection&&profileGrid)profileGrid.appendChild(filesSection);
   const avatarSection=document.getElementById('halo-avatar-section');
   if(avatarSection&&profileForm)profileForm.appendChild(avatarSection);
   const customSectionList=document.getElementById('halo-custom-section-list');
@@ -888,29 +889,20 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    else if(preferenceSection)preferenceSection.appendChild(row);
   });
   const profileIntro=profileNav?.previousElementSibling;
-  const profileSections={
-   profile:[],
-   appearance:['halo-background','halo-effects','halo-colors'],
-   music:['halo-audio'],
-   personalization:['halo-preferences','halo-volume-section','halo-discord'],
-   links:['halo-custom-links'],
-   files:['halo-files']
-  };
-  const showProfileSection=(key)=>{
-   const active=profileSections[key]||profileSections.profile;
+  const profileSections={profile:[]};
+  const showProfileSection=()=>{
    if(profileIntro)profileIntro.hidden=false;
-   if(profileForm)profileForm.hidden=key!=='profile';
-   if(profileGrid)profileGrid.hidden=key==='profile'||key==='files';
-   profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=!active.includes(section.id);});
-   if(filesSection)filesSection.hidden=key!=='files';
+   if(profileForm)profileForm.hidden=false;
+   if(profileGrid)profileGrid.hidden=false;
+   profileGrid?.querySelectorAll(':scope > .halo-setting-card,:scope > #halo-save-settings,:scope > #halo-settings-message').forEach(section=>{section.hidden=false;});
+   if(filesSection)filesSection.hidden=false;
    profileNav?.querySelectorAll('[data-profile-target]').forEach(item=>item.removeAttribute('aria-current'));
-   profileNav?.querySelector('[data-profile-target="'+key+'"]')?.setAttribute('aria-current','location');
+   profileNav?.querySelector('[data-profile-target="profile"]')?.setAttribute('aria-current','location');
   };
   profileNav?.querySelectorAll('[data-profile-target]').forEach(tab=>tab.addEventListener('click',()=>{
-   const key=tab.dataset.profileTarget;
-   showProfileSection(key);
+   showProfileSection();
    tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
-   const first=key==='profile'?profileForm:document.getElementById(profileSections[key]?.[0]||'halo-profile-form');
+   const first=profileForm;
    first?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
   showProfileSection('profile');
