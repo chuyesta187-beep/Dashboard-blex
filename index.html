@@ -385,7 +385,21 @@ html body #access-panel button#verify-code{
 }
 </style>
 <!-- Haloia login buttons deployment refresh 2026-12-15 -->
-</head>
+<style id="halo-settings-polish">
+.settings-view .settings-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:24px 0}
+.settings-view .settings-option{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:150px;padding:20px;text-align:left;border:1px solid #a855f744;border-radius:18px;background:linear-gradient(145deg,#211323 0%,#15101d 68%,#101018 100%);color:#f8eaff;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.settings-view .settings-option:hover{transform:translateY(-3px);border-color:#ed65a9aa;box-shadow:0 12px 30px #a855f722}
+.settings-view .settings-option-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#ff9bc5;background:linear-gradient(135deg,#ff477e30,#8b5cf630);border:1px solid #d65bba66}
+.settings-view .settings-option strong{font-size:15px;font-weight:800}
+.settings-view .settings-option small{color:#b8a9c4;font-size:12px;line-height:1.5}
+.settings-view .settings-card-arrow{position:absolute;right:17px;top:19px;color:#d58be7;font-size:17px}
+.settings-view .settings-detail{margin:18px 0;padding:22px;border:1px solid #b34c9b66;border-radius:18px;background:linear-gradient(135deg,#291326,#1b1230 65%,#12101a);box-shadow:0 12px 32px #0004}
+.settings-view .settings-detail[hidden]{display:none}
+.settings-view .settings-detail h2{margin:12px 0 6px;color:#fff;font-size:22px}
+.settings-view .settings-detail h3{margin:0 0 10px;color:#e9b4dc;font-size:15px}
+.settings-view .settings-detail p{color:#c8b8d0;font-size:13px;line-height:1.7}
+@media(max-width:600px){.settings-view .settings-option{min-height:132px;padding:16px}.settings-view .settings-detail{padding:17px}}
+</style></head>
 <body>
 
 <div id="haloia-language-widget">
@@ -1439,43 +1453,48 @@ html body #access-panel button#verify-code{
   document.getElementById('halo-signout').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();localStorage.removeItem('halo_verified_email');localStorage.removeItem('halo_supabase_user_id');window.location.href=window.location.pathname;});
  }
  function renderSettingsSection() {
-   const main = document.querySelector('main');
+   const main=document.querySelector('main');
+   if(!main)return;
    main.classList.add('app-main');
-   main.innerHTML =
-     '<section class="app-view settings-view">' +
-       mobileMenuMarkup() +
-       '<div class="status"><span class="dot"></span> Configuración de Haloia</div>' +
-       '<h1><span>Configuración</span></h1>' +
-       '<p class="description">Administra las preferencias de tu cuenta y consulta las opciones de ayuda.</p>' +
-       '<div class="settings-options">' +
-         '<button class="settings-option" type="button" data-setting="profile"><span class="settings-option-icon">◎</span><strong>Perfil</strong><small>Información y preferencias de tu perfil.</small></button>' +
-         '<button class="settings-option" type="button" data-setting="support"><span class="settings-option-icon">◌</span><strong>Soporte</strong><small>Ayuda y asistencia de Haloia.</small></button>' +
-         '<button class="settings-option" type="button" data-setting="general"><span class="settings-option-icon">⚙</span><strong>General</strong><small>Preferencias generales de la plataforma.</small></button>' +
-       '</div>' +
-       '<button class="back-home" id="settings-back" type="button">← Volver a mi perfil</button>' +
-     '</section>';
-   const details = {
-     profile: ['Perfil','Aquí encontrarás las opciones para administrar la información y las preferencias de tu perfil. Próximamente.'],
-     support: ['Soporte','Aquí encontrarás los canales de ayuda y las opciones para contactar con el equipo de Haloia. Próximamente.'],
-     general: ['General','Aquí podrás configurar las preferencias generales de Haloia. Próximamente.']
+   const icon=(path)=>'<span class="settings-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg></span>';
+   const items=[
+    {id:'account',title:'Cuenta',desc:'Datos personales y acceso a tu cuenta.',path:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'},
+    {id:'security',title:'Seguridad',desc:'Protección de tu cuenta y acceso.',path:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'},
+    {id:'privacy',title:'Privacidad',desc:'Controla cómo se muestra tu perfil.',path:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'},
+    {id:'appearance',title:'Apariencia',desc:'Personalización visual de Haloia.',path:'<path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1A4.9 4.9 0 0 0 22 9.8C22 6 17.5 3 12 3Z"/><path d="M7.5 10h.1M10 7h.1M15 7h.1"/>'},
+    {id:'notifications',title:'Notificaciones',desc:'Preferencias de avisos y actividad.',path:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'},
+    {id:'language',title:'Idioma y región',desc:'Idioma y preferencias regionales.',path:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'},
+    {id:'page',title:'Mi página',desc:'Opciones de tu perfil público.',path:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18"/>'},
+    {id:'about',title:'Acerca de Haloia',desc:'Información y recursos de la plataforma.',path:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'}
+   ];
+   main.innerHTML='<section class="app-view settings-view">'+mobileMenuMarkup()+
+    '<div class="status"><span class="dot"></span> Centro de preferencias</div>'+
+    '<h1>Configuración de <span>Haloia</span></h1>'+
+    '<p class="description">Administra tu cuenta, privacidad y experiencia desde un solo lugar.</p>'+
+    '<div class="settings-options" id="halo-settings-grid">'+items.map(x=>'<button class="settings-option" type="button" data-setting="'+x.id+'">'+icon(x.path)+'<strong>'+x.title+'</strong><small>'+x.desc+'</small><span class="settings-card-arrow" aria-hidden="true">↗</span></button>').join('')+'</div>'+
+    '<section class="settings-detail" id="halo-settings-detail" hidden aria-live="polite"></section>'+
+    '<button class="back-home" id="settings-back" type="button">← Volver al inicio</button>'+
+    '</section>';
+   const detail=document.getElementById('halo-settings-detail');
+   const content={
+    security:['Seguridad','Protege tu cuenta.','Revisa que tu correo esté actualizado y utiliza una contraseña segura. Las opciones avanzadas de seguridad se habilitarán cuando estén conectadas al sistema de cuentas.'],
+    privacy:['Privacidad','Tu perfil y tu información.','Aquí se agruparán los controles de visibilidad del perfil, datos públicos y usuarios bloqueados. No se cambiará tu privacidad hasta que estas opciones estén conectadas.'],
+    appearance:['Apariencia','Personaliza tu experiencia.','Aquí estarán los temas, colores y efectos visuales. Haloia conserva por ahora su identidad oscura en rojo y morado.'],
+    notifications:['Notificaciones','Elige qué actividad quieres recibir.','Aquí se podrán administrar avisos de likes, visitas, seguidores, comentarios y novedades oficiales. Los controles se activarán al conectar las preferencias a tu cuenta.'],
+    language:['Idioma y región','Preferencias regionales.','Aquí podrás elegir idioma, formato de fecha y zona horaria. El selector de idioma actual de Haloia sigue funcionando por separado.'],
+    page:['Mi página','Tu espacio público.','Administra la presentación, el enlace y la información visible de tu página. Puedes abrir la sección Mi página desde el menú lateral.'],
+    about:['Acerca de Haloia','Información de la plataforma.','Haloia · Tu espacio, tu identidad. Aquí se mostrarán la versión instalada, novedades y documentos oficiales cuando estén disponibles.']
    };
-   document.querySelectorAll('[data-setting]').forEach(button => {
-     button.addEventListener('click', () => {
-       if(button.dataset.setting==='profile'){renderProfileSection().catch(e=>alert(e.message));return;}
-       const item = details[button.dataset.setting];
-       const view = document.querySelector('.settings-view');
-       const previous = document.getElementById('settings-detail');
-       if (previous) previous.remove();
-       const detail = document.createElement('section');
-       detail.className = 'settings-detail';
-       detail.id = 'settings-detail';
-       detail.innerHTML = '<h2>' + item[0] + '</h2><p>' + item[1] + '</p><button class="back-home" id="settings-section-back" type="button">← Volver a configuración</button>';
-       view.appendChild(detail);
-       document.getElementById('settings-section-back').addEventListener('click', () => detail.remove());
-       detail.scrollIntoView({behavior:'smooth',block:'nearest'});
-     });
-   });
-   document.getElementById('settings-back').addEventListener('click', renderAppSection);
+   document.querySelectorAll('[data-setting]').forEach(button=>button.addEventListener('click',()=>{
+    const id=button.dataset.setting;
+    if(id==='account'){renderProfileSection().catch(e=>alert(e.message));return;}
+    const item=content[id];if(!item)return;
+    detail.hidden=false;
+    detail.innerHTML='<div class="status"><span class="dot"></span> Preferencias · '+item[0]+'</div><h2>'+item[0]+'</h2><h3>'+item[1]+'</h3><p>'+item[2]+'</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
+    detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+    document.getElementById('settings-detail-back').addEventListener('click',()=>{detail.hidden=true;detail.innerHTML='';});
+   }));
+   document.getElementById('settings-back').addEventListener('click',renderAppSection);
    bindMobileMenu();
  }
  async function renderLeaderboardSection() {
