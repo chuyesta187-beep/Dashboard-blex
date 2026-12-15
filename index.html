@@ -314,241 +314,50 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 
 <main>
 <div class="brand-mark"><img class="logo" src="https://i.ibb.co/zVrkDv3d/lv-0-20261212180631.png" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
-<div class="status"><span class="dot"></span> En desarrollo</div>
-<h1>Algo <span>increíble</span><br>está por llegar.</h1>
-<p class="description">Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.</p>
-<button class="early-access" id="open-access" type="button" onclick="(function(){var p=document.getElementById('access-panel');p.classList.add('is-open');document.getElementById('access-email').focus();p.scrollIntoView({behavior:'smooth',block:'nearest'});})()">Comprar acceso anticipado</button>
-<section class="access-panel" id="access-panel" aria-label="Acceso anticipado">
-<label for="access-email">Ingresa tu correo electrónico</label>
-<input id="access-email" type="email" placeholder="nombre@correo.com" autocomplete="email" maxlength="254">
-<button class="send-code" id="send-code" type="button">Enviar código</button>
-<div id="owner-area" hidden>
-<label for="owner-password" style="margin-top:16px">Contraseña del owner</label>
-<input id="owner-password" type="password" autocomplete="current-password" placeholder="Contraseña del owner">
-</div>
-<div id="code-area" hidden>
-<label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
-<input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
-<button class="send-code" id="verify-code" type="button">Verificar código</button>
-</div>
+<div class="status"><span class="dot"></span> Tu espacio digital</div>
+<h1>Bienvenido a <span>Haloia</span></h1>
+<p class="description">Crea tu perfil y personaliza tu espacio. Inicia sesión para continuar.</p>
+<section class="access-panel is-open" id="access-panel" aria-label="Iniciar sesión" style="display:block">
+<button class="send-code" id="login-google" type="button">Continuar con Google</button>
+<button class="send-code" id="login-discord" type="button">Continuar con Discord</button>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
 </section>
-<div class="rule"></div>
-<div class="domain">Haloia</div>
+<div class="rule"></div><div class="domain">Haloia</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async () => {
- const openButton = document.getElementById('open-access');
- const panel = document.getElementById('access-panel');
- if (!openButton || !panel) return;
- openButton.addEventListener('click', () => {
-   panel.classList.add('is-open');
-   document.getElementById('access-email').focus();
-   panel.scrollIntoView({behavior:'smooth',block:'nearest'});
- });
- let supabaseClient=null;const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('Perfil no disponible:',error.message);}})();
- const email = document.getElementById('access-email');
- const code = document.getElementById('access-code');
- const sendButton = document.getElementById('send-code');
- const verifyButton = document.getElementById('verify-code');
- const codeArea = document.getElementById('code-area');
- const ownerArea = document.getElementById('owner-area');
- const ownerPassword = document.getElementById('owner-password');
- const OWNER_EMAIL = 'halosstm@gmail.com';
- const message = document.getElementById('access-message');
-
- email.addEventListener('input', () => {
-   const isOwner = email.value.trim().toLowerCase() === OWNER_EMAIL;
-   ownerArea.hidden = !isOwner;
-   codeArea.hidden = true;
-   sendButton.textContent = isOwner ? 'Acceder como owner' : 'Enviar código';
-   message.textContent = '';
- });
-
-
- let busy = false;
- // Si el usuario abre el enlace "Copiar código" del correo, muestra el código
- // en la página para que pueda copiarlo con un toque.
- const copyMatch = window.location.hash.match(/^#copiar=(\d{6})$/);
- if (copyMatch) {
-   const emailCode = copyMatch[1];
-   history.replaceState(null, '', window.location.pathname + window.location.search);
-   const panel = document.createElement('div');
-   panel.className = 'copy-email-panel';
-   panel.innerHTML = '<strong>Código de Haloia</strong><div class="copy-email-code">' + emailCode + '</div><button type="button" id="copy-email-code">Copiar código</button>';
-   document.body.appendChild(panel);
-   document.getElementById('copy-email-code').addEventListener('click', async () => {
-     try {
-       await navigator.clipboard.writeText(emailCode);
-       document.getElementById('copy-email-code').textContent = '¡Código copiado!';
-     } catch (_) {
-       const field = document.createElement('input');
-       field.value = emailCode; panel.appendChild(field); field.select();
-       document.execCommand('copy'); field.remove();
-       document.getElementById('copy-email-code').textContent = '¡Código copiado!';
-     }
-   });
+ let supabaseClient=null;
+ const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const message=document.getElementById('access-message');
+ let loginBusy=false;
+ async function postJson(url,payload){
+  const headers={'Content-Type':'application/json'};
+  if(supabaseClient){try{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.access_token)headers.Authorization='Bearer '+session.access_token;}catch(_){}}
+  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload),cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Ocurrió un error. Inténtalo de nuevo.');
+  return data;
  }
-
- let resendTimer = null;
- let resendSeconds = 0;
- function startResendCooldown() {
-   clearInterval(resendTimer);
-   resendSeconds = 60;
-   sendButton.disabled = true;
-   sendButton.textContent = 'Reenviar código (60s)';
-   resendTimer = setInterval(() => {
-     resendSeconds -= 1;
-     if (resendSeconds <= 0) {
-       clearInterval(resendTimer);
-       resendTimer = null;
-       sendButton.disabled = false;
-       sendButton.textContent = 'Reenviar código';
-     } else {
-       sendButton.textContent = 'Reenviar código (' + resendSeconds + 's)';
-     }
-   }, 1000);
+ async function startOAuth(provider,button){
+  if(loginBusy)return;
+  loginBusy=true;
+  const buttons=[document.getElementById('login-google'),document.getElementById('login-discord')];
+  buttons.forEach(b=>{if(b){b.disabled=true;if(b===button)b.textContent='Conectando…';}});
+  message.textContent='Conectando con '+(provider==='google'?'Google':'Discord')+'…';
+  try{
+   await supabaseReady;
+   if(!supabaseClient)throw new Error('No se pudo cargar la autenticación de Haloia.');
+   const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+'/',queryParams:provider==='google'?{prompt:'select_account'}:undefined}});
+   if(error)throw error;
+  }catch(error){
+   message.textContent=error.message||'No se pudo iniciar sesión.';
+   loginBusy=false;
+   buttons.forEach(b=>{if(b){b.disabled=false;b.textContent=b.id==='login-google'?'Continuar con Google':'Continuar con Discord';}});
+  }
  }
-  async function postJson(url, payload) {
-   const headers={'Content-Type':'application/json'};
-   const isAccessRequest=/^\/api\/(send-code|verify-code|verify-official)$/.test(url);
-   if(!isAccessRequest&&supabaseClient){try{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.access_token)headers.Authorization='Bearer '+session.access_token;}catch(_){}}
-   const controller=new AbortController();
-   const timeout=setTimeout(()=>controller.abort(),15000);
-   let response;
-   try{response=await fetch(url,{method:'POST',headers,body:JSON.stringify(payload),signal:controller.signal,cache:'no-store'});}
-   catch(error){if(error.name==='AbortError')throw new Error('El servidor tardó demasiado en responder. Inténtalo de nuevo.');throw new Error('No se pudo conectar con Haloia. Comprueba tu conexión e inténtalo de nuevo.');}
-   finally{clearTimeout(timeout);}
-   const data = await response.json().catch(() => ({}));
-   if (!response.ok) throw new Error(data.error || 'Ocurrió un error. Inténtalo de nuevo.');
-   return data;
- }
- // Conecta la confirmación del flujo independiente con la pantalla de Haloia.
- window.addEventListener('haloia:verified', showVerifiedPage);
- sendButton.addEventListener('click', async () => {
-   if (busy) return;
-   if (!email.value.trim() || !email.checkValidity()) {
-     message.textContent = 'Ingresa un correo electrónico válido.';
-     email.focus();
-     return;
-   }
-   if (email.value.trim().toLowerCase() === OWNER_EMAIL) {
-     ownerArea.hidden = false;
-     codeArea.hidden = true;
-     code.value = '';
-     clearInterval(resendTimer);
-     resendTimer = null;
-     sendButton.textContent = 'Acceder como owner';
-     if (!ownerPassword.value) {
-       message.textContent = 'Ingresa la contraseña del owner.';
-       ownerPassword.focus();
-       return;
-     }
-     busy = true; sendButton.disabled = true; sendButton.textContent = 'Verificando…';
-     message.textContent = 'Comprobando el acceso oficial…';
-     try {
-       const result = await postJson('/api/verify-official', {
-         email: email.value.trim(),
-         password: ownerPassword.value
-       });
-       if (!result.verified) throw new Error(result.error || 'No se pudo confirmar el acceso oficial.');
-       await supabaseReady;
-       if (!supabaseClient || !result.session) throw new Error('El acceso oficial se verificó, pero no se pudo vincular con la cuenta Haloia. Revisa la configuración de Supabase en Vercel.');
-       const linkedSession = await supabaseClient.auth.setSession(result.session);
-       if (linkedSession.error) throw linkedSession.error;
-       const { data: ownerAuth } = await supabaseClient.auth.getUser();
-       if (!ownerAuth?.user) throw new Error('La sesión oficial se creó, pero no se pudo recuperar el perfil de Owner.');
-       // No reclamar un username que pudiera pertenecer a otra cuenta.
-       // La sesión Owner debe continuar aunque el slug público esté en conflicto.
-       const { data: currentOwnerProfile, error: currentOwnerProfileError } = await supabaseClient
-         .from('profiles')
-         .select('id,username')
-         .eq('id', ownerAuth.user.id)
-         .maybeSingle();
-       if (currentOwnerProfileError) throw currentOwnerProfileError;
-       const { data: reservedProfile, error: reservedProfileError } = await supabaseClient
-         .from('profiles')
-         .select('id')
-         .eq('username', 'haloiaoficial')
-         .maybeSingle();
-       if (reservedProfileError) throw reservedProfileError;
-       let ownerUsername = currentOwnerProfile?.username || 'haloiaoficial';
-       if (reservedProfile && reservedProfile.id !== ownerAuth.user.id) {
-         const alternatives = ['haloia-owner','haloia-owner-oficial','haloia-founder'];
-         ownerUsername = null;
-         for (const candidate of alternatives) {
-           const { data: taken, error: candidateError } = await supabaseClient.from('profiles').select('id').eq('username',candidate).maybeSingle();
-           if (candidateError) throw candidateError;
-           if (!taken || taken.id === ownerAuth.user.id) { ownerUsername = candidate; break; }
-         }
-         if (!ownerUsername) throw new Error('No hay un identificador público disponible para el perfil Owner. No se modificó ningún perfil existente.');
-       }
-       const ownerPublicData = {
-         preferences: ownerAuth.user.user_metadata?.haloia_preferences || {},
-         equipped_badges: JSON.parse(localStorage.getItem('halo_owner_equipped_badges') || '[]')
-       };
-       const { error: ownerProfileError } = await supabaseClient.from('profiles').upsert({
-         id: ownerAuth.user.id,
-         username: ownerUsername,
-         display_name: 'Haloia',
-         avatar_url: ownerAuth.user.user_metadata?.avatar_url || null,
-         public_data: ownerPublicData
-       }, { onConflict: 'id' });
-       if (ownerProfileError) throw ownerProfileError;
-       localStorage.setItem('halo_official_access', 'true');
-       localStorage.setItem('halo_verified_email', email.value.trim().toLowerCase());
-       localStorage.removeItem('halo_force_home');
-       showVerifiedPage();
-     } catch (error) {
-       message.textContent = error.message;
-     } finally {
-       busy = false;
-       sendButton.disabled = false;
-       sendButton.textContent = 'Acceder como owner';
-     }
-     return;
-   }
-   busy = true; sendButton.disabled = true; sendButton.textContent = 'Enviando…';
-   message.textContent = 'Enviando el código a tu correo…';
-   try {
-     const result=await postJson('/api/send-code',{email:email.value.trim()});
-     codeArea.hidden=false;message.textContent=result.message||'Código enviado por Haloia. Revisa tu correo y la carpeta de spam.';
-     code.focus();
-     startResendCooldown();
-   } catch (error) {
-     message.textContent = error.message;
-   } finally {
-     busy = false;
-     if (!resendTimer) { sendButton.disabled = false; sendButton.textContent = codeArea.hidden ? 'Enviar código' : 'Reenviar código'; }
-   }
- });
- verifyButton.addEventListener('click', async () => {
-   if (busy) return;
-   if (!/^\d{6}$/.test(code.value.trim())) {
-     message.textContent = 'El código debe tener exactamente 6 dígitos.';
-     code.focus();
-     return;
-   }
-   busy = true; verifyButton.disabled = true; verifyButton.textContent = 'Verificando…';
-   message.textContent = 'Comprobando tu código…';
-   try {
-     const result=await postJson('/api/verify-code',{email:email.value.trim(),code:code.value.trim()});
-     if(result.verified){
-       await supabaseReady;
-       if(!supabaseClient||!result.session)throw new Error('No se pudo iniciar sesión en Supabase. Revisa su configuración en Vercel.');
-       const sessionResult=await Promise.race([supabaseClient.auth.setSession(result.session),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase no respondió al iniciar sesión. Inténtalo de nuevo.')),8000))]);const {error:sessionError}=sessionResult;
-       if(sessionError)throw sessionError;
-       localStorage.setItem('halo_verified_email',email.value.trim().toLowerCase());
-       showVerifiedPage();
-     }
-   } catch (error) {
-     message.textContent = error.message;
-   } finally {
-     busy = false; verifyButton.disabled = false; verifyButton.textContent = 'Verificar código';
-   }
- });
-
+ document.getElementById('login-google')?.addEventListener('click',e=>startOAuth('google',e.currentTarget));
+ document.getElementById('login-discord')?.addEventListener('click',e=>startOAuth('discord',e.currentTarget));
  function normalizeHaloName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
  function validateHaloUsername(value,email){
   const name=String(value||'').trim().replace(/\\s+/g,' ');
@@ -1435,17 +1244,16 @@ function escapeHtml(value) {
  }
  function showVerifiedPage() {
    localStorage.removeItem('halo_force_home');
+   localStorage.removeItem('halo_purchased_access');
+   localStorage.removeItem('halo_verified_email');
    document.querySelector('main').classList.remove('app-main');
-   const isOfficial = localStorage.getItem('halo_official_access') === 'true';
-   const isPurchased = localStorage.getItem('halo_purchased_access') === 'true';
-   const hasAccess = isOfficial || isPurchased;
    document.querySelector('main').innerHTML =
-     '<div class="status"><span class="dot"></span> Acceso confirmado</div>' +
+     '<div class="status"><span class="dot"></span> Sesión iniciada</div>' +
      '<h1>Bienvenido a <span>Haloia</span></h1>' +
-     '<p class="description">' + (isOfficial ? 'Tu acceso oficial está activo. No necesitas realizar ningún pago.' : hasAccess ? 'Tu acceso anticipado está activo. ¡Gracias por formar parte de Haloia!' : 'Tu correo ya está verificado. No tendrás que repetir este paso en este dispositivo.') + '</p>' +
-     '<div class="rule"></div><div class="domain">Haloia · EN CONSTRUCCIÓN</div>' +
-     (hasAccess ? '<button class="send-code" id="open-haloia" type="button">Abrir</button>' : '<button class="send-code" id="buy-button" type="button">Comprar · USD 3.00</button>') +
-     '<button class="back-home" id="back-home" type="button">← Volver al inicio</button>';
+     '<p class="description">Tu cuenta está conectada. Ya puedes acceder a tu espacio de Haloia.</p>' +
+     '<div class="rule"></div><div class="domain">Haloia</div>' +
+     '<button class="send-code" id="open-haloia" type="button">Entrar a Haloia</button>' +
+     '<button class="back-home" id="back-home" type="button">Cerrar sesión</button>';
    const openHaloia = document.getElementById('open-haloia');
    if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
    const buyButton = document.getElementById('buy-button');
@@ -1467,12 +1275,11 @@ function escapeHtml(value) {
        alert(error.message);
      }
    });
-   document.getElementById('back-home').addEventListener('click', () => {
-     localStorage.removeItem('halo_verified_email');
+   document.getElementById('back-home').addEventListener('click', async () => {
+     if(supabaseClient)await supabaseClient.auth.signOut();
      localStorage.removeItem('halo_official_access');
      localStorage.removeItem('halo_purchased_access');
-     localStorage.setItem('halo_force_home','true');
-     window.location.href = window.location.pathname;
+     window.location.href=window.location.pathname;
    });
  }
   const paypalParams = new URLSearchParams(window.location.search);
