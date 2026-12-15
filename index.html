@@ -697,7 +697,110 @@ html body #access-panel button#verify-code{
   const main=document.querySelector('main');
   if(!main)return;
   main.classList.add('app-main');
-  main.innerHTML='';
+  const {data:{user}}=supabaseClient?await supabaseClient.auth.getUser():{data:{user:null}};
+  if(!user){main.innerHTML='<section class="app-view"><h1>Perfil</h1><p class="description">Inicia sesión para personalizar tu perfil.</p></section>';return;}
+  const metadata=user.user_metadata||{};
+  const saved=metadata.haloia_preferences||{};
+  const defaults={
+   description:metadata.description||'',
+   backgroundUrl:'',audioUrl:'',avatarUrl:metadata.avatar_url||'',cursorUrl:'',
+   discordPresence:true,snow:false,nameEffect:'none',profileOpacity:50,profileBlur:20,location:'',
+   brightness:100,username:metadata.username||'',socials:[],badges:[],
+   accent:'#ffffff',text:'#ffffff',background:'#ffffff',icon:'#ffffff',backgroundEffect:'#ffffff',
+   primary:'#0c0c0c',secondary:'#000000',monochrome:false,animatedTitle:false,invertBoxes:false,
+   volume:100,useDiscordAvatar:false,discordAvatarDecoration:false
+  };
+  const prefs={...defaults,...saved};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const field=(label,key,type='text',value=prefs[key],extra='')=>'<label class="halo-field"><span>'+label+'</span><input data-pref="'+key+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';
+  const toggle=(label,key)=>'<label class="halo-toggle"><span>'+label+'</span><input data-pref="'+key+'" type="checkbox" '+(prefs[key]?'checked':'')+'></label>';
+  const color=(label,key)=>field(label,key,'color',/^#[0-9a-f]{6}$/i.test(prefs[key])?prefs[key]:'#ffffff');
+  main.innerHTML=`
+   <style>
+    .halo-editor{max-width:1100px;margin:0 auto;padding:26px 18px 80px;color:#f7f1fc}
+    .halo-editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+    .halo-editor h1{font-size:32px;font-weight:950;letter-spacing:-.04em;margin:0}
+    .halo-editor .sub{color:#a99bb8;margin:7px 0 0}
+    .halo-editor-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .halo-editor button{border:1px solid #ffffff20;border-radius:12px;padding:12px 17px;color:#fff;background:#21182b;font-weight:800;cursor:pointer}
+    .halo-editor button.primary{background:linear-gradient(110deg,#d83c72,#8952d8);border:0}
+    .halo-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .halo-editor-card{min-width:0;padding:20px;border:1px solid #ffffff18;border-radius:19px;background:linear-gradient(145deg,#17131e,#0c0a11)}
+    .halo-editor-card.wide{grid-column:1/-1}
+    .halo-editor-card h2{font-size:17px;margin:0 0 16px;font-weight:900}
+    .halo-field{display:flex;flex-direction:column;gap:8px;margin:12px 0;color:#e7d9f2;font-size:13px;font-weight:750}
+    .halo-field input,.halo-field textarea,.halo-field select{box-sizing:border-box;width:100%;min-height:45px;padding:11px 13px;border:1px solid #ffffff20;border-radius:11px;background:#0b0911;color:#fff}
+    .halo-field input[type=color]{height:46px;padding:4px}
+    .halo-field textarea{min-height:95px;resize:vertical}
+    .halo-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff12;color:#e7d9f2;font-size:13px;font-weight:700}
+    .halo-toggle input{width:19px;height:19px;accent-color:#a45cff}
+    .halo-range{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:14px 0;color:#e7d9f2;font-size:13px}
+    .halo-range input{grid-column:1/-1;width:100%;accent-color:#a45cff}
+    .halo-editor-note{color:#a99bb8;font-size:12px;line-height:1.5}
+    #halo-profile-feedback{min-height:20px;margin:12px 0;color:#d9b6f4;font-size:13px}
+    @media(max-width:680px){.halo-editor{padding:20px 12px 55px}.halo-editor-grid{grid-template-columns:1fr}.halo-editor-card.wide{grid-column:auto}.halo-editor h1{font-size:27px}}
+   </style>
+   <section class="halo-editor">
+    <div class="halo-editor-head"><div><h1>Perfil</h1><p class="sub">Personaliza la apariencia y la experiencia de tu perfil público.</p></div>
+     <div class="halo-editor-actions"><button type="button" id="halo-profile-reset">Restablecer</button><button type="button" class="primary" id="halo-profile-save">Guardar cambios</button></div>
+    </div>
+    <div class="halo-editor-grid">
+     <section class="halo-editor-card"><h2>✦ Recursos</h2>
+      <label class="halo-field"><span>Cargador de archivos</span><input type="file" id="halo-profile-upload" accept="image/*,audio/*"></label>
+      ${field('Fondo (URL)','backgroundUrl','url')}${field('Audio (URL)','audioUrl','url')}${field('Avatar del perfil (URL)','avatarUrl','url')}${field('Cursor personalizado (URL)','cursorUrl','url')}
+      <p class="halo-editor-note">Puedes pegar enlaces directos a tus recursos. El archivo seleccionado no se sube automáticamente.</p>
+     </section>
+     <section class="halo-editor-card"><h2>◈ Personalización general</h2>
+      ${field('Descripción','description','text',prefs.description)}${field('Widget de perfil','profileWidget','text',prefs.profileWidget||'')}${toggle('Presencia de Discord','discordPresence')}${toggle('Usar avatar de Discord','useDiscordAvatar')}${toggle('Decoración de avatar de Discord','discordAvatarDecoration')}
+     </section>
+     <section class="halo-editor-card"><h2>❄ Efectos</h2>
+      ${toggle('Copos de nieve','snow')}
+      <label class="halo-field"><span>Efectos del nombre</span><select data-pref="nameEffect"><option value="none">Ninguno</option><option value="glow">Brillo</option><option value="pulse">Pulso</option><option value="gradient">Degradado</option></select></label>
+      <label class="halo-range">Opacidad del perfil <output id="halo-opacity-value">${Number(prefs.profileOpacity)||50}%</output><input data-pref="profileOpacity" type="range" min="0" max="100" value="${Number(prefs.profileOpacity)||50}"></label>
+      <label class="halo-range">Desenfoque del perfil <output id="halo-blur-value">${Number(prefs.profileBlur)||20}px</output><input data-pref="profileBlur" type="range" min="0" max="80" step="1" value="${Number(prefs.profileBlur)||20}"></label>
+      <label class="halo-range">Ajustes de brillo <output id="halo-brightness-value">${Number(prefs.brightness)||100}%</output><input data-pref="brightness" type="range" min="20" max="180" value="${Number(prefs.brightness)||100}"></label>
+     </section>
+     <section class="halo-editor-card"><h2>◎ Cuenta y perfil</h2>
+      ${field('Ubicación','location','text')}${field('Nombre de usuario','username','text')}${field('Redes (enlaces separados por coma)','socialsText','text',Array.isArray(prefs.socials)?prefs.socials.join(', '):'')}${field('Insignias (nombres separados por coma)','badgesText','text',Array.isArray(prefs.badges)?prefs.badges.join(', '):'')}
+     </section>
+     <section class="halo-editor-card wide"><h2>◉ Personalización de color</h2><div class="halo-editor-grid">
+      ${color('Color de acento','accent')}${color('Color del texto','text')}${color('Color de fondo','background')}${color('Color de icono','icon')}${color('Color del efecto de fondo','backgroundEffect')}${color('Color primario','primary')}${color('Color secundario','secondary')}
+     </div></section>
+     <section class="halo-editor-card wide"><h2>⚙ Otras personalizaciones</h2>
+      ${toggle('Iconos monocromos','monochrome')}${toggle('Título animado','animatedTitle')}${toggle('Invertir colores de cajas','invertBoxes')}
+      <label class="halo-range">Control de volumen <output id="halo-volume-value">${Number(prefs.volume)||100}%</output><input data-pref="volume" type="range" min="0" max="100" value="${Number(prefs.volume)||100}"></label>
+     </section>
+     <section class="halo-editor-card wide"><h2>✧ Premium</h2><p>¿Quieres funciones exclusivas? Desbloquea más con Premium.</p></section>
+    </div><p id="halo-profile-feedback" role="status"></p>
+   </section>`;
+  const nameSelect=main.querySelector('[data-pref="nameEffect"]');if(nameSelect)nameSelect.value=prefs.nameEffect||'none';
+  const collect=()=>{
+   const next={...prefs};
+   main.querySelectorAll('[data-pref]').forEach(el=>{next[el.dataset.pref]=el.type==='checkbox'?el.checked:el.type==='range'||el.type==='number'?Number(el.value):el.value;});
+   next.socials=(main.querySelector('[data-pref="socialsText"]')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+   next.badges=(main.querySelector('[data-pref="badgesText"]')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+   delete next.socialsText;delete next.badgesText;
+   return next;
+  };
+  main.querySelectorAll('[data-pref="profileOpacity"],[data-pref="profileBlur"],[data-pref="brightness"],[data-pref="volume"]').forEach(el=>el.addEventListener('input',()=>{
+   const out=main.querySelector('#halo-'+({profileOpacity:'opacity',profileBlur:'blur',brightness:'brightness',volume:'volume'}[el.dataset.pref])+'-value');
+   if(out)out.textContent=el.value+(el.dataset.pref==='profileBlur'?'px':'%');
+  }));
+  main.querySelector('#halo-profile-reset')?.addEventListener('click',()=>{
+   main.querySelectorAll('[data-pref]').forEach(el=>{const key=el.dataset.pref;if(el.type==='checkbox')el.checked=!!defaults[key];else if(key==='socialsText'||key==='badgesText')el.value='';else if(defaults[key]!==undefined)el.value=defaults[key];});
+   const f=main.querySelector('#halo-profile-feedback');if(f)f.textContent='Valores predeterminados restaurados. Pulsa Guardar cambios para aplicarlos.';
+  });
+  main.querySelector('#halo-profile-save')?.addEventListener('click',async()=>{
+   const btn=main.querySelector('#halo-profile-save'),feedback=main.querySelector('#halo-profile-feedback');
+   btn.disabled=true;btn.textContent='Guardando…';
+   try{
+    const next=collect();
+    const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next,description:next.description,username:next.username}});
+    if(error)throw error;
+    Object.assign(prefs,next);feedback.textContent='Cambios guardados correctamente.';
+   }catch(e){feedback.textContent='No se pudieron guardar los cambios: '+(e.message||'inténtalo de nuevo.');}
+   finally{btn.disabled=false;btn.textContent='Guardar cambios';}
+  });
  }
  function renderSettingsSection() {
    const main=document.querySelector('main');
