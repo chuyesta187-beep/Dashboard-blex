@@ -1256,25 +1256,6 @@ function escapeHtml(value) {
      '<button class="back-home" id="back-home" type="button">Cerrar sesión</button>';
    const openHaloia = document.getElementById('open-haloia');
    if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
-   const buyButton = document.getElementById('buy-button');
-   if (buyButton) buyButton.addEventListener('click', async () => {
-     buyButton.disabled = true;
-     buyButton.textContent = 'Conectando con PayPal…';
-     try {
-       const payment = await postJson('/api/create-order', {});
-       if (payment.officialAccess) {
-         localStorage.setItem('halo_official_access', 'true');
-         showVerifiedPage();
-         return;
-       }
-       if (!payment.approvalUrl) throw new Error('PayPal no devolvió el enlace de pago.');
-       window.location.assign(payment.approvalUrl);
-     } catch (error) {
-       buyButton.disabled = false;
-       buyButton.textContent = 'Comprar · USD 3.00';
-       alert(error.message);
-     }
-   });
    document.getElementById('back-home').addEventListener('click', async () => {
      if(supabaseClient)await supabaseClient.auth.signOut();
      localStorage.removeItem('halo_official_access');
