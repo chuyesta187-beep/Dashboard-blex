@@ -28,8 +28,14 @@ module.exports = async function handler(req, res) {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const botToken = process.env.DISCORD_BOT_TOKEN;
-  if (!supabaseUrl || !anonKey || !serviceKey || !botToken) {
-    return res.status(503).json({ error: "La sincronización aún no está configurada en el servidor. Falta una variable de entorno." });
+  const missingEnv = [
+    ["SUPABASE_URL", supabaseUrl],
+    ["SUPABASE_ANON_KEY", anonKey],
+    ["SUPABASE_SERVICE_ROLE_KEY", serviceKey],
+    ["DISCORD_BOT_TOKEN", botToken]
+  ].filter(([, value]) => !value).map(([name]) => name);
+  if (missingEnv.length) {
+    return res.status(503).json({ error: "Faltan variables de entorno: " + missingEnv.join(", ") + ". Configúralas en Vercel y vuelve a desplegar." });
   }
 
   const authorization = req.headers.authorization || "";
