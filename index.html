@@ -1215,7 +1215,7 @@ async function renderBadgesSection(options = {}) {
  {title:'Antigüedad',subtitle:'Reconocimientos para los primeros miembros.',items:[['og','OG','Sé miembro de los primeros días.'],['old_year','Año Viejo','Insignia especial de fin de año.']]},
 
  {title:'Logros y competencias',subtitle:'Premios por hitos, participación y resultados.',items:[
- ['booster','Server Booster','Impulsa el servidor de Discord.','Boost'],['million','The Million','Insignia de celebración por un millón de usuarios.'],['winner','Winner','Gana un evento de Haloia.'],['second','Second Place','Obtén el segundo lugar en un evento.'],['third','Third Place','Obtén el tercer lugar en un evento.']]}
+ ['booster','Server Booster','Impulsa el servidor de Discord.','Boost'],['million','The 100','Insignia de celebración por un millón de usuarios.'],['winner','Winner','Gana un evento de Haloia.'],['second','Second Place','Obtén el segundo lugar en un evento.'],['third','Third Place','Obtén el tercer lugar en un evento.']]}
  ];
  const isOwner = localStorage.getItem('halo_official_access') === 'true';
  const ownerEquipped = new Set(JSON.parse(localStorage.getItem('halo_owner_equipped_badges') || '[]'));
@@ -1378,7 +1378,7 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
           const equipped=Array.isArray(data.equipped_badges)?data.equipped_badges.filter(value=>owner?String(value).toLowerCase().includes('verified'):(!Array.isArray(data.owned_badges)||data.owned_badges.includes(String(value)))):[];
-          const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image:'Image Host',image_host:'Image Host',domain:'Domain Legend',domain_legend:'Domain Legend',hone:'Hone.gg',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The Million',winner:'Winner',second:'Second Place',third:'Third Place'};
+          const badgeLabels={premium:'Premium',verified:'Verified',donor:'Donor',gifter:'Gifter',image:'Image Host',image_host:'Image Host',domain:'Domain Legend',domain_legend:'Domain Legend',hone:'Hone.gg',staff:'Staff',helper:'Helper',bug:'Bug Hunter',discord:'Discord',og:'OG',old_year:'Año Viejo',booster:'Server Booster',million:'The 100',winner:'Winner',second:'Second Place',third:'Third Place'};
           const badgeNames=equipped.map(value=>{
             const raw=String(value);
             if(raw.includes('-')){const key=Object.keys(badgeLabels).find(candidate=>raw.includes('-'+candidate+'-'));const parts=raw.split('-');return badgeLabels[key]||parts.slice(2).join(' ').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
