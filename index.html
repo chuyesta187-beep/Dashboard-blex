@@ -1284,13 +1284,16 @@ async function renderBadgesSection(options = {}) {
  ];
  const isOwner = localStorage.getItem('halo_official_access') === 'true';
  const ownerEquipped = new Set(JSON.parse(localStorage.getItem('halo_owner_equipped_badges') || '[]'));
- if(isOwner&&currentUser&&supabaseClient){
-   const ownerEquippedSnapshot=[...ownerEquipped];
-   supabaseClient.from('profiles').select('public_data').eq('id',currentUser.id).maybeSingle().then(({data:row,error})=>{
-     if(error){console.warn('No se pudo verificar la colección Owner:',error.message);return;}
+ // Sincroniza al abrir Badges para reparar perfiles cuyo public_data quedó desactualizado.
+ if(currentUser&&supabaseClient){
+   const equippedSnapshot=isOwner?[...ownerEquipped]:(Array.isArray(currentUser.user_metadata?.haloia_equipped_badges)?currentUser.user_metadata.haloia_equipped_badges:[]);
+   const ownedSnapshot=Array.isArray(currentUser.user_metadata?.haloia_badges)?currentUser.user_metadata.haloia_badges:[];
+   supabaseClient.from('profiles').select('public_data').eq('id',currentUser.id).maybeSingle().then(async({data:row,error})=>{
+     if(error)throw error;
      const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
-     return supabaseClient.from('profiles').update({public_data:{...publicData,equipped_badges:ownerEquippedSnapshot}}).eq('id',currentUser.id);
-   }).catch(error=>console.warn('No se pudo sincronizar la colección Owner:',error));
+     const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,owned_badges:ownedSnapshot,equipped_badges:equippedSnapshot}}).eq('id',currentUser.id);
+     if(writeError)throw writeError;
+   }).catch(error=>console.warn('No se pudieron sincronizar las insignias del perfil:',error.message));
  }
  const visibleGroups = storeOnly ? groups.map(g=>({...g,items:g.items.filter(item=>item[3]==='buy')})).filter(g=>g.items.length) : groups;
  const markup=visibleGroups.map((g,groupIndex)=>'<section class="badge-category"><div class="badge-category-heading"><h2>'+g.title+'</h2><p>'+g.subtitle+'</p></div><div class="badge-grid">'+g.items.map(item=>{
