@@ -900,7 +900,7 @@ html body #access-panel button#verify-code{
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">TU ESPACIO</span>' +
          '<button type="button" data-nav="settings"><span class="mobile-menu-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.9z"/></svg></span><span>Configurar</span><span class="mobile-menu-arrow">›</span></button>' +
-         '' +
+         '<button type="button" data-nav="profile"><span class="mobile-menu-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>Perfil</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">CUENTA Y SERVICIOS</span>' +
          '<button type="button" data-nav="connections"><span class="mobile-menu-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></svg></span><span>Conectar Discord</span><span class="mobile-menu-arrow">›</span></button>' +
@@ -964,6 +964,7 @@ html body #access-panel button#verify-code{
        if (destination === 'home') renderAppSection();
        if (destination === 'leaderboard') renderLeaderboardSection().catch(e => alert(e.message));
        if (destination === 'settings') renderSettingsSection();
+       if (destination === 'profile') renderStandaloneSection('Perfil', '');
        if (destination === 'connections') renderConnectionsSection();
        if (destination === 'support') renderSupportNew();
        if (destination === 'store') renderStoreNew();
