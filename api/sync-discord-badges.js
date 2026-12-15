@@ -60,18 +60,18 @@ module.exports = async function handler(req, res) {
       "https://discord.com/api/v10/guilds/" + GUILD_ID + "/members/" + discordId,
       { headers: { Authorization: "Bot " + botToken } }
     );
-    if (memberResponse.status === 404) {
-      return res.status(200).json({ synced: true, badges: [], message: "No formas parte del servidor de Haloia. Se retiraron las insignias vinculadas a roles." });
+    let roleBadges = [];
+    if (memberResponse.status !== 404) {
+      if (!memberResponse.ok) {
+        const details = await memberResponse.json().catch(() => ({}));
+        throw new Error(details.message || "Discord no pudo comprobar tus roles. Verifica que el bot esté en el servidor.");
+      }
+      const member = await memberResponse.json();
+      const roleSet = new Set(Array.isArray(member.roles) ? member.roles : []);
+      roleBadges = [...new Set(Object.entries(ROLE_BADGES)
+        .filter(([roleId]) => roleSet.has(roleId))
+        .map(([, badge]) => badge))];
     }
-    if (!memberResponse.ok) {
-      const details = await memberResponse.json().catch(() => ({}));
-      throw new Error(details.message || "Discord no pudo comprobar tus roles. Verifica que el bot esté en el servidor.");
-    }
-    const member = await memberResponse.json();
-    const roleSet = new Set(Array.isArray(member.roles) ? member.roles : []);
-    const roleBadges = [...new Set(Object.entries(ROLE_BADGES)
-      .filter(([roleId]) => roleSet.has(roleId))
-      .map(([, badge]) => badge))];
 
     const adminResponse = await fetch(supabaseUrl + "/auth/v1/admin/users/" + user.id, {
       method: "PUT",
@@ -85,6 +85,11 @@ module.exports = async function handler(req, res) {
           ...(user.app_metadata || {}),
           haloia_discord_role_badges: roleBadges,
           haloia_discord_roles_synced_at: new Date().toISOString()
+        },
+        user_metadata: {
+          ...(user.user_metadata || {}),
+          haloia_equipped_badges: (Array.isArray(user.user_metadata?.haloia_equipped_badges) ? user.user_metadata.haloia_equipped_badges : [])
+            .filter(badge => roleBadges.includes(badge) || (Array.isArray(user.user_metadata?.haloia_badges) && user.user_metadata.haloia_badges.includes(badge)) || !Object.values(ROLE_BADGES).includes(badge))
         }
       })
     });
