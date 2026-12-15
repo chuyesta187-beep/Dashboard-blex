@@ -130,7 +130,7 @@ main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;borde
 
 /* Menú móvil independiente de Configuración, dentro de Estadísticas */
 .mobile-menu-area{display:block!important;position:fixed!important;z-index:99999!important;top:14px!important;left:14px!important;right:auto!important;bottom:auto!important;transform:none!important}
-.mobile-menu-trigger{display:flex;align-items:center;gap:10px;min-width:112px;height:46px;padding:0 14px;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#241832f7,#100c18f7);color:#ead8ff;font-size:19px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px)}
+.mobile-menu-trigger{display:flex;align-items:center;gap:10px;min-width:112px;height:46px;padding:0 14px;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(135deg,#3b142cf7 0%,#251239f7 52%,#120d20f7 100%);color:#ffd1f4;font-size:19px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #ef444433,0 0 30px #9b5cff35;backdrop-filter:blur(18px)}
 .menu-trigger-lines{font-size:21px;line-height:1}.menu-trigger-label{font-size:10px;font-weight:900;letter-spacing:.19em}
 .mobile-menu-panel{display:none;position:absolute;top:56px;left:0;width:min(278px,calc(100vw - 28px));padding:12px;border:1px solid #a879dc66;border-radius:19px;background:linear-gradient(155deg,#21162ffb,#0b0912fc);box-shadow:0 22px 65px #000d,0 0 35px #8e50d533;backdrop-filter:blur(22px);color:#eee7f7}
 .mobile-menu-panel.is-open{display:block;animation:panelIn .18s ease-out}
@@ -1539,11 +1539,11 @@ html body #access-panel button#verify-code{
    panel.querySelectorAll('[data-nav]').forEach(button => {
      button.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;margin:2px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#e8e0ee;text-align:left;font:700 13px inherit;cursor:pointer;box-sizing:border-box;transition:background .18s,border-color .18s;';
      const icon = button.querySelector('.mobile-menu-icon');
-     if (icon) icon.style.cssText = 'display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #a879dc35;border-radius:9px;background:linear-gradient(145deg,#a879dc20,#7142a51a);color:#d8baff;font-size:17px;font-weight:800;';
+     if (icon) { icon.style.cssText = 'display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d946ef66;border-radius:9px;background:linear-gradient(135deg,#ef44442b 0%,#c026d32e 48%,#7c3aed38 100%);color:#f3b4ff;font-size:17px;font-weight:800;box-shadow:inset 0 1px 0 #ffffff18,0 0 14px #c026d322;'; const svg=icon.querySelector('svg'); if(svg){svg.style.filter='drop-shadow(0 0 4px #e879f9aa)';} }
      const label = button.querySelector('span:nth-child(2)');
      if (label) label.style.cssText = 'flex:1;min-width:0;';
      const arrow = button.querySelector('.mobile-menu-arrow');
-     if (arrow) arrow.style.cssText = 'color:#79698a;font-size:21px;line-height:1;';
+     if (arrow) arrow.style.cssText = 'color:#c084fc;font-size:21px;line-height:1;';
      button.addEventListener('mouseenter', () => { button.style.background = '#a879dc12'; button.style.borderColor = '#a879dc35'; });
      button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; button.style.borderColor = 'transparent'; });
      button.addEventListener('click', () => {
