@@ -1993,7 +1993,7 @@ async function renderBadgesSection(options = {}) {
  // Sincroniza al abrir Badges para reparar perfiles cuyo public_data quedó desactualizado.
  if(currentUser&&supabaseClient){
    const equippedSnapshot=isOwner?[...ownerEquipped]:(Array.isArray(currentUser.user_metadata?.haloia_equipped_badges)?currentUser.user_metadata.haloia_equipped_badges:[]);
-   const ownedSnapshot=Array.isArray(currentUser.user_metadata?.haloia_badges)?currentUser.user_metadata.haloia_badges:[];
+   const ownedSnapshot=[...(Array.isArray(currentUser.user_metadata?.haloia_badges)?currentUser.user_metadata.haloia_badges:[]),...(Array.isArray(currentUser.app_metadata?.haloia_discord_role_badges)?currentUser.app_metadata.haloia_discord_role_badges:[])];
    supabaseClient.from('profiles').select('public_data').eq('id',currentUser.id).maybeSingle().then(async({data:row,error})=>{
      if(error)throw error;
      const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
