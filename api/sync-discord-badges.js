@@ -1,4 +1,5 @@
 const GUILD_ID = "1581511619056377929";
+const OWNER_DISCORD_ID = "1574644219820253266";
 const ROLE_BADGES = {
   "1582268110851809360": "owner",
   "1582268112147849370": "staff",
@@ -53,7 +54,11 @@ module.exports = async function handler(req, res) {
       .find(identity => String(identity.provider || "").toLowerCase() === "discord");
     const discordId = String(
       discordIdentity?.identity_data?.sub ||
+      discordIdentity?.identity_data?.id ||
+      discordIdentity?.identity_data?.user_id ||
       discordIdentity?.identity_data?.provider_id ||
+      discordIdentity?.provider_id ||
+      user.app_metadata?.provider_id ||
       user.user_metadata?.provider_id ||
       user.user_metadata?.sub ||
       ""
@@ -79,6 +84,9 @@ module.exports = async function handler(req, res) {
         .map(([, badge]) => badge))];
     }
 
+    const isOwner = discordId === OWNER_DISCORD_ID;
+    if (isOwner && !roleBadges.includes("owner")) roleBadges.push("owner");
+
     const adminResponse = await fetch(supabaseUrl + "/auth/v1/admin/users/" + user.id, {
       method: "PUT",
       headers: {
@@ -90,6 +98,7 @@ module.exports = async function handler(req, res) {
         app_metadata: {
           ...(user.app_metadata || {}),
           haloia_discord_role_badges: roleBadges,
+          haloia_owner: isOwner,
           haloia_discord_roles_synced_at: new Date().toISOString()
         },
         user_metadata: {
@@ -105,6 +114,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       synced: true,
       badges: roleBadges,
+      owner: isOwner,
       message: "Insignias sincronizadas correctamente."
     });
   } catch (error) {
