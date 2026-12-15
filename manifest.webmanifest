@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "Haloia",
+  "short_name": "Haloia",
+  "description": "Tu espacio digital en Haloia.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#09060d",
+  "theme_color": "#09060d",
+  "icons": [
+    {
+      "src": "/assets/haloia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/haloia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
