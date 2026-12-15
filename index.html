@@ -318,7 +318,15 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <h1>Bienvenido a <span>Haloia</span></h1>
 <p class="description">Crea tu perfil y personaliza tu espacio. Inicia sesión para continuar.</p>
 <section class="access-panel is-open" id="access-panel" aria-label="Iniciar sesión" style="display:block">
-<button class="send-code" id="login-google" type="button">Continuar con Google</button>
+<label for="access-email">Correo de Gmail</label>
+<input id="access-email" type="email" placeholder="nombre@gmail.com" autocomplete="email" maxlength="254">
+<button class="send-code" id="send-code" type="button">Enviar código a Gmail</button>
+<div id="code-area" hidden>
+<label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
+<input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
+<button class="send-code" id="verify-code" type="button">Verificar código</button>
+</div>
+<div class="rule"></div>
 <button class="send-code" id="login-discord" type="button">Continuar con Discord</button>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
 </section>
@@ -330,7 +338,12 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  let supabaseClient=null;
  const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  const message=document.getElementById('access-message');
- let loginBusy=false;
+ const email=document.getElementById('access-email');
+ const code=document.getElementById('access-code');
+ const codeArea=document.getElementById('code-area');
+ const sendButton=document.getElementById('send-code');
+ const verifyButton=document.getElementById('verify-code');
+ let loginBusy=false,resendTimer=null,resendSeconds=0;
  async function postJson(url,payload){
   const headers={'Content-Type':'application/json'};
   if(supabaseClient){try{const {data:{session}}=await supabaseClient.auth.getSession();if(session?.access_token)headers.Authorization='Bearer '+session.access_token;}catch(_){}}
@@ -339,25 +352,49 @@ main{min-width:0;width:min(100%,560px);margin:auto}
   if(!response.ok)throw new Error(data.error||'Ocurrió un error. Inténtalo de nuevo.');
   return data;
  }
- async function startOAuth(provider,button){
-  if(loginBusy)return;
-  loginBusy=true;
-  const buttons=[document.getElementById('login-google'),document.getElementById('login-discord')];
-  buttons.forEach(b=>{if(b){b.disabled=true;if(b===button)b.textContent='Conectando…';}});
-  message.textContent='Conectando con '+(provider==='google'?'Google':'Discord')+'…';
-  try{
-   await supabaseReady;
-   if(!supabaseClient)throw new Error('No se pudo cargar la autenticación de Haloia.');
-   const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+'/',queryParams:provider==='google'?{prompt:'select_account'}:undefined}});
-   if(error)throw error;
-  }catch(error){
-   message.textContent=error.message||'No se pudo iniciar sesión.';
-   loginBusy=false;
-   buttons.forEach(b=>{if(b){b.disabled=false;b.textContent=b.id==='login-google'?'Continuar con Google':'Continuar con Discord';}});
-  }
+ function startResendCooldown(){
+  clearInterval(resendTimer);resendSeconds=60;sendButton.disabled=true;
+  sendButton.textContent='Reenviar código (60s)';
+  resendTimer=setInterval(()=>{resendSeconds--;if(resendSeconds<=0){clearInterval(resendTimer);resendTimer=null;sendButton.disabled=false;sendButton.textContent='Reenviar código';}else sendButton.textContent='Reenviar código ('+resendSeconds+'s)';},1000);
  }
- document.getElementById('login-google')?.addEventListener('click',e=>startOAuth('google',e.currentTarget));
- document.getElementById('login-discord')?.addEventListener('click',e=>startOAuth('discord',e.currentTarget));
+ sendButton.addEventListener('click',async()=>{
+  if(loginBusy)return;
+  const address=email.value.trim().toLowerCase();
+  if(!email.checkValidity()||!address){message.textContent='Ingresa un correo Gmail válido.';email.focus();return;}
+  loginBusy=true;sendButton.disabled=true;sendButton.textContent='Enviando…';message.textContent='Enviando tu código de acceso…';
+  try{
+   const result=await postJson('/api/send-code',{email:address});
+   codeArea.hidden=false;code.value='';message.textContent=result.message||'Código enviado. Revisa tu Gmail y la carpeta de spam.';code.focus();startResendCooldown();
+  }catch(error){message.textContent=error.message;sendButton.disabled=false;sendButton.textContent=codeArea.hidden?'Enviar código a Gmail':'Reenviar código';}
+  finally{loginBusy=false;}
+ });
+ verifyButton.addEventListener('click',async()=>{
+  if(loginBusy)return;
+  const address=email.value.trim().toLowerCase(),digits=code.value.trim();
+  if(!/^\d{6}$/.test(digits)){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
+  loginBusy=true;verifyButton.disabled=true;verifyButton.textContent='Verificando…';message.textContent='Comprobando tu código…';
+  try{
+   const result=await postJson('/api/verify-code',{email:address,code:digits});
+   if(!result.verified||!result.session)throw new Error(result.error||'No se pudo confirmar el código.');
+   await supabaseReady;
+   if(!supabaseClient)throw new Error('No se pudo cargar la sesión segura de Haloia.');
+   const {error}=await supabaseClient.auth.setSession(result.session);
+   if(error)throw error;
+   localStorage.setItem('halo_verified_email',address);
+   showVerifiedPage();
+  }catch(error){message.textContent=error.message;}
+  finally{loginBusy=false;verifyButton.disabled=false;verifyButton.textContent='Verificar código';}
+ });
+ async function startDiscordLogin(button){
+  if(loginBusy)return;
+  loginBusy=true;button.disabled=true;button.textContent='Conectando…';message.textContent='Conectando con Discord…';
+  try{
+   await supabaseReady;if(!supabaseClient)throw new Error('No se pudo cargar la autenticación de Haloia.');
+   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:window.location.origin+'/' }});
+   if(error)throw error;
+  }catch(error){message.textContent=error.message||'No se pudo iniciar sesión con Discord.';loginBusy=false;button.disabled=false;button.textContent='Continuar con Discord';}
+ }
+ document.getElementById('login-discord')?.addEventListener('click',e=>startDiscordLogin(e.currentTarget));
  function normalizeHaloName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
  function validateHaloUsername(value,email){
   const name=String(value||'').trim().replace(/\\s+/g,' ');
