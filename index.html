@@ -1441,7 +1441,16 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    plus.querySelector('.halo-store-plus-open').addEventListener('click',()=>renderPremiumSection());
   }
  }
- function renderPremiumSection() {
+ 
+function applyHaloiaCommerceDesign(){
+ if(document.getElementById('haloia-commerce-design'))return;
+ const style=document.createElement('style');style.id='haloia-commerce-design';
+ style.textContent='.badges-page .app-view,.app-view:has(.halo-plus-card),.app-view:has(.halo-imagehost-card){max-width:1120px!important}.badges-page .badge-category{margin:22px 0;padding:21px;border:1px solid #ffffff18;border-radius:21px;background:linear-gradient(145deg,#17111fdd,#0c0a11f5);box-shadow:0 18px 48px #0003}.badges-page .badge-category-heading{margin-bottom:17px}.badges-page .badge-category-heading h2{font-size:19px;letter-spacing:-.4px}.badges-page .badge-category-heading p{color:#a99db2;font-size:12px}.badges-page .badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.badges-page .badge-item{min-width:0;padding:15px;border:1px solid #ffffff14;border-radius:15px;background:linear-gradient(135deg,#ffffff08,#ffffff03);transition:border-color .2s,transform .2s}.badges-page .badge-item:hover{border-color:#b47bdf66;transform:translateY(-2px)}.badges-page .badge-item-icon{width:43px;height:43px;border:1px solid #b47bdf44;border-radius:13px;background:linear-gradient(140deg,#a855f729,#ec48991b);box-shadow:inset 0 0 18px #a855f71a}.badges-page .badge-item-content h3{font-size:14px;color:#fff}.badges-page .badge-item-content p{font-size:11px;line-height:1.5;color:#a99db2}.badges-page .badge-action-label,.badges-page .badge-buy{border-radius:10px!important;font-weight:800!important}.badges-page .badge-feature{border:1px solid #b47bdf55;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#a855f72b,transparent 50%),linear-gradient(135deg,#1b1226,#100d17)}.halo-plus-card,.halo-imagehost-card{max-width:760px!important;padding:clamp(22px,4vw,36px)!important;border-radius:25px!important;background:radial-gradient(ellipse at 95% 0%,#a855f72b,transparent 48%),linear-gradient(145deg,#1b1226,#0b0910)!important;border-color:#b47bdf66!important;box-shadow:0 24px 70px #0006!important}.halo-plus-label,.halo-imagehost-label{letter-spacing:1.8px!important}.halo-plus-price,.halo-imagehost-price{font-size:clamp(34px,6vw,48px)!important;letter-spacing:-1.5px}.halo-plus-features{border-radius:17px!important;background:#ffffff08!important}.halo-plus-features div{padding:13px 2px!important}.halo-plus-buy,.halo-imagehost-buy{min-height:48px;border-radius:13px!important;background:linear-gradient(105deg,#a33d83,#7545c7)!important;box-shadow:0 10px 28px #8c45c533}.halo-imagehost-card{position:relative;overflow:hidden}.halo-imagehost-card:after{content:"";display:block;position:absolute;right:-48px;top:-65px;width:190px;height:190px;border:1px solid #c59aff25;border-radius:50%;box-shadow:0 0 0 24px #c59aff08,0 0 0 48px #c59aff05;pointer-events:none}@media(max-width:650px){.badges-page .badge-grid{grid-template-columns:1fr}.badges-page .badge-category{padding:15px;border-radius:17px}.badges-page .badge-item{padding:13px}}';
+ document.head.appendChild(style);
+}
+
+function renderPremiumSection() {
+ applyHaloiaCommerceDesign();
  const main=document.querySelector('main');
  main.classList.add('app-main');
  main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+
@@ -1462,6 +1471,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  });
 }
 async function renderImageHostSection() {
+ applyHaloiaCommerceDesign();
  const main=document.querySelector('main');
  main.classList.add('app-main');
  let user=null;
@@ -1565,6 +1575,7 @@ function renderStandaloneSection(title, description) {
   return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 }
 async function renderBadgesSection(options = {}) {
+ applyHaloiaCommerceDesign();
  const storeOnly = options.storeOnly === true;
  const main=document.querySelector('main'); main.classList.add('app-main','badges-page');
  let currentUser=null;
