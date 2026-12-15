@@ -417,6 +417,13 @@ html body #access-panel button#verify-code{
 .settings-view .halo-settings-subsection p{margin:6px 0 0;color:#ad9eb8;font-size:11px;line-height:1.55}
 .settings-view .halo-settings-subsection-arrow{margin-left:auto;color:#d78be7;font-size:20px}
 .settings-view .halo-settings-note{padding:12px 14px;border-left:2px solid #b75ac7;background:#a855f710;color:#ad9eb8;font-size:11px;line-height:1.6}
+</style><style id="halo-settings-page-layout">
+.settings-view .settings-detail-page{display:block!important;width:100%;margin:0 0 24px;padding:clamp(18px,3vw,30px);border:1px solid #a855f744;border-radius:20px;background:linear-gradient(145deg,#17111f,#0d0b12);min-height:360px;animation:haloSettingsEnter .22s ease}
+.settings-view .settings-detail-page h2{font-size:clamp(24px,4vw,32px);margin:12px 0}
+.settings-view .settings-detail-page h3{color:#d8c6e4}
+.settings-view [hidden]{display:none!important}
+@keyframes haloSettingsEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.settings-view .settings-detail-page{animation:none}}
 </style></head>
 <body>
 
@@ -1494,6 +1501,10 @@ html body #access-panel button#verify-code{
     '<button class="back-home" id="settings-back" type="button">← Volver al inicio</button>'+
     '</section>';
    const detail=document.getElementById('halo-settings-detail');
+   const settingsGrid=document.getElementById('halo-settings-grid');
+   const settingsHeader=[...document.querySelectorAll('.settings-view > .status,.settings-view > h1,.settings-view > .description')];
+   const openSettingsPage=()=>{settingsGrid.hidden=true;settingsHeader.forEach(node=>node.hidden=true);detail.hidden=false;detail.classList.add('settings-detail-page');};
+   const closeSettingsPage=()=>{detail.hidden=true;detail.innerHTML='';detail.classList.remove('settings-detail-page');settingsGrid.hidden=false;settingsHeader.forEach(node=>node.hidden=false);};
    const content={
     security:{title:'Seguridad',subtitle:'Protege el acceso a tu cuenta.',sections:[
      ['Contraseña','Actualiza y mantén segura la contraseña de acceso.'],
@@ -1543,11 +1554,11 @@ html body #access-panel button#verify-code{
     const id=button.dataset.setting;
     if(id==='account'){
      (async()=>{
-      if(!supabaseClient){detail.hidden=false;detail.innerHTML='<h2>Cuenta</h2><p>No se pudo conectar con el servicio de cuentas.</p>';return;}
+      if(!supabaseClient){openSettingsPage();detail.innerHTML='<h2>Cuenta</h2><p>No se pudo conectar con el servicio de cuentas.</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';document.getElementById('settings-detail-back').addEventListener('click',closeSettingsPage);return;}
       const {data:{user},error}=await supabaseClient.auth.getUser();
-      if(error||!user){detail.hidden=false;detail.innerHTML='<h2>Cuenta</h2><p>Inicia sesión nuevamente para administrar tus datos.</p>';return;}
+      if(error||!user){openSettingsPage();detail.innerHTML='<h2>Cuenta</h2><p>Inicia sesión nuevamente para administrar tus datos.</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';document.getElementById('settings-detail-back').addEventListener('click',closeSettingsPage);return;}
       const meta=user.user_metadata||{};
-      detail.hidden=false;
+      openSettingsPage();
       detail.innerHTML='<div class="status"><span class="dot"></span> Datos de tu cuenta</div><h2>Cuenta</h2><h3>Identidad y datos personales</h3><p>Administra tu nombre de usuario y el nombre que se muestra en Haloia. Esto es independiente del editor visual de tu perfil.</p><form id="halo-account-form" class="halo-account-form"><label for="halo-account-username">Nombre de usuario</label><input id="halo-account-username" name="username" minlength="2" maxlength="32" autocomplete="username" required value="'+escapeHtml(String(meta.username||''))+'" placeholder="Tu nombre de usuario"><small>Será tu identificador dentro de Haloia.</small><label for="halo-account-display">Nombre para mostrar</label><input id="halo-account-display" name="display_name" maxlength="50" value="'+escapeHtml(String(meta.display_name||meta.full_name||meta.name||''))+'" placeholder="Cómo quieres que te vean"><label for="halo-account-email">Correo electrónico</label><input id="halo-account-email" type="email" value="'+escapeHtml(String(user.email||''))+'" readonly><small>El correo está vinculado al inicio de sesión.</small><p id="halo-account-message" role="status" aria-live="polite"></p><button type="submit" id="halo-account-save">Guardar cambios</button></form><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
       document.getElementById('halo-account-form').addEventListener('submit',async event=>{
        event.preventDefault();
@@ -1568,13 +1579,13 @@ html body #access-panel button#verify-code{
        }catch(err){message.textContent=err.message||'No se pudieron guardar los cambios.';}
        finally{save.disabled=false;save.textContent='Guardar cambios';}
       });
-      document.getElementById('settings-detail-back').addEventListener('click',()=>{detail.hidden=true;detail.innerHTML='';});
+      document.getElementById('settings-detail-back').addEventListener('click',closeSettingsPage);
       detail.scrollIntoView({behavior:'smooth',block:'nearest'});
-     })().catch(err=>{detail.hidden=false;detail.innerHTML='<h2>Cuenta</h2><p>'+escapeHtml(err.message||'No se pudo cargar la cuenta.')+'</p>';});
+     })().catch(err=>{openSettingsPage();detail.innerHTML='<h2>Cuenta</h2><p>'+escapeHtml(err.message||'No se pudo cargar la cuenta.')+'</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';document.getElementById('settings-detail-back').addEventListener('click',closeSettingsPage);});
      return;
     }
     const item=content[id];if(!item)return;
-    detail.hidden=false;
+    openSettingsPage();
     detail.innerHTML='<div class="status"><span class="dot"></span> Centro de preferencias · '+item.title+'</div><h2>'+item.title+'</h2><h3>'+item.subtitle+'</h3><div class="halo-settings-subsections">'+item.sections.map((section,index)=>'<article class="halo-settings-subsection"><span class="halo-settings-subsection-number">'+String(index+1).padStart(2,'0')+'</span><div><strong>'+section[0]+'</strong><p>'+section[1]+'</p></div><span class="halo-settings-subsection-arrow" aria-hidden="true">›</span></article>').join('')+'</div><p class="halo-settings-note">Estas opciones están organizadas aquí; los controles y guardado se habilitarán al conectarlos a sus funciones correspondientes.</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
     document.getElementById('settings-detail-back').addEventListener('click',()=>{detail.hidden=true;detail.innerHTML='';});
