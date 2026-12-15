@@ -71,8 +71,8 @@ module.exports = async function handler(req, res) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: "Introduce un correo válido y un código de 6 dígitos." });
   }
-  if (password && (password.length < 8 || password.length > 72)) {
-    return res.status(400).json({ error: "La contraseña de Haloia debe tener entre 8 y 72 caracteres." });
+  if (typeof password !== "string") {
+    return res.status(400).json({ error: "La contraseña no es válida." });
   }
   if (!process.env.CODE_SECRET) {
     return res.status(503).json({ error: "Falta la clave de seguridad del sistema de verificación en Vercel." });
