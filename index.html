@@ -205,7 +205,7 @@ main.app-main.badges-page .badge-item{
 .badge-category-heading p{margin:7px 0 0;color:#a99bb7;font-size:12px;line-height:1.6}
 .badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .badge-item{display:flex;align-items:flex-start;gap:13px;min-width:0;min-height:112px;padding:17px;border:1px solid #a879dc24;border-radius:17px;background:linear-gradient(145deg,#1b1425dd,#0d0b13ee);box-shadow:0 10px 28px #0003}
-.badge-item-icon svg{display:block;width:24px;height:24px;filter:drop-shadow(0 0 5px #b98aff55)}.badge-item-icon{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border:1px solid #b78bea55;border-radius:13px;background:linear-gradient(145deg,#9b5cff30,#59318b55);color:#e2c7ff;font-size:21px}
+.badge-item-icon svg{display:block;width:29px;height:29px;stroke:currentColor;stroke-width:1.8;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--badge-accent,#c69aff) 48%,transparent))}.badge-item-icon{display:grid;place-items:center;width:64px;height:64px;flex:0 0 64px;border:1px solid color-mix(in srgb,var(--badge-accent,#c69aff) 48%,transparent);border-radius:19px;background:linear-gradient(145deg,color-mix(in srgb,var(--badge-accent,#c69aff) 17%,#171020),#0d0b13);color:var(--badge-accent,#d2a8ff);box-shadow:inset 0 1px #ffffff12,0 7px 22px #0004,0 0 20px color-mix(in srgb,var(--badge-accent,#c69aff) 10%,transparent);font-size:21px;transition:transform .2s,border-color .2s,box-shadow .2s}.badge-item:hover .badge-item-icon{transform:translateY(-2px);border-color:var(--badge-accent,#c69aff);box-shadow:inset 0 1px #ffffff18,0 9px 25px #0005,0 0 24px color-mix(in srgb,var(--badge-accent,#c69aff) 18%,transparent)}@media(max-width:600px){.badge-item-icon{width:60px;height:60px;flex-basis:60px;border-radius:17px}.badge-item-icon svg{width:27px;height:27px}}
 .badge-item-content{min-width:0}
 .badge-item-content h3{margin:1px 0 6px;color:#f5efff;font-size:14px;font-weight:800}
 .badge-item-content p{margin:0;color:#b4a8c0;font-size:11px;line-height:1.55}
@@ -510,16 +510,7 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
   const metadata=user.user_metadata||{};
   const p={username:metadata.username||'',display_name:metadata.display_name||metadata.full_name||metadata.name||metadata.username||'',avatar_url:metadata.avatar_url||''};
 
-  // Restablece la colección del propietario una sola vez; no bloquea futuras asignaciones de Discord.
-  if((String(user.email||'').toLowerCase()==='halosstm@gmail.com'||localStorage.getItem('halo_official_access')==='true')&&user.user_metadata?.halo_owner_badges_reset_v1!==true){
-   localStorage.setItem('halo_owner_equipped_badges','[]');
-   const {data:resetUser,error:badgeResetError}=await supabaseClient.auth.updateUser({data:{haloia_badges:[],haloia_equipped_badges:[],halo_owner_badges_reset_v1:true}});
-   if(badgeResetError)console.warn('No se pudieron limpiar las insignias del propietario:',badgeResetError.message);
-   else{user.user_metadata=resetUser?.user?.user_metadata||{...user.user_metadata,haloia_badges:[],haloia_equipped_badges:[],halo_owner_badges_reset_v1:true};
-    const {data:badgeRow,error:badgeReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
-    if(!badgeReadError){const badgeData=badgeRow?.public_data&&typeof badgeRow.public_data==='object'?badgeRow.public_data:{};const {error:badgeWriteError}=await supabaseClient.from('profiles').update({public_data:{...badgeData,owned_badges:[],equipped_badges:[]}}).eq('id',user.id);if(badgeWriteError)console.warn('No se pudieron limpiar las insignias públicas:',badgeWriteError.message);}
-   }
-  }
+  // Se conserva intacta la colección de insignias existente del usuario.
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
@@ -1737,7 +1728,8 @@ async function renderBadgesSection(options = {}) {
  else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · USD '+item[5]+'</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
  else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
- return '<article class="badge-item"><div class="badge-item-icon">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
+ const badgeAccent={owner:'#c084fc',staff:'#8b9cff',helper:'#53d99a',bug:'#f5ca62',discord:'#718cff',premium:'#d6a0ff',verified:'#66c7ff',donor:'#ff83bf',gifter:'#ffad69',image:'#61ddc7',domain:'#e38bff',og:'#d6ad72',old_year:'#aab2c0',booster:'#ff8ce1',million:'#f2c45f',winner:'#ffc36b',second:'#c7d0da',third:'#d69a72'}[item[0]]||'#d2a8ff';
+ return '<article class="badge-item"><div class="badge-item-icon" style="--badge-accent:'+badgeAccent+'">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
  }).join('')+'</div></section>').join('');
  main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> HALOIA · BADGE COLLECTION</div><h1><span>Badges</span></h1><p class="description">Reconocimientos que representan tu recorrido y participación en Haloia.</p><div class="haloia-badge-summary"><div><b>Tu colección</b><small>Solo las insignias equipadas aparecen en tu perfil público.</small></div><strong>'+userEquipped.size+' equipadas</strong></div>'+markup+
  '<section class="badge-category badge-custom-category"><div class="badge-category-heading"><h2>Insignias personalizadas</h2><p>Crea una insignia propia con un icono y un nombre personalizados. Revisa la presentación antes de comprar.</p></div><article class="badge-feature"><div class="badge-feature-inner"><div class="badge-feature-top"><span class="badge-feature-label">HALOIA CUSTOM BADGE</span><span class="badge-new">✦ NUEVO</span></div><h2 class="badge-feature-title">Crear insignia</h2><p class="badge-feature-copy">Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.</p><div class="badge-preview"><span class="badge-preview-icon">✧</span><div><strong>Previsualizar insignia personalizada</strong><small>Vista previa · Diseño exclusivo</small></div></div><button class="badge-buy badge-purchase-trigger" id="buy-custom-badge" data-product="custom_badge" data-name="Insignia personalizada" data-price="10.00" type="button">Comprar con PayPal · $10 USD</button><p class="badge-footnote">Pago procesado mediante PayPal. Precio en dólares estadounidenses.</p></div></article></section></section>';
