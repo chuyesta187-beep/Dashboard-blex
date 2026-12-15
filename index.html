@@ -329,6 +329,21 @@ body:has(.halo-public-profile) .halo-public-badge svg{display:block!important;wi
 body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3px) scale(1.06)!important;border-color:var(--badge-accent,#c69aff)!important;box-shadow:0 9px 24px color-mix(in srgb,var(--badge-accent,#c69aff) 20%,transparent),inset 0 1px #ffffff25!important}
 @media(max-width:600px){body:has(.halo-public-profile) .halo-public-badge{flex-basis:36px!important;width:36px!important;height:36px!important;border-radius:11px!important}}
 </style>
+<style id="haloia-login-buttons-refresh">
+/* Login: paleta fría, sin tonos rosados */
+body:not(:has(main.app-main)) #access-panel #choose-gmail,
+body:not(:has(main.app-main)) #access-panel #login-discord{min-height:58px!important;border-radius:15px!important;font-family:inherit!important;font-weight:750!important;box-shadow:0 8px 24px #0005!important}
+body:not(:has(main.app-main)) #access-panel #choose-gmail{color:#f4f6ff!important;background:linear-gradient(135deg,#252b3b,#171c2a)!important;border:1px solid #65769c80!important}
+body:not(:has(main.app-main)) #access-panel #choose-gmail .google-provider-icon{background:#fff!important;border:1px solid #ffffff40!important}
+body:not(:has(main.app-main)) #access-panel #login-discord{color:#fff!important;background:linear-gradient(135deg,#5865f2,#4752c4)!important;border:1px solid #8993ff!important;box-shadow:0 9px 26px #5865f24a,inset 0 1px #ffffff30!important}
+body:not(:has(main.app-main)) #access-panel #login-discord .discord-provider-icon{color:#fff!important;background:#ffffff20!important}
+body:not(:has(main.app-main)) #access-panel #choose-gmail:hover,
+body:not(:has(main.app-main)) #access-panel #login-discord:hover{transform:translateY(-2px)!important;filter:brightness(1.12)!important}
+body:not(:has(main.app-main)) #access-panel #send-code,
+body:not(:has(main.app-main)) #access-panel #verify-code{color:#fff!important;background:linear-gradient(110deg,#5865f2,#7657d6)!important;border:1px solid #9a9eff70!important;box-shadow:0 8px 22px #5865f233!important}
+body:not(:has(main.app-main)) .access-panel>label{color:#dce4ff!important}
+body:not(:has(main.app-main)) .access-message{color:#aebeff!important}
+</style>
 </head>
 <body>
 
