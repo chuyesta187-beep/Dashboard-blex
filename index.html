@@ -1486,27 +1486,28 @@ html body #access-panel button#verify-code{
      '<nav class="mobile-menu-panel" id="mobile-menu-panel" aria-label="Menú principal">' +
        '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">PRINCIPAL</span>' +
-         '<button type="button" data-nav="home"><span class="mobile-menu-icon">⌂</span><span>Inicio</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="leaderboard"><span class="mobile-menu-icon">♛</span><span>Clasificación</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="home"><span class="mobile-menu-icon">🏠</span><span>Inicio</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="leaderboard"><span class="mobile-menu-icon">🏆</span><span>Clasificación</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">TU ESPACIO</span>' +
-         '<button type="button" data-nav="settings"><span class="mobile-menu-icon">⚙</span><span>Configurar</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="profile"><span class="mobile-menu-icon">◉</span><span>Perfil</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="settings"><span class="mobile-menu-icon">⚙️</span><span>Configurar</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="profile"><span class="mobile-menu-icon">👤</span><span>Perfil</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">CUENTA Y SERVICIOS</span>' +
-         '<button type="button" data-nav="support"><span class="mobile-menu-icon">⌁</span><span>Soporte</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="support"><span class="mobile-menu-icon">🎧</span><span>Soporte</span><span class="mobile-menu-arrow">›</span></button>' +
          '<button type="button" data-nav="store"><span class="mobile-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h15l-1.2 11h-12.6z"/><path d="M8.5 9V6.8a3.5 3.5 0 0 1 7 0V9"/><path d="m9 13 2.2 2.1 4-4.1"/></svg></span><span>Tienda</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="badges"><span class="mobile-menu-icon">◇</span><span>Badges</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="premium"><span class="mobile-menu-icon">✧</span><span>Premium</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="badges"><span class="mobile-menu-icon">🏅</span><span>Badges</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="premium"><span class="mobile-menu-icon">💎</span><span>Premium</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">RECURSOS</span>' +
-         '<button type="button" data-nav="imagehost"><span class="mobile-menu-icon">▧</span><span>Imágenes host</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="templates"><span class="mobile-menu-icon">▤</span><span>Plantillas</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="imagehost"><span class="mobile-menu-icon">🖼️</span><span>Imágenes host</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="templates"><span class="mobile-menu-icon">📄</span><span>Plantillas</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">DESCUBRIR</span>' +
-         '<button type="button" data-nav="help"><span class="mobile-menu-icon">?</span><span>Centro de ayuda</span><span class="mobile-menu-arrow">›</span></button>' +
-         '<button type="button" data-nav="mypage"><span class="mobile-menu-icon">↗</span><span>Mi página</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="help"><span class="mobile-menu-icon">❔</span><span>Centro de ayuda</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="mypage"><span class="mobile-menu-icon">🌐</span><span>Mi página</span><span class="mobile-menu-arrow">›</span></button>' +
        '</div>' +
+       '<div class="mobile-menu-account"><div class="mobile-menu-account-label">👤 TU CUENTA</div><button type="button" class="mobile-menu-logout" id="halo-menu-signout"><span>🚪</span><span>Salir de Haloia</span><span class="mobile-menu-arrow">↗</span></button></div>' +
      '</nav></div>';
  }
  function bindMobileMenu() {
@@ -1563,6 +1564,28 @@ html body #access-panel button#verify-code{
        if (destination === 'mypage') { if (!supabaseClient) { renderStandaloneSection('Mi página', 'No se pudo conectar con tu cuenta.'); } else { const pageTab=window.open('about:blank','_blank'); if(!pageTab){renderStandaloneSection('Mi página','El navegador bloqueó la pestaña nueva. Permite las ventanas emergentes para Haloia.');} else { try { pageTab.opener=null; } catch(_){} supabaseClient.auth.getUser().then(async({data,error})=>{ if(error)throw error; const user=data?.user; let username=String(user?.user_metadata?.username||'').trim(); if(!username&&user?.id){const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('username').eq('id',user.id).maybeSingle(); if(profileError)throw profileError; username=String(profile?.username||'').trim();} if(username){pageTab.location.replace('/'+encodeURIComponent(username));} else {pageTab.close();renderStandaloneSection('Mi página','Primero configura tu nombre de usuario en Perfil.');} }).catch(()=>{try{pageTab.close();}catch(_){}renderStandaloneSection('Mi página','No se pudo cargar tu perfil. Inténtalo de nuevo.');}); } } }
      });
    });
+   const signoutButton=panel.querySelector('#halo-menu-signout');
+   if(signoutButton){
+     signoutButton.style.cssText='display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:13px 12px;border:1px solid #ff6b8250;border-radius:13px;background:linear-gradient(110deg,#ff53651c,#ff536508);color:#ff9aa8;text-align:left;font:800 13px inherit;cursor:pointer;box-sizing:border-box;';
+     signoutButton.addEventListener('click',async()=>{
+       if(!confirm('¿Quieres cerrar tu sesión de Haloia?'))return;
+       signoutButton.disabled=true;
+       signoutButton.querySelector('span:nth-child(2)').textContent='Cerrando sesión…';
+       try{
+         if(supabaseClient){const {error}=await supabaseClient.auth.signOut();if(error)throw error;}
+         localStorage.removeItem('halo_official_access');
+         localStorage.removeItem('halo_purchased_access');
+         window.location.href=window.location.pathname;
+       }catch(error){
+         signoutButton.disabled=false;
+         signoutButton.querySelector('span:nth-child(2)').textContent='Salir de Haloia';
+         alert(error.message||'No se pudo cerrar la sesión. Inténtalo de nuevo.');
+       }
+     });
+   }
+   const accountStyle=document.createElement('style');
+   accountStyle.textContent='.mobile-menu-account{margin:18px 7px 4px;padding:13px 9px 4px;border-top:1px solid #ffffff18}.mobile-menu-account-label{padding:0 4px 9px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.15em}.mobile-menu-logout>span:first-child{display:grid;place-items:center;width:30px;height:30px;border:1px solid #ff6b8240;border-radius:9px;background:#ff53651c;font-size:16px}.mobile-menu-logout:hover{background:#ff536528!important;border-color:#ff6b8270!important}';
+   panel.appendChild(accountStyle);
    trigger.addEventListener('click', () => {
      const open = panel.style.display !== 'block';
      panel.style.display = open ? 'block' : 'none';
