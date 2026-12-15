@@ -5,6 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09060d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Haloia">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/assets/haloia-icon.svg">
+<link rel="apple-touch-icon" href="/assets/haloia-icon.svg">
 <meta name="description" content="Haloia — Estamos preparando algo especial.">
 <title>Haloia — Próximamente</title>
 <style>
@@ -2238,6 +2245,45 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   const discord=event.target.closest('#login-discord');
   if(discord){event.preventDefault();event.stopImmediatePropagation();discordLogin(discord);}
  },true);
+})();
+</script>
+
+<style id="haloia-pwa-install-style">
+#haloia-install-app{position:fixed;z-index:100000;right:18px;bottom:18px;display:none;align-items:center;gap:10px;padding:13px 17px;border:1px solid #d96b9a88;border-radius:15px;background:linear-gradient(110deg,#d83c72,#8952d8);color:#fff;font:800 13px/1.2 system-ui,sans-serif;box-shadow:0 12px 34px #0009,0 0 24px #9b5cff33;cursor:pointer}
+#haloia-install-app.is-visible{display:flex}
+#haloia-install-app svg{width:18px;height:18px;flex:none}
+@media(max-width:480px){#haloia-install-app{right:14px;bottom:14px}}
+</style>
+<script id="haloia-pwa-setup">
+(()=>{
+ if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("Haloia: no se pudo activar el modo app",error)));
+ }
+ let installEvent=null;
+ const installButton=document.createElement("button");
+ installButton.id="haloia-install-app";
+ installButton.type="button";
+ installButton.setAttribute("aria-label","Instalar Haloia como aplicación");
+ installButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Instalar Haloia</span>';
+ document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(installButton));
+ window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  installEvent=event;
+  installButton.classList.add("is-visible");
+ });
+ installButton.addEventListener("click",async()=>{
+  if(!installEvent)return;
+  installButton.disabled=true;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent=null;
+  installButton.classList.remove("is-visible");
+  installButton.disabled=false;
+ });
+ window.addEventListener("appinstalled",()=>{
+  installEvent=null;
+  installButton.classList.remove("is-visible");
+ });
 })();
 </script>
 </body>
