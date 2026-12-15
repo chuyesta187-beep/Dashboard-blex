@@ -703,9 +703,6 @@ html body #access-panel button#verify-code{
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
 
   main.classList.add('app-main');
-  main.innerHTML='<style>.halo-profile-only{max-width:900px;margin:28px auto;padding:26px;border:1px solid #b98bdf45;border-radius:24px;background:radial-gradient(circle at 90% 0%,#9257c52a,transparent 38%),linear-gradient(135deg,#191321,#0d0b13 72%);box-shadow:0 20px 55px #0006;color:#fff;text-align:left}.halo-profile-only-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.halo-profile-only img{width:86px;height:86px;object-fit:cover;border-radius:50%;border:2px solid #c69aff;box-shadow:0 0 0 7px #a45cff1c}.halo-profile-only-info{flex:1;min-width:150px}.halo-profile-only-info strong{display:block;font-size:21px}.halo-profile-only-info span{display:block;margin-top:5px;color:#c5b5d4;font-size:13px}.halo-profile-only-info small{display:block;margin-top:7px;color:#a99bb8;font-size:12px}.halo-profile-only a{display:inline-flex;margin-top:16px;padding:11px 16px;border:1px solid #c69aff66;border-radius:12px;background:linear-gradient(110deg,#8246bd,#56318b);color:#fff;text-decoration:none;font-size:13px;font-weight:850}@media(max-width:600px){.halo-profile-only{margin:18px 0;padding:19px}.halo-profile-only img{width:70px;height:70px}}</style><section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> Haloia · Perfil</div><h1>Mi perfil</h1><section class="halo-profile-only"><div class="halo-profile-only-head"><img src="'+escapeHtml(p?.avatar_url||user.user_metadata?.avatar_url||'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp')+'" alt="Avatar de perfil"><div class="halo-profile-only-info"><strong>'+escapeHtml(p?.display_name||profileUsername)+'</strong><span>@'+escapeHtml(profileUsername)+'</span><small>UID '+escapeHtml(profileUid)+'</small></div></div><a href="/'+encodeURIComponent(profileUsername)+'" target="_blank" rel="noopener noreferrer">Ver mi página ↗</a></section></section>';
-  bindMobileMenu();
-  return;
   const profileSubdomain='';
   const prefs={
    primary:/^#[0-9a-f]{6}$/i.test(saved.primary||'')?saved.primary:'#0c0c0c',
@@ -899,7 +896,10 @@ html body #access-panel button#verify-code{
 
    /* Haloia Profile Studio — unified redesign */
    '.app-view:has(#halo-profile-form){max-width:1180px!important;padding:26px 22px 80px!important}'+
-   '.app-view:has(#halo-profile-form) .halo-profile-nav{display:none!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{position:sticky;top:12px;z-index:35;display:flex!important;flex-wrap:wrap;gap:7px;max-width:100%;margin:18px 0 20px;padding:8px;border:1px solid #a879dc38;border-radius:17px;background:#100d17ed;backdrop-filter:blur(18px);box-shadow:0 12px 32px #0007}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 14px;border:1px solid transparent;border-radius:11px;background:#ffffff06;color:#cbbbd9;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap;transition:.18s}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav a:hover,.app-view:has(#halo-profile-form) .halo-profile-nav a:focus-visible{border-color:#c69aff70;background:linear-gradient(110deg,#a45cff30,#d65b9d20);color:#fff;outline:none}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-anchor{scroll-margin-top:92px}'+
    '.app-view:has(#halo-profile-form) .halo-profile-intro-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;max-width:100%!important;margin:24px 0 18px!important;padding:24px!important;border:1px solid #a879dc42!important;border-radius:24px!important;background:radial-gradient(ellipse at 88% 0%,#9858d52c,transparent 42%),linear-gradient(125deg,#1a1424,#100d17 58%,#0c0b12)!important;box-shadow:0 22px 60px #0006,inset 0 1px #ffffff12!important}'+
    '.app-view:has(#halo-profile-form) .halo-profile-intro-card>img{width:88px!important;height:88px!important;border:3px solid #b77bdf!important;box-shadow:0 0 0 7px #a879dc16,0 12px 30px #0008!important}'+
    '.halo-profile-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;margin:18px auto 0;text-align:left}'+
@@ -940,7 +940,8 @@ html body #access-panel button#verify-code{
     '<div style="width:100%;border-top:1px solid #ffffff14;padding-top:12px"><strong style="font-size:13px">Mi página</strong><p class="halo-setting-note">Tu perfil público tendrá su propio enlace: haloia.vercel.app/tu-usuario.</p><span class="halo-setting-note">Comparte el enlace de tu perfil para que otras personas puedan visitarlo.</span></div>'+
     '<a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer" style="color:#e6caff;font-size:13px;font-weight:750">Centro de ayuda · Servidor de Discord ↗</a>'+
    '</section>'+
-   '<nav class="halo-profile-nav" aria-label="Perfil"><button type="button" data-profile-target="profile" aria-current="location">Perfil</button></nav>'+
+   '<nav class="halo-profile-nav" aria-label="Secciones del editor">'+
+    '<a href="#halo-files">✧ Recursos</a><a href="#halo-general">◈ General</a><a href="#halo-background">▧ Fondo</a><a href="#halo-audio">♫ Audio</a><a href="#halo-colors">◉ Colores</a><a href="#halo-preferences">✦ Efectos</a><a href="#halo-discord">◎ Discord</a><a href="#halo-custom-links">↗ Redes</a></nav>'+
    '<div class="halo-pending-bar" id="halo-pending-bar" role="status" aria-live="polite"><p>Tienes cambios pendientes.</p><div class="halo-pending-actions"><button type="button" id="halo-discard-pending">Salir sin guardar</button><button type="button" id="halo-save-pending">Guardar cambios</button></div></div>'+
    '<section class="halo-setting-card halo-profile-anchor" id="halo-files" aria-label="Archivos" style="max-width:920px;margin:0 auto 24px">'+
    '<h2>Archivos</h2><p class="halo-setting-note">Sube y administra tus imágenes, vídeos y audios. Los archivos se guardan en tu cuenta.</p>'+
