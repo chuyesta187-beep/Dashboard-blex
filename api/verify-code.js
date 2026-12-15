@@ -42,7 +42,7 @@ async function supabaseRequest(path, { method = "GET", body, admin = false } = {
   return data;
 }
 
-async function ensureUserExists(email) {
+async function ensureUserExists(email, password) {
   try {
     return await supabaseRequest("/auth/v1/admin/users", {
       method: "POST",
@@ -50,7 +50,7 @@ async function ensureUserExists(email) {
       body: {
         email,
         email_confirm: true,
-        password: crypto.randomBytes(32).toString("hex")
+        password
       }
     });
   } catch (error) {
@@ -65,10 +65,13 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
 
-  const { email, code } = req.body || {};
+  const { email, code, password } = req.body || {};
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: "Introduce un correo válido y un código de 6 dígitos." });
+  }
+  if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+    return res.status(400).json({ error: "La contraseña de Haloia debe tener entre 8 y 72 caracteres." });
   }
   if (!process.env.CODE_SECRET) {
     return res.status(503).json({ error: "Falta la clave de seguridad del sistema de verificación en Vercel." });
@@ -100,7 +103,7 @@ module.exports = async function handler(req, res) {
     }
 
     // Supabase crea/confirma la cuenta sin enviar su propio correo.
-    await ensureUserExists(normalized);
+    await ensureUserExists(normalized, password);
 
     // Genera un enlace interno (no se envía por correo) y lo canjea por una sesión Supabase.
     const link = await supabaseRequest("/auth/v1/admin/generate_link", {
@@ -110,6 +113,15 @@ module.exports = async function handler(req, res) {
     });
     const tokenHash = link.hashed_token || link.properties?.hashed_token;
     if (!tokenHash) throw new Error("Supabase no devolvió el token de acceso.");
+    // Si el correo ya tenía una cuenta, establece la contraseña nueva tras validar el código.
+    // En cuentas recién creadas, ensureUserExists ya guardó esta contraseña.
+    if (link.user?.id) {
+      await supabaseRequest("/auth/v1/admin/users/" + encodeURIComponent(link.user.id), {
+        method: "PUT",
+        admin: true,
+        body: { password, email_confirm: true }
+      });
+    }
 
     const session = await supabaseRequest("/auth/v1/verify", {
       method: "POST",
