@@ -409,6 +409,14 @@ html body #access-panel button#verify-code{
 .settings-view .halo-account-form button{min-height:46px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font-weight:850}
 .settings-view .halo-account-form button:disabled{opacity:.6}
 .settings-view .halo-account-form p{min-height:18px;margin:5px 0;color:#e8b8dc;font-size:12px}
+</style><style id="halo-settings-subsections-style">
+.settings-view .halo-settings-subsections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:11px;margin:20px 0}
+.settings-view .halo-settings-subsection{display:flex;align-items:flex-start;gap:12px;min-height:90px;padding:16px;border:1px solid #ffffff16;border-radius:15px;background:linear-gradient(145deg,#1a1421,#100d16);text-align:left}
+.settings-view .halo-settings-subsection-number{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #d65bba55;border-radius:10px;background:linear-gradient(135deg,#ff477e25,#8b5cf625);color:#f39ac7;font-size:11px;font-weight:900}
+.settings-view .halo-settings-subsection strong{display:block;color:#f8eaff;font-size:13px;font-weight:850}
+.settings-view .halo-settings-subsection p{margin:6px 0 0;color:#ad9eb8;font-size:11px;line-height:1.55}
+.settings-view .halo-settings-subsection-arrow{margin-left:auto;color:#d78be7;font-size:20px}
+.settings-view .halo-settings-note{padding:12px 14px;border-left:2px solid #b75ac7;background:#a855f710;color:#ad9eb8;font-size:11px;line-height:1.6}
 </style></head>
 <body>
 
@@ -1487,13 +1495,49 @@ html body #access-panel button#verify-code{
     '</section>';
    const detail=document.getElementById('halo-settings-detail');
    const content={
-    security:['Seguridad','Protege tu cuenta.','Revisa que tu correo esté actualizado y utiliza una contraseña segura. Las opciones avanzadas de seguridad se habilitarán cuando estén conectadas al sistema de cuentas.'],
-    privacy:['Privacidad','Tu perfil y tu información.','Aquí se agruparán los controles de visibilidad del perfil, datos públicos y usuarios bloqueados. No se cambiará tu privacidad hasta que estas opciones estén conectadas.'],
-    appearance:['Apariencia','Personaliza tu experiencia.','Aquí estarán los temas, colores y efectos visuales. Haloia conserva por ahora su identidad oscura en rojo y morado.'],
-    notifications:['Notificaciones','Elige qué actividad quieres recibir.','Aquí se podrán administrar avisos de likes, visitas, seguidores, comentarios y novedades oficiales. Los controles se activarán al conectar las preferencias a tu cuenta.'],
-    language:['Idioma y región','Preferencias regionales.','Aquí podrás elegir idioma, formato de fecha y zona horaria. El selector de idioma actual de Haloia sigue funcionando por separado.'],
-    page:['Mi página','Tu espacio público.','Administra la presentación, el enlace y la información visible de tu página. Puedes abrir la sección Mi página desde el menú lateral.'],
-    about:['Acerca de Haloia','Información de la plataforma.','Haloia · Tu espacio, tu identidad. Aquí se mostrarán la versión instalada, novedades y documentos oficiales cuando estén disponibles.']
+    security:{title:'Seguridad',subtitle:'Protege el acceso a tu cuenta.',sections:[
+     ['Contraseña','Actualiza y mantén segura la contraseña de acceso.'],
+     ['Verificación en dos pasos','Añade una capa adicional de protección cuando esta función esté habilitada.'],
+     ['Sesiones activas','Consulta los dispositivos y sesiones donde has iniciado sesión.'],
+     ['Actividad de acceso','Revisa avisos y actividad relacionada con la seguridad de tu cuenta.']
+    ]},
+    privacy:{title:'Privacidad',subtitle:'Decide qué información compartes.',sections:[
+     ['Visibilidad del perfil','Preferencias para mostrar tu perfil y permitir que otras personas lo encuentren.'],
+     ['Información pública','Administra qué datos aparecen en tu página pública.'],
+     ['Interacciones','Preferencias relacionadas con visitas, likes y otras interacciones.'],
+     ['Usuarios bloqueados','Consulta y administra las cuentas que has bloqueado.']
+    ]},
+    appearance:{title:'Apariencia',subtitle:'Dale a Haloia tu estilo.',sections:[
+     ['Tema de la plataforma','Preferencias de apariencia clara u oscura.'],
+     ['Colores de acento','Personaliza los tonos de los elementos de la interfaz.'],
+     ['Animaciones y efectos','Controla los efectos visuales y las animaciones.'],
+     ['Diseño de la interfaz','Preferencias de presentación para móvil y escritorio.']
+    ]},
+    notifications:{title:'Notificaciones',subtitle:'Organiza los avisos que recibes.',sections:[
+     ['Me gusta','Avisos cuando alguien interactúe con tus publicaciones o perfil.'],
+     ['Comentarios y menciones','Avisos sobre respuestas y menciones.'],
+     ['Seguidores','Novedades relacionadas con nuevos seguidores.'],
+     ['Visitas','Información sobre actividad y visitas a tu página, si está disponible.'],
+     ['Avisos de Haloia','Comunicados oficiales, novedades y anuncios importantes.']
+    ]},
+    language:{title:'Idioma y región',subtitle:'Configura cómo se presenta la información.',sections:[
+     ['Idioma','Selecciona el idioma de la interfaz.'],
+     ['Formato de fecha','Preferencia para mostrar fechas y calendarios.'],
+     ['Zona horaria','Configura la zona horaria utilizada para mostrar horarios.'],
+     ['Región','Preferencias regionales y formatos locales.']
+    ]},
+    page:{title:'Mi página',subtitle:'Administra tu espacio público.',sections:[
+     ['Dirección de tu página','Consulta y personaliza el enlace público cuando esté disponible.'],
+     ['Presentación','Organiza la información principal que aparece al visitar tu página.'],
+     ['Secciones visibles','Controla qué apartados se muestran en tu página pública.'],
+     ['Enlaces externos','Administra los enlaces que compartes con tus visitantes.']
+    ]},
+    about:{title:'Acerca de Haloia',subtitle:'Conoce la plataforma y sus recursos.',sections:[
+     ['Información de la aplicación','Nombre, versión y detalles de Haloia.'],
+     ['Novedades','Cambios y funciones incorporadas a la plataforma.'],
+     ['Centro de ayuda','Guías y respuestas para utilizar Haloia.'],
+     ['Políticas y condiciones','Consulta las reglas, privacidad y condiciones del servicio.']
+    ]}
    };
    document.querySelectorAll('[data-setting]').forEach(button=>button.addEventListener('click',()=>{
     const id=button.dataset.setting;
@@ -1531,7 +1575,7 @@ html body #access-panel button#verify-code{
     }
     const item=content[id];if(!item)return;
     detail.hidden=false;
-    detail.innerHTML='<div class="status"><span class="dot"></span> Preferencias · '+item[0]+'</div><h2>'+item[0]+'</h2><h3>'+item[1]+'</h3><p>'+item[2]+'</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
+    detail.innerHTML='<div class="status"><span class="dot"></span> Centro de preferencias · '+item.title+'</div><h2>'+item.title+'</h2><h3>'+item.subtitle+'</h3><div class="halo-settings-subsections">'+item.sections.map((section,index)=>'<article class="halo-settings-subsection"><span class="halo-settings-subsection-number">'+String(index+1).padStart(2,'0')+'</span><div><strong>'+section[0]+'</strong><p>'+section[1]+'</p></div><span class="halo-settings-subsection-arrow" aria-hidden="true">›</span></article>').join('')+'</div><p class="halo-settings-note">Estas opciones están organizadas aquí; los controles y guardado se habilitarán al conectarlos a sus funciones correspondientes.</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
     document.getElementById('settings-detail-back').addEventListener('click',()=>{detail.hidden=true;detail.innerHTML='';});
    }));
