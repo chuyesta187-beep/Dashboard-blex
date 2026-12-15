@@ -213,6 +213,31 @@ main.app-main.badges-page .badge-item{
 .badge-custom-category{margin-top:48px}
 .badge-custom-category .badge-feature{margin:18px 0 0;max-width:none}
 @media(max-width:650px){.badge-grid{grid-template-columns:1fr;gap:10px}.badge-item{min-height:unset;padding:15px}.badge-category{margin-top:34px}.badge-category-heading p{font-size:11px}}
+
+/* Inicio renovado: acceso con identidad visual de cada proveedor */
+body:not(:has(main.app-main)){padding:22px 16px;overflow-x:hidden;overflow-y:auto;}
+body:not(:has(main.app-main)) main{width:min(100%,590px);padding:clamp(28px,6vw,52px) clamp(20px,5vw,44px);border:1px solid #ffffff20;border-radius:30px;background:linear-gradient(155deg,#17101fef 0%,#0c0a12f5 72%);box-shadow:0 30px 100px #0009,inset 0 1px #ffffff18;}
+body:not(:has(main.app-main)) .brand-mark{width:min(48vw,210px);margin:0 0 12px;}
+body:not(:has(main.app-main)) .status{border-color:#a879dc55;background:#8d4ac51a;color:#e6d4ff;letter-spacing:.14em;}
+body:not(:has(main.app-main)) .dot{background:#b78aff;box-shadow:0 0 12px #b78aff;}
+body:not(:has(main.app-main)) h1{margin:20px 0 10px;font-size:clamp(34px,7vw,48px);}
+body:not(:has(main.app-main)) h1 span{background:linear-gradient(100deg,#fff 8%,#d8b6ff 55%,#9b7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+body:not(:has(main.app-main)) .description{max-width:410px;color:#bdb2ca;}
+body:not(:has(main.app-main)) .access-panel{max-width:410px;margin-top:25px;padding:21px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(145deg,#ffffff0a,#ffffff04);box-shadow:inset 0 1px #ffffff0a;}
+body:not(:has(main.app-main)) .access-panel>label{margin-bottom:14px;color:#e9e0f2;font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+body:not(:has(main.app-main)) .send-code.login-provider{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin-top:12px;padding:14px 17px;border-radius:15px;font:750 14px/1.2 inherit;letter-spacing:.005em;transition:transform .18s,filter .18s,box-shadow .18s;}
+body:not(:has(main.app-main)) .send-code.login-provider:hover{transform:translateY(-2px);filter:brightness(1.08);}
+body:not(:has(main.app-main)) .login-provider-google{border:1px solid #ffffff28;background:#f8f7fb;color:#24212a;box-shadow:0 8px 22px #0003;}
+body:not(:has(main.app-main)) .login-provider-discord{border:1px solid #8290ff80;background:linear-gradient(135deg,#5865f2,#4752c4);color:#fff;box-shadow:0 9px 25px #5865f244,inset 0 1px #ffffff30;}
+body:not(:has(main.app-main)) .provider-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;}
+body:not(:has(main.app-main)) .google-provider-icon{background:#fff;}
+body:not(:has(main.app-main)) .discord-provider-icon{background:#ffffff20;color:#fff;}
+body:not(:has(main.app-main)) .provider-arrow{margin-left:auto;font-size:19px;opacity:.8;}
+body:not(:has(main.app-main)) .login-provider span:nth-child(2){flex:1;text-align:left;}
+body:not(:has(main.app-main)) .access-panel input{border-color:#ffffff24;border-radius:13px;background:#09070f;color:#fff;}
+body:not(:has(main.app-main)) .access-panel input:focus{border-color:#9c7bff;box-shadow:0 0 0 3px #8b5cf626;}
+body:not(:has(main.app-main)) .rule{background:linear-gradient(90deg,transparent,#a77cff,#5865f2,transparent);}
+@media(max-width:480px){body:not(:has(main.app-main)){padding:14px 12px}body:not(:has(main.app-main)) main{padding:26px 17px;border-radius:24px}body:not(:has(main.app-main)) .access-panel{padding:16px}}
 </style>
 <style>
 /* Haloia custom language selector */
@@ -326,8 +351,8 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
 <p class="description">Crea tu perfil y personaliza tu espacio. Inicia sesión para continuar.</p>
 <section class="access-panel is-open" id="access-panel" aria-label="Iniciar sesión" style="display:block">
 <label>Elige un método</label>
-<button class="send-code" id="choose-gmail" type="button">Continuar con Gmail</button>
-<button class="send-code" id="login-discord" type="button">Continuar con Discord</button>
+<button class="send-code login-provider login-provider-google" id="choose-gmail" type="button"><span class="provider-icon google-provider-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg></span><span>Continuar con Google</span><span class="provider-arrow" aria-hidden="true">→</span></button>
+<button class="send-code login-provider login-provider-discord" id="login-discord" type="button"><span class="provider-icon discord-provider-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M19.7 5.2a18.4 18.4 0 0 0-4.5-1.4l-.6 1.2a16.8 16.8 0 0 0-5.2 0l-.6-1.2a18.4 18.4 0 0 0-4.5 1.4C1.5 9.4.7 13.5 1.1 17.5a18.5 18.5 0 0 0 5.6 2.8l1.2-1.9-1.9-.9.5-.4a13.2 13.2 0 0 0 11 0l.5.4-1.9.9 1.2 1.9a18.5 18.5 0 0 0 5.6-2.8c.5-4.6-.8-8.7-3.2-12.3ZM8.8 14.8c-1.1 0-2-.9-2-2.1s.9-2.1 2-2.1 2 .9 2 2.1-.9 2.1-2 2.1Zm6.4 0c-1.1 0-2-.9-2-2.1s.9-2.1 2-2.1 2 .9 2 2.1-.9 2.1-2 2.1Z"/></svg></span><span>Continuar con Discord</span><span class="provider-arrow" aria-hidden="true">→</span></button>
 <div id="gmail-login-area" hidden>
 <div class="rule"></div>
 <label for="access-email">Correo de Gmail</label>
