@@ -538,7 +538,7 @@ html body #access-panel button#verify-code{
   const normalized=normalizeHaloName(name);
   const officialEmail='halosstm@gmail.com';
   const isOfficial=String(email||'').trim().toLowerCase()===officialEmail;
-  const officialLike=normalized==='haloiaoficial'||normalized==='haloiaofficial'||normalized==='officialhaloia'||normalized==='haloiaadmin'||normalized==='haloiasupport'||normalized==='haloiasoporte'||(normalized.startsWith('haloia')&&(normalized.includes('oficial')||normalized.includes('official')));
+  const officialLike=normalized.includes('haloia');
   if(officialLike&&!isOfficial)return 'Este nombre está reservado para la cuenta oficial de Haloia.';
   const blocked=['puta','puto','putas','putos','mierda','coño','joder','jodido','cabron','cabrona','pendejo','pendeja','idiota','imbecil','maricon','marica','perra','zorra','verga','culero','fuck','fucker','shit','bullshit','bitch','bastard','asshole','porn','porno','pornografia','xxx','hentai','nudes','onlyfans','escort','sexcam','sexting'];
   if(blocked.some(word=>normalized.includes(normalizeHaloName(word))))return 'Ese nombre contiene palabras no permitidas. Prueba con otro.';
