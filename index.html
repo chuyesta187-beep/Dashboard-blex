@@ -1400,7 +1400,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        if (destination === 'badges') renderBadgesSection();
        if (destination === 'premium') renderPremiumSection();
        if (destination === 'imagehost') renderImageHostSection().catch(e => alert(e.message));
-       if (destination === 'templates') renderStandaloneSection('Plantillas', 'Aquí podrás explorar y utilizar plantillas de Haloia cuando estén disponibles.');
+       if (destination === 'templates') renderTemplatesSection().catch(e => alert(e.message));
        if (destination === 'help') renderStandaloneSection('Centro de ayuda', 'Consulta guías e información para aprender a utilizar Haloia.');
        if (destination === 'mypage') { if (!supabaseClient) { renderStandaloneSection('Mi página', 'No se pudo conectar con tu cuenta.'); } else { const pageTab=window.open('about:blank','_blank'); if(!pageTab){renderStandaloneSection('Mi página','El navegador bloqueó la pestaña nueva. Permite las ventanas emergentes para Haloia.');} else { try { pageTab.opener=null; } catch(_){} supabaseClient.auth.getUser().then(async({data,error})=>{ if(error)throw error; const user=data?.user; let username=String(user?.user_metadata?.username||'').trim(); if(!username&&user?.id){const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('username').eq('id',user.id).maybeSingle(); if(profileError)throw profileError; username=String(profile?.username||'').trim();} if(username){pageTab.location.replace('/'+encodeURIComponent(username));} else {pageTab.close();renderStandaloneSection('Mi página','Primero configura tu nombre de usuario en Perfil.');} }).catch(()=>{try{pageTab.close();}catch(_){}renderStandaloneSection('Mi página','No se pudo cargar tu perfil. Inténtalo de nuevo.');}); } } }
      });
@@ -1486,6 +1486,44 @@ async function renderImageHostSection() {
   catch(e){buy.disabled=false;buy.textContent='Comprar Imágenes Host · USD 6.00';alert(e.message);}
  });
 }
+
+async function renderTemplatesSection() {
+ const main=document.querySelector('main');main.classList.add('app-main');
+ let user=null;
+ if(supabaseClient){const {data:{user:u},error}=await supabaseClient.auth.getUser();if(error)throw error;user=u;}
+ if(!user){renderStandaloneSection('Plantillas','Inicia sesión para guardar una plantilla en tu perfil.');return;}
+ const templates=[
+  {id:'midnight',name:'Midnight',kind:'Minimal oscuro',primary:'#111018',secondary:'#8b5cf6',desc:'Negro profundo con acentos violeta.'},
+  {id:'crimson',name:'Crimson',kind:'Rojo elegante',primary:'#190b12',secondary:'#f04468',desc:'Una identidad intensa en rojo y rosa.'},
+  {id:'aurora',name:'Aurora',kind:'Violeta',primary:'#160d24',secondary:'#a855f7',desc:'Degradados violetas y ambiente nocturno.'},
+  {id:'ocean',name:'Ocean',kind:'Azul frío',primary:'#071521',secondary:'#38bdf8',desc:'Tonos azules limpios y modernos.'},
+  {id:'emerald',name:'Emerald',kind:'Verde',primary:'#071a15',secondary:'#34d399',desc:'Verde esmeralda sobre fondo oscuro.'},
+  {id:'rose',name:'Rose',kind:'Rosa suave',primary:'#1b1018',secondary:'#fb7185',desc:'Rosa cálido con contraste delicado.'}
+ ];
+ main.innerHTML='<section class="app-view halo-templates-page">'+mobileMenuMarkup()+
+ '<div class="status"><span class="dot"></span> Haloia · Creative library</div><h1><span>Plantillas</span></h1>'+
+ '<p class="description">Explora estilos para tu página, previsualízalos y aplica el que mejor represente tu perfil.</p>'+
+ '<div class="halo-template-toolbar"><div><strong>Galería de estilos</strong><small>Las plantillas cambian la paleta de tu perfil; puedes personalizarla después.</small></div><span class="halo-template-count">06 DISEÑOS</span></div>'+
+ '<div class="halo-template-grid">'+templates.map(t=>'<article class="halo-template-card" data-template="'+t.id+'"><div class="halo-template-preview" style="--tpl-bg:'+t.primary+';--tpl-accent:'+t.secondary+'"><div class="halo-template-preview-top"><i></i><i></i><i></i></div><div class="halo-template-avatar"></div><div class="halo-template-lines"><b></b><span></span><span></span></div><div class="halo-template-pills"><i></i><i></i><i></i></div></div><div class="halo-template-info"><div><span class="halo-template-kind">'+t.kind+'</span><h2>'+t.name+'</h2></div><span class="halo-template-swatch" style="--tpl-accent:'+t.secondary+'"></span></div><p>'+t.desc+'</p><button type="button" class="halo-template-apply" data-apply-template="'+t.id+'">Aplicar plantilla</button></article>').join('')+'</div>'+
+ '<p class="halo-template-footnote">Puedes cambiar los colores en Perfil → Personalización de color cuando quieras.</p></section>';
+ const style=document.createElement('style');
+ style.textContent='.halo-templates-page{max-width:1120px!important}.halo-template-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 16px;padding:17px 19px;border:1px solid #ffffff17;border-radius:17px;background:#ffffff06;text-align:left}.halo-template-toolbar strong,.halo-template-toolbar small{display:block}.halo-template-toolbar strong{font-size:14px;color:#fff}.halo-template-toolbar small{margin-top:5px;color:#a99db2;font-size:11px}.halo-template-count{padding:7px 10px;border:1px solid #a879dc44;border-radius:999px;color:#d8baff;font-size:10px;font-weight:850;letter-spacing:1px;white-space:nowrap}.halo-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}.halo-template-card{min-width:0;padding:12px;border:1px solid #ffffff18;border-radius:18px;background:linear-gradient(145deg,#191321,#0e0b13);box-shadow:0 14px 35px #0003;transition:transform .2s,border-color .2s}.halo-template-card:hover{transform:translateY(-3px);border-color:#b47bdf77}.halo-template-preview{height:154px;padding:12px;border:1px solid #ffffff1c;border-radius:12px;background:radial-gradient(circle at 80% 15%,color-mix(in srgb,var(--tpl-accent) 38%,transparent),transparent 45%),var(--tpl-bg);overflow:hidden}.halo-template-preview-top{display:flex;gap:4px}.halo-template-preview-top i{width:5px;height:5px;border-radius:50%;background:var(--tpl-accent)}.halo-template-avatar{width:34px;height:34px;margin:14px auto 7px;border:2px solid var(--tpl-accent);border-radius:50%;background:linear-gradient(135deg,#ffffff30,#ffffff08)}.halo-template-lines{display:grid;justify-items:center;gap:5px}.halo-template-lines b{width:34%;height:6px;border-radius:8px;background:#fff}.halo-template-lines span{width:58%;height:4px;border-radius:8px;background:#ffffff55}.halo-template-lines span+span{width:42%}.halo-template-pills{display:flex;justify-content:center;gap:5px;margin-top:12px}.halo-template-pills i{width:27px;height:8px;border:1px solid var(--tpl-accent);border-radius:9px;background:color-mix(in srgb,var(--tpl-accent) 25%,transparent)}.halo-template-info{display:flex;justify-content:space-between;align-items:center;margin-top:13px}.halo-template-kind{color:#bca5d4;font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:1px}.halo-template-info h2{margin:3px 0 0;color:#fff;font-size:17px}.halo-template-swatch{width:19px;height:19px;border:3px solid #ffffff30;border-radius:50%;background:var(--tpl-accent);box-shadow:0 0 18px var(--tpl-accent)}.halo-template-card>p{min-height:32px;margin:8px 0 12px;color:#a99db2;font-size:11px;line-height:1.5}.halo-template-apply{width:100%;padding:11px;border:1px solid #b47bdf66;border-radius:10px;background:linear-gradient(105deg,#8d50d52b,#d34b8c20);color:#f4eaff;font-size:12px;font-weight:850;cursor:pointer}.halo-template-apply:hover{filter:brightness(1.2)}.halo-template-footnote{margin-top:20px;color:#93869e;font-size:11px}@media(max-width:760px){.halo-template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.halo-template-preview{height:130px}.halo-template-card{padding:9px}}@media(max-width:420px){.halo-template-grid{grid-template-columns:1fr}.halo-template-preview{height:150px}}';
+ document.head.appendChild(style);bindMobileMenu();
+ main.querySelectorAll('[data-apply-template]').forEach(button=>button.addEventListener('click',async()=>{
+  const chosen=templates.find(t=>t.id===button.dataset.applyTemplate);if(!chosen)return;
+  const old=button.textContent;button.disabled=true;button.textContent='Aplicando…';
+  try{
+   const next={...(user.user_metadata?.haloia_preferences||{}),primary:chosen.primary,secondary:chosen.secondary,template:chosen.id};
+   const {error}=await supabaseClient.auth.updateUser({data:{haloia_preferences:next}});if(error)throw error;
+   const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();if(readError)throw readError;
+   const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+   const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,preferences:{...(publicData.preferences||{}),...next}}}).eq('id',user.id);if(writeError)throw writeError;
+   main.querySelectorAll('.halo-template-apply').forEach(b=>{b.textContent='Aplicar plantilla';b.disabled=false;});
+   button.textContent='✓ Plantilla aplicada';
+  }catch(error){button.disabled=false;button.textContent=old;alert('No se pudo aplicar la plantilla: '+error.message);}
+ }));
+}
+
 function renderStandaloneSection(title, description) {
    const main = document.querySelector('main');
    main.classList.add('app-main');
