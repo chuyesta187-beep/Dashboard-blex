@@ -58,6 +58,7 @@ module.exports = async function handler(req, res) {
       discordIdentity?.identity_data?.user_id ||
       discordIdentity?.identity_data?.provider_id ||
       discordIdentity?.provider_id ||
+      discordIdentity?.id ||
       user.app_metadata?.provider_id ||
       user.user_metadata?.provider_id ||
       user.user_metadata?.sub ||
