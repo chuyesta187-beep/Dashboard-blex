@@ -65,12 +65,13 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
 
-  const { email, code, password } = req.body || {};
+  const { email, code } = req.body || {};
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized) || typeof code !== "string" || !/^\d{6}$/.test(code)) {
     return res.status(400).json({ error: "Introduce un correo válido y un código de 6 dígitos." });
   }
-  if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+  if (password && (password.length < 8 || password.length > 72)) {
     return res.status(400).json({ error: "La contraseña de Haloia debe tener entre 8 y 72 caracteres." });
   }
   if (!process.env.CODE_SECRET) {
@@ -102,8 +103,17 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "El código es incorrecto." });
     }
 
-    // Supabase crea/confirma la cuenta sin enviar su propio correo.
-    await ensureUserExists(normalized, password);
+    // Las cuentas antiguas pueden verificar el correo y entrar sin crear contraseña.
+    // Solo se permite el acceso sin contraseña si la cuenta ya existe en Supabase.
+    if (password) {
+      await ensureUserExists(normalized, password);
+    } else {
+      const users = await supabaseRequest("/auth/v1/admin/users?filter=" + encodeURIComponent(normalized), { admin: true });
+      const existing = (users.users || []).find(user => String(user.email || "").toLowerCase() === normalized);
+      if (!existing) {
+        return res.status(400).json({ error: "Esta cuenta es nueva. Crea una contraseña de Haloia para registrarte." });
+      }
+    }
 
     // Genera un enlace interno (no se envía por correo) y lo canjea por una sesión Supabase.
     const link = await supabaseRequest("/auth/v1/admin/generate_link", {
@@ -113,9 +123,9 @@ module.exports = async function handler(req, res) {
     });
     const tokenHash = link.hashed_token || link.properties?.hashed_token;
     if (!tokenHash) throw new Error("Supabase no devolvió el token de acceso.");
-    // Si el correo ya tenía una cuenta, establece la contraseña nueva tras validar el código.
-    // En cuentas recién creadas, ensureUserExists ya guardó esta contraseña.
-    if (link.user?.id) {
+    // Solo actualiza la contraseña cuando el usuario eligió una (registro o recuperación).
+    // Las cuentas antiguas que dejaron el campo vacío conservan su acceso sin contraseña.
+    if (password && link.user?.id) {
       await supabaseRequest("/auth/v1/admin/users/" + encodeURIComponent(link.user.id), {
         method: "PUT",
         admin: true,
