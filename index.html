@@ -454,15 +454,17 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '<div class="stats-grid">' +
          '<article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Usuarios registrados</span><strong id="halo-stat-users">Cargando…</strong><span class="stat-detail">Cuentas registradas en Haloia</span></article>' +
          '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Perfiles públicos</span><strong id="halo-stat-public-profiles">Cargando…</strong><span class="stat-detail">Perfiles con nombre de usuario público</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>—</strong><span class="stat-detail">No hay una fuente de datos conectada</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>—</strong><span class="stat-detail">No hay analítica de visitas conectada</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Me gusta</span><strong id="halo-stat-likes">Cargando…</strong><span class="stat-detail">Likes recibidos en perfiles públicos</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong id="halo-stat-views">Cargando…</strong><span class="stat-detail">Visitas únicas a perfiles públicos</span></article>' +
        '</div>' +
        '<section class="analytics-card" style="margin-top:20px;text-align:left"><h2 class="analytics-title">Actividad de Haloia</h2><p class="analytics-subtitle">Las métricas adicionales aparecerán cuando sus registros estén conectados a la base de datos. No se muestran estimaciones ni cifras inventadas.</p></section>' +
      '</section>';
    bindMobileMenu();
    const usersStat=document.getElementById('halo-stat-users');
    const publicProfilesStat=document.getElementById('halo-stat-public-profiles');
-   if(usersStat||publicProfilesStat){
+   const likesStat=document.getElementById('halo-stat-likes');
+   const viewsStat=document.getElementById('halo-stat-views');
+   if(usersStat||publicProfilesStat||likesStat||viewsStat){
     try{
      if(!supabaseClient)throw new Error('Supabase no está disponible');
      const {count,error}=await supabaseClient.from('profiles').select('id',{count:'exact',head:true});
@@ -475,6 +477,21 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      console.warn('No se pudieron cargar las estadísticas de perfiles:',error.message);
      if(usersStat)usersStat.textContent='No disponible';
      if(publicProfilesStat)publicProfilesStat.textContent='No disponible';
+     if(likesStat)likesStat.textContent='No disponible';
+     if(viewsStat)viewsStat.textContent='No disponible';
+    }
+    if(likesStat||viewsStat){
+     try{
+      const {data:engagementData,error:engagementError}=await supabaseClient.rpc('haloia_global_engagement_stats');
+      if(engagementError)throw engagementError;
+      const totals=Array.isArray(engagementData)?engagementData[0]:engagementData;
+      if(likesStat)likesStat.textContent=Number(totals?.total_likes||0).toLocaleString('es-CO');
+      if(viewsStat)viewsStat.textContent=Number(totals?.total_views||0).toLocaleString('es-CO');
+     }catch(engagementError){
+      console.warn('No se pudieron cargar los totales de interacción:',engagementError.message);
+      if(likesStat)likesStat.textContent='No disponible';
+      if(viewsStat)viewsStat.textContent='No disponible';
+     }
     }
    }
  }
