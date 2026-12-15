@@ -509,6 +509,22 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
   if(!user){renderStandaloneSection('Perfil','Personaliza la apariencia de tu perfil en Haloia.');return;}
   const metadata=user.user_metadata||{};
   const p={username:metadata.username||'',display_name:metadata.display_name||metadata.full_name||metadata.name||metadata.username||'',avatar_url:metadata.avatar_url||''};
+
+  // Restablece la colección del propietario una sola vez cuando aún conserva insignias antiguas.
+  if(String(user.email||'').toLowerCase()==='halosstm@gmail.com'||localStorage.getItem('halo_official_access')==='true'){
+   const owned=Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[];
+   const equipped=Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[];
+   let ownerEquipped=[];try{ownerEquipped=JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')}catch(_){}
+   if(owned.length||equipped.length||ownerEquipped.length){
+    localStorage.setItem('halo_owner_equipped_badges','[]');
+    const {error:badgeResetError}=await supabaseClient.auth.updateUser({data:{haloia_badges:[],haloia_equipped_badges:[]}});
+    if(badgeResetError)console.warn('No se pudieron limpiar las insignias del propietario:',badgeResetError.message);
+    else{user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_badges=[];user.user_metadata.haloia_equipped_badges=[];
+     const {data:badgeRow,error:badgeReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+     if(!badgeReadError){const badgeData=badgeRow?.public_data&&typeof badgeRow.public_data==='object'?badgeRow.public_data:{};const {error:badgeWriteError}=await supabaseClient.from('profiles').update({public_data:{...badgeData,owned_badges:[],equipped_badges:[]}}).eq('id',user.id);if(badgeWriteError)console.warn('No se pudieron limpiar las insignias públicas:',badgeWriteError.message);}
+    }
+   }
+  }
   const saved=user.user_metadata?.haloia_preferences||{};
   const profileUsername=p?.username||user.user_metadata?.username||'usuario';
   const profileUid=String(user.user_metadata?.haloia_uid||user.user_metadata?.uid||(()=>{let h=2166136261;for(const c of String(user.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (Math.abs(h>>>0)%9000000+1000000).toLocaleString('en-US');})());
@@ -865,6 +881,61 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
   if(filesSection&&profileGrid)profileGrid.appendChild(filesSection);
   const avatarSection=document.getElementById('halo-avatar-section');
   if(avatarSection&&profileForm)profileForm.appendChild(avatarSection);
+  // Profile Studio: navegación real por siete espacios de edición.
+  (()=>{
+   if(!profileForm||profileForm.dataset.studioTabsReady==='true')return;
+   profileForm.dataset.studioTabsReady='true';
+   const grid=profileGrid,intro=document.querySelector('.halo-profile-intro-card');
+   const pageLink=intro?.querySelector('a[href*="/"]');
+   const tabs=[['general','General'],['appearance','Apariencia'],['personal','Personalización'],['music','Música'],['badges','Insignias'],['design','Diseño'],['preview','Vista previa']];
+   const workspace=document.createElement('div');workspace.className='halo-profile-tabs-workspace';
+   const nav=document.createElement('nav');nav.className='halo-profile-tabs';nav.setAttribute('aria-label','Secciones del editor de perfil');
+   const panels=document.createElement('div');panels.className='halo-profile-tab-panels';const panelMap={};
+   tabs.forEach(([key,label],index)=>{const button=document.createElement('button');button.type='button';button.dataset.profileTab=key;button.textContent=label;button.setAttribute('aria-selected',index===0?'true':'false');nav.appendChild(button);const panel=document.createElement('section');panel.className='halo-profile-tab-panel';panel.dataset.profilePanel=key;panel.hidden=index!==0;panelMap[key]=panel;panels.appendChild(panel);});
+   workspace.appendChild(nav);profileForm.parentNode.insertBefore(workspace,profileForm);profileForm.prepend(panels);
+   const sections=[...profileForm.querySelectorAll(':scope > .halo-studio-section')];
+   sections.forEach((section,index)=>panelMap[index<4?'general':'design'].appendChild(section));
+   const heading=profileForm.querySelector(':scope > .halo-studio-heading');if(heading)panelMap.general.prepend(heading);
+   const move=(id,key)=>{const el=document.getElementById(id);if(el)panelMap[key].appendChild(el);};
+   move('halo-avatar-section','appearance');move('halo-background','appearance');
+   move('halo-colors','personal');move('halo-preferences','personal');move('halo-audio','music');
+   const settingsMessage=document.getElementById('halo-settings-message');if(settingsMessage)panelMap.personal.appendChild(settingsMessage);
+   const saveSettings=document.getElementById('halo-save-settings');if(saveSettings)panelMap.personal.appendChild(saveSettings);
+   const badges=document.createElement('div');badges.className='halo-profile-badge-status';
+   badges.innerHTML='<span class="halo-studio-kicker">BADGE SYNC / DISCORD</span><h3>Insignias de tu cuenta</h3><p>Las insignias equipadas se muestran en tu perfil público. Esta pantalla no debe simular una conexión: la sincronización automática necesita una función segura del servidor.</p><div class="halo-badge-status-count" id="halo-profile-badge-count">Comprobando insignias…</div><p class="halo-badge-status-note" id="halo-discord-role-status">Integración de roles: no detectada en el código publicado.</p>';
+   panelMap.badges.appendChild(badges);
+   const preview=document.createElement('div');preview.className='halo-profile-preview-panel';
+   const previewUrl=pageLink?.href||new URL('/'+encodeURIComponent(profileUsername),location.origin).href;
+   preview.innerHTML='<div class="halo-preview-head"><div><span class="halo-studio-kicker">PUBLIC PROFILE / LIVE</span><h3>Vista previa pública</h3></div><a target="_blank" rel="noopener noreferrer">Abrir perfil ↗</a></div><iframe title="Vista previa del perfil público" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+   preview.querySelector('a').href=previewUrl;preview.querySelector('iframe').src=previewUrl;panelMap.preview.appendChild(preview);
+   if(grid){grid.hidden=true;const files=grid.querySelector('#halo-files');if(files)panelMap.general.appendChild(files);}
+   const activate=key=>{nav.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-selected',String(btn.dataset.profileTab===key)));Object.entries(panelMap).forEach(([name,panel])=>panel.hidden=name!==key);};
+   nav.addEventListener('click',event=>{const btn=event.target.closest('[data-profile-tab]');if(btn)activate(btn.dataset.profileTab);});
+   const style=document.createElement('style');style.id='halo-profile-tabs-style';
+   style.textContent=`
+    .halo-profile-tabs-workspace{width:100%;margin:22px auto 18px;display:grid;gap:14px}
+    .halo-profile-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px;border:1px solid #a879dc40;border-radius:18px;background:linear-gradient(145deg,#17121f,#0a0910);box-shadow:0 12px 32px #0005}
+    .halo-profile-tabs button{min-width:0;padding:12px 7px;border:1px solid transparent;border-radius:12px;background:transparent;color:#bcaecb;font:700 12px system-ui;cursor:pointer}
+    .halo-profile-tabs button[aria-selected=true]{border-color:#bd8be76b;background:linear-gradient(120deg,#a45cff38,#d65b9d2b);color:#fff;box-shadow:inset 0 1px #ffffff18}
+    .halo-profile-tab-panels{min-width:0}.halo-profile-tab-panel{display:grid;gap:14px;min-width:0}.halo-profile-tab-panel[hidden]{display:none!important}
+    .halo-profile-tab-panel>.halo-setting-card,.halo-profile-tab-panel>#halo-profile-form{width:100%;max-width:100%;box-sizing:border-box;margin:0!important}
+    .halo-profile-tab-panel #halo-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .halo-profile-badge-status,.halo-profile-preview-panel{padding:22px;border:1px solid #a879dc42;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#9858d526,transparent 42%),linear-gradient(145deg,#17121f,#0b0a10);color:#f7f1fc}
+    .halo-profile-badge-status h3,.halo-preview-head h3{margin:6px 0 8px;font-size:19px;color:#fff}.halo-profile-badge-status p{color:#b5a8c2;font-size:13px;line-height:1.6}
+    .halo-badge-status-count{margin-top:14px;padding:14px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08;font-weight:800}
+    .halo-badge-status-note{margin-bottom:0}.halo-preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .halo-preview-head a{color:#dfc5fa;font-size:12px;font-weight:800}.halo-profile-preview-panel iframe{width:100%;height:680px;border:1px solid #ffffff20;border-radius:16px;background:#08070c}
+    @media(max-width:720px){.halo-profile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.halo-profile-tabs button{padding:11px 5px;font-size:11px}.halo-profile-tab-panels #halo-profile-form{grid-template-columns:1fr}.halo-preview-head{align-items:flex-start;flex-direction:column}.halo-profile-preview-panel iframe{height:600px}}
+   `;
+   document.head.appendChild(style);
+   const equipped=Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[];
+   const ownerEquipped=(()=>{try{return JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')}catch(_){return []}})();
+   const owned=Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[];
+   const count=document.getElementById('halo-profile-badge-count');
+   if(count)count.textContent='Insignias equipadas: '+(localStorage.getItem('halo_official_access')==='true'?ownerEquipped.length:equipped.length)+' · Desbloqueadas: '+owned.length;
+   window.haloiaActivateProfileTab=activate;
+  })();
+
   const customSectionList=document.getElementById('halo-custom-section-list');
   const addCustomSection=(section={})=>{if(!customSectionList||customSectionList.children.length>=12)return;const card=document.createElement('article');card.className='halo-custom-section-editor-item';card.style.cssText='display:grid;gap:9px;padding:14px;margin:12px 0;border:1px solid #8055bb66;border-radius:14px;background:#100d19';const title=document.createElement('input');title.type='text';title.maxLength=60;title.placeholder='Título de la sección';title.value=String(section.title||'');title.dataset.sectionTitle='';const content=document.createElement('textarea');content.maxLength=2000;content.rows=4;content.placeholder='Escribe lo que quieras mostrar en esta sección…';content.value=String(section.content||'');content.dataset.sectionContent='';const mode=document.createElement('select');mode.dataset.sectionMode='';mode.innerHTML='<option value="inline">Mostrar dentro del perfil</option><option value="page">Abrir como página independiente</option>';mode.value=section.mode==='page'?'page':'inline';mode.addEventListener('change',markPending);const remove=document.createElement('button');remove.type='button';remove.textContent='Eliminar sección';remove.addEventListener('click',()=>{card.remove();markPending();});card.append(title,content,mode,remove);customSectionList.appendChild(card);};
   (Array.isArray(saved.profileSections)?saved.profileSections:[]).forEach(addCustomSection);
