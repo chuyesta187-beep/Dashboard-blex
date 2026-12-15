@@ -119,3 +119,16 @@ revoke all on function public.haloia_toggle_profile_like(text,boolean) from publ
 grant execute on function public.haloia_record_profile_view(text,text) to anon, authenticated;
 grant execute on function public.haloia_profile_like_status(text) to anon, authenticated;
 grant execute on function public.haloia_toggle_profile_like(text,boolean) to authenticated;
+
+create or replace function public.haloia_global_engagement_stats()
+returns table(total_likes bigint, total_views bigint)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    (select count(*)::bigint from public.haloia_profile_likes),
+    (select count(*)::bigint from public.haloia_profile_views);
+$$;
+revoke all on function public.haloia_global_engagement_stats() from public;
+grant execute on function public.haloia_global_engagement_stats() to anon, authenticated;
