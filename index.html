@@ -2973,5 +2973,71 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 })();
 </script>
 
+
+<!-- Control independiente de los botones de acceso: no depende del script principal. -->
+<script id="haloia-login-independent-fix">
+(() => {
+ const byId=id=>document.getElementById(id);
+ const showMessage=text=>{const el=byId('access-message');if(el)el.textContent=text;};
+ let discordBusy=false,turnstilePromise=null,supabasePromise=null;
+ function loadScript(src,test){
+  if(test())return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src=src;script.async=true;
+   script.onload=()=>test()?resolve():reject(new Error('El servicio externo no se pudo inicializar.'));
+   script.onerror=()=>reject(new Error('No se pudo cargar un servicio necesario. Comprueba tu conexión.'));
+   document.head.appendChild(script);
+  });
+ }
+ function getSupabase(){
+  if(!supabasePromise)supabasePromise=(async()=>{
+   await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',()=>!!window.supabase);
+   const response=await fetch('/api/supabase-config',{cache:'no-store'});
+   const cfg=await response.json().catch(()=>({}));
+   if(!response.ok||!cfg.url||!cfg.anonKey)throw new Error(cfg.error||'Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
+   return window.supabase.createClient(cfg.url,cfg.anonKey);
+  })();
+  return supabasePromise;
+ }
+ function getTurnstile(){
+  if(!turnstilePromise)turnstilePromise=loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',()=>!!window.turnstile);
+  return turnstilePromise;
+ }
+ async function discordLogin(button){
+  if(discordBusy)return;
+  discordBusy=true;button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Conectando…';
+  try{
+   await getTurnstile();
+   const container=byId('turnstile-container');container.hidden=false;container.innerHTML='';
+   const token=await new Promise((resolve,reject)=>{
+    window.turnstile.render(container,{sitekey:'0x4AAAAAAGwZ55Phq_IxepP-',appearance:'always',callback:resolve,'error-callback':()=>reject(new Error('Cloudflare no pudo verificar la solicitud.'))});
+   });
+   const verify=await fetch('/api/verify-turnstile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),cache:'no-store'});
+   const verification=await verify.json().catch(()=>({}));
+   if(!verify.ok)throw new Error(verification.error||'No se pudo completar la verificación.');
+   const client=await getSupabase();
+   const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+'/' }});
+   if(error)throw error;
+  }catch(error){
+   showMessage(error.message||'No se pudo iniciar sesión con Discord.');
+   button.disabled=false;button.textContent=button.dataset.originalText||'Continuar con Discord';discordBusy=false;
+   const container=byId('turnstile-container');if(container)container.hidden=true;
+  }
+ }
+ document.addEventListener('click',event=>{
+  const gmail=event.target.closest('#choose-gmail');
+  if(gmail){
+   event.preventDefault();event.stopImmediatePropagation();
+   const area=byId('gmail-login-area');if(area)area.hidden=false;
+   gmail.setAttribute('aria-expanded','true');
+   showMessage('Ingresa tu Gmail para continuar.');
+   byId('access-email')?.focus();
+   return;
+  }
+  const discord=event.target.closest('#login-discord');
+  if(discord){event.preventDefault();event.stopImmediatePropagation();discordLogin(discord);}
+ },true);
+})();
+</script>
 </body>
 </html>
