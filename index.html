@@ -568,6 +568,33 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '.halo-monochrome-icons svg,.halo-monochrome-icons [data-icon]{filter:grayscale(1)}'+
    '.halo-invert-boxes .halo-setting-card,.halo-invert-boxes .username-form,.halo-invert-boxes .status,.halo-invert-boxes .back-home{filter:invert(1) hue-rotate(180deg)}'+
    '@media(max-width:520px){.halo-setting-card{padding:16px}}'+
+   /* Perfil del menú lateral: editor Haloia renovado, aislado de otras secciones */
+   '.app-view:has(#halo-profile-form){max-width:1120px;margin:0 auto;padding:30px 22px 70px}'+
+   '.app-view:has(#halo-profile-form)>.status{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #a879dc38;border-radius:999px;background:#a879dc12;color:#d9c3f2;font-size:11px;font-weight:850;letter-spacing:.12em}'+
+   '.app-view:has(#halo-profile-form)>h1{margin:18px 0 6px;font-size:clamp(30px,5vw,43px);font-weight:950;letter-spacing:-.055em}'+
+   '.app-view:has(#halo-profile-form)>.description{max-width:660px;margin:0 0 24px;color:#a99bb8;font-size:14px;line-height:1.7}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{position:relative;overflow:hidden;max-width:100%!important;margin:0 auto 20px!important;padding:22px!important;border:1px solid #b98bdf36!important;border-radius:23px!important;background:radial-gradient(circle at 90% 0%,#9257c52a,transparent 38%),linear-gradient(135deg,#191321,#0d0b13 72%)!important;box-shadow:0 20px 55px #0006,inset 0 1px #ffffff0c!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>img{width:82px!important;height:82px!important;border:2px solid #d8b5ff!important;box-shadow:0 0 0 7px #a45cff1c,0 0 35px #a45cff55!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card strong{font-size:20px!important;letter-spacing:-.025em}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card a#halo-share-profile{border:1px solid #c69aff66!important;border-radius:13px!important;background:linear-gradient(110deg,#8e4bcf,#59338c)!important;box-shadow:0 8px 24px #8e4bcf35!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{position:sticky;top:12px;z-index:20;max-width:100%;margin:18px auto 22px;padding:7px;border:1px solid #ffffff1d;border-radius:16px;background:#100d17eF;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0007}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button{min-width:0;flex:1;padding:12px 14px;border-radius:11px;font-size:12px;font-weight:850;color:#aa9ab9}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav button[aria-current=location]{border:1px solid #b98bdf5c;background:linear-gradient(110deg,#8f4ecb35,#d65b9d22);color:#fff;box-shadow:inset 0 1px #ffffff12,0 5px 18px #8f4ecb18}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card{padding:23px!important;border:1px solid #ffffff17!important;border-radius:20px!important;background:linear-gradient(145deg,#17131e,#0c0a11 75%)!important;box-shadow:0 16px 42px #0005,inset 0 1px #ffffff08!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card h2{margin-bottom:17px;color:#f4eaff;font-size:19px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card h3{color:#f2e8fa;font-size:16px;font-weight:850}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{color:#a99bb7;line-height:1.65}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-row{padding:17px 0;border-bottom:1px solid #ffffff10}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-row label,.app-view:has(#halo-profile-form) .halo-setting-card>label{color:#e7d9f2;font-size:13px;font-weight:800}'+
+   '.app-view:has(#halo-profile-form) input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),.app-view:has(#halo-profile-form) select,.app-view:has(#halo-profile-form) textarea{border:1px solid #ffffff20!important;border-radius:12px!important;background:#0b0911!important;color:#fff!important}'+
+   '.app-view:has(#halo-profile-form) input:focus,.app-view:has(#halo-profile-form) select:focus,.app-view:has(#halo-profile-form) textarea:focus{border-color:#bd8be8!important;box-shadow:0 0 0 3px #a45cff20!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card button,.app-view:has(#halo-profile-form) #halo-profile-form>button[type=submit]{border:1px solid #c69aff36!important;border-radius:12px!important;background:linear-gradient(110deg,#8246bd,#56318b)!important;color:#fff!important;font-weight:850!important;box-shadow:0 8px 22px #6d3b9d28!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-card button:hover{filter:brightness(1.13);box-shadow:0 10px 26px #8e50c43b!important}'+
+   '.app-view:has(#halo-profile-form) #halo-custom-sections-editor{margin-top:18px;padding:19px!important;border-color:#a879dc2b!important;background:#100d17!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{max-width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:17px;margin:20px auto}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{border-color:#b98bdf55;background:#17101fee;box-shadow:0 14px 38px #0009}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions #halo-save-pending{background:linear-gradient(110deg,#8246bd,#56318b)!important}'+
+   '@media(max-width:650px){.app-view:has(#halo-profile-form){padding:22px 13px 54px}.app-view:has(#halo-profile-form) .halo-profile-intro-card{padding:17px!important}.app-view:has(#halo-profile-form) .halo-profile-nav{justify-content:flex-start}.app-view:has(#halo-profile-form) .halo-profile-nav button{flex:0 0 auto;min-width:90px;padding:11px 12px}.app-view:has(#halo-profile-form) .halo-setting-card{padding:17px!important}}'+
    '</style>'+
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
