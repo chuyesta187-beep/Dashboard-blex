@@ -792,6 +792,28 @@ main{min-width:0;width:min(100%,560px);margin:auto}
     '<p class="username-message" id="halo-settings-message" role="status" style="grid-column:1/-1"></p>'+
    '</div>'+
    '<button class="back-home" id="halo-signout" type="button">Cerrar sesión</button></section>';
+  // Selector de archivos unificado: muestra el nombre real elegido y distingue archivos ya guardados.
+  const filePickerStyle=document.createElement('style');
+  filePickerStyle.textContent='.halo-file-picker-label{display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;padding:10px 16px!important;margin:8px 0!important;border:0!important;border-radius:12px!important;background:linear-gradient(105deg,#ff365f,#d33b91 52%,#8747ff)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}.halo-file-picker-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;clip-path:inset(50%)!important}.halo-file-picker-input:focus-visible+.halo-file-picker-status{outline:2px solid #c69aff;outline-offset:4px}.halo-file-picker-status{display:block!important;margin:5px 0 12px!important;color:#aaa1b6!important;font-size:12px!important;overflow-wrap:anywhere}.halo-file-picker-status.is-selected{color:#d8baff!important;font-weight:700!important}';
+  document.head.appendChild(filePickerStyle);
+  document.querySelectorAll('input[type="file"]').forEach((picker,index)=>{
+   if(picker.dataset.haloPickerReady)return;
+   picker.dataset.haloPickerReady='1';
+   if(!picker.id)picker.id='halo-file-picker-'+index;
+   let label=document.querySelector('label[for="'+picker.id+'"]');
+   if(!label){label=document.createElement('label');label.htmlFor=picker.id;label.textContent='Seleccionar archivo';picker.insertAdjacentElement('beforebegin',label);}
+   label.classList.add('halo-file-picker-label');
+   picker.classList.add('halo-file-picker-input');
+   const status=document.createElement('span');status.className='halo-file-picker-status';status.setAttribute('aria-live','polite');
+   const savedText=picker.id==='halo-background-file'&&prefs.backgroundUrl?'Fondo guardado. Selecciona otro archivo para reemplazarlo.':picker.id==='halo-banner-file'&&prefs.bannerUrl?'Banner guardado. Selecciona otro archivo para reemplazarlo.':picker.id==='halo-avatar-file'&&(p?.avatar_url||user.user_metadata?.avatar_url)?'Avatar actual guardado. Selecciona otro para reemplazarlo.':'Sin archivo nuevo seleccionado.';
+   status.textContent=savedText;
+   picker.insertAdjacentElement('afterend',status);
+   picker.addEventListener('change',()=>{
+    const files=Array.from(picker.files||[]);
+    status.textContent=files.length?files.map(file=>file.name).join(', '):savedText;
+    status.classList.toggle('is-selected',files.length>0);
+   });
+  });
   // Previsualización real de identidad y audio antes de publicar.
   const avatarPicker=document.getElementById('halo-avatar-file');
   const bannerPicker=document.getElementById('halo-banner-file');
