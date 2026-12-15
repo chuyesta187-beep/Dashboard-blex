@@ -1064,16 +1064,16 @@ html body #access-panel button#verify-code{
   if(filesSection&&profileGrid)profileGrid.appendChild(filesSection);
   const avatarSection=document.getElementById('halo-avatar-section');
   if(avatarSection&&profileForm)profileForm.appendChild(avatarSection);
-  const customSectionList=document.getElementById('halo-custom-section-list');
-  const addCustomSection=(section={})=>{if(!customSectionList||customSectionList.children.length>=12)return;const card=document.createElement('article');card.className='halo-custom-section-editor-item';card.style.cssText='display:grid;gap:9px;padding:14px;margin:12px 0;border:1px solid #8055bb66;border-radius:14px;background:#100d19';const title=document.createElement('input');title.type='text';title.maxLength=60;title.placeholder='Título de la sección';title.value=String(section.title||'');title.dataset.sectionTitle='';const content=document.createElement('textarea');content.maxLength=2000;content.rows=4;content.placeholder='Escribe lo que quieras mostrar en esta sección…';content.value=String(section.content||'');content.dataset.sectionContent='';const mode=document.createElement('select');mode.dataset.sectionMode='';mode.innerHTML='<option value="inline">Mostrar dentro del perfil</option><option value="page">Abrir como página independiente</option>';mode.value=section.mode==='page'?'page':'inline';mode.addEventListener('change',markPending);const remove=document.createElement('button');remove.type='button';remove.textContent='Eliminar sección';remove.addEventListener('click',()=>{card.remove();markPending();});card.append(title,content,mode,remove);customSectionList.appendChild(card);};
-  (Array.isArray(saved.profileSections)?saved.profileSections:[]).forEach(addCustomSection);
-  document.getElementById('halo-add-custom-section')?.addEventListener('click',()=>{addCustomSection();markPending();});
   const pendingBar=document.getElementById('halo-pending-bar');
   const pendingSave=document.getElementById('halo-save-pending');
   const pendingDiscard=document.getElementById('halo-discard-pending');
   let hasPendingChanges=false;
   const markPending=()=>{hasPendingChanges=true;pendingBar?.classList.add('is-visible');};
   const clearPending=()=>{hasPendingChanges=false;pendingBar?.classList.remove('is-visible');};
+  const customSectionList=document.getElementById('halo-custom-section-list');
+  const addCustomSection=(section={})=>{if(!customSectionList||customSectionList.children.length>=12)return;const card=document.createElement('article');card.className='halo-custom-section-editor-item';card.style.cssText='display:grid;gap:9px;padding:14px;margin:12px 0;border:1px solid #8055bb66;border-radius:14px;background:#100d19';const title=document.createElement('input');title.type='text';title.maxLength=60;title.placeholder='Título de la sección';title.value=String(section.title||'');title.dataset.sectionTitle='';const content=document.createElement('textarea');content.maxLength=2000;content.rows=4;content.placeholder='Escribe lo que quieras mostrar en esta sección…';content.value=String(section.content||'');content.dataset.sectionContent='';const mode=document.createElement('select');mode.dataset.sectionMode='';mode.innerHTML='<option value="inline">Mostrar dentro del perfil</option><option value="page">Abrir como página independiente</option>';mode.value=section.mode==='page'?'page':'inline';mode.addEventListener('change',markPending);const remove=document.createElement('button');remove.type='button';remove.textContent='Eliminar sección';remove.addEventListener('click',()=>{card.remove();markPending();});card.append(title,content,mode,remove);customSectionList.appendChild(card);};
+  (Array.isArray(saved.profileSections)?saved.profileSections:[]).forEach(addCustomSection);
+  document.getElementById('halo-add-custom-section')?.addEventListener('click',()=>{addCustomSection();markPending();});
   // Delegación: las opciones se mueven entre tarjetas y secciones después de renderizar.
   // Escuchar en main evita que los controles reubicados queden fuera del guardado.
   const trackProfileChange=event=>{
