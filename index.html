@@ -464,11 +464,11 @@ html body #access-panel button#verify-code{
 </section>
 <div class="rule"></div><div class="domain">Haloia</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Supabase se carga de forma asíncrona desde el controlador de acceso para no bloquear los botones. -->
 <script>
 (async () => {
  let supabaseClient=null;
- const supabaseReady=(async()=>{try{const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(cfgRes.ok){const cfg=await cfgRes.json();supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  const message=document.getElementById('access-message');
  const email=document.getElementById('access-email');
  const code=document.getElementById('access-code');
