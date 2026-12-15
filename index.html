@@ -468,9 +468,10 @@ html body #access-panel button#verify-code{
    try{
     turnstileWidgetId=window.turnstile.render(container,{
      sitekey:TURNSTILE_SITE_KEY,
-     callback:token=>{container.hidden=true;resolve(token);},
-     'error-callback':()=>{container.hidden=true;reject(new Error('Cloudflare no pudo completar la verificación. Inténtalo de nuevo.'));},
-     'expired-callback':()=>{container.hidden=true;reject(new Error('La verificación caducó. Inténtalo de nuevo.'));}
+     appearance:'always',
+     callback:token=>{resolve(token);},
+     'error-callback':()=>{reject(new Error('Cloudflare no pudo completar la verificación. Inténtalo de nuevo.'));},
+     'expired-callback':()=>{reject(new Error('La verificación caducó. Inténtalo de nuevo.'));}
     });
    }catch(error){container.hidden=true;reject(new Error('No se pudo iniciar la verificación de Cloudflare.'));}
   });
