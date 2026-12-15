@@ -510,19 +510,14 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
   const metadata=user.user_metadata||{};
   const p={username:metadata.username||'',display_name:metadata.display_name||metadata.full_name||metadata.name||metadata.username||'',avatar_url:metadata.avatar_url||''};
 
-  // Restablece la colección del propietario una sola vez cuando aún conserva insignias antiguas.
-  if(String(user.email||'').toLowerCase()==='halosstm@gmail.com'||localStorage.getItem('halo_official_access')==='true'){
-   const owned=Array.isArray(user.user_metadata?.haloia_badges)?user.user_metadata.haloia_badges:[];
-   const equipped=Array.isArray(user.user_metadata?.haloia_equipped_badges)?user.user_metadata.haloia_equipped_badges:[];
-   let ownerEquipped=[];try{ownerEquipped=JSON.parse(localStorage.getItem('halo_owner_equipped_badges')||'[]')}catch(_){}
-   if(owned.length||equipped.length||ownerEquipped.length){
-    localStorage.setItem('halo_owner_equipped_badges','[]');
-    const {error:badgeResetError}=await supabaseClient.auth.updateUser({data:{haloia_badges:[],haloia_equipped_badges:[]}});
-    if(badgeResetError)console.warn('No se pudieron limpiar las insignias del propietario:',badgeResetError.message);
-    else{user.user_metadata=user.user_metadata||{};user.user_metadata.haloia_badges=[];user.user_metadata.haloia_equipped_badges=[];
-     const {data:badgeRow,error:badgeReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
-     if(!badgeReadError){const badgeData=badgeRow?.public_data&&typeof badgeRow.public_data==='object'?badgeRow.public_data:{};const {error:badgeWriteError}=await supabaseClient.from('profiles').update({public_data:{...badgeData,owned_badges:[],equipped_badges:[]}}).eq('id',user.id);if(badgeWriteError)console.warn('No se pudieron limpiar las insignias públicas:',badgeWriteError.message);}
-    }
+  // Restablece la colección del propietario una sola vez; no bloquea futuras asignaciones de Discord.
+  if((String(user.email||'').toLowerCase()==='halosstm@gmail.com'||localStorage.getItem('halo_official_access')==='true')&&user.user_metadata?.halo_owner_badges_reset_v1!==true){
+   localStorage.setItem('halo_owner_equipped_badges','[]');
+   const {data:resetUser,error:badgeResetError}=await supabaseClient.auth.updateUser({data:{haloia_badges:[],haloia_equipped_badges:[],halo_owner_badges_reset_v1:true}});
+   if(badgeResetError)console.warn('No se pudieron limpiar las insignias del propietario:',badgeResetError.message);
+   else{user.user_metadata=resetUser?.user?.user_metadata||{...user.user_metadata,haloia_badges:[],haloia_equipped_badges:[],halo_owner_badges_reset_v1:true};
+    const {data:badgeRow,error:badgeReadError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+    if(!badgeReadError){const badgeData=badgeRow?.public_data&&typeof badgeRow.public_data==='object'?badgeRow.public_data:{};const {error:badgeWriteError}=await supabaseClient.from('profiles').update({public_data:{...badgeData,owned_badges:[],equipped_badges:[]}}).eq('id',user.id);if(badgeWriteError)console.warn('No se pudieron limpiar las insignias públicas:',badgeWriteError.message);}
    }
   }
   const saved=user.user_metadata?.haloia_preferences||{};
@@ -897,8 +892,8 @@ body:has(.halo-public-profile) .halo-public-badge:hover{transform:translateY(-3p
    sections.forEach((section,index)=>panelMap[index<4?'general':'design'].appendChild(section));
    const heading=profileForm.querySelector(':scope > .halo-studio-heading');if(heading)panelMap.general.prepend(heading);
    const move=(id,key)=>{const el=document.getElementById(id);if(el)panelMap[key].appendChild(el);};
-   move('halo-avatar-section','appearance');move('halo-background','appearance');
-   move('halo-colors','personal');move('halo-preferences','personal');move('halo-audio','music');
+   move('halo-avatar-section','appearance');move('halo-background','appearance');move('halo-discord','appearance');
+   move('halo-colors','personal');move('halo-preferences','personal');move('halo-volume-section','personal');move('halo-audio','music');move('halo-custom-links','general');
    const settingsMessage=document.getElementById('halo-settings-message');if(settingsMessage)panelMap.personal.appendChild(settingsMessage);
    const saveSettings=document.getElementById('halo-save-settings');if(saveSettings)panelMap.personal.appendChild(saveSettings);
    const badges=document.createElement('div');badges.className='halo-profile-badge-status';
