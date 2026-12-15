@@ -453,7 +453,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '<div class="stats-note">DATOS EN TIEMPO REAL</div>' +
        '<div class="stats-grid">' +
          '<article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Usuarios registrados</span><strong id="halo-stat-users">Cargando…</strong><span class="stat-detail">Cuentas registradas en Haloia</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Publicaciones</span><strong>—</strong><span class="stat-detail">No hay una fuente de datos conectada</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Perfiles públicos</span><strong id="halo-stat-public-profiles">Cargando…</strong><span class="stat-detail">Perfiles con nombre de usuario público</span></article>' +
          '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>—</strong><span class="stat-detail">No hay una fuente de datos conectada</span></article>' +
          '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>—</strong><span class="stat-detail">No hay analítica de visitas conectada</span></article>' +
        '</div>' +
@@ -461,15 +461,20 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '</section>';
    bindMobileMenu();
    const usersStat=document.getElementById('halo-stat-users');
-   if(usersStat){
+   const publicProfilesStat=document.getElementById('halo-stat-public-profiles');
+   if(usersStat||publicProfilesStat){
     try{
      if(!supabaseClient)throw new Error('Supabase no está disponible');
      const {count,error}=await supabaseClient.from('profiles').select('id',{count:'exact',head:true});
      if(error)throw error;
-     usersStat.textContent=Number(count||0).toLocaleString('es-CO');
+     if(usersStat)usersStat.textContent=Number(count||0).toLocaleString('es-CO');
+     const {count:publicCount,error:publicError}=await supabaseClient.from('profiles').select('id',{count:'exact',head:true}).not('username','is',null);
+     if(publicError)throw publicError;
+     if(publicProfilesStat)publicProfilesStat.textContent=Number(publicCount||0).toLocaleString('es-CO');
     }catch(error){
-     console.warn('No se pudo cargar el total real de usuarios:',error.message);
-     usersStat.textContent='No disponible';
+     console.warn('No se pudieron cargar las estadísticas de perfiles:',error.message);
+     if(usersStat)usersStat.textContent='No disponible';
+     if(publicProfilesStat)publicProfilesStat.textContent='No disponible';
     }
    }
  }
