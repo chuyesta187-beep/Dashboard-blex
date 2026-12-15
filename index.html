@@ -450,27 +450,28 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        '<div class="status"><span class="dot"></span> Panel de Haloia</div>' +
        '<h1>Estadísticas de <span>Haloia</span></h1>' +
        '<p class="description">Consulta el resumen general de la actividad de la plataforma.</p>' +
-       '<div class="stats-note">ESTADÍSTICAS DE DEMOSTRACIÓN</div>' +
+       '<div class="stats-note">DATOS EN TIEMPO REAL</div>' +
        '<div class="stats-grid">' +
-         '<article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Usuarios registrados</span><strong>1.284</strong><span class="stat-detail">Cuentas en la plataforma</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Publicaciones</span><strong>3.672</strong><span class="stat-detail">Contenido compartido</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>8.941</strong><span class="stat-detail">Actividad de la comunidad</span></article>' +
-         '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>12.506</strong><span class="stat-detail">Visitas acumuladas</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Usuarios registrados</span><strong id="halo-stat-users">Cargando…</strong><span class="stat-detail">Cuentas registradas en Haloia</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Publicaciones</span><strong>—</strong><span class="stat-detail">No hay una fuente de datos conectada</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Interacciones</span><strong>—</strong><span class="stat-detail">No hay una fuente de datos conectada</span></article>' +
+         '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong>—</strong><span class="stat-detail">No hay analítica de visitas conectada</span></article>' +
        '</div>' +
-       '<div class="analytics-grid">' +
-         '<section class="analytics-card"><h2 class="analytics-title">Actividad general</h2><p class="analytics-subtitle">Comparación de métricas de demostración.</p>' +
-           '<div class="bar-row"><span class="bar-name">Visitas</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">100%</span></div>' +
-           '<div class="bar-row"><span class="bar-name">Interacc.</span><div class="bar-track"><div class="bar-fill" style="width:71.5%"></div></div><span class="bar-value">71,5%</span></div>' +
-           '<div class="bar-row"><span class="bar-name">Publicac.</span><div class="bar-track"><div class="bar-fill" style="width:29.4%"></div></div><span class="bar-value">29,4%</span></div>' +
-           '<div class="bar-row"><span class="bar-name">Usuarios</span><div class="bar-track"><div class="bar-fill" style="width:10.3%"></div></div><span class="bar-value">10,3%</span></div>' +
-         '</section>' +
-         '<section class="analytics-card"><h2 class="analytics-title">Usuarios por país</h2><p class="analytics-subtitle">Distribución geográfica de demostración.</p>' +
-           '<div class="country-top"><small>PAÍS CON MÁS USUARIOS</small><strong>Colombia 🇨🇴</strong><span>48% de los usuarios de ejemplo</span></div>' +
-           '<div class="country-list"><div class="country-item"><span>🇨🇴 Colombia</span><span>48%</span></div><div class="country-item"><span>🇲🇽 México</span><span>22%</span></div><div class="country-item"><span>🇦🇷 Argentina</span><span>16%</span></div><div class="country-item"><span>🇪🇸 España</span><span>14%</span></div></div>' +
-         '</section>' +
-       '</div>' +
+       '<section class="analytics-card" style="margin-top:20px;text-align:left"><h2 class="analytics-title">Actividad de Haloia</h2><p class="analytics-subtitle">Las métricas adicionales aparecerán cuando sus registros estén conectados a la base de datos. No se muestran estimaciones ni cifras inventadas.</p></section>' +
      '</section>';
    bindMobileMenu();
+   const usersStat=document.getElementById('halo-stat-users');
+   if(usersStat){
+    try{
+     if(!supabaseClient)throw new Error('Supabase no está disponible');
+     const {count,error}=await supabaseClient.from('profiles').select('id',{count:'exact',head:true});
+     if(error)throw error;
+     usersStat.textContent=Number(count||0).toLocaleString('es-CO');
+    }catch(error){
+     console.warn('No se pudo cargar el total real de usuarios:',error.message);
+     usersStat.textContent='No disponible';
+    }
+   }
  }
  async function renderProfileSection() {
   const main=document.querySelector('main');
