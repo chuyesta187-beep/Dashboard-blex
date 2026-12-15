@@ -318,6 +318,11 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <h1>Bienvenido a <span>Haloia</span></h1>
 <p class="description">Crea tu perfil y personaliza tu espacio. Inicia sesión para continuar.</p>
 <section class="access-panel is-open" id="access-panel" aria-label="Iniciar sesión" style="display:block">
+<label>Elige un método</label>
+<button class="send-code" id="choose-gmail" type="button">Continuar con Gmail</button>
+<button class="send-code" id="login-discord" type="button">Continuar con Discord</button>
+<div id="gmail-login-area" hidden>
+<div class="rule"></div>
 <label for="access-email">Correo de Gmail</label>
 <input id="access-email" type="email" placeholder="nombre@gmail.com" autocomplete="email" maxlength="254">
 <button class="send-code" id="send-code" type="button">Enviar código a Gmail</button>
@@ -326,8 +331,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
 <input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
 <button class="send-code" id="verify-code" type="button">Verificar código</button>
 </div>
-<div class="rule"></div>
-<button class="send-code" id="login-discord" type="button">Continuar con Discord</button>
+</div>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
 </section>
 <div class="rule"></div><div class="domain">Haloia</div>
@@ -341,6 +345,9 @@ main{min-width:0;width:min(100%,560px);margin:auto}
  const email=document.getElementById('access-email');
  const code=document.getElementById('access-code');
  const codeArea=document.getElementById('code-area');
+ const gmailArea=document.getElementById('gmail-login-area');
+ const chooseGmailButton=document.getElementById('choose-gmail');
+ chooseGmailButton.addEventListener('click',()=>{gmailArea.hidden=false;email.focus();});
  const sendButton=document.getElementById('send-code');
  const verifyButton=document.getElementById('verify-code');
  let loginBusy=false,resendTimer=null,resendSeconds=0;
