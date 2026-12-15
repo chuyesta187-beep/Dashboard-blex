@@ -1493,8 +1493,19 @@ html body #access-panel button#verify-code{
    bindMobileMenu();
    const viewsBox=document.getElementById('halo-top-views');
    const likesBox=document.getElementById('halo-top-likes');
-   const empty='<p class="analytics-subtitle">Todavía no hay datos registrados. La clasificación se activará cuando Haloia registre las visitas y los likes de los perfiles.</p>';
-   if(!supabaseClient){viewsBox.innerHTML=empty;likesBox.innerHTML=empty;return;}
+   const placeholders=Array.from({length:10},(_,i)=>({name:'Sin usuario',username:'',value:0,position:i+1,empty:true}));
+   const render=(items,key)=> {
+    const ranked=items.slice(0,10).map((item,i)=>({...item,position:i+1,value:item[key],empty:false}));
+    const slots=ranked.concat(placeholders.slice(ranked.length));
+    return '<ol style="list-style:none;margin:0;padding:0">'+slots.map(item=>
+      '<li style="display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #ffffff12;min-height:58px;'+(item.empty?'opacity:.58;':'')+'">'+
+       '<span style="display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:'+(item.position===1?'linear-gradient(135deg,#ff477e,#8b5cf6)':'#ffffff0c')+';color:#fff;font-weight:850;font-size:12px">'+String(item.position).padStart(2,'0')+'</span>'+
+       '<span style="min-width:0;flex:1"><span style="display:block;font-weight:750;color:#f4eaff">'+escapeHtml(item.name)+'</span>'+
+       (item.username?'<span style="display:block;margin-top:3px;color:#9e91a8;font-size:11px">@'+escapeHtml(item.username)+'</span>':'<span style="display:block;margin-top:3px;color:#8f8498;font-size:11px">Espacio disponible</span>')+
+       '</span><strong style="color:'+(item.empty?'#8f8498':'#d8baff')+';font-weight:850">'+Number(item.value||0).toLocaleString('es-CO')+'</strong></li>'
+     ).join('')+'</ol>';
+   };
+   if(!supabaseClient){viewsBox.innerHTML=render([],'views');likesBox.innerHTML=render([],'likes');return;}
    try{
     const {data,error}=await supabaseClient.from('profiles').select('username,display_name,public_data');
     if(error)throw error;
@@ -1502,10 +1513,9 @@ html body #access-panel button#verify-code{
      const stats=row.public_data&&typeof row.public_data==='object'?row.public_data:{};
      return {name:String(row.display_name||row.username||'Usuario'),username:String(row.username||''),views:Number(stats.views??stats.view_count??0),likes:Number(stats.likes??stats.like_count??0)};
     });
-    const render=(items,key)=>items.length?'<ol style="margin:0;padding-left:24px">'+items.map(item=>'<li style="padding:10px 0;border-bottom:1px solid #ffffff12;color:#eee"><span style="font-weight:750">'+escapeHtml(item.name)+'</span><span style="float:right;color:#d8baff;font-weight:800">'+item[key].toLocaleString('es-CO')+'</span>'+(item.username?'<div style="margin-top:3px;color:#9e91a8;font-size:11px">@'+escapeHtml(item.username)+'</div>':'')+'</li>').join('')+'</ol>':empty;
-    viewsBox.innerHTML=render(rows.filter(x=>x.views>0).sort((a,b)=>b.views-a.views).slice(0,10),'views');
-    likesBox.innerHTML=render(rows.filter(x=>x.likes>0).sort((a,b)=>b.likes-a.likes).slice(0,10),'likes');
-   }catch(error){console.warn('No se pudo cargar la clasificación:',error.message);viewsBox.textContent='No se pudo cargar la clasificación.';likesBox.textContent='No se pudo cargar la clasificación.';}
+    viewsBox.innerHTML=render(rows.filter(x=>x.views>0).sort((a,b)=>b.views-a.views),'views');
+    likesBox.innerHTML=render(rows.filter(x=>x.likes>0).sort((a,b)=>b.likes-a.likes),'likes');
+   }catch(error){console.warn('No se pudo cargar la clasificación:',error.message);viewsBox.innerHTML=render([],'views');likesBox.innerHTML=render([],'likes');}
  }
  function mobileMenuMarkup() {
    return '<div class="mobile-menu-area" id="mobile-menu-area">' +
