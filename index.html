@@ -1423,7 +1423,7 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
       main.querySelector('#halo-public-content').innerHTML='<h1 class="halo-public-name">Perfil no disponible</h1><p class="halo-public-note">No se pudo conectar con Haloia. Inténtalo más tarde.</p>';
     }else{
       try{
-        const {data:publicProfile,error:profileError}=await supabaseClient.from('profiles').select('username,display_name,avatar_url,public_data').eq('username',requestedUsername).maybeSingle();
+        const {data:publicProfile,error:profileError}=await supabaseClient.from('profiles').select('id,username,display_name,avatar_url,public_data').eq('username',requestedUsername).maybeSingle();
         if(profileError)throw profileError;
         const target=main.querySelector('#halo-public-content');
         if(!publicProfile){
@@ -1465,33 +1465,35 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
           const youtubeMusic=youtubeMusicId?'<iframe id="halo-profile-youtube-audio" title="Música de fondo" src="https://www.youtube-nocookie.com/embed/'+youtubeMusicId+'?autoplay=1&mute=1&controls=0&loop=1&playlist='+youtubeMusicId+'&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" style="position:fixed;width:1px;height:1px;opacity:.001;pointer-events:none;left:-10px;bottom:-10px;border:0" aria-hidden="true"></iframe>':'';
           const link=customUrl?'<a class="halo-public-link" href="'+escapeHtml(customUrl)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(prefs.customLinkName||'Visitar enlace')+' ↗</a>':'';
           const socialsLink=/^https:\/\//i.test(socials)?'<a class="halo-public-link" href="'+escapeHtml(socials)+'" target="_blank" rel="noopener noreferrer">Red social ↗</a>':'';
-          target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+youtubeMusic+'<section class="halo-public-links">'+link+socialsLink+'</section>'+publicSections+'<section class="halo-profile-engagement" aria-label="Interacciones del perfil" style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;width:min(100%,680px);margin:38px auto 12px;padding:18px;border:1px solid #b78aff35;border-radius:18px;background:linear-gradient(120deg,#1b1228dd,#100c17ee);color:#e9ddf5"><button id="halo-profile-like" type="button" style="border:1px solid #bd8aff66;border-radius:12px;padding:12px 18px;background:#38204f;color:#f4eaff;font-weight:850;cursor:pointer">♡ Me gusta <span id="halo-profile-likes">—</span></button><span style="font-size:13px;color:#c9b6dc">👁 <strong id="halo-profile-views">—</strong> visitas</span><p id="halo-profile-engagement-note" role="status" style="flex-basis:100%;margin:0;color:#a995bd;font-size:11px;text-align:center">Una visita por cuenta o navegador.</p></section>';
+          target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+(owner?'<span class="halo-public-owner">✦ OWNER</span>':'')+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+youtubeMusic+'<section class="halo-public-links">'+link+socialsLink+'</section>'+publicSections+'<section class="halo-profile-engagement" aria-label="Interacciones del perfil" style="position:fixed;z-index:50;right:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #c49aff40;border-radius:999px;background:#100b19b8;box-shadow:0 5px 22px #0006;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f2e8ff"><button id="halo-profile-like" type="button" aria-label="Me gusta" title="Me gusta" style="display:inline-flex;align-items:center;gap:5px;padding:3px 4px;border:0;background:transparent;color:#f0dfff;font-size:15px;font-weight:800;cursor:pointer"><span aria-hidden="true">♡</span><span id="halo-profile-likes">—</span></button><span aria-label="Visitas" title="Visitas" style="font-size:12px;color:#d9c9e9"><strong id="halo-profile-views">—</strong></span><span id="halo-profile-engagement-note" role="status" hidden style="position:absolute;right:0;bottom:calc(100% + 8px);max-width:230px;padding:8px 10px;border:1px solid #c49aff40;border-radius:10px;background:#100b19;color:#d9c9e9;font-size:11px"></span></section>';
           target.querySelectorAll('[data-public-page]').forEach(button=>button.addEventListener('click',()=>{const page=button.dataset.publicPage;target.querySelectorAll('[data-public-page]').forEach(item=>item.setAttribute('aria-current',item===button?'page':'false'));target.querySelectorAll('[data-public-page-panel]').forEach(panel=>{panel.hidden=panel.dataset.publicPagePanel!==page;});}));
           const likeButton=target.querySelector('#halo-profile-like');
           const likeCount=target.querySelector('#halo-profile-likes');
           const viewCount=target.querySelector('#halo-profile-views');
           const engagementNote=target.querySelector('#halo-profile-engagement-note');
           let engagementUser=null;
+          try{const {data:authData}=await supabaseClient.auth.getUser();engagementUser=authData?.user||null;}catch(authError){console.warn('No se pudo comprobar la sesión:',authError.message);}
+          const isOwnerViewer=owner&&(localStorage.getItem('halo_official_access')==='true'||(engagementUser&&engagementUser.id===publicProfile.id));
+          if(!isOwnerViewer){
+            try{
+              let deviceKey=localStorage.getItem('haloia_profile_device_key');
+              if(!deviceKey){deviceKey=globalThis.crypto?.randomUUID?.()||('haloia-'+Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24))).map(v=>v.toString(16).padStart(2,'0')).join(''));localStorage.setItem('haloia_profile_device_key',deviceKey);}
+              const {data:viewData,error:viewError}=await supabaseClient.rpc('haloia_record_profile_view',{p_username:publicProfile.username,p_device_key:deviceKey});
+              if(viewError)throw viewError;
+              const viewResult=Array.isArray(viewData)?viewData[0]:viewData;
+              if(viewCount)viewCount.textContent=Number(viewResult?.views||0).toLocaleString('es-CO');
+            }catch(viewError){console.warn('No se pudo registrar la visita:',viewError.message);if(viewCount)viewCount.textContent='—';if(engagementNote){engagementNote.hidden=false;engagementNote.textContent='No se pudo conectar el registro de visitas. Ejecuta el SQL de interacciones en Supabase.';}}
+          }else if(viewCount){viewCount.textContent='—';}
           try{
-            let deviceKey=localStorage.getItem('haloia_profile_device_key');
-            if(!deviceKey){deviceKey=globalThis.crypto?.randomUUID?.()||('haloia-'+Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24))).map(v=>v.toString(16).padStart(2,'0')).join(''));localStorage.setItem('haloia_profile_device_key',deviceKey);}
-            const {data:viewData,error:viewError}=await supabaseClient.rpc('haloia_record_profile_view',{p_username:publicProfile.username,p_device_key:deviceKey});
-            if(viewError)throw viewError;
-            const viewResult=Array.isArray(viewData)?viewData[0]:viewData;
-            if(viewCount)viewCount.textContent=Number(viewResult?.views||0).toLocaleString('es-CO');
-          }catch(viewError){console.warn('No se pudo registrar la visita:',viewError.message);if(viewCount)viewCount.textContent='—';if(engagementNote)engagementNote.textContent='Activa la configuración SQL de Haloia para contar visitas.';}
-          try{
-            const {data:authData}=await supabaseClient.auth.getUser();
-            engagementUser=authData?.user||null;
             const {data:likeData,error:likeError}=await supabaseClient.rpc('haloia_profile_like_status',{p_username:publicProfile.username});
             if(likeError)throw likeError;
             const likeResult=Array.isArray(likeData)?likeData[0]:likeData;
             if(likeCount)likeCount.textContent=Number(likeResult?.likes||0).toLocaleString('es-CO');
-            if(likeButton){likeButton.dataset.liked=likeResult?.liked?'true':'false';likeButton.innerHTML=(likeResult?.liked?'♥':'♡')+' Me gusta <span id="halo-profile-likes">'+Number(likeResult?.likes||0).toLocaleString('es-CO')+'</span>';likeButton.style.background=likeResult?.liked?'linear-gradient(110deg,#743b88,#4a245e)':'#38204f';}
-            if(!engagementUser&&engagementNote)engagementNote.textContent='Inicia sesión o crea una cuenta para dar Me gusta.';
-          }catch(likeError){console.warn('No se pudo consultar los Me gusta:',likeError.message);if(likeCount)likeCount.textContent='—';if(engagementNote)engagementNote.textContent='Activa la configuración SQL para mostrar los Me gusta.';}
+            if(likeButton){likeButton.dataset.liked=likeResult?.liked?'true':'false';likeButton.innerHTML='<span aria-hidden="true">'+(likeResult?.liked?'♥':'♡')+'</span><span id="halo-profile-likes">'+Number(likeResult?.likes||0).toLocaleString('es-CO')+'</span>';likeButton.style.color=likeResult?.liked?'#ff75b5':'#f0dfff';}
+            if(!engagementUser&&engagementNote){engagementNote.hidden=false;engagementNote.textContent='Inicia sesión o crea una cuenta para dar Me gusta.';}
+          }catch(likeError){console.warn('No se pudo consultar los Me gusta:',likeError.message);if(likeCount)likeCount.textContent='—';if(engagementNote){engagementNote.hidden=false;engagementNote.textContent='No se pudo conectar el sistema de Me gusta. Ejecuta el SQL de interacciones en Supabase.';}}
           likeButton?.addEventListener('click',async()=>{
-            if(!engagementUser){if(engagementNote)engagementNote.textContent='Necesitas una cuenta e iniciar sesión para dar Me gusta.';return;}
+            if(!engagementUser){if(engagementNote){engagementNote.hidden=false;engagementNote.textContent='Necesitas una cuenta e iniciar sesión para dar Me gusta.';}return;}
             likeButton.disabled=true;
             try{
               const nextLiked=likeButton.dataset.liked!=='true';
@@ -1499,10 +1501,10 @@ body:has(.halo-public-profile) .halo-public-name[data-name-effect="neon"]{color:
               if(toggleError)throw toggleError;
               const nextResult=Array.isArray(nextData)?nextData[0]:nextData;
               likeButton.dataset.liked=nextResult?.liked?'true':'false';
-              likeButton.innerHTML=(nextResult?.liked?'♥':'♡')+' Me gusta <span id="halo-profile-likes">'+Number(nextResult?.likes||0).toLocaleString('es-CO')+'</span>';
-              likeButton.style.background=nextResult?.liked?'linear-gradient(110deg,#743b88,#4a245e)':'#38204f';
-              if(engagementNote)engagementNote.textContent=nextResult?.liked?'¡Gracias por tu Me gusta!':'Quitaste tu Me gusta.';
-            }catch(toggleError){if(engagementNote)engagementNote.textContent=toggleError.message||'No se pudo guardar tu Me gusta.';}
+              likeButton.innerHTML='<span aria-hidden="true">'+(nextResult?.liked?'♥':'♡')+'</span><span id="halo-profile-likes">'+Number(nextResult?.likes||0).toLocaleString('es-CO')+'</span>';
+              likeButton.style.color=nextResult?.liked?'#ff75b5':'#f0dfff';
+              if(engagementNote){engagementNote.hidden=false;engagementNote.textContent=nextResult?.liked?'¡Gracias por tu Me gusta!':'Quitaste tu Me gusta.';}
+            }catch(toggleError){if(engagementNote){engagementNote.hidden=false;engagementNote.textContent=toggleError.message||'No se pudo guardar tu Me gusta.';}}
             finally{likeButton.disabled=false;}
           });
           const publicCover=target.querySelector('.halo-public-cover');
