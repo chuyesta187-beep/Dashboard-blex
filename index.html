@@ -1843,10 +1843,44 @@ async function renderBadgesSection(options = {}) {
 function escapeHtml(value) {
    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  }
- function showVerifiedPage() {
+ async function syncDiscordAccount(user){
+    if(!user||!supabaseClient)return user;
+    const provider=String(user.app_metadata?.provider||'').toLowerCase();
+    const identities=Array.isArray(user.identities)?user.identities:[];
+    const discordIdentity=identities.find(identity=>String(identity.provider||'').toLowerCase()==='discord');
+    if(provider!=='discord'&&!discordIdentity)return user;
+    const identityData=discordIdentity?.identity_data||{};
+    const metadata=user.user_metadata||{};
+    const avatar=String(metadata.avatar_url||metadata.picture||identityData.avatar_url||identityData.picture||'').trim();
+    const displayName=String(metadata.display_name||metadata.full_name||metadata.name||identityData.global_name||identityData.username||identityData.full_name||identityData.name||'').trim();
+    const updates={};
+    if(avatar&&!metadata.avatar_url)updates.avatar_url=avatar;
+    if(displayName&&!metadata.display_name)updates.display_name=displayName;
+    if(identityData.username&&!metadata.discord_username)updates.discord_username=String(identityData.username);
+    if(Object.keys(updates).length){
+      const {data,error}=await supabaseClient.auth.updateUser({data:{...metadata,...updates}});
+      if(error)throw error;
+      user=data?.user||{...user,user_metadata:{...metadata,...updates}};
+    }
+    const saved=user.user_metadata||metadata;
+    if(saved.username){
+      const {error}=await supabaseClient.from('profiles').upsert({
+        id:user.id,username:saved.username,
+        display_name:saved.display_name||saved.full_name||saved.name||saved.username,
+        avatar_url:saved.avatar_url||avatar||null
+      },{onConflict:'id'});
+      if(error)console.warn('No se pudo sincronizar el perfil de Discord:',error.message);
+    }
+    return user;
+  }
+  async function showVerifiedPage() {
    localStorage.removeItem('halo_force_home');
    localStorage.removeItem('halo_purchased_access');
    localStorage.removeItem('halo_verified_email');
+    if(supabaseClient){
+      try{const {data:{user}}=await supabaseClient.auth.getUser();if(user)await syncDiscordAccount(user);}
+      catch(error){console.warn('No se pudieron sincronizar los datos de Discord:',error.message);}
+    }
    document.querySelector('main').classList.remove('app-main');
    document.querySelector('main').innerHTML =
      '<div class="status"><span class="dot"></span> Sesión iniciada</div>' +
