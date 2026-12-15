@@ -738,7 +738,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<div><label for="halo-profile-opacity">Opacidad del perfil</label><select id="halo-profile-opacity"><option value="20" '+(Number(saved.profileOpacity)===20?'selected':'')+'>20%</option><option value="50" '+(saved.profileOpacity==null||Number(saved.profileOpacity)===50?'selected':'')+'>50%</option><option value="80" '+(Number(saved.profileOpacity)===80?'selected':'')+'>80%</option></select><button type="button" data-pref-save="profileOpacity">Guardar</button></div>'+
      '<div><label for="halo-profile-blur">Desenfoque del perfil</label><select id="halo-profile-blur"><option value="20" '+(Number(saved.profileBlur)===20?'selected':'')+'>20px</option><option value="50" '+(saved.profileBlur==null||Number(saved.profileBlur)===50?'selected':'')+'>50px</option><option value="80" '+(Number(saved.profileBlur)===80?'selected':'')+'>80px</option></select><button type="button" data-pref-save="profileBlur">Guardar</button></div>'+
      '<div><label for="halo-brightness">Brillo</label><input id="halo-brightness" type="range" min="20" max="100" value="'+(Number(saved.brightness)||100)+'"><button type="button" data-pref-save="brightness">Guardar</button></div>'+
-    '</div></details></div></form>'
+    '</div></details></div></form>'+
    '<div class="halo-profile-grid">'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-background"><h2>Fondo</h2><label for="halo-background-file">Sube una imagen o vídeo personalizado</label><input id="halo-background-file" type="file" accept="image/*,video/*"><div id="halo-background-preview" class="halo-setting-note">Vista previa del fondo.</div><div class="halo-setting-row" id="halo-background-audio-row" hidden><span>Permitir audio del vídeo</span><input id="halo-background-audio" type="checkbox"></div><p class="halo-setting-note">Si el vídeo tiene audio, puedes decidir si se reproduce o permanece silenciado.</p><button type="button" id="halo-save-background">Guardar fondo</button><p class="username-message" id="halo-background-message" role="status"></p></section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-audio"><h2>Audio</h2><label for="halo-audio-direct-url">Enlace directo de música</label><input id="halo-audio-direct-url" type="url" placeholder="https://servidor.com/cancion.mp3" value="'+escapeHtml(prefs.activeAudioUrl||'')+'"><p class="halo-setting-note">Usa un enlace directo a un archivo MP3, OGG, WAV o M4A. Los enlaces normales de YouTube no entregan un archivo de audio y no pueden reproducirse como música invisible.</p><label for="halo-youtube-search">Buscar audio en YouTube</label><div class="halo-audio-search"><input id="halo-youtube-search" type="search" maxlength="120" placeholder="Busca una canción o audio"><button type="button" id="halo-youtube-search-button">Buscar en YouTube</button></div><label for="halo-youtube-url">Enlace de YouTube (solo referencia)</label><input id="halo-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." value="'+escapeHtml(prefs.youtubeUrl||'')+'"><div id="halo-youtube-preview"></div><p class="halo-setting-note">La búsqueda abre YouTube. Para reproducción oculta, usa el enlace directo de audio o sube el archivo en tu biblioteca.</p></section>'+
@@ -749,7 +749,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
      '<div class="halo-setting-row"><span>Título animado</span><input id="halo-animated-title" type="checkbox" '+(prefs.animatedTitle?'checked':'')+'></div>'+
      '<div class="halo-setting-row"><span>Invertir colores de cajas</span><input id="halo-invert-boxes" type="checkbox" '+(prefs.invertBoxes?'checked':'')+'></div>'+
     '</section>'+
-    '<section class="halo-setting-card halo-profile-anchor" id="halo-volume"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
+    '<section class="halo-setting-card halo-profile-anchor" id="halo-volume-section"><h2>Control de volumen</h2><label for="halo-volume">Volumen: <span id="halo-volume-value">'+prefs.volume+'%</span></label><input id="halo-volume" type="range" min="0" max="100" step="1" value="'+prefs.volume+'"><p class="halo-setting-note">Controla el volumen de los elementos de audio y vídeo de Haloia.</p></section>'+
     '<section class="halo-setting-card halo-profile-anchor" id="halo-discord"><h2>Discord</h2>'+
      '<div class="halo-setting-row"><span>Decoración de avatar de Discord</span><input id="halo-discord-decoration" type="checkbox" '+(prefs.discordDecoration?'checked':'')+'></div>'+
      '<p class="halo-setting-note">La decoración de avatar se aplicará cuando vincules tu cuenta de Discord con Haloia.</p>'+
@@ -892,7 +892,7 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    profile:[],
    appearance:['halo-background','halo-effects','halo-colors'],
    music:['halo-audio'],
-   personalization:['halo-preferences','halo-volume','halo-discord'],
+   personalization:['halo-preferences','halo-volume-section','halo-discord'],
    links:['halo-custom-links'],
    files:['halo-files']
   };
