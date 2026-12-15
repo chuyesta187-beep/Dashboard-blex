@@ -344,6 +344,45 @@ body:not(:has(main.app-main)) #access-panel #verify-code{color:#fff!important;ba
 body:not(:has(main.app-main)) .access-panel>label{color:#dce4ff!important}
 body:not(:has(main.app-main)) .access-message{color:#aebeff!important}
 </style>
+
+<style id="haloia-login-colors-force">
+/* Sobrescritura directa de los botones del inicio: evita reglas antiguas rosadas */
+html body #access-panel button#choose-gmail,
+html body #access-panel button#login-discord{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:13px!important;min-height:58px!important;padding:15px 18px!important;
+ border-radius:15px!important;font-family:inherit!important;font-size:15px!important;
+ font-weight:750!important;letter-spacing:.1px!important;color:#fff!important;
+ text-shadow:none!important;opacity:1!important;filter:none!important;
+ box-shadow:0 8px 25px #0006!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important;
+}
+html body #access-panel button#choose-gmail{
+ background:linear-gradient(135deg,#30394d 0%,#1b2231 100%)!important;
+ border:1px solid #7385aa!important;
+}
+html body #access-panel button#choose-gmail .google-provider-icon{
+ display:grid!important;place-items:center!important;background:#fff!important;
+ color:#4285f4!important;border:1px solid #ffffff55!important;border-radius:10px!important;
+}
+html body #access-panel button#login-discord{
+ background:#5865F2!important;background-image:linear-gradient(135deg,#5865F2 0%,#4752C4 100%)!important;
+ border:1px solid #8993ff!important;color:#fff!important;
+ box-shadow:0 9px 26px #5865f255,inset 0 1px #ffffff30!important;
+}
+html body #access-panel button#login-discord .discord-provider-icon{
+ display:grid!important;place-items:center!important;background:#ffffff20!important;
+ color:#fff!important;border:1px solid #ffffff30!important;border-radius:10px!important;
+}
+html body #access-panel button#choose-gmail:hover,
+html body #access-panel button#login-discord:hover{
+ transform:translateY(-2px)!important;filter:brightness(1.1)!important;
+}
+html body #access-panel button#send-code,
+html body #access-panel button#verify-code{
+ color:#fff!important;background:linear-gradient(110deg,#5865F2,#7657D6)!important;
+ border:1px solid #9a9eff!important;box-shadow:0 8px 22px #5865f244!important;
+}
+</style>
 </head>
 <body>
 
