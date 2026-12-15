@@ -998,11 +998,44 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    document.getElementById('settings-back').addEventListener('click', renderAppSection);
    bindMobileMenu();
  }
+ async function renderLeaderboardSection() {
+   const main=document.querySelector('main');
+   if(!main)return;
+   main.classList.add('app-main');
+   main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+
+    '<div class="status"><span class="dot"></span> Comunidad Haloia</div>'+
+    '<h1>Tabla de <span>clasificación</span></h1>'+
+    '<p class="description">Perfiles con más visitas y más likes.</p>'+
+    '<div class="analytics-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">'+
+     '<section class="analytics-card"><h2 class="analytics-title">Más vistas</h2><p class="analytics-subtitle">Perfiles más visitados</p><div id="halo-top-views">Cargando clasificación…</div></section>'+
+     '<section class="analytics-card"><h2 class="analytics-title">Más likes</h2><p class="analytics-subtitle">Perfiles con más likes</p><div id="halo-top-likes">Cargando clasificación…</div></section>'+
+    '</div></section>';
+   bindMobileMenu();
+   const viewsBox=document.getElementById('halo-top-views');
+   const likesBox=document.getElementById('halo-top-likes');
+   const empty='<p class="analytics-subtitle">Todavía no hay datos registrados. La clasificación se activará cuando Haloia registre las visitas y los likes de los perfiles.</p>';
+   if(!supabaseClient){viewsBox.innerHTML=empty;likesBox.innerHTML=empty;return;}
+   try{
+    const {data,error}=await supabaseClient.from('profiles').select('username,display_name,public_data');
+    if(error)throw error;
+    const rows=(data||[]).map(row=>{
+     const stats=row.public_data&&typeof row.public_data==='object'?row.public_data:{};
+     return {name:String(row.display_name||row.username||'Usuario'),username:String(row.username||''),views:Number(stats.views??stats.view_count??0),likes:Number(stats.likes??stats.like_count??0)};
+    });
+    const render=(items,key)=>items.length?'<ol style="margin:0;padding-left:24px">'+items.map(item=>'<li style="padding:10px 0;border-bottom:1px solid #ffffff12;color:#eee"><span style="font-weight:750">'+escapeHtml(item.name)+'</span><span style="float:right;color:#d8baff;font-weight:800">'+item[key].toLocaleString('es-CO')+'</span>'+(item.username?'<div style="margin-top:3px;color:#9e91a8;font-size:11px">@'+escapeHtml(item.username)+'</div>':'')+'</li>').join('')+'</ol>':empty;
+    viewsBox.innerHTML=render(rows.filter(x=>x.views>0).sort((a,b)=>b.views-a.views).slice(0,10),'views');
+    likesBox.innerHTML=render(rows.filter(x=>x.likes>0).sort((a,b)=>b.likes-a.likes).slice(0,10),'likes');
+   }catch(error){console.warn('No se pudo cargar la clasificación:',error.message);viewsBox.textContent='No se pudo cargar la clasificación.';likesBox.textContent='No se pudo cargar la clasificación.';}
+ }
  function mobileMenuMarkup() {
    return '<div class="mobile-menu-area" id="mobile-menu-area">' +
      '<button class="mobile-menu-trigger" id="mobile-menu-trigger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu-panel"><span class="menu-trigger-lines" aria-hidden="true">☰</span></button>' +
      '<nav class="mobile-menu-panel" id="mobile-menu-panel" aria-label="Menú principal">' +
        '<div class="mobile-menu-heading"><span class="mobile-menu-brand">HALOIA</span><span class="mobile-menu-caption">NAVEGACIÓN PRINCIPAL</span></div>' +
+       '<div class="mobile-menu-group"><span class="mobile-menu-group-title">PRINCIPAL</span>' +
+         '<button type="button" data-nav="home"><span class="mobile-menu-icon">⌂</span><span>Inicio</span><span class="mobile-menu-arrow">›</span></button>' +
+         '<button type="button" data-nav="leaderboard"><span class="mobile-menu-icon">♛</span><span>Clasificación</span><span class="mobile-menu-arrow">›</span></button>' +
+       '</div>' +
        '<div class="mobile-menu-group"><span class="mobile-menu-group-title">TU ESPACIO</span>' +
          '<button type="button" data-nav="settings"><span class="mobile-menu-icon">⚙</span><span>Configurar</span><span class="mobile-menu-arrow">›</span></button>' +
          '<button type="button" data-nav="profile"><span class="mobile-menu-icon">◉</span><span>Perfil</span><span class="mobile-menu-arrow">›</span></button>' +
@@ -1063,6 +1096,8 @@ main{min-width:0;width:min(100%,560px);margin:auto}
        const destination = button.dataset.nav;
        panel.style.display = 'none';
        trigger.setAttribute('aria-expanded','false');
+       if (destination === 'home') renderAppSection();
+       if (destination === 'leaderboard') renderLeaderboardSection().catch(e => alert(e.message));
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderProfileSection().catch(e => alert(e.message));
        if (destination === 'support') renderStandaloneSection('Soporte', 'Accede a los canales de soporte de Haloia para solicitar asistencia.');
