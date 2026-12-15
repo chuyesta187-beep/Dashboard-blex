@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
+const verifyTurnstile = require("./_turnstile");
 
 function makeToken(email, code) {
   const payload = Buffer.from(JSON.stringify({
@@ -17,7 +18,12 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido." });
 
-  const { email } = req.body || {};
+  const { email, turnstileToken } = req.body || {};
+  try {
+    await verifyTurnstile(turnstileToken, req);
+  } catch (error) {
+    return res.status(error.status || 500).json({ error: error.message || "No se pudo verificar la solicitud." });
+  }
   const normalized = typeof email === "string" ? email.trim().toLowerCase() : "";
   if (normalized.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalized))
     return res.status(400).json({ error: "Ingresa un correo electrónico válido." });
