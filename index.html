@@ -460,7 +460,11 @@ html body #access-panel button#verify-code{
 <div class="rule"></div>
 <label for="access-email">Correo de Gmail</label>
 <input id="access-email" type="email" placeholder="nombre@gmail.com" autocomplete="email" maxlength="254">
-<button class="send-code" id="send-code" type="button">Enviar código a Gmail</button>
+<label for="access-password" style="margin-top:14px">Contraseña de Haloia</label>
+<input id="access-password" type="password" placeholder="Tu contraseña de Haloia" autocomplete="current-password" minlength="8" maxlength="72">
+<button class="send-code" id="gmail-signin" type="button">Iniciar sesión</button>
+<p style="margin:12px 0 4px;color:#aaa;text-align:center;font-size:12px">¿Cuenta nueva o necesitas recuperar tu contraseña?</p>
+<button class="send-code" id="send-code" type="button">Verificar correo con código</button>
 <div id="code-area" hidden>
 <label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
 <input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
@@ -490,6 +494,24 @@ html body #access-panel button#verify-code{
  });
  const sendButton=document.getElementById('send-code');
  const verifyButton=document.getElementById('verify-code');
+ const passwordInput=document.getElementById('access-password');
+ const signInButton=document.getElementById('gmail-signin');
+ signInButton.addEventListener('click',async()=>{
+  if(loginBusy)return;
+  const address=email.value.trim().toLowerCase(),password=passwordInput.value;
+  if(!email.checkValidity()||!address){message.textContent='Ingresa un correo válido.';email.focus();return;}
+  if(!password){message.textContent='Introduce tu contraseña de Haloia.';passwordInput.focus();return;}
+  loginBusy=true;signInButton.disabled=true;signInButton.textContent='Iniciando sesión…';message.textContent='Comprobando tus datos…';
+  try{
+   await supabaseReady;
+   if(!supabaseClient)throw new Error('No se pudo cargar la autenticación de Haloia.');
+   const {error}=await supabaseClient.auth.signInWithPassword({email:address,password});
+   if(error)throw new Error('Correo o contraseña incorrectos. Si es tu primera vez o no tienes contraseña, verifica tu correo con el código.');
+   localStorage.setItem('halo_verified_email',address);
+   await renderAppSection();
+  }catch(error){message.textContent=error.message;}
+  finally{loginBusy=false;signInButton.disabled=false;signInButton.textContent='Iniciar sesión';}
+ });
  let loginBusy=false,resendTimer=null,resendSeconds=0;
  const TURNSTILE_SITE_KEY="0x4AAAAAAGwZ55Phq_IxepP-";
  let turnstileScriptPromise=null,turnstileWidgetId=null;
@@ -538,7 +560,9 @@ html body #access-panel button#verify-code{
   if(loginBusy)return;
   const address=email.value.trim().toLowerCase();
   if(!email.checkValidity()||!address){message.textContent='Ingresa un correo Gmail válido.';email.focus();return;}
-  loginBusy=true;sendButton.disabled=true;sendButton.textContent='Enviando…';message.textContent='Enviando tu código de acceso…';
+  loginBusy=true;sendButton.disabled=true;sendButton.textContent='Enviando…';
+   if(passwordInput.value.length<8||passwordInput.value.length>72){loginBusy=false;sendButton.disabled=false;sendButton.textContent='Verificar correo con código';message.textContent='Crea una contraseña de Haloia de entre 8 y 72 caracteres.';passwordInput.focus();return;}
+   message.textContent='Enviando código de verificación…';
   try{
    const turnstileToken=await getTurnstileToken();
    const result=await postJson('/api/send-code',{email:address,turnstileToken});
@@ -552,7 +576,9 @@ html body #access-panel button#verify-code{
   if(!/^\d{6}$/.test(digits)){message.textContent='El código debe tener exactamente 6 dígitos.';code.focus();return;}
   loginBusy=true;verifyButton.disabled=true;verifyButton.textContent='Verificando…';message.textContent='Comprobando tu código…';
   try{
-   const result=await postJson('/api/verify-code',{email:address,code:digits});
+   const newPassword=passwordInput.value;
+    if(newPassword.length<8||newPassword.length>72)throw new Error('Crea una contraseña de Haloia de entre 8 y 72 caracteres antes de verificar el código.');
+    const result=await postJson('/api/verify-code',{email:address,code:digits,password:newPassword});
    if(!result.verified||!result.session)throw new Error(result.error||'No se pudo confirmar el código.');
    await supabaseReady;
    if(!supabaseClient)throw new Error('No se pudo cargar la sesión segura de Haloia.');
