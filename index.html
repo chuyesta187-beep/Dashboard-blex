@@ -925,6 +925,17 @@ html body #access-panel button#verify-code{
    holder.innerHTML = mobileMenuMarkup();
    const area = holder.firstElementChild;
    if (!area) return;
+   const spaceGroup = [...area.querySelectorAll('.mobile-menu-group')].find(group => group.querySelector('.mobile-menu-group-title')?.textContent.trim() === 'TU ESPACIO');
+   if (spaceGroup && !spaceGroup.querySelector('[data-nav="profile"]')) {
+     const profileButton = document.createElement('button');
+     profileButton.type = 'button';
+     profileButton.dataset.nav = 'profile';
+     profileButton.setAttribute('aria-label', 'Abrir sección Perfil');
+     profileButton.innerHTML = '<span class="mobile-menu-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>Perfil</span><span class="mobile-menu-arrow">›</span>';
+     const settingsButton = spaceGroup.querySelector('[data-nav="settings"]');
+     if (settingsButton) settingsButton.insertAdjacentElement('afterend', profileButton);
+     else spaceGroup.appendChild(profileButton);
+   }
    const menuFix = document.getElementById('haloia-horizontal-menu-fix');
    if (menuFix) menuFix.remove();
    area.style.cssText = 'display:block;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:auto;bottom:auto;z-index:2147483647;transform:none;pointer-events:auto;';
