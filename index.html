@@ -575,19 +575,24 @@ html body #access-panel button#verify-code{
    main.innerHTML =
      '<section class="app-view">' +
        mobileMenuMarkup() +
-       '<div class="status"><span class="dot"></span> Panel de Haloia</div>' +
+       '<section class="halo-welcome" style="margin:0 0 22px;padding:24px;border:1px solid #d946ef55;border-radius:20px;background:linear-gradient(115deg,#3b142c 0%,#24113b 55%,#100d1b 100%);box-shadow:0 16px 42px #0007,0 0 28px #a855f722;text-align:left"><div style="font-size:10px;font-weight:900;letter-spacing:.18em;color:#e9a5d5">TU ESPACIO EN HALOIA</div><h1 id="halo-welcome-title" style="margin:9px 0 7px;font-size:clamp(25px,5vw,34px)">¡Bienvenido a <span>Haloia</span>!</h1><p id="halo-welcome-copy" style="margin:0;color:#d9c8e8;font-size:14px;line-height:1.6">Nos alegra tenerte aquí. Este es el resumen de la actividad de nuestra comunidad.</p></section>' +
+       '<div class="status"><span class="dot"></span> Panel de Haloia · Resumen general</div>' +
        '<h1>Estadísticas de <span>Haloia</span></h1>' +
-       '<p class="description">Consulta el resumen general de la actividad de la plataforma.</p>' +
-       '<div class="stats-note">DATOS EN TIEMPO REAL</div>' +
+       '<p class="description">Consulta el crecimiento y la actividad de la plataforma.</p>' +
+       '<div class="stats-note">DATOS CONECTADOS A LA BASE DE DATOS</div>' +
        '<div class="stats-grid">' +
          '<article class="stat-card"><span class="stat-icon">◎</span><span class="stat-label">Usuarios registrados</span><strong id="halo-stat-users">Cargando…</strong><span class="stat-detail">Cuentas registradas en Haloia</span></article>' +
          '<article class="stat-card"><span class="stat-icon">▣</span><span class="stat-label">Perfiles públicos</span><strong id="halo-stat-public-profiles">Cargando…</strong><span class="stat-detail">Perfiles con nombre de usuario público</span></article>' +
          '<article class="stat-card"><span class="stat-icon">♡</span><span class="stat-label">Me gusta</span><strong id="halo-stat-likes">Cargando…</strong><span class="stat-detail">Likes recibidos en perfiles públicos</span></article>' +
          '<article class="stat-card"><span class="stat-icon">◉</span><span class="stat-label">Visitas</span><strong id="halo-stat-views">Cargando…</strong><span class="stat-detail">Visitas únicas a perfiles públicos</span></article>' +
        '</div>' +
-       '<section class="analytics-card" style="margin-top:20px;text-align:left"><h2 class="analytics-title">Actividad de Haloia</h2><p class="analytics-subtitle">Las métricas adicionales aparecerán cuando sus registros estén conectados a la base de datos. No se muestran estimaciones ni cifras inventadas.</p></section>' +
+       '<section class="analytics-card" style="margin-top:20px;text-align:left"><h2 class="analytics-title">Estadísticas avanzadas</h2><p class="analytics-subtitle">Seguimiento del crecimiento de la comunidad durante los últimos 7 días.</p><div class="halo-advanced-grid"><article class="halo-advanced-stat"><span class="halo-advanced-label">Nuevos registros · 7 días</span><strong id="halo-stat-week-users">—</strong><small>Altas registradas en este periodo</small></article><article class="halo-advanced-stat"><span class="halo-advanced-label">Promedio diario</span><strong id="halo-stat-daily-users">—</strong><small>Registros por día</small></article></div><div class="halo-chart-wrap"><div class="halo-chart-heading"><strong>Registros por día</strong><span>Últimos 7 días</span></div><div id="halo-users-bar-chart" class="halo-users-bar-chart" role="img" aria-label="Gráfica de registros de usuarios por día"><div class="halo-chart-empty">Cargando datos de actividad…</div></div></div><p id="halo-chart-note" class="analytics-subtitle" style="margin-top:12px">La gráfica utiliza fechas reales de creación de perfiles.</p></section>' +
      '</section>';
    bindMobileMenu();
+   const welcomeStyle=document.createElement('style');
+   welcomeStyle.textContent='.halo-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.halo-advanced-stat{padding:16px;border:1px solid #d946ef35;border-radius:15px;background:linear-gradient(140deg,#27132b,#151020)}.halo-advanced-label{display:block;color:#cdb4d9;font-size:11px;font-weight:700}.halo-advanced-stat strong{display:block;margin:8px 0 4px;color:#fff;font-size:27px}.halo-advanced-stat small{color:#9f91aa;font-size:10px}.halo-chart-wrap{padding:16px;border:1px solid #ffffff18;border-radius:16px;background:#100d17}.halo-chart-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;color:#f6eaff;font-size:13px}.halo-chart-heading span{color:#a99ab4;font-size:11px}.halo-users-bar-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:9px;min-height:150px;padding:8px 0 0}.halo-chart-day{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;min-width:0;height:145px}.halo-chart-track{display:flex;align-items:end;justify-content:center;width:100%;height:112px;border-radius:7px;background:#ffffff08;overflow:hidden}.halo-chart-bar{width:min(25px,75%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f0abfc 0%,#c026d3 48%,#7c3aed 100%);box-shadow:0 0 15px #c026d344}.halo-chart-value{color:#e9d5ff;font-size:10px;font-weight:800}.halo-chart-day label{color:#a99ab4;font-size:10px}.halo-chart-empty{grid-column:1/-1;align-self:center;text-align:center;color:#9f91aa;font-size:12px;padding:35px 8px}@media(max-width:480px){.halo-advanced-grid{grid-template-columns:1fr}.halo-chart-wrap{padding:12px}.halo-users-bar-chart{gap:5px}}';
+   document.head.appendChild(welcomeStyle);
+   if(supabaseClient){try{const {data:{user:welcomeUser}}=await supabaseClient.auth.getUser();const welcomeName=String(welcomeUser?.user_metadata?.display_name||welcomeUser?.user_metadata?.global_name||welcomeUser?.user_metadata?.username||welcomeUser?.user_metadata?.full_name||'').trim();if(welcomeName){const title=document.getElementById('halo-welcome-title');if(title)title.innerHTML='¡Bienvenido, '+welcomeName.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'!';const copy=document.getElementById('halo-welcome-copy');if(copy)copy.textContent='Tu espacio está listo. Aquí puedes consultar las estadísticas y el crecimiento de Haloia.';}}catch(e){console.warn('No se pudo personalizar el saludo:',e.message);}}
    const usersStat=document.getElementById('halo-stat-users');
    const publicProfilesStat=document.getElementById('halo-stat-public-profiles');
    const likesStat=document.getElementById('halo-stat-likes');
@@ -607,6 +612,28 @@ html body #access-panel button#verify-code{
      if(publicProfilesStat)publicProfilesStat.textContent='No disponible';
      if(likesStat)likesStat.textContent='No disponible';
      if(viewsStat)viewsStat.textContent='No disponible';
+    }
+    try{
+     const chart=document.getElementById('halo-users-bar-chart');
+     const weekStat=document.getElementById('halo-stat-week-users');
+     const dailyStat=document.getElementById('halo-stat-daily-users');
+     const note=document.getElementById('halo-chart-note');
+     const {data:rows,error:dateError}=await supabaseClient.from('profiles').select('created_at').not('created_at','is',null);
+     if(dateError)throw dateError;
+     const now=new Date();const days=[];
+     for(let offset=6;offset>=0;offset--){const date=new Date(now);date.setHours(0,0,0,0);date.setDate(date.getDate()-offset);days.push({date,label:date.toLocaleDateString('es-CO',{weekday:'short'}).replace('.',''),count:0});}
+     (rows||[]).forEach(row=>{if(!row.created_at)return;const created=new Date(row.created_at);const day=days.find(item=>item.date.toDateString()===new Date(created.getFullYear(),created.getMonth(),created.getDate()).toDateString());if(day)day.count++;});
+     const total=days.reduce((sum,item)=>sum+item.count,0);const max=Math.max(1,...days.map(item=>item.count));
+     if(weekStat)weekStat.textContent=total.toLocaleString('es-CO');
+     if(dailyStat)dailyStat.textContent=(total/7).toLocaleString('es-CO',{maximumFractionDigits:1});
+     if(chart)chart.innerHTML=days.map(item=>'<div class="halo-chart-day"><span class="halo-chart-value">'+item.count+'</span><div class="halo-chart-track"><div class="halo-chart-bar" style="height:'+Math.max(3,item.count/max*100)+'%"></div></div><label>'+item.label+'</label></div>').join('');
+     if(note)note.textContent='Datos calculados con las fechas de creación de perfiles guardadas en Haloia.';
+    }catch(chartError){
+     console.warn('No se pudo cargar la gráfica de registros:',chartError.message);
+     const chart=document.getElementById('halo-users-bar-chart');const weekStat=document.getElementById('halo-stat-week-users');const dailyStat=document.getElementById('halo-stat-daily-users');const note=document.getElementById('halo-chart-note');
+     if(chart)chart.innerHTML='<div class="halo-chart-empty">No hay datos de fechas disponibles para mostrar la gráfica.</div>';
+     if(weekStat)weekStat.textContent='No disponible';if(dailyStat)dailyStat.textContent='No disponible';
+     if(note)note.textContent='Comprueba que la tabla profiles tenga el campo created_at.';
     }
     if(likesStat||viewsStat){
      try{
