@@ -132,3 +132,6 @@ as $$
 $$;
 revoke all on function public.haloia_global_engagement_stats() from public;
 grant execute on function public.haloia_global_engagement_stats() to anon, authenticated;
+
+-- Actualiza la caché de funciones RPC de PostgREST/Supabase.
+notify pgrst, 'reload schema';
