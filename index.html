@@ -475,12 +475,11 @@ html body #access-panel button#verify-code{
  const codeArea=document.getElementById('code-area');
  const gmailArea=document.getElementById('gmail-login-area');
  const chooseGmailButton=document.getElementById('choose-gmail');
- chooseGmailButton.addEventListener('click',async()=>{
-  if(loginBusy)return;
-  loginBusy=true;chooseGmailButton.disabled=true;message.textContent='Completa la verificación de seguridad…';
-  try{await getTurnstileToken();gmailArea.hidden=false;email.focus();message.textContent='';}
-  catch(error){message.textContent=error.message;}
-  finally{loginBusy=false;chooseGmailButton.disabled=false;}
+ chooseGmailButton.addEventListener('click',()=>{
+  gmailArea.hidden=false;
+  chooseGmailButton.setAttribute('aria-expanded','true');
+  message.textContent='Ingresa tu Gmail. La verificación de seguridad aparecerá al enviar el código.';
+  email.focus();
  });
  const sendButton=document.getElementById('send-code');
  const verifyButton=document.getElementById('verify-code');
@@ -559,14 +558,19 @@ html body #access-panel button#verify-code{
  });
  async function startDiscordLogin(button){
   if(loginBusy)return;
-  loginBusy=true;button.disabled=true;button.textContent='Conectando…';message.textContent='Conectando con Discord…';
+  loginBusy=true;button.disabled=true;button.textContent='Conectando…';message.textContent='Completa la verificación para continuar con Discord.';
   try{
    const turnstileToken=await getTurnstileToken();
    await postJson('/api/verify-turnstile',{token:turnstileToken});
-   await supabaseReady;if(!supabaseClient)throw new Error('No se pudo cargar la autenticación de Haloia.');
+   await supabaseReady;
+   if(!supabaseClient)throw new Error('No se pudo cargar la autenticación. Revisa SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
    const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:window.location.origin+'/' }});
    if(error)throw error;
-  }catch(error){message.textContent=error.message||'No se pudo iniciar sesión con Discord.';loginBusy=false;button.disabled=false;button.textContent='Continuar con Discord';}
+  }catch(error){
+   message.textContent=error.message||'No se pudo iniciar sesión con Discord.';
+   loginBusy=false;button.disabled=false;button.textContent='Continuar con Discord';
+   const container=document.getElementById('turnstile-container');if(container)container.hidden=true;
+  }
  }
  document.getElementById('login-discord')?.addEventListener('click',e=>startDiscordLogin(e.currentTarget));
  function normalizeHaloName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');}
