@@ -27,12 +27,12 @@ module.exports = async function handler(req, res) {
   const supabaseUrl = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const anonKey = process.env.SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const botToken = process.env.DISCORD_BOT_TOKEN;
+  const botToken = process.env.DISCORD_BOT_TOKEN || process.env.DISCORD_TOKEN;
   const missingEnv = [
     ["SUPABASE_URL", supabaseUrl],
     ["SUPABASE_ANON_KEY", anonKey],
     ["SUPABASE_SERVICE_ROLE_KEY", serviceKey],
-    ["DISCORD_BOT_TOKEN", botToken]
+    ["DISCORD_BOT_TOKEN o DISCORD_TOKEN", botToken]
   ].filter(([, value]) => !value).map(([name]) => name);
   if (missingEnv.length) {
     return res.status(503).json({ error: "Faltan variables de entorno: " + missingEnv.join(", ") + ". Configúralas en Vercel y vuelve a desplegar." });
