@@ -16,9 +16,8 @@
   "theme_color": "#09060d",
   "icons": [
     {
-      "src": "/assets/haloia-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/halo-logo.jpg",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
