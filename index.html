@@ -695,6 +695,39 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    '.app-view:has(#halo-profile-form) .halo-asset-card input[type=file]{width:100%;min-width:0;padding:9px;font-size:10px}'+
    '.app-view:has(#halo-profile-form) .halo-asset-card input[type=file]::file-selector-button{display:none}'+
    '@media(max-width:620px){.app-view:has(#halo-profile-form) .halo-studio-section{padding:15px}.app-view:has(#halo-profile-form) .halo-studio-option{grid-template-columns:minmax(0,1fr) auto}.app-view:has(#halo-profile-form) .halo-studio-option button{grid-column:1/-1;width:100%}.app-view:has(#halo-profile-form) .halo-studio-advanced-grid,.app-view:has(#halo-profile-form) .halo-asset-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-studio-mark{width:45px;height:45px;flex-basis:45px}.app-view:has(#halo-profile-form) .halo-studio-heading{align-items:flex-start}}'+
+
+   /* Haloia Profile Studio — unified redesign */
+   '.app-view:has(#halo-profile-form){max-width:1180px!important;padding:26px 22px 80px!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-nav{display:none!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;max-width:100%!important;margin:24px 0 18px!important;padding:24px!important;border:1px solid #a879dc42!important;border-radius:24px!important;background:radial-gradient(ellipse at 88% 0%,#9858d52c,transparent 42%),linear-gradient(125deg,#1a1424,#100d17 58%,#0c0b12)!important;box-shadow:0 22px 60px #0006,inset 0 1px #ffffff12!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-intro-card>img{width:88px!important;height:88px!important;border:3px solid #b77bdf!important;box-shadow:0 0 0 7px #a879dc16,0 12px 30px #0008!important}'+
+   '.halo-profile-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;margin:18px auto 0;text-align:left}'+
+   '.halo-workspace-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:5px 2px 0}'+
+   '.halo-workspace-heading span{display:block;color:#c49be9;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}'+
+   '.halo-workspace-heading h2{margin:7px 0 0;color:#fff;font-size:clamp(21px,3vw,28px);letter-spacing:-.04em}'+
+   '.halo-workspace-heading p{margin:6px 0 0;color:#a99bb8;font-size:13px;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:100%!important;margin:0!important;padding:20px!important;border:1px solid #ffffff17!important;border-radius:22px!important;background:linear-gradient(145deg,#15111d,#0d0b12)!important;box-shadow:0 18px 48px #0005!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-heading{grid-column:1/-1;margin:0 0 4px!important;padding:4px 2px 16px!important;border-bottom:1px solid #ffffff12}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section{align-self:stretch;margin:0!important;padding:17px!important;border:1px solid #ffffff13!important;border-radius:17px!important;background:linear-gradient(145deg,#ffffff08,#ffffff03)!important}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section:nth-of-type(2),.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section:last-of-type{grid-column:1/-1}'+
+   '.app-view:has(#halo-profile-form) #halo-profile-form #halo-avatar-section{grid-column:1/-1;margin:0!important;padding:18px!important;border:1px solid #a879dc2b!important;border-radius:18px!important;background:linear-gradient(130deg,#21172d,#110e18)!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:100%!important;margin:0!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>.halo-setting-card,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-files{align-self:stretch;min-width:0;margin:0!important;padding:19px!important;border:1px solid #ffffff17!important;border-radius:19px!important;background:linear-gradient(145deg,#17121f,#0e0c14)!important;box-shadow:0 14px 36px #0004!important}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-background,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-audio,.app-view:has(#halo-profile-form) .halo-profile-grid>#halo-files{grid-column:1/-1}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid h2{margin-top:0;font-size:17px;letter-spacing:-.02em}'+
+   '.app-view:has(#halo-profile-form) .halo-profile-grid label,.app-view:has(#halo-profile-form) #halo-profile-form label{display:block;margin:12px 0 7px;color:#d7c9e4;font-size:12px;font-weight:750}'+
+   '.app-view:has(#halo-profile-form) input:not([type=file]):not([type=color]),.app-view:has(#halo-profile-form) textarea,.app-view:has(#halo-profile-form) select{min-width:0;max-width:100%;border:1px solid #ffffff20!important;border-radius:11px!important;background:#0b0911!important;color:#fff!important}'+
+   '.app-view:has(#halo-profile-form) input:focus,.app-view:has(#halo-profile-form) textarea:focus,.app-view:has(#halo-profile-form) select:focus{outline:2px solid #a879dc88!important;outline-offset:1px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title{margin-bottom:14px}'+
+   '.app-view:has(#halo-profile-form) .halo-studio-section-title>span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#a879dc20;color:#d9b8fa;font-size:11px;font-weight:900}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar{position:sticky;top:12px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:100%;margin:0 0 16px;padding:12px 15px;border:1px solid #a879dc55;border-radius:15px;background:#171020ed;box-shadow:0 12px 32px #0008;backdrop-filter:blur(16px)}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-bar p{margin:0;font-size:12px;color:#e2d5ee}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions{display:flex;gap:8px;flex-wrap:wrap}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions button,.app-view:has(#halo-profile-form) .halo-setting-save,.app-view:has(#halo-profile-form) .halo-studio-add-section{border:1px solid #a879dc70!important;border-radius:10px!important;background:linear-gradient(110deg,#8c4dc8,#6336a2)!important;color:#fff!important;font-weight:800!important}'+
+   '.app-view:has(#halo-profile-form) .halo-pending-actions button:first-child{background:#ffffff0a!important;border-color:#ffffff20!important;color:#d5c8df!important}'+
+   '.app-view:has(#halo-profile-form) .halo-setting-note{color:#a99bb8;line-height:1.6}'+
+   '.app-view:has(#halo-profile-form) .halo-asset-card{border:1px solid #ffffff17!important;border-radius:15px!important;background:#ffffff06!important}'+
+   '@media(max-width:700px){.app-view:has(#halo-profile-form){padding:18px 13px 55px!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card{grid-template-columns:auto minmax(0,1fr)!important;padding:17px!important}.app-view:has(#halo-profile-form) .halo-profile-intro-card>#halo-share-profile{grid-column:1/-1;text-align:center}.app-view:has(#halo-profile-form) #halo-profile-form{grid-template-columns:1fr;padding:13px!important}.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-section,.app-view:has(#halo-profile-form) #halo-profile-form>.halo-studio-heading,.app-view:has(#halo-profile-form) #halo-profile-form #halo-avatar-section{grid-column:1!important}.app-view:has(#halo-profile-form) .halo-profile-grid{grid-template-columns:1fr}.app-view:has(#halo-profile-form) .halo-profile-grid>*{grid-column:1!important}.app-view:has(#halo-profile-form) .halo-pending-bar{align-items:flex-start;flex-direction:column}.app-view:has(#halo-profile-form) .halo-pending-actions{width:100%}.app-view:has(#halo-profile-form) .halo-pending-actions button{flex:1}}'+
    '</style>'+
    '<section class="app-view">'+mobileMenuMarkup()+
    '<div class="status"><span class="dot"></span> Haloia · Perfil</div>'+
@@ -906,6 +939,19 @@ main{min-width:0;width:min(100%,560px);margin:auto}
    first?.scrollIntoView({behavior:'smooth',block:'start'});
   }));
   showProfileSection('profile');
+  const profilePendingBar=document.getElementById('halo-pending-bar');
+  if(profileForm&&profileGrid&&profilePendingBar&&!document.querySelector('.halo-profile-workspace')){
+   const workspace=document.createElement('div');
+   workspace.className='halo-profile-workspace';
+   const workspaceHeading=document.createElement('header');
+   workspaceHeading.className='halo-workspace-heading';
+   workspaceHeading.innerHTML='<div><span>HALOIA / PROFILE STUDIO</span><h2>Tu espacio de personalización</h2><p>Identidad, apariencia, música y recursos: todo en un mismo lugar.</p></div>';
+   const assetsHeading=document.createElement('div');
+   assetsHeading.className='halo-workspace-heading';
+   assetsHeading.innerHTML='<div><span>PERSONALIZACIÓN</span><h2>Diseña cada detalle</h2><p>Los cambios de tu página y sus recursos se administran desde aquí.</p></div>';
+   profilePendingBar.insertAdjacentElement('afterend',workspace);
+   workspace.append(workspaceHeading,profileForm,assetsHeading,profileGrid);
+  }
   document.querySelectorAll('[data-pref-save]').forEach(button=>button.addEventListener('click',async()=>{
    const key=button.dataset.prefSave,ids={description:'halo-description',profileWidget:'halo-profile-widget',discordPresence:'halo-discord-presence',bgEffect:'halo-bg-effect',nameEffect:'halo-name-effect',profileOpacity:'halo-profile-opacity',profileBlur:'halo-profile-blur',location:'halo-location',brightness:'halo-brightness',socials:'halo-socials',showBadges:'halo-show-badges'};
    const field=document.getElementById(ids[key]);if(!field)return;
