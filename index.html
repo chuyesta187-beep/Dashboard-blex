@@ -673,7 +673,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
 <script>
 (async () => {
  let supabaseClient=null;
- const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  window.haloiaSupabaseReady=supabaseReady;
  const message=document.getElementById('access-message');
  const email=document.getElementById('access-email');
@@ -2553,6 +2553,26 @@ function escapeHtml(value) {
  }
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
+  // Haloia procesa el código PKCE de Google/Discord de forma explícita para
+  // evitar que dos controladores intenten consumir el mismo callback.
+  const oauthParams=new URLSearchParams(window.location.search);
+  const oauthCode=oauthParams.get('code');
+  if(oauthCode&&supabaseClient){
+    try{
+      const {data,error}=await supabaseClient.auth.exchangeCodeForSession(oauthCode);
+      if(error)throw error;
+      history.replaceState(null,'',window.location.pathname);
+      if(data?.session?.user){
+        await showVerifiedPage();
+        return;
+      }
+    }catch(error){
+      console.error('No se pudo completar el acceso OAuth de Haloia:',error);
+      const accessMessage=document.getElementById('access-message');
+      if(accessMessage)accessMessage.textContent='Google o Discord autorizó la cuenta, pero Haloia no pudo completar la sesión. Vuelve a intentarlo.';
+      history.replaceState(null,'',window.location.pathname);
+    }
+  }
   const pageParams=new URLSearchParams(window.location.search);
   if(pageParams.get('section')==='welcome'){
     document.title='Inicio · Haloia';
