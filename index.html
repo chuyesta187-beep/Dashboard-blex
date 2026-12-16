@@ -490,6 +490,13 @@ body:not(:has(main.app-main)) .dot{background:#a78bfa!important;box-shadow:none!
 body:not(:has(main.app-main)) h1 span{background:none!important;color:#c4a7ff!important;-webkit-text-fill-color:currentColor!important}
 body:not(:has(main.app-main)) .access-panel{background:#0c0c0f!important;border-color:#29292f!important;box-shadow:none!important}
 </style>
+<style id="haloia-home-snow">
+body:not(:has(main.app-main)){background:linear-gradient(180deg,#080d16 0%,#101a29 72%,#172638 100%)!important}
+body:not(:has(main.app-main)):before{content:""!important;display:block!important;position:fixed!important;inset:-100px 0 0!important;width:100%!important;height:calc(100% + 100px)!important;border-radius:0!important;filter:none!important;opacity:.8!important;pointer-events:none!important;z-index:0!important;background-image:radial-gradient(2px 2px at 8% 12%,#fff 55%,transparent 70%),radial-gradient(2px 2px at 23% 38%,#dcecff 55%,transparent 70%),radial-gradient(3px 3px at 49% 17%,#fff 55%,transparent 70%),radial-gradient(2px 2px at 72% 44%,#e9f5ff 55%,transparent 70%),radial-gradient(2px 2px at 91% 26%,#fff 55%,transparent 70%),radial-gradient(1.5px 1.5px at 37% 72%,#fff 55%,transparent 70%);background-size:260px 300px;animation:haloSnowFall 13s linear infinite!important}
+body:not(:has(main.app-main)):after{content:""!important;display:block!important;position:fixed!important;z-index:1!important;left:-8%!important;right:-8%!important;bottom:-32px!important;width:116%!important;height:112px!important;border-radius:48% 52% 0 0/36% 42% 0 0!important;filter:none!important;opacity:1!important;pointer-events:none!important;background:radial-gradient(ellipse at 18% 12%,#fff 0%,#edf6ff 44%,transparent 72%),radial-gradient(ellipse at 76% 18%,#f9fcff 0%,#dceafa 48%,transparent 74%),linear-gradient(180deg,#eaf4ff,#cbdced)!important;box-shadow:0 -10px 34px #cce4ff22!important}
+@keyframes haloSnowFall{from{background-position:0 -300px}to{background-position:80px 300px}}
+@media(prefers-reduced-motion:reduce){body:not(:has(main.app-main)):before{animation:none!important}}
+</style>
 </head>
 <body>
 
