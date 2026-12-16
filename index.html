@@ -491,11 +491,10 @@ html body #access-panel button#verify-code{
  const codeArea=document.getElementById('code-area');
  const gmailArea=document.getElementById('gmail-login-area');
  const chooseGmailButton=document.getElementById('choose-gmail');
- chooseGmailButton.addEventListener('click',()=>{
-  gmailArea.hidden=false;
-  chooseGmailButton.setAttribute('aria-expanded','true');
-  message.textContent='Ingresa tu Gmail. La verificación de seguridad aparecerá al enviar el código.';
-  email.focus();
+ chooseGmailButton.addEventListener('click',event=>{
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  message.textContent='Usa la verificación de seguridad para continuar con Google.';
  });
  const sendButton=document.getElementById('send-code');
  const verifyButton=document.getElementById('verify-code');
@@ -3131,7 +3130,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   container.innerHTML='';
   return token;
  }
- function discordLogin(button){
+ async function discordLogin(button){
   if(discordBusy)return;
   discordBusy=true;button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Conectando…';
   try{
