@@ -831,7 +831,7 @@ const sendButton=document.getElementById('send-code');
    await postJson('/api/verify-turnstile',{token:turnstileToken});
    await supabaseReady;
    if(!supabaseClient)throw new Error('No se pudo cargar la autenticación. Revisa SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
-   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/' }});
+   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/index.html?haloia_oauth=discord' }});
    if(error)throw error;
   }catch(error){
    message.textContent=error.message||'No se pudo iniciar sesión con Discord.';
@@ -2879,6 +2879,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    });
   }
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
+   if(initialSession?.user&&new URLSearchParams(window.location.search).get('haloia_oauth')==='discord')history.replaceState(null,'',window.location.origin+'/');
   if(!paypalParams.has('paypal')&&initialSession?.user)openHaloiaForSession(initialSession);
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
   if (paypalParams.get('paypal') === 'badge_success') {
@@ -3638,7 +3639,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    const verification=await verify.json().catch(()=>({}));
    if(!verify.ok)throw new Error(verification.error||'No se pudo completar la verificación.');
    const client=await getSupabase();
-   const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/' }});
+   const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/index.html?haloia_oauth=discord' }});
    if(error)throw error;
   }catch(error){
    showMessage(error.message||'No se pudo iniciar sesión con Discord.');
