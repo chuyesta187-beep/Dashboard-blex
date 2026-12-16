@@ -3546,27 +3546,54 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 
 <script id="haloia-discord-button-fix">
 (() => {
-  const buttonId = 'login-discord';
+  let loginStarted = false;
   const showMessage = (text) => {
     const message = document.getElementById('access-message');
     if (message) message.textContent = text;
   };
+  const loadSupabase = async () => {
+    if (!window.supabase) {
+      await new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-haloia-supabase-loader]');
+        if (existing) {
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', () => reject(new Error('No se pudo cargar Supabase.')), { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        script.async = true;
+        script.dataset.haloiaSupabaseLoader = '1';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('No se pudo cargar Supabase. Comprueba tu conexión e inténtalo otra vez.'));
+        document.head.appendChild(script);
+      });
+    }
+    const response = await fetch('/api/supabase-config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('No se pudo obtener la configuración de autenticación de Haloia.');
+    const config = await response.json();
+    if (!config.url || !config.anonKey) throw new Error('Falta configurar SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');
+    if (window.haloiaSupabaseClient) return window.haloiaSupabaseClient;
+    const client = window.supabase.createClient(config.url, config.anonKey, {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+    });
+    window.haloiaSupabaseClient = client;
+    return client;
+  };
   document.addEventListener('click', async (event) => {
-    const button = event.target instanceof Element ? event.target.closest('#' + buttonId) : null;
+    const button = event.target instanceof Element ? event.target.closest('#login-discord') : null;
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (button.dataset.haloBusy === '1') return;
-    button.dataset.haloBusy = '1';
+    if (loginStarted) return;
+    loginStarted = true;
     button.disabled = true;
     const label = button.querySelector('span:nth-child(2)');
     if (label) label.textContent = 'Conectando con Discord…';
-    showMessage('Abriendo la autorización segura de Discord…');
+    showMessage('Conectando con el servicio de autenticación…');
     try {
-      if (!window.haloiaSupabaseReady) throw new Error('No se pudo iniciar el servicio de autenticación. Recarga la página.');
-      await window.haloiaSupabaseReady;
-      const client = window.haloiaSupabaseClient;
-      if (!client) throw new Error('No se pudo conectar con Haloia. Revisa la configuración de autenticación.');
+      const client = await loadSupabase();
+      showMessage('Abriendo la autorización segura de Discord…');
       const { data, error } = await client.auth.signInWithOAuth({
         provider: 'discord',
         options: {
@@ -3579,7 +3606,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
       window.location.assign(data.url);
     } catch (error) {
       showMessage(error && error.message ? error.message : 'No se pudo abrir Discord. Inténtalo de nuevo.');
-      button.dataset.haloBusy = '0';
+      loginStarted = false;
       button.disabled = false;
       if (label) label.textContent = 'Crear con Discord';
     }
