@@ -3112,7 +3112,8 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   if(!turnstilePromise)turnstilePromise=loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',()=>!!window.turnstile);
   return turnstilePromise;
  }
- async function discordLogin(button){
+ async let googleBusy=false;
+ function discordLogin(button){
   if(discordBusy)return;
   discordBusy=true;button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Conectando…';
   try{
@@ -3137,10 +3138,26 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   const gmail=event.target.closest('#choose-gmail');
   if(gmail){
    event.preventDefault();event.stopImmediatePropagation();
-   const area=byId('gmail-login-area');if(area)area.hidden=false;
-   gmail.setAttribute('aria-expanded','true');
-   showMessage('Ingresa tu Gmail para continuar.');
-   byId('access-email')?.focus();
+   if(googleBusy)return;
+   googleBusy=true;gmail.disabled=true;gmail.setAttribute('aria-expanded','true');
+   const originalText=gmail.innerHTML;gmail.innerHTML='<span>Conectando con Google…</span>';
+   showMessage('Abriendo Google para que elijas tu cuenta…');
+   (async()=>{
+    try{
+     const client=await getSupabase();
+     const {error}=await client.auth.signInWithOAuth({
+      provider:'google',
+      options:{
+       redirectTo:window.location.origin+'/',
+       queryParams:{prompt:'select_account'}
+      }
+     });
+     if(error)throw error;
+    }catch(error){
+     showMessage(error.message||'No se pudo iniciar sesión con Google.');
+     gmail.disabled=false;gmail.innerHTML=originalText;googleBusy=false;
+    }
+   })();
    return;
   }
   const discord=event.target.closest('#login-discord');
