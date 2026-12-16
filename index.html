@@ -3549,32 +3549,67 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 <script id="haloia-discord-button-fix">
 (() => {
   let loginStarted = false;
-  const showMessage = (text) => {
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAGwZ55Phq_IxepP-';
+  const showMessage = (value) => {
     const message = document.getElementById('access-message');
-    if (message) message.textContent = text;
+    if (message) message.textContent = value;
+  };
+  const getSecurityToken = async () => {
+    const container = document.getElementById('turnstile-container');
+    if (!container) throw new Error('No se encontró el espacio para la verificación de seguridad.');
+    if (!window.turnstile) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('No se pudo cargar Cloudflare Turnstile. Revisa tu conexión e inténtalo otra vez.'));
+        document.head.appendChild(script);
+      });
+    }
+    container.innerHTML = '';
+    container.hidden = false;
+    return await new Promise((resolve, reject) => {
+      try {
+        window.turnstile.render(container, {
+          sitekey: TURNSTILE_SITE_KEY,
+          appearance: 'always',
+          callback: resolve,
+          'error-callback': () => reject(new Error('Cloudflare no pudo completar la verificación. Inténtalo otra vez.')),
+          'expired-callback': () => reject(new Error('La verificación caducó. Vuelve a completarla.'))
+        });
+      } catch (_) {
+        reject(new Error('No se pudo mostrar la verificación de Cloudflare.'));
+      }
+    });
+  };
+  const verifySecurityToken = async (token) => {
+    const response = await fetch('/api/verify-turnstile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+      cache: 'no-store'
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'No se pudo validar la verificación de seguridad.');
+    return result;
   };
   const loadSupabase = async () => {
     if (!window.supabase) {
       await new Promise((resolve, reject) => {
-        const existing = document.querySelector('script[data-haloia-supabase-loader]');
-        if (existing) {
-          existing.addEventListener('load', resolve, { once: true });
-          existing.addEventListener('error', () => reject(new Error('No se pudo cargar Supabase.')), { once: true });
-          return;
-        }
         const script = document.createElement('script');
         script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
         script.async = true;
-        script.dataset.haloiaSupabaseLoader = '1';
         script.onload = resolve;
-        script.onerror = () => reject(new Error('No se pudo cargar Supabase. Comprueba tu conexión e inténtalo otra vez.'));
+        script.onerror = () => reject(new Error('No se pudo cargar el servicio de autenticación.'));
         document.head.appendChild(script);
       });
     }
     const response = await fetch('/api/supabase-config', { cache: 'no-store' });
     if (!response.ok) throw new Error('No se pudo obtener la configuración de autenticación de Haloia.');
     const config = await response.json();
-    if (!config.url || !config.anonKey) throw new Error('Falta configurar SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');
+    if (!config.url || !config.anonKey) throw new Error('Falta configurar la autenticación de Haloia en Vercel.');
     if (window.haloiaSupabaseClient) return window.haloiaSupabaseClient;
     const client = window.supabase.createClient(config.url, config.anonKey, {
       auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
@@ -3591,19 +3626,16 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     loginStarted = true;
     button.disabled = true;
     const label = button.querySelector('span:nth-child(2)');
-    if (label) label.textContent = 'Conectando con Discord…';
-    showMessage('Conectando con el servicio de autenticación…');
+    if (label) label.textContent = 'Verificando…';
     try {
       showMessage('Completa la verificación de seguridad para continuar…');
-      if (typeof window.haloiaGetTurnstileToken !== 'function' || typeof window.haloiaVerifyTurnstile !== 'function') {
-        throw new Error('No se pudo iniciar la verificación de seguridad. Recarga la página e inténtalo de nuevo.');
-      }
-      const turnstileToken = await window.haloiaGetTurnstileToken();
-      await window.haloiaVerifyTurnstile(turnstileToken);
-      const challenge = document.getElementById('turnstile-container');
-      if (challenge) challenge.hidden = true;
+      const token = await getSecurityToken();
+      showMessage('Validando la verificación…');
+      await verifySecurityToken(token);
+      const container = document.getElementById('turnstile-container');
+      if (container) container.hidden = true;
+      showMessage('Verificación completada. Conectando con Discord…');
       const client = await loadSupabase();
-      showMessage('Verificación completada. Abriendo Discord…');
       const { data, error } = await client.auth.signInWithOAuth({
         provider: 'discord',
         options: {
@@ -3612,10 +3644,10 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
         }
       });
       if (error) throw error;
-      if (!data || !data.url) throw new Error('Discord no devolvió el enlace de autorización. Inténtalo de nuevo.');
+      if (!data || !data.url) throw new Error('Discord no devolvió el enlace de autorización.');
       window.location.assign(data.url);
     } catch (error) {
-      showMessage(error && error.message ? error.message : 'No se pudo abrir Discord. Inténtalo de nuevo.');
+      showMessage(error && error.message ? error.message : 'No se pudo completar el acceso con Discord.');
       loginStarted = false;
       button.disabled = false;
       if (label) label.textContent = 'Crear con Discord';
