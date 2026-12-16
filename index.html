@@ -3543,5 +3543,49 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 
 
 
+
+<script id="haloia-discord-button-fix">
+(() => {
+  const buttonId = 'login-discord';
+  const showMessage = (text) => {
+    const message = document.getElementById('access-message');
+    if (message) message.textContent = text;
+  };
+  document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element ? event.target.closest('#' + buttonId) : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (button.dataset.haloBusy === '1') return;
+    button.dataset.haloBusy = '1';
+    button.disabled = true;
+    const label = button.querySelector('span:nth-child(2)');
+    if (label) label.textContent = 'Conectando con Discord…';
+    showMessage('Abriendo la autorización segura de Discord…');
+    try {
+      if (!window.haloiaSupabaseReady) throw new Error('No se pudo iniciar el servicio de autenticación. Recarga la página.');
+      await window.haloiaSupabaseReady;
+      const client = window.haloiaSupabaseClient;
+      if (!client) throw new Error('No se pudo conectar con Haloia. Revisa la configuración de autenticación.');
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: 'discord',
+        options: {
+          redirectTo: 'https://haloia.lol/index.html?haloia_oauth=discord',
+          skipBrowserRedirect: true
+        }
+      });
+      if (error) throw error;
+      if (!data || !data.url) throw new Error('Discord no devolvió el enlace de autorización. Inténtalo de nuevo.');
+      window.location.assign(data.url);
+    } catch (error) {
+      showMessage(error && error.message ? error.message : 'No se pudo abrir Discord. Inténtalo de nuevo.');
+      button.dataset.haloBusy = '0';
+      button.disabled = false;
+      if (label) label.textContent = 'Crear con Discord';
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
