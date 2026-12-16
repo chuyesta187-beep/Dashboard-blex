@@ -672,7 +672,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
 <script>
 (async () => {
  let supabaseClient=null;
- const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  window.haloiaSupabaseReady=supabaseReady;
  const message=document.getElementById('access-message');
  const email=document.getElementById('access-email');
@@ -2840,19 +2840,31 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    // sin volver a mostrar la pantalla intermedia "Bienvenido a Haloia".
    renderAppSection();
   }
-  // Supabase restaura automáticamente la sesión OAuth al regresar a Haloia.
+  // Procesar el retorno PKCE manualmente y solo una vez.
   if(supabaseClient){
-   // Supabase procesa automáticamente el callback PKCE al inicializar el cliente.
-   // No intercambiar el parámetro "code" manualmente: hacerlo junto con el detector
-   // automático puede consumir el mismo código dos veces y dejar al usuario fuera.
    supabaseClient.auth.onAuthStateChange((event,session)=>{
     if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user){
      setTimeout(()=>openHaloiaForSession(session),0);
     }
    });
   }
+  const callbackParams=new URLSearchParams(window.location.search);
+  const oauthCode=callbackParams.get('code');
+  const isDiscordCallback=callbackParams.get('haloia_oauth')==='discord';
+  if(supabaseClient&&oauthCode&&isDiscordCallback){
+   const {data:exchangeData,error:exchangeError}=await supabaseClient.auth.exchangeCodeForSession(oauthCode);
+   if(exchangeError){
+    console.warn('No se pudo completar el retorno OAuth:',exchangeError.message);
+   }else if(exchangeData?.session){
+    history.replaceState(null,'',window.location.origin+'/');
+    openHaloiaForSession(exchangeData.session);
+   }
+  }
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
-   if(initialSession?.user&&new URLSearchParams(window.location.search).get('haloia_oauth')==='discord')history.replaceState(null,'',window.location.origin+'/');
+  if(initialSession?.user&&isDiscordCallback){
+   history.replaceState(null,'',window.location.origin+'/');
+   openHaloiaForSession(initialSession);
+  }
   if(!paypalParams.has('paypal')&&initialSession?.user)openHaloiaForSession(initialSession);
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
   if (paypalParams.get('paypal') === 'badge_success') {
@@ -3639,7 +3651,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
       const { data, error } = await client.auth.signInWithOAuth({
         provider: 'discord',
         options: {
-          redirectTo: 'https://haloia.lol/index.html?haloia_oauth=discord',
+          redirectTo: window.location.origin + '/index.html?haloia_oauth=discord',
           skipBrowserRedirect: true
         }
       });
