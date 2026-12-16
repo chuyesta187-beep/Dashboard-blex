@@ -2563,6 +2563,9 @@ function escapeHtml(value) {
      if(oauthError)throw oauthError;
      if(oauthData?.session?.user){
       localStorage.setItem('halo_verified_email',String(oauthData.session.user.email||'').toLowerCase());
+      // Discord ya autorizó y Supabase confirmó la sesión: abrir la sección principal
+      // inmediatamente, sin dejar al usuario en la pantalla de acceso.
+      await openHaloiaForSession(oauthData.session);
      }
     }catch(oauthError){
      console.error('Haloia no pudo restaurar la sesión OAuth:',oauthError?.message||oauthError);
