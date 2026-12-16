@@ -673,7 +673,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
 <script>
 (async () => {
  let supabaseClient=null;
- const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  window.haloiaSupabaseReady=supabaseReady;
  const message=document.getElementById('access-message');
  const email=document.getElementById('access-email');
@@ -838,7 +838,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
    await postJson('/api/verify-turnstile',{token:turnstileToken});
    await supabaseReady;
    if(!supabaseClient)throw new Error('No se pudo cargar la autenticación. Revisa SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
-   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:window.location.origin+'/' }});
+   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/' }});
    if(error)throw error;
   }catch(error){
    message.textContent=error.message||'No se pudo iniciar sesión con Discord.';
@@ -1187,7 +1187,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
     const discord=document.createElement('button');discord.type='button';discord.className='app-action';discord.textContent='Conectar Discord';
     discord.addEventListener('click',async()=>{
      discord.disabled=true;discord.textContent='Conectando Discord…';msg.textContent='Serás redirigido a Discord para autorizar la vinculación.';
-     try{const {data,error}=await supabaseClient.auth.linkIdentity({provider:'discord',options:{redirectTo:window.location.origin+'/'}});if(error)throw error;if(data?.url)window.location.assign(data.url);else{msg.textContent='No se recibió la autorización de Discord. Revisa la configuración OAuth de Supabase.';discord.disabled=false;discord.textContent='Reintentar conexión';}}
+     try{const {data,error}=await supabaseClient.auth.linkIdentity({provider:'discord',options:{redirectTo:'https://haloia.lol/'}});if(error)throw error;if(data?.url)window.location.assign(data.url);else{msg.textContent='No se recibió la autorización de Discord. Revisa la configuración OAuth de Supabase.';discord.disabled=false;discord.textContent='Reintentar conexión';}}
      catch(e){msg.textContent=e.message||'No se pudo vincular Discord.';discord.disabled=false;discord.textContent='Reintentar conexión';}
     });actions.appendChild(discord);
    }
@@ -2845,38 +2845,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    // sin volver a mostrar la pantalla intermedia "Bienvenido a Haloia".
    renderAppSection();
   }
-  // Procesa explícitamente el retorno OAuth (fragmento o PKCE) y limpia
-  // los tokens de la barra antes de restaurar la sesión.
-  if(supabaseClient){
-   const callbackHash=new URLSearchParams(window.location.hash.startsWith('#')?window.location.hash.slice(1):'');
-   const callbackQuery=new URLSearchParams(window.location.search);
-   const fragmentAccess=callbackHash.get('access_token');
-   const fragmentRefresh=callbackHash.get('refresh_token');
-   const authorizationCode=callbackQuery.get('code');
-   if(fragmentAccess&&fragmentRefresh){
-    history.replaceState(null,'',window.location.pathname+window.location.search);
-    try{
-     const {data,error}=await supabaseClient.auth.setSession({access_token:fragmentAccess,refresh_token:fragmentRefresh});
-     if(error)throw error;
-     if(data?.session?.user)openHaloiaForSession(data.session);
-    }catch(error){
-     console.error('No se pudo restaurar la sesión de Haloia:',error);
-     const accessMessage=document.getElementById('access-message');
-     if(accessMessage)accessMessage.textContent='La autorización terminó, pero no se pudo abrir tu cuenta. Vuelve a iniciar sesión.';
-    }
-   }else if(authorizationCode){
-    history.replaceState(null,'',window.location.pathname);
-    try{
-     const {data,error}=await supabaseClient.auth.exchangeCodeForSession(authorizationCode);
-     if(error)throw error;
-     if(data?.session?.user)openHaloiaForSession(data.session);
-    }catch(error){
-     console.error('No se pudo completar el acceso PKCE de Haloia:',error);
-     const accessMessage=document.getElementById('access-message');
-     if(accessMessage)accessMessage.textContent='La autorización terminó, pero no se pudo abrir tu cuenta. Vuelve a iniciar sesión.';
-    }
-   }
-  }
+  // Supabase restaura automáticamente la sesión OAuth al regresar a Haloia.
   if(supabaseClient){
    // Supabase procesa automáticamente el callback PKCE al inicializar el cliente.
    // No intercambiar el parámetro "code" manualmente: hacerlo junto con el detector
@@ -3598,7 +3567,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    const response=await fetch('/api/supabase-config',{cache:'no-store'});
    const cfg=await response.json().catch(()=>({}));
    if(!response.ok||!cfg.url||!cfg.anonKey)throw new Error(cfg.error||'Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
-   const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
+   const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
    window.haloiaSupabaseClient=client;
    return client;
   })();
@@ -3647,7 +3616,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    const verification=await verify.json().catch(()=>({}));
    if(!verify.ok)throw new Error(verification.error||'No se pudo completar la verificación.');
    const client=await getSupabase();
-   const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+'/' }});
+   const {error}=await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/' }});
    if(error)throw error;
   }catch(error){
    showMessage(error.message||'No se pudo iniciar sesión con Discord.');
@@ -3671,7 +3640,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
      const {error}=await client.auth.signInWithOAuth({
       provider:'google',
       options:{
-       redirectTo:window.location.origin+'/',
+       redirectTo:'https://haloia.lol/',
        queryParams:{prompt:'select_account'}
       }
      });
