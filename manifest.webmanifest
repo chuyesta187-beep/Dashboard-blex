@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "BONK",
-  "short_name": "BONK",
-  "description": "Tu espacio digital en BONK.",
+  "name": "Haloia",
+  "short_name": "Haloia",
+  "description": "Tu espacio digital en Haloia.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
@@ -16,13 +16,13 @@
   "theme_color": "#09060d",
   "icons": [
     {
-      "src": "https://i.ibb.co/XfZX3My3/file-00000000e2688212af5caf7c2d35de5d.png",
+      "src": "https://i.ibb.co/29yTj5z/lv-0-20261212180631.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://i.ibb.co/XfZX3My3/file-00000000e2688212af5caf7c2d35de5d.png",
+      "src": "https://i.ibb.co/29yTj5z/lv-0-20261212180631.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
