@@ -273,6 +273,23 @@ body:not(:has(main.app-main)) .rule{background:linear-gradient(90deg,transparent
 .footer-modal-action{display:inline-flex;padding:12px 16px;border:1px solid #a879dc66;border-radius:12px;background:#8b5cf622;color:#e4ccff;text-decoration:none;font-weight:750}
 @media(max-width:560px){.haloia-footer-modal{padding:12px}.haloia-footer-modal-card{max-height:86svh;border-radius:18px}}
 
+
+/* Página individual de bienvenida desde el enlace Inicio del footer */
+body.haloia-welcome-page{display:block!important;min-height:100svh;overflow-x:hidden!important;overflow-y:auto!important;padding:0!important}
+body.haloia-welcome-page main.app-main{display:grid;place-items:center;min-height:100svh;padding:32px 22px!important}
+body.haloia-welcome-page .haloia-welcome-message{position:relative;isolation:isolate;overflow:hidden;width:min(100%,850px);padding:clamp(42px,8vw,88px) clamp(22px,8vw,82px);text-align:center;border:1px solid rgba(211,174,255,.18);border-radius:32px;background:rgba(13,10,21,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 28px 90px rgba(0,0,0,.22)}
+.haloia-welcome-message:before{content:"";position:absolute;z-index:-1;inset:-30%;background:radial-gradient(ellipse at 50% 25%,rgba(163,91,255,.2),transparent 45%),radial-gradient(ellipse at 15% 90%,rgba(216,60,114,.13),transparent 40%);pointer-events:none}
+.haloia-welcome-orbit{position:absolute;z-index:-1;left:50%;top:42%;width:min(65vw,500px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(202,163,255,.12);border-radius:50%;box-shadow:0 0 80px rgba(151,91,255,.08),inset 0 0 70px rgba(151,91,255,.05)}
+.haloia-welcome-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 24px;border:1px solid rgba(207,164,255,.45);border-radius:22px;background:linear-gradient(145deg,rgba(209,119,190,.22),rgba(120,75,210,.2));color:#f2dfff;font-size:34px;font-weight:900;box-shadow:0 0 40px rgba(171,105,255,.18)}
+.haloia-welcome-eyebrow{color:#d4b5f5;font-size:10px;font-weight:850;letter-spacing:.28em}
+.haloia-welcome-message h1{margin:22px 0 18px;font-size:clamp(38px,8vw,70px);line-height:1.08;letter-spacing:-.055em}
+.haloia-welcome-message h1 span{background:linear-gradient(100deg,#fff 5%,#e8b7e8 48%,#b99aff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.haloia-welcome-line{width:82px;height:2px;margin:0 auto 25px;border-radius:9px;background:linear-gradient(90deg,#d83c72,#a56aff);box-shadow:0 0 20px rgba(180,105,255,.45)}
+.haloia-welcome-message p{max-width:610px;margin:0 auto;color:#ded5e7;font-size:clamp(16px,2.6vw,21px);line-height:1.85}
+.haloia-welcome-message .haloia-welcome-signature{margin-top:18px;color:#c3a7df;font-size:clamp(14px,2vw,17px)}
+.haloia-welcome-sparkle{position:absolute;right:clamp(20px,5vw,50px);top:clamp(18px,4vw,38px);color:#d7b7ff88;font-size:24px}
+@media(max-width:560px){body.haloia-welcome-page .haloia-welcome-message{border-radius:24px;padding:48px 23px}.haloia-welcome-mark{width:58px;height:58px;border-radius:19px}}
+
 </style>
 <style>
 /* Haloia custom language selector */
@@ -2536,6 +2553,17 @@ function escapeHtml(value) {
  }
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
+  const pageParams=new URLSearchParams(window.location.search);
+  if(pageParams.get('section')==='welcome'){
+    document.title='Inicio · Haloia';
+    document.body.classList.add('haloia-welcome-page');
+    const welcomeMain=document.querySelector('main');
+    welcomeMain.classList.add('app-main');
+    welcomeMain.innerHTML='<section class="haloia-welcome-message"><div class="haloia-welcome-orbit" aria-hidden="true"></div><div class="haloia-welcome-mark">H</div><div class="haloia-welcome-eyebrow">TU ESPACIO · TU IDENTIDAD</div><h1>Bienvenido a <span>Haloia</span></h1><div class="haloia-welcome-line"></div><p>Un lugar donde tu identidad cobra vida, tu estilo encuentra su espacio y cada detalle cuenta algo de ti.</p><p class="haloia-welcome-signature">Aquí comienza tu historia. Gracias por ser parte de Haloia.</p><div class="haloia-welcome-sparkle" aria-hidden="true">✦</div></section>';
+    document.querySelector('.haloia-footer')?.setAttribute('hidden','');
+    document.getElementById('haloia-language-widget')?.setAttribute('hidden','');
+    return;
+  }
   const publicProfileMatch=window.location.pathname.match(/^\/([^/]{1,96})\/?$/);
   if(publicProfileMatch){
     const unavailableMain=document.querySelector('main');
