@@ -1452,10 +1452,6 @@ const sendButton=document.getElementById('send-code');
      trigger.setAttribute('aria-expanded',String(willOpen));
    };
    trigger.addEventListener('click',toggleHaloiaMenu,{passive:false});
-   trigger.addEventListener('touchend',(event)=>{
-     if(event.cancelable)event.preventDefault();
-     toggleHaloiaMenu(event);
-   },{passive:false});
    if (!document.documentElement.dataset.haloiaMenuOutsideBound) {
      document.documentElement.dataset.haloiaMenuOutsideBound = 'true';
      document.addEventListener('click', event => {
