@@ -730,13 +730,14 @@ html body #access-panel button#verify-code{
        try{
         const latestBadges=new Set(Array.isArray(holidayUser.user_metadata?.haloia_badges)?holidayUser.user_metadata.haloia_badges:[]);
         latestBadges.add('christmas');
-        const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_badges:[...latestBadges]}});
+        const unlockedBackgrounds=new Set(Array.isArray(holidayUser.user_metadata?.haloia_unlocked_profile_backgrounds)?holidayUser.user_metadata.haloia_unlocked_profile_backgrounds:[]);unlockedBackgrounds.add('holiday_cats_2026');unlockedBackgrounds.add('holiday_bear_2026');
+        const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_badges:[...latestBadges],haloia_unlocked_profile_backgrounds:[...unlockedBackgrounds]}});
         if(error)throw error;
         const savedUser=data.user||holidayUser;
         const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',savedUser.id).maybeSingle();
         if(readError)throw readError;
         const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
-        const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,owned_badges:[...latestBadges]}}).eq('id',savedUser.id);
+        const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,owned_badges:[...latestBadges],unlocked_profile_backgrounds:[...unlockedBackgrounds]}}).eq('id',savedUser.id);
         if(writeError)console.warn('No se pudo sincronizar la insignia navideña con el perfil:',writeError.message);
         claimButton.textContent='✓ Insignia reclamada';
         status.textContent='Ya tienes tu insignia navideña. ¡Felices fiestas!';
