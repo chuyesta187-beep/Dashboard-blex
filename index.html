@@ -1371,14 +1371,14 @@ const sendButton=document.getElementById('send-code');
    if(connectionsItem&&supabaseClient){supabaseClient.auth.getUser().then(({data})=>{const ids=Array.isArray(data?.user?.identities)?data.user.identities:[];const discord=ids.some(x=>String(x.provider||'').toLowerCase()==='discord');const email=ids.some(x=>String(x.provider||'').toLowerCase()==='email');connectionsItem.textContent=discord&&!email?'Conectar Gmail':(!discord?'Conectar Discord':'Cuentas conectadas');}).catch(()=>{});}
    const trigger = area.querySelector('#mobile-menu-trigger');
    const panel = area.querySelector('#mobile-menu-panel');
-   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#492039f7,#1b1024f7);color:#ffe0ed;font-size:25px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px);';
+   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:1px solid #f08ab477;border-radius:14px;background:linear-gradient(145deg,#63243f,#32172f);color:#ffe0ed;font-size:25px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #e84b8d33;backdrop-filter:blur(18px);';
    panel.style.cssText = 'display:none;position:fixed;top:0;left:0;bottom:0;width:min(320px,82vw);height:100dvh;max-height:100dvh;overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));border:1px solid #e879a066;border-left:0;border-radius:0 22px 22px 0;background:linear-gradient(155deg,#4a1d35ff,#170d1bff);box-shadow:18px 0 65px #000d,0 0 35px #e84b8d33;backdrop-filter:blur(22px);color:#fff0f6;box-sizing:border-box;';
    const heading = panel.querySelector('.mobile-menu-heading');
    heading.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding:11px 12px 15px;';
    const brand = panel.querySelector('.mobile-menu-brand');
    brand.style.cssText = 'color:#f1e7ff;font-size:14px;font-weight:950;letter-spacing:.2em;';
    const caption = panel.querySelector('.mobile-menu-caption');
-   caption.style.cssText = 'color:#9c8ba9;font-size:9px;font-weight:800;letter-spacing:.15em;';
+   if (caption) caption.style.cssText = 'color:#e5a6bd;font-size:9px;font-weight:800;letter-spacing:.15em;';
    panel.querySelectorAll('.mobile-menu-group').forEach(group => {
      group.style.cssText = 'margin:5px 0 13px;padding:10px 8px 8px;border:1px solid #e879a033;border-radius:16px;background:linear-gradient(145deg,#e879a01a,#ffffff04);';
    });
