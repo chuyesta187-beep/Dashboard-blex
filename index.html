@@ -501,8 +501,35 @@ body:not(:has(main.app-main)):after{content:""!important;display:block!important
 body:not(:has(main.app-main)) main{background:rgba(10,15,25,.24)!important;border:1px solid rgba(225,239,255,.24)!important;box-shadow:0 12px 38px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.18)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
 body:not(:has(main.app-main)) .access-panel{background:rgba(8,13,23,.18)!important;border-color:rgba(225,239,255,.2)!important;box-shadow:none!important;backdrop-filter:blur(1px)!important;-webkit-backdrop-filter:blur(1px)!important}
 </style>
+
+<style id="haloia-language-bottom-style">
+#haloia-language-widget{position:fixed!important;top:auto!important;right:auto!important;left:50%!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:2147483000!important;font-family:inherit!important}
+#haloia-language-toggle{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;min-height:44px!important;padding:10px 18px!important;border:1px solid rgba(180,155,255,.5)!important;border-radius:999px!important;background:rgba(13,12,25,.88)!important;color:#fff!important;font:600 14px inherit!important;box-shadow:0 6px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+#haloia-language-toggle:hover{border-color:#a78bfa!important}
+#haloia-language-menu{top:auto!important;bottom:54px!important;right:50%!important;transform:translateX(50%)!important;width:min(330px,calc(100vw - 28px))!important;max-height:min(55vh,420px)!important;border:1px solid rgba(180,155,255,.35)!important;border-radius:16px!important;background:rgba(12,11,23,.97)!important;box-shadow:0 14px 40px #0009!important;backdrop-filter:blur(16px)!important}
+#haloia-language-search{border-color:#ffffff24!important;border-radius:10px!important}
+#haloia-language-list button{display:grid!important;grid-template-columns:1fr auto auto!important;align-items:center!important;gap:12px!important;text-align:left!important}
+#haloia-language-list button span{justify-self:start!important}
+#haloia-language-list button small{color:#b9b2d1!important;font-size:12px!important}
+#haloia-language-list button .hl-language-code{font-weight:700!important;letter-spacing:.06em!important;color:#c4b5fd!important}
+#haloia-language-list button:disabled{opacity:.55!important}
+@media(max-width:480px){#haloia-language-widget{bottom:calc(14px + env(safe-area-inset-bottom))!important}}
+</style>
+
 </head>
 <body>
+
+<div id="haloia-language-widget" aria-label="Selector de idioma">
+ <button id="haloia-language-toggle" type="button" aria-expanded="false" aria-controls="haloia-language-menu">
+  <span aria-hidden="true">🌐</span><span id="haloia-language-current">ES 🇨🇴</span><span aria-hidden="true">⌃</span>
+ </button>
+ <div id="haloia-language-menu" role="dialog" aria-label="Seleccionar idioma">
+  <input id="haloia-language-search" type="search" placeholder="Buscar idioma..." aria-label="Buscar idioma">
+  <div id="haloia-language-list" role="listbox" aria-label="Idiomas disponibles"></div>
+  <p id="haloia-language-empty" style="display:none">No se encontraron idiomas.</p>
+ </div>
+</div>
+
 
 
 <main>
@@ -2773,6 +2800,22 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   ['ta','தமிழ்','Tamil'],['te','తెలుగు','Telugu'],['mr','मराठी','Maratí'],['pa','ਪੰਜਾਬੀ','Punyabí'],
   ['am','አማርኛ','Amárico'],['yo','Yorùbá','Yoruba'],['zu','isiZulu','Zulú'],['af','Afrikaans','Afrikáans']
  ];
+ const languageMeta = {
+  es:{short:'ES',flag:'🇨🇴'},en:{short:'EN',flag:'🇺🇸'},pt:{short:'PT',flag:'🇧🇷'},fr:{short:'FR',flag:'🇫🇷'},
+  de:{short:'DE',flag:'🇩🇪'},it:{short:'IT',flag:'🇮🇹'},nl:{short:'NL',flag:'🇳🇱'},ru:{short:'RU',flag:'🇷🇺'},
+  'zh-CN':{short:'ZH',flag:'🇨🇳'},'zh-TW':{short:'ZH',flag:'🇹🇼'},ja:{short:'JA',flag:'🇯🇵'},ko:{short:'KO',flag:'🇰🇷'},
+  ar:{short:'AR',flag:'🇸🇦'},hi:{short:'HI',flag:'🇮🇳'},tr:{short:'TR',flag:'🇹🇷'},pl:{short:'PL',flag:'🇵🇱'},
+  id:{short:'ID',flag:'🇮🇩'},vi:{short:'VI',flag:'🇻🇳'},th:{short:'TH',flag:'🇹🇭'},uk:{short:'UK',flag:'🇺🇦'},
+  sv:{short:'SV',flag:'🇸🇪'},da:{short:'DA',flag:'🇩🇰'},no:{short:'NO',flag:'🇳🇴'},fi:{short:'FI',flag:'🇫🇮'},
+  el:{short:'EL',flag:'🇬🇷'},he:{short:'HE',flag:'🇮🇱'},ro:{short:'RO',flag:'🇷🇴'},cs:{short:'CS',flag:'🇨🇿'},
+  hu:{short:'HU',flag:'🇭🇺'},bn:{short:'BN',flag:'🇧🇩'},ur:{short:'UR',flag:'🇵🇰'},fa:{short:'FA',flag:'🇮🇷'},
+  ms:{short:'MS',flag:'🇲🇾'},sw:{short:'SW',flag:'🇰🇪'},fil:{short:'FIL',flag:'🇵🇭'},ca:{short:'CA',flag:'🇪🇸'},
+  eu:{short:'EU',flag:'🇪🇸'},gl:{short:'GL',flag:'🇪🇸'},hr:{short:'HR',flag:'🇭🇷'},sr:{short:'SR',flag:'🇷🇸'},
+  bg:{short:'BG',flag:'🇧🇬'},sk:{short:'SK',flag:'🇸🇰'},sl:{short:'SL',flag:'🇸🇮'},et:{short:'ET',flag:'🇪🇪'},
+  lv:{short:'LV',flag:'🇱🇻'},lt:{short:'LT',flag:'🇱🇹'},ta:{short:'TA',flag:'🇮🇳'},te:{short:'TE',flag:'🇮🇳'},
+  mr:{short:'MR',flag:'🇮🇳'},pa:{short:'PA',flag:'🇮🇳'},am:{short:'AM',flag:'🇪🇹'},yo:{short:'YO',flag:'🇳🇬'},
+  zu:{short:'ZU',flag:'🇿🇦'},af:{short:'AF',flag:'🇿🇦'}
+ };
  const translations = {
  en:{'En desarrollo':'In development','Algo ':'Something ','increíble':'amazing','está por llegar.':'is coming soon.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'We are preparing a new experience. Soon you will discover everything Haloia has to offer.','Comprar acceso anticipado':'Get early access','Ingresa tu correo electrónico':'Enter your email address','Enviar código':'Send code','Contraseña oficial':'Official password','Introduce la contraseña':'Enter your password','Acceder':'Sign in','Código de 6 dígitos':'6-digit code','Verificar código':'Verify code','Haloia':'Haloia','Buscar idioma...':'Search languages...','No se encontraron idiomas.':'No languages found.','Acceso confirmado':'Access confirmed','Bienvenido a ':'Welcome to ','Badges':'Badges','Insignias y reconocimientos especiales, organizados por categorías.':'Special badges and recognitions, organized by category.','Volver al inicio':'Back to home','Comprar':'Buy','Donar':'Donate','Crear insignia':'Create badge','Insignias personalizadas':'Custom badges','Estamos preparando una nueva experiencia.':'We are preparing a new experience.'},
  pt:{'En desarrollo':'Em desenvolvimento','Algo ':'Algo ','increíble':'incrível','está por llegar.':'está chegando.','Estamos preparando una nueva experiencia. Muy pronto podrás descubrir todo lo que Haloia tiene para ofrecer.':'Estamos preparando uma nova experiência. Em breve você descobrirá tudo o que Haloia tem a oferecer.','Comprar acceso anticipado':'Comprar acesso antecipado','Ingresa tu correo electrónico':'Digite seu e-mail','Enviar código':'Enviar código','Contraseña oficial':'Senha oficial','Introduce la contraseña':'Digite a senha','Acceder':'Entrar','Código de 6 dígitos':'Código de 6 dígitos','Verificar código':'Verificar código','Buscar idioma...':'Buscar idioma...','No se encontraron idiomas.':'Nenhum idioma encontrado.','Volver al inicio':'Voltar ao início','Crear insignia':'Criar insígnia','Insignias personalizadas':'Insígnias personalizadas'},
@@ -3159,7 +3202,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;while((node=walker.nextNode())){if(root.contains(node))continue;translateTextNode(node,dict);}
   translateAttributes(document.body,dict);
-  current.textContent=languages.find(x=>x[0]===code)?.[1]||'Español';
+  current.textContent=(languageMeta[code]?.short||code.toUpperCase())+' '+(languageMeta[code]?.flag||'🌐');
   list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.code===code)));
   document.documentElement.dir=(code==='ar'||code==='he'||code==='ur'||code==='fa')?'rtl':'ltr';
   try{localStorage.setItem('haloia_language',code);}catch(e){}
@@ -3167,7 +3210,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  function render(filter=''){
   const q=filter.toLocaleLowerCase();
   const shown=languages.filter(x=>x.join(' ').toLocaleLowerCase().includes(q));
-  list.innerHTML=shown.map(x=>{const ready=completeLanguages.has(x[0]);return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción incompleta"')+'><span>'+x[1]+'</span><small>'+(ready?x[2]:'En traducción')+'</small></button>';}).join('');
+  list.innerHTML=shown.map(x=>{const ready=completeLanguages.has(x[0]);const meta=languageMeta[x[0]]||{short:x[0].slice(0,2).toUpperCase(),flag:'🌐'};return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción incompleta"')+'><span>'+x[1]+'</span><b class="hl-language-code">'+meta.short+'</b><small>'+meta.flag+'</small></button>';}).join('');
   empty.style.display=shown.length?'none':'block';
   list.querySelectorAll('button:not(:disabled)').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
  }
