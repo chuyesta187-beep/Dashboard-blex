@@ -323,6 +323,60 @@ body:has(main.app-main) main.app-main .app-view :is(input,textarea,select){
   color:#fff;
 }
 
+
+/* Identidad visual uniforme en TODAS las secciones del panel */
+body:has(main.app-main){
+  --panel-glass:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+  --panel-border:rgba(255,255,255,.17);
+  --panel-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.09);
+  --panel-accent:linear-gradient(105deg,#d83c72,#8952d8);
+}
+body:has(main.app-main) main.app-main .app-view [class*="card"],
+body:has(main.app-main) main.app-main .app-view [class*="panel"],
+body:has(main.app-main) main.app-main .app-view [class*="tile"],
+body:has(main.app-main) main.app-main .app-view [class*="item"],
+body:has(main.app-main) main.app-main .app-view [class*="box"],
+body:has(main.app-main) main.app-main .app-view [class*="container"]{
+  border-color:var(--panel-border)!important;
+  background:var(--panel-glass)!important;
+  box-shadow:var(--panel-shadow);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+body:has(main.app-main) main.app-main .app-view :is(button,.app-action,[role="button"],input[type="submit"]){
+  border-color:rgba(240,138,180,.42);
+  background:var(--panel-accent);
+  color:#fff;
+}
+body:has(main.app-main) main.app-main .app-view :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select){
+  border-color:rgba(255,255,255,.24);
+  background:rgba(9,7,13,.78);
+  color:#fff;
+  color-scheme:dark;
+}
+body:has(main.app-main) main.app-main .app-view :is(label,p,.muted,.subtitle,.description){
+  color:#d0c4d5;
+}
+body:has(main.app-main) main.app-main .app-view :is(h1,h2,h3,h4,strong){
+  color:#fff;
+}
+body:has(main.app-main) main.app-main .app-view :is(a,.link){
+  color:#e8b8ff;
+}
+body:has(main.app-main) main.app-main .app-view :is(hr,.divider){
+  border-color:rgba(255,255,255,.14);
+  background:linear-gradient(90deg,transparent,rgba(196,139,255,.5),transparent);
+}
+body:has(main.app-main) main.app-main .app-view :is(button,[role="button"],a){
+  transition:filter .18s ease,transform .18s ease,border-color .18s ease;
+}
+body:has(main.app-main) main.app-main .app-view :is(button,[role="button"]):hover{
+  filter:brightness(1.12);
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(main.app-main) main.app-main .app-view *{transition:none!important}
+}
+
 </style>
 <style>
 /* Haloia custom language selector */
