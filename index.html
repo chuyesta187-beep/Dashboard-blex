@@ -3224,8 +3224,8 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 
 <style id="haloia-christmas-premium">
 /* Decoración navideña añadida: no modifica tarjetas, botones, colores ni componentes existentes. */
-#haloia-xmas-stage{position:fixed;inset:0;z-index:99980;pointer-events:none;overflow:hidden}
-#haloia-xmas-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.66}
+#haloia-xmas-stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#haloia-xmas-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.24}
 #haloia-xmas-topper{position:fixed;z-index:99987;top:0;left:0;right:0;height:76px;pointer-events:none;overflow:hidden}
 #haloia-xmas-topper:before{content:"";position:absolute;left:-2%;right:-2%;top:-39px;height:82px;border-bottom:3px solid #386d50;border-radius:0 0 50% 50%;filter:drop-shadow(0 3px 3px #0008)}
 #haloia-xmas-topper:after{content:"";position:absolute;left:0;right:0;top:15px;height:29px;background:
@@ -3281,9 +3281,9 @@ filter:drop-shadow(0 0 8px #f5d99b);animation:xmasLights 2.2s ease-in-out infini
  const sparkles=document.createElement('div');sparkles.id='haloia-xmas-sparkles';sparkles.setAttribute('aria-hidden','true');sparkles.innerHTML='<i>✦</i><i>✧</i><i>❄</i><i>✦</i>';document.body.appendChild(sparkles);
  const seal=document.createElement('div');seal.id='haloia-xmas-seal';seal.textContent='❄';seal.setAttribute('aria-hidden','true');document.body.appendChild(seal);
  const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,flakes=[],raf=0;
- const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(110,Math.max(42,Math.round(w*h/12500)))} ,()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.3+.6,s:Math.random()*.85+.3,a:Math.random()*.5+.2,drift:Math.random()*.55-.275,phase:Math.random()*6.28}));};
- const draw=()=>{ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.s;f.x+=f.drift+Math.sin(f.phase+=.012)*.18;if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;ctx.beginPath();ctx.fillStyle='rgba(255,247,226,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}raf=requestAnimationFrame(draw);};
+ let w=0,h=0,particles=[],raf=0;
+ const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);particles=Array.from({length:Math.min(38,Math.max(16,Math.round(w*h/42000)))} ,()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.05+.35,s:Math.random()*.22+.08,a:Math.random()*.22+.08,drift:Math.random()*.18-.09,phase:Math.random()*6.28}));};
+ const draw=()=>{ctx.clearRect(0,0,w,h);for(const p of particles){p.y+=p.s;p.x+=p.drift+Math.sin(p.phase+=.008)*.08;if(p.y>h+3){p.y=-3;p.x=Math.random()*w;}if(p.x>w+3)p.x=-3;if(p.x< -3)p.x=w+3;ctx.beginPath();ctx.fillStyle='rgba(174,145,255,'+p.a+')';ctx.shadowBlur=7;ctx.shadowColor='rgba(116,137,255,.35)';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;raf=requestAnimationFrame(draw);};
  resize();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
  addEventListener('resize',resize,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();});
