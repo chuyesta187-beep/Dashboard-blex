@@ -3343,75 +3343,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
 })();
 </script>
 
-<style id="haloia-christmas-premium">
-/* Decoración navideña añadida: no modifica tarjetas, botones, colores ni componentes existentes. */
-#haloia-xmas-stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#haloia-xmas-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.24}
-#haloia-xmas-topper{position:fixed;z-index:99987;top:0;left:0;right:0;height:76px;pointer-events:none;overflow:hidden}
-#haloia-xmas-topper:before{content:"";position:absolute;left:-2%;right:-2%;top:-39px;height:82px;border-bottom:3px solid #386d50;border-radius:0 0 50% 50%;filter:drop-shadow(0 3px 3px #0008)}
-#haloia-xmas-topper:after{content:"";position:absolute;left:0;right:0;top:15px;height:29px;background:
-radial-gradient(ellipse at 4% 58%,#ffdb83 0 4px,transparent 5px),radial-gradient(ellipse at 10% 20%,#e64d63 0 5px,transparent 6px),
-radial-gradient(ellipse at 17% 66%,#8bd6aa 0 4px,transparent 5px),radial-gradient(ellipse at 24% 17%,#f4d18a 0 5px,transparent 6px),
-radial-gradient(ellipse at 31% 66%,#e64d63 0 4px,transparent 5px),radial-gradient(ellipse at 38% 16%,#8bd6aa 0 5px,transparent 6px),
-radial-gradient(ellipse at 45% 66%,#ffdb83 0 4px,transparent 5px),radial-gradient(ellipse at 52% 16%,#e64d63 0 5px,transparent 6px),
-radial-gradient(ellipse at 59% 66%,#8bd6aa 0 4px,transparent 5px),radial-gradient(ellipse at 66% 16%,#f4d18a 0 5px,transparent 6px),
-radial-gradient(ellipse at 73% 66%,#e64d63 0 4px,transparent 5px),radial-gradient(ellipse at 80% 16%,#8bd6aa 0 5px,transparent 6px),
-radial-gradient(ellipse at 87% 66%,#ffdb83 0 4px,transparent 5px),radial-gradient(ellipse at 94% 16%,#e64d63 0 5px,transparent 6px);
-filter:drop-shadow(0 0 8px #f5d99b);animation:xmasLights 2.2s ease-in-out infinite alternate}
-#haloia-xmas-ribbon{position:fixed;z-index:99986;top:73px;left:50%;transform:translateX(-50%);padding:7px 15px;border:1px solid #d7bb8055;border-radius:0 0 13px 13px;background:linear-gradient(100deg,#183a30ed,#28152fed 48%,#592337ed);color:#f9e8c6;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;box-shadow:0 9px 25px #0005;pointer-events:none;white-space:nowrap}
-#haloia-xmas-left,#haloia-xmas-right{position:fixed;z-index:99984;bottom:0;width:clamp(88px,13vw,166px);height:clamp(145px,22vw,235px);pointer-events:none;opacity:.96;filter:drop-shadow(0 8px 14px #0008)}
-#haloia-xmas-left{left:0}
-#haloia-xmas-right{right:0}
-#haloia-xmas-left svg,#haloia-xmas-right svg{display:block;width:100%;height:100%;overflow:visible}
-#haloia-xmas-seal{position:fixed;z-index:99984;right:17px;top:88px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #e6c98177;border-radius:50%;background:linear-gradient(145deg,#a6384f,#28624f);color:#fff0cf;font-size:20px;box-shadow:0 0 0 4px #d9bd7920,0 8px 25px #0005;pointer-events:none;animation:xmasFloat 4s ease-in-out infinite}
-#haloia-xmas-sparkles{position:fixed;inset:0;z-index:99983;pointer-events:none;overflow:hidden}
-#haloia-xmas-sparkles i{position:absolute;color:#f4d58e;text-shadow:0 0 12px #f4d58e99;font-style:normal;animation:xmasTwinkle 2.8s ease-in-out infinite}
-#haloia-xmas-sparkles i:nth-child(1){left:8%;top:24%;font-size:19px}
-#haloia-xmas-sparkles i:nth-child(2){right:8%;top:35%;font-size:14px;animation-delay:-1s}
-#haloia-xmas-sparkles i:nth-child(3){left:17%;bottom:27%;font-size:13px;animation-delay:-1.8s}
-#haloia-xmas-sparkles i:nth-child(4){right:18%;bottom:24%;font-size:20px;animation-delay:-.6s}
-@keyframes xmasLights{from{opacity:.7}to{opacity:1;filter:drop-shadow(0 0 13px #f5d99b)}}
-@keyframes xmasFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
-@keyframes xmasTwinkle{0%,100%{opacity:.25;scale:.75}50%{opacity:1;scale:1.18}}
-@media(max-width:600px){
- #haloia-xmas-topper{height:52px}
- #haloia-xmas-topper:before{top:-46px}
- #haloia-xmas-topper:after{top:9px}
- #haloia-xmas-ribbon{top:50px;font-size:8px;padding:6px 10px;letter-spacing:.12em}
- #haloia-xmas-seal{top:58px;right:9px;width:31px;height:31px;font-size:16px}
- #haloia-xmas-left,#haloia-xmas-right{width:74px;height:118px;opacity:.82}
- #haloia-xmas-sparkles i:nth-child(1){left:3%;top:28%}
- #haloia-xmas-sparkles i:nth-child(2){right:3%;top:42%}
-}
-@media(max-height:620px){#haloia-xmas-left,#haloia-xmas-right{height:90px;width:60px}#haloia-xmas-ribbon{display:none}}
-@media(prefers-reduced-motion:reduce){#haloia-xmas-topper:after,#haloia-xmas-seal,#haloia-xmas-sparkles i{animation:none!important}}
-</style>
-<script id="haloia-christmas-premium-script">
-(()=>{const add=()=>{
- if(document.getElementById('haloia-xmas-stage'))return;
- const stage=document.createElement('div');stage.id='haloia-xmas-stage';stage.setAttribute('aria-hidden','true');
- const canvas=document.createElement('canvas');canvas.id='haloia-xmas-canvas';stage.appendChild(canvas);document.body.appendChild(stage);
- const topper=document.createElement('div');topper.id='haloia-xmas-topper';topper.setAttribute('aria-hidden','true');document.body.appendChild(topper);
- const ribbon=document.createElement('div');ribbon.id='haloia-xmas-ribbon';ribbon.textContent='✦ A season of wonder · Haloia ✦';ribbon.setAttribute('aria-hidden','true');document.body.appendChild(ribbon);
- const left=document.createElement('div');left.id='haloia-xmas-left';left.setAttribute('aria-hidden','true');
- left.innerHTML='<svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hxTree" x2="1" y2="1"><stop stop-color="#4f9a70"/><stop offset="1" stop-color="#174b39"/></linearGradient><linearGradient id="hxCoat" x2="1" y2="1"><stop stop-color="#e65c6b"/><stop offset="1" stop-color="#9e294b"/></linearGradient></defs><path d="M12 226 70 42l58 184Z" fill="url(#hxTree)" stroke="#b8d9b9" stroke-width="2"/><path d="m30 165 80 0M42 128l55 0M53 91l34 0" stroke="#d9eee0" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="m70 36 0-14m-8 7 8-12 8 12" fill="none" stroke="#f4d58e" stroke-width="4" stroke-linecap="round"/><circle cx="47" cy="151" r="5" fill="#f4c96e"/><circle cx="89" cy="112" r="5" fill="#e95b69"/><circle cx="70" cy="187" r="5" fill="#e95b69"/><circle cx="105" cy="185" r="4" fill="#f4c96e"/><path d="M20 226h112" stroke="#f7eee0" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="174" r="22" fill="#fff8e9" stroke="#d9e5e8" stroke-width="2"/><circle cx="130" cy="141" r="16" fill="#fff8e9" stroke="#d9e5e8" stroke-width="2"/><circle cx="124" cy="139" r="2" fill="#25313a"/><circle cx="136" cy="139" r="2" fill="#25313a"/><path d="m130 143 9 3-9 3" fill="#ef9a42"/><path d="M114 127q16-19 32 0" fill="none" stroke="#b83d56" stroke-width="8"/><path d="M112 125h36" stroke="#f0d28c" stroke-width="4" stroke-linecap="round"/><path d="M116 164q-14 8-16 22m45-22q12 9 12 19" fill="none" stroke="#fff8e9" stroke-width="8" stroke-linecap="round"/><path d="M119 158q11 8 22 0" fill="none" stroke="#b83d56" stroke-width="5"/><circle cx="123" cy="179" r="2" fill="#d84d62"/><circle cx="137" cy="179" r="2" fill="#d84d62"/></svg>';
- document.body.appendChild(left);
- const right=document.createElement('div');right.id='haloia-xmas-right';right.setAttribute('aria-hidden','true');
- right.innerHTML='<svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hxReindeer" x2="1" y2="1"><stop stop-color="#bd8050"/><stop offset="1" stop-color="#70432f"/></linearGradient></defs><path d="M76 70q-27-35-13-55m13 55q-3-31 18-48m-17 47q-19-16-33-9" fill="none" stroke="#d5a26e" stroke-width="8" stroke-linecap="round"/><path d="M104 70q27-35 13-55m-13 55q3-31-18-48m17 47q19-16 33-9" fill="none" stroke="#d5a26e" stroke-width="8" stroke-linecap="round"/><path d="M55 89q-4-39 35-42 39 3 35 42l-10 43H65Z" fill="url(#hxReindeer)" stroke="#e8c29b" stroke-width="2"/><ellipse cx="90" cy="108" rx="29" ry="22" fill="#f2d8b9"/><circle cx="79" cy="84" r="4" fill="#241c1a"/><circle cx="101" cy="84" r="4" fill="#241c1a"/><ellipse cx="90" cy="105" rx="8" ry="7" fill="#d94d5d"/><path d="M79 119q11 9 22 0" fill="none" stroke="#75432f" stroke-width="3" stroke-linecap="round"/><path d="M58 68q32-17 64 0l-4 12H62Z" fill="#b83d56"/><path d="M58 70h64" stroke="#fff0dc" stroke-width="8" stroke-linecap="round"/><circle cx="90" cy="55" r="8" fill="#fff0dc"/><path d="M58 142q32 18 64 0l-4 45H62Z" fill="#397b65"/><path d="M67 151q23 15 46 0" fill="none" stroke="#e9c982" stroke-width="5"/><path d="M72 184v32m36-32v32" stroke="#70432f" stroke-width="9" stroke-linecap="round"/><path d="M60 216h24m24 0h24" stroke="#3b2824" stroke-width="8" stroke-linecap="round"/><rect x="16" y="184" width="38" height="36" rx="5" fill="#b83d56" stroke="#f3d89e" stroke-width="3"/><path d="M35 184v36m-19-20h38" stroke="#f3d89e" stroke-width="5"/><path d="M35 184q-17-18-18-3 0 10 18 7 18 3 18-7-1-15-18 3" fill="#e9c982"/></svg>';
- document.body.appendChild(right);
- const sparkles=document.createElement('div');sparkles.id='haloia-xmas-sparkles';sparkles.setAttribute('aria-hidden','true');sparkles.innerHTML='<i>✦</i><i>✧</i><i>❄</i><i>✦</i>';document.body.appendChild(sparkles);
- const seal=document.createElement('div');seal.id='haloia-xmas-seal';seal.textContent='❄';seal.setAttribute('aria-hidden','true');document.body.appendChild(seal);
- const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,particles=[],raf=0;
- const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);particles=Array.from({length:Math.min(38,Math.max(16,Math.round(w*h/42000)))} ,()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.05+.35,s:Math.random()*.22+.08,a:Math.random()*.22+.08,drift:Math.random()*.18-.09,phase:Math.random()*6.28}));};
- const draw=()=>{ctx.clearRect(0,0,w,h);for(const p of particles){p.y+=p.s;p.x+=p.drift+Math.sin(p.phase+=.008)*.08;if(p.y>h+3){p.y=-3;p.x=Math.random()*w;}if(p.x>w+3)p.x=-3;if(p.x< -3)p.x=w+3;ctx.beginPath();ctx.fillStyle='rgba(174,145,255,'+p.a+')';ctx.shadowBlur=7;ctx.shadowColor='rgba(116,137,255,.35)';ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;raf=requestAnimationFrame(draw);};
- resize();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
- addEventListener('resize',resize,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();});
-};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else add();
-})();
-</script>
+
 
 </body>
 </html>
