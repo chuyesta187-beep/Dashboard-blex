@@ -673,7 +673,7 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
 <script>
 (async () => {
  let supabaseClient=null;
- const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
+ const supabaseReady=(async()=>{try{if(!window.supabase){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('No se pudo cargar el servicio de autenticación.'));document.head.appendChild(script);});}const cfgRes=await fetch('/api/supabase-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('No se pudo cargar la configuración de autenticación.');const cfg=await cfgRes.json();if(!cfg.url||!cfg.anonKey)throw new Error('Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.');supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.haloiaSupabaseClient=supabaseClient;}catch(error){console.warn('No se pudo conectar la autenticación:',error.message);}})();
  window.haloiaSupabaseReady=supabaseReady;
  const message=document.getElementById('access-message');
  const email=document.getElementById('access-email');
@@ -2554,6 +2554,29 @@ function escapeHtml(value) {
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
   // Supabase detecta y procesa el callback automáticamente (PKCE o fragmento legado).
+  // Restaurar explícitamente el retorno OAuth en formato #access_token=...
+  // Se desactiva el detector automático para evitar que dos procesos compitan.
+  if(supabaseClient){
+   const oauthHash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+   const oauthAccessToken=oauthHash.get('access_token');
+   const oauthRefreshToken=oauthHash.get('refresh_token');
+   if(oauthAccessToken&&oauthRefreshToken){
+    try{
+     const {data:oauthData,error:oauthError}=await supabaseClient.auth.setSession({
+      access_token:oauthAccessToken,
+      refresh_token:oauthRefreshToken
+     });
+     history.replaceState(null,'',window.location.pathname+window.location.search);
+     if(oauthError)throw oauthError;
+     if(oauthData?.session?.user){
+      localStorage.setItem('halo_verified_email',String(oauthData.session.user.email||'').toLowerCase());
+     }
+    }catch(oauthError){
+     console.error('Haloia no pudo restaurar la sesión OAuth:',oauthError?.message||oauthError);
+     history.replaceState(null,'',window.location.pathname+window.location.search);
+    }
+   }
+  }
   const pageParams=new URLSearchParams(window.location.search);
   if(pageParams.get('section')==='welcome'){
     document.title='Inicio · Haloia';
@@ -3567,7 +3590,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    const response=await fetch('/api/supabase-config',{cache:'no-store'});
    const cfg=await response.json().catch(()=>({}));
    if(!response.ok||!cfg.url||!cfg.anonKey)throw new Error(cfg.error||'Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
-   const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
+   const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
    window.haloiaSupabaseClient=client;
    return client;
   })();
