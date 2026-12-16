@@ -1397,7 +1397,10 @@ const sendButton=document.getElementById('send-code');
      button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; button.style.borderColor = 'transparent'; });
      button.addEventListener('click', () => {
        const destination = button.dataset.nav;
-       panel.style.display = 'none';
+       panel.setAttribute('data-open','false');
+       panel.style.setProperty('display','none','important');
+       panel.style.setProperty('visibility','hidden','important');
+       panel.style.setProperty('pointer-events','none','important');
        trigger.setAttribute('aria-expanded','false');
        if (destination === 'home') renderApp();
        if (destination === 'leaderboard') renderLeaderboardSection().catch(e => alert(e.message));
@@ -1435,11 +1438,24 @@ const sendButton=document.getElementById('send-code');
    const accountStyle=document.createElement('style');
    accountStyle.textContent='.mobile-menu-account{margin:18px 7px 4px;padding:13px 9px 4px;border-top:1px solid #ffffff18}.mobile-menu-account-label{padding:0 4px 9px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.15em}.mobile-menu-logout>span:first-child{display:grid;place-items:center;width:30px;height:30px;border:1px solid #f08ab455;border-radius:9px;background:#d83c722e;font-size:16px}.mobile-menu-logout:hover{background:#d83c7250!important;border-color:#f08ab4aa!important}';
    panel.appendChild(accountStyle);
-   trigger.addEventListener('click', () => {
-     const open = panel.style.display !== 'block';
-     panel.style.display = open ? 'block' : 'none';
-     trigger.setAttribute('aria-expanded',String(open));
-   });
+   trigger.type='button';
+   trigger.setAttribute('aria-expanded','false');
+   trigger.style.cssText += 'position:relative;z-index:2147483647;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+   panel.style.cssText += 'z-index:2147483646;pointer-events:auto;';
+   const toggleHaloiaMenu = (event) => {
+     if(event){event.preventDefault();event.stopPropagation();}
+     const willOpen = panel.getAttribute('data-open') !== 'true';
+     panel.setAttribute('data-open',String(willOpen));
+     panel.style.setProperty('display',willOpen?'block':'none','important');
+     panel.style.setProperty('visibility',willOpen?'visible':'hidden','important');
+     panel.style.setProperty('pointer-events',willOpen?'auto':'none','important');
+     trigger.setAttribute('aria-expanded',String(willOpen));
+   };
+   trigger.addEventListener('click',toggleHaloiaMenu,{passive:false});
+   trigger.addEventListener('touchend',(event)=>{
+     if(event.cancelable)event.preventDefault();
+     toggleHaloiaMenu(event);
+   },{passive:false});
    if (!document.documentElement.dataset.haloiaMenuOutsideBound) {
      document.documentElement.dataset.haloiaMenuOutsideBound = 'true';
      document.addEventListener('click', event => {
@@ -1447,7 +1463,12 @@ const sendButton=document.getElementById('send-code');
        if (!currentArea || currentArea.contains(event.target)) return;
        const currentPanel = currentArea.querySelector('#mobile-menu-panel');
        const currentTrigger = currentArea.querySelector('#mobile-menu-trigger');
-       if (currentPanel) currentPanel.style.display = 'none';
+       if (currentPanel) {
+         currentPanel.setAttribute('data-open','false');
+         currentPanel.style.setProperty('display','none','important');
+         currentPanel.style.setProperty('visibility','hidden','important');
+         currentPanel.style.setProperty('pointer-events','none','important');
+       }
        if (currentTrigger) currentTrigger.setAttribute('aria-expanded','false');
      });
    }
