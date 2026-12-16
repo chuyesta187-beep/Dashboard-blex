@@ -2841,7 +2841,9 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    haloAuthPageOpened=true;
    sessionStorage.removeItem('halo_oauth_pending');
    if(session.user.email)localStorage.setItem('halo_verified_email',session.user.email.toLowerCase());
-   showVerifiedPage();
+   // OAuth ya completó la autenticación: abrir directamente el panel,
+   // sin volver a mostrar la pantalla intermedia "Bienvenido a Haloia".
+   renderAppSection();
   }
   // Procesa explícitamente el retorno OAuth (fragmento o PKCE) y limpia
   // los tokens de la barra antes de restaurar la sesión.
