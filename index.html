@@ -3210,7 +3210,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  function render(filter=''){
   const q=filter.toLocaleLowerCase();
   const shown=languages.filter(x=>x.join(' ').toLocaleLowerCase().includes(q));
-  list.innerHTML=shown.map(x=>{const ready=completeLanguages.has(x[0]);const meta=languageMeta[x[0]]||{short:x[0].slice(0,2).toUpperCase(),flag:'🌐'};return '<button type="button" role="option" data-code="'+x[0]+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción incompleta"')+'><span>'+x[1]+'</span><b class="hl-language-code">'+meta.short+'</b><small>'+meta.flag+'</small></button>';}).join('');
+  list.innerHTML=shown.map(x=>{const ready=completeLanguages.has(x[0]);const meta=languageMeta[x[0]]||{short:x[0].slice(0,2).toUpperCase(),flag:'🌐'};return '<button type="button" role="option" data-code="'+x[0]+'" aria-label="'+meta.short+' '+meta.flag+'" aria-selected="'+(x[0]===active)+'" '+(ready?'':'disabled title="Traducción incompleta"')+'><b class="hl-language-code">'+meta.short+'</b><small>'+meta.flag+'</small></button>';}).join('');
   empty.style.display=shown.length?'none':'block';
   list.querySelectorAll('button:not(:disabled)').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.code);menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');search.value='';render();}));
  }
