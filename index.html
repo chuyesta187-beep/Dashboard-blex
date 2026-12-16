@@ -549,7 +549,54 @@ html body #access-panel button#verify-code{
    const {error}=await supabaseClient.auth.signInWithPassword({email:address,password});
    if(error)throw new Error('Correo o contraseña incorrectos. Si es tu primera vez o no tienes contraseña, verifica tu correo con el código.');
    localStorage.setItem('halo_verified_email',address);
-   await renderAppSection();
+   const main=document.querySelector('main');
+   main.classList.remove('app-main');
+   main.innerHTML = `
+     <style>
+       body:has(.halo-access-screen){display:block!important;min-height:100svh;background:#07060c!important;overflow-x:hidden}
+       body:has(.halo-access-screen) main{display:grid!important;place-items:center;min-height:100svh!important;padding:24px!important}
+       .halo-access-screen{position:relative;isolation:isolate;overflow:hidden;width:min(100%,560px);padding:clamp(25px,6vw,46px);border:1px solid #b98aff35;border-radius:30px;background:linear-gradient(145deg,#191326f5,#0d0a13f7 65%,#171020f5);box-shadow:0 30px 100px #000b,0 0 70px #9253e51c;text-align:center}
+       .halo-access-screen:before,.halo-access-screen:after{content:"";position:absolute;z-index:-1;width:290px;height:290px;border-radius:50%;filter:blur(65px);pointer-events:none}
+       .halo-access-screen:before{top:-190px;left:-120px;background:#8b45d855}.halo-access-screen:after{right:-150px;bottom:-210px;background:#5735a744}
+       .halo-access-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:35px;color:#f5edff;font-size:13px;font-weight:950;letter-spacing:.28em}
+       .halo-access-mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid #d4b1ff66;border-radius:15px;background:linear-gradient(145deg,#9a5bea55,#45276d55);box-shadow:0 0 28px #a45cff35;color:#ead8ff;font-size:20px}
+       .halo-access-check{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 22px;border:1px solid #8be3bd66;border-radius:22px;background:#55d99b13;color:#8be3bd;font-size:29px;box-shadow:0 0 35px #55d99b16}
+       .halo-access-eyebrow{margin:0 0 12px;color:#a98acb;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+       .halo-access-title{margin:0;color:#fff;font-size:clamp(30px,7vw,43px);font-weight:950;letter-spacing:-.055em;line-height:1.08}
+       .halo-access-title span{background:linear-gradient(100deg,#d7b6ff,#a56bff 55%,#e0a9ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+       .halo-access-copy{max-width:390px;margin:16px auto 27px;color:#bdb1cc;font-size:14px;line-height:1.8}
+       .halo-access-divider{height:1px;margin:25px 0;background:linear-gradient(90deg,transparent,#c69aff44,transparent)}
+       .halo-access-ready{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px;color:#cfc1df;font-size:12px}
+       .halo-access-ready i{width:7px;height:7px;border-radius:50%;background:#72dfaa;box-shadow:0 0 12px #72dfaa;display:inline-block}
+       .halo-access-enter{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;border:1px solid #d2b0ff88;border-radius:15px;background:linear-gradient(105deg,#8650c8,#6336a2 55%,#7544b6);color:#fff;font-size:14px;font-weight:850;letter-spacing:.01em;box-shadow:0 12px 30px #7844bd45;cursor:pointer;transition:transform .2s,filter .2s,box-shadow .2s}
+       .halo-access-enter:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 16px 38px #7844bd66}
+       .halo-access-enter span{font-size:19px}
+       .halo-access-logout{margin-top:18px;padding:9px 14px;border:0;background:transparent;color:#91849e;font-size:12px;font-weight:700;cursor:pointer}
+       .halo-access-logout:hover{color:#e4d5f5}
+       .halo-access-foot{margin-top:28px;color:#6f647b;font-size:9px;letter-spacing:.17em}
+       @media(max-width:480px){body:has(.halo-access-screen) main{padding:15px!important}.halo-access-screen{border-radius:24px;padding:27px 20px}.halo-access-brand{margin-bottom:29px}}
+       @media(prefers-reduced-motion:reduce){.halo-access-enter{transition:none}}
+     </style>
+     <section class="halo-access-screen">
+       <div class="halo-access-brand"><span class="halo-access-mark">✦</span> HALOIA</div>
+       <div class="halo-access-check" aria-hidden="true">✓</div>
+       <p class="halo-access-eyebrow">Verificación completada</p>
+       <h1 class="halo-access-title">Bienvenido a <span>Haloia</span></h1>
+       <p class="halo-access-copy">Tu acceso ha sido confirmado correctamente. Tu espacio ya está listo para que continúes.</p>
+       <div class="halo-access-divider"></div>
+       <div class="halo-access-ready"><i></i> Cuenta conectada y lista</div>
+       <button class="halo-access-enter" id="open-haloia" type="button">Entrar a mi espacio <span>↗</span></button>
+       <button class="halo-access-logout" id="back-home" type="button">Cerrar sesión</button>
+       <div class="halo-access-foot">HALOIA · TU ESPACIO, A TU MANERA</div>
+     </section>`;
+   const openHaloia = document.getElementById('open-haloia');
+   if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
+   document.getElementById('back-home').addEventListener('click', async () => {
+     if(supabaseClient)await supabaseClient.auth.signOut();
+     localStorage.removeItem('halo_official_access');
+     localStorage.removeItem('halo_purchased_access');
+     window.location.href=window.location.pathname;
+   });
   }catch(error){message.textContent=error.message;}
   finally{loginBusy=false;signInButton.disabled=false;signInButton.textContent='Iniciar sesión';}
  });
