@@ -2836,8 +2836,9 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   }
   let haloAuthPageOpened=false;
   function openHaloiaForSession(session){
-   if(!session?.user||haloAuthPageOpened||localStorage.getItem('halo_force_home'))return;
+   if(!session?.user||haloAuthPageOpened)return;
    haloAuthPageOpened=true;
+   sessionStorage.removeItem('halo_oauth_pending');
    if(session.user.email)localStorage.setItem('halo_verified_email',session.user.email.toLowerCase());
    showVerifiedPage();
   }
@@ -3600,7 +3601,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  }
  async function discordLogin(button){
   if(discordBusy)return;
-  discordBusy=true;button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Conectando…';
+  discordBusy=true;localStorage.removeItem('halo_force_home');sessionStorage.setItem('halo_oauth_pending','1');button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Conectando…';
   try{
    await getTurnstile();
    const container=byId('turnstile-container');container.hidden=false;container.innerHTML='';
@@ -3624,7 +3625,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   if(gmail){
    event.preventDefault();event.stopImmediatePropagation();
    if(googleBusy)return;
-   googleBusy=true;gmail.disabled=true;gmail.setAttribute('aria-expanded','true');
+   googleBusy=true;localStorage.removeItem('halo_force_home');sessionStorage.setItem('halo_oauth_pending','1');gmail.disabled=true;gmail.setAttribute('aria-expanded','true');
    const originalText=gmail.innerHTML;gmail.innerHTML='<span>Conectando con Google…</span>';
    showMessage('Primero verifica que eres una persona…');
    (async()=>{
