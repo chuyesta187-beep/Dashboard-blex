@@ -833,7 +833,7 @@ const sendButton=document.getElementById('send-code');
    await postJson('/api/verify-turnstile',{token:turnstileToken});
    await supabaseReady;
    if(!supabaseClient)throw new Error('No se pudo cargar la autenticación. Revisa SUPABASE_URL y SUPABASE_ANON_KEY en Vercel.');
-   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:'https://haloia.lol/index.html?haloia_oauth=discord' }});
+   const {error}=await supabaseClient.auth.signInWithOAuth({provider:'discord',options:{redirectTo:window.location.origin+'/index.html?haloia_oauth=discord' }});
    if(error)throw error;
   }catch(error){
    message.textContent=error.message||'No se pudo iniciar sesión con Discord.';
@@ -2850,11 +2850,15 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   }
   const callbackParams=new URLSearchParams(window.location.search);
   const oauthCode=callbackParams.get('code');
-  const isDiscordCallback=callbackParams.get('haloia_oauth')==='discord';
-  if(supabaseClient&&oauthCode&&isDiscordCallback){
+  // El retorno puede incluir solo ?code=... y omitir haloia_oauth=discord.
+  // Discord es el único proveedor OAuth habilitado actualmente.
+  const isDiscordCallback=!!oauthCode||callbackParams.get('haloia_oauth')==='discord';
+  if(supabaseClient&&oauthCode){
    const {data:exchangeData,error:exchangeError}=await supabaseClient.auth.exchangeCodeForSession(oauthCode);
    if(exchangeError){
     console.warn('No se pudo completar el retorno OAuth:',exchangeError.message);
+    history.replaceState(null,'',window.location.origin+'/');
+    if(message)message.textContent='No se pudo completar el acceso con Discord. Vuelve a iniciar sesión para generar un código nuevo.';
    }else if(exchangeData?.session){
     history.replaceState(null,'',window.location.origin+'/');
     openHaloiaForSession(exchangeData.session);
@@ -3624,7 +3628,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     if (!config.url || !config.anonKey) throw new Error('Falta configurar la autenticación de Haloia en Vercel.');
     if (window.haloiaSupabaseClient) return window.haloiaSupabaseClient;
     const client = window.supabase.createClient(config.url, config.anonKey, {
-      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+      auth: { flowType: 'pkce', detectSessionInUrl: false, persistSession: true, autoRefreshToken: true }
     });
     window.haloiaSupabaseClient = client;
     return client;
