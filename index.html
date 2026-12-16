@@ -516,14 +516,8 @@ body:not(:has(main.app-main)) .access-panel{background:rgba(8,13,23,.18)!importa
 @media(max-width:480px){#haloia-language-widget{bottom:calc(14px + env(safe-area-inset-bottom))!important}}
 </style>
 
-<style id="haloia-google-translate-style">
-.goog-te-banner-frame,.goog-te-balloon-frame,#goog-gt-tt,.goog-tooltip,.goog-tooltip:hover{display:none!important}
-body{top:0!important}
-.goog-text-highlight{background:transparent!important;box-shadow:none!important}
-</style>
 </head>
 <body>
-<div id="google_translate_element" aria-hidden="true" style="position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden"></div>
 
 <div id="haloia-language-widget" aria-label="Selector de idioma">
  <button id="haloia-language-toggle" type="button" aria-expanded="false" aria-controls="haloia-language-menu">
@@ -3200,44 +3194,11 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    }
   }
  }
- const completeLanguages=new Set(languages.map(x=>x[0]));
- const googleLanguageCodes={'fil':'tl','he':'iw'};
- let googleTranslateReady=false,googleTranslateLoading=false,googleTranslatePending='';
- function loadGoogleTranslate(){
-  if(googleTranslateReady||googleTranslateLoading)return;
-  googleTranslateLoading=true;
-  window.googleTranslateElementInit=function(){
-   try{
-    new google.translate.TranslateElement({pageLanguage:'es',includedLanguages:languages.map(x=>googleLanguageCodes[x[0]]||x[0]).filter(x=>x!=='es').join(','),autoDisplay:false},'google_translate_element');
-    googleTranslateReady=true;
-    googleTranslateLoading=false;
-    if(googleTranslatePending)selectGoogleLanguage(googleTranslatePending);
-   }catch(error){googleTranslateLoading=false;console.warn('Haloia language service:',error);}
-  };
-  const script=document.createElement('script');
-  script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  script.async=true;
-  script.onerror=()=>{googleTranslateLoading=false;console.warn('No se pudo cargar la traducción automática.');};
-  document.head.appendChild(script);
- }
- function selectGoogleLanguage(code){
-  if(code==='es')return;
-  googleTranslatePending=code;
-  const select=document.querySelector('#google_translate_element select.goog-te-combo');
-  if(!select){loadGoogleTranslate();return;}
-  const target=googleLanguageCodes[code]||code;
-  if(!Array.from(select.options).some(option=>option.value===target)){
-   console.warn('Idioma no disponible en el servicio:',code);
-   return;
-  }
-  select.value=target;
-  select.dispatchEvent(new Event('change',{bubbles:true}));
- }
+ const completeLanguages=new Set(['es',...Object.keys(translations)]);
 
  function applyLanguage(code){
   if(!completeLanguages.has(code))code='es';
   active=code; const dict=translations[code]||{};
-  if(code==='es'){const combo=document.querySelector('#google_translate_element select.goog-te-combo');if(combo){combo.value='es';combo.dispatchEvent(new Event('change',{bubbles:true}));}}else{selectGoogleLanguage(code);}
   document.documentElement.lang=code;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;while((node=walker.nextNode())){if(root.contains(node))continue;translateTextNode(node,dict);}
