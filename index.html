@@ -709,6 +709,43 @@ html body #access-panel button#verify-code{
    welcomeStyle.textContent='.halo-advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.halo-advanced-stat{padding:16px;border:1px solid #d946ef35;border-radius:15px;background:linear-gradient(140deg,#27132b,#151020)}.halo-advanced-label{display:block;color:#cdb4d9;font-size:11px;font-weight:700}.halo-advanced-stat strong{display:block;margin:8px 0 4px;color:#fff;font-size:27px}.halo-advanced-stat small{color:#9f91aa;font-size:10px}.halo-chart-wrap{padding:16px;border:1px solid #ffffff18;border-radius:16px;background:#100d17}.halo-chart-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px;color:#f6eaff;font-size:13px}.halo-chart-heading span{color:#a99ab4;font-size:11px}.halo-users-bar-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:9px;min-height:150px;padding:8px 0 0}.halo-chart-day{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;min-width:0;height:145px}.halo-chart-track{display:flex;align-items:end;justify-content:center;width:100%;height:112px;border-radius:7px;background:#ffffff08;overflow:hidden}.halo-chart-bar{width:min(25px,75%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f0abfc 0%,#c026d3 48%,#7c3aed 100%);box-shadow:0 0 15px #c026d344}.halo-chart-value{color:#e9d5ff;font-size:10px;font-weight:800}.halo-chart-day label{color:#a99ab4;font-size:10px}.halo-chart-empty{grid-column:1/-1;align-self:center;text-align:center;color:#9f91aa;font-size:12px;padding:35px 8px}@media(max-width:480px){.halo-advanced-grid{grid-template-columns:1fr}.halo-chart-wrap{padding:12px}.halo-users-bar-chart{gap:5px}}';
    document.head.appendChild(welcomeStyle);
    if(supabaseClient){try{const {data:{user:welcomeUser}}=await supabaseClient.auth.getUser();const welcomeName=String(welcomeUser?.user_metadata?.display_name||welcomeUser?.user_metadata?.global_name||welcomeUser?.user_metadata?.username||welcomeUser?.user_metadata?.full_name||'').trim();if(welcomeName){const title=document.getElementById('halo-welcome-title');if(title)title.innerHTML='¡Bienvenido, '+welcomeName.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'!';const copy=document.getElementById('halo-welcome-copy');if(copy)copy.textContent='Tu espacio está listo. Aquí puedes consultar las estadísticas y el crecimiento de Haloia.';}}catch(e){console.warn('No se pudo personalizar el saludo:',e.message);}}
+   if(supabaseClient){
+    try{
+     const {data:{user:holidayUser}}=await supabaseClient.auth.getUser();
+     const holidayEnd=new Date('2027-02-01T00:00:00');
+     const holidayOwned=Array.isArray(holidayUser?.user_metadata?.haloia_badges)?holidayUser.user_metadata.haloia_badges:[];
+     if(holidayUser&&!holidayOwned.includes('christmas')&&new Date()<holidayEnd&&!sessionStorage.getItem('haloia_christmas_offer_seen')){
+      sessionStorage.setItem('haloia_christmas_offer_seen','1');
+      const overlay=document.createElement('div');
+      overlay.id='haloia-christmas-offer';
+      overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:#05030bdc;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px';
+      overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="haloia-holiday-title" style="position:relative;width:min(100%,430px);padding:28px 24px;border:1px solid #75bde866;border-radius:22px;background:radial-gradient(circle at 50% 0%,#245b7866,transparent 48%),linear-gradient(145deg,#171b2b,#0b0d16);box-shadow:0 24px 80px #000b;text-align:center;color:#f4f6ff"><div style="font-size:44px;line-height:1;margin-bottom:14px">🎄</div><div style="font-size:10px;font-weight:900;letter-spacing:.18em;color:#9bdcff">HALOIA · EVENTO ESPECIAL</div><h2 id="haloia-holiday-title" style="margin:10px 0 8px;font-size:26px">¡Bienvenido a Haloia!</h2><p style="margin:0;color:#c6d3e7;font-size:14px;line-height:1.65">Tenemos un regalo para ti. Reclama tu insignia exclusiva del <strong style="color:#fff">Evento navideño 2026</strong> antes de que termine la temporada.</p><div style="margin:17px auto 19px;padding:13px;border:1px solid #80c9f455;border-radius:15px;background:#6db8e812;display:flex;align-items:center;justify-content:center;gap:12px"><span style="display:grid;place-items:center;width:54px;height:54px;border-radius:15px;background:linear-gradient(145deg,#397da866,#173b5d);color:#bceaff"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M2 12h20M8 2l4 4 4-4M8 22l4-4 4 4"/></svg></span><span style="text-align:left"><strong style="display:block;font-size:14px">Evento navideño 2026</strong><small style="display:block;margin-top:4px;color:#a9bfd7">Disponible hasta el 31 de enero de 2027</small></span></div><button id="haloia-claim-christmas" type="button" style="width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#3979b7,#6c9fe5);color:white;font:inherit;font-weight:850;cursor:pointer">Reclamar insignia</button><button id="haloia-close-christmas" type="button" style="margin-top:12px;padding:8px 12px;border:0;background:transparent;color:#aab7ca;font:inherit;font-size:12px;cursor:pointer">Ahora no</button><p id="haloia-christmas-status" role="status" style="min-height:16px;margin:9px 0 0;color:#b7d9ef;font-size:12px"></p></section>';
+      document.body.appendChild(overlay);
+      const closeHoliday=()=>overlay.remove();
+      overlay.querySelector('#haloia-close-christmas').addEventListener('click',closeHoliday);
+      overlay.querySelector('#haloia-claim-christmas').addEventListener('click',async()=>{
+       const claimButton=overlay.querySelector('#haloia-claim-christmas');
+       const status=overlay.querySelector('#haloia-christmas-status');
+       claimButton.disabled=true;claimButton.textContent='Reclamando…';
+       try{
+        const latestBadges=new Set(Array.isArray(holidayUser.user_metadata?.haloia_badges)?holidayUser.user_metadata.haloia_badges:[]);
+        latestBadges.add('christmas');
+        const {data,error}=await supabaseClient.auth.updateUser({data:{haloia_badges:[...latestBadges]}});
+        if(error)throw error;
+        const savedUser=data.user||holidayUser;
+        const {data:row,error:readError}=await supabaseClient.from('profiles').select('public_data').eq('id',savedUser.id).maybeSingle();
+        if(readError)throw readError;
+        const publicData=row?.public_data&&typeof row.public_data==='object'?row.public_data:{};
+        const {error:writeError}=await supabaseClient.from('profiles').update({public_data:{...publicData,owned_badges:[...latestBadges]}}).eq('id',savedUser.id);
+        if(writeError)console.warn('No se pudo sincronizar la insignia navideña con el perfil:',writeError.message);
+        claimButton.textContent='✓ Insignia reclamada';
+        status.textContent='Ya tienes tu insignia navideña. ¡Felices fiestas!';
+        setTimeout(closeHoliday,1300);
+       }catch(error){claimButton.disabled=false;claimButton.textContent='Reintentar';status.textContent=error.message||'No se pudo reclamar la insignia.';}
+      });
+     }
+    }catch(error){console.warn('No se pudo mostrar la promoción navideña:',error.message);}
+   }
    const usersStat=document.getElementById('halo-stat-users');
    const publicProfilesStat=document.getElementById('halo-stat-public-profiles');
    const likesStat=document.getElementById('halo-stat-likes');
@@ -2170,6 +2207,7 @@ async function renderBadgesSection(options = {}) {
  {title:'Premium y productos',subtitle:'Insignias relacionadas con compras, regalos y servicios.',items:[
  ['premium','Premium','Accede a ventajas Premium.','buy','premium','4.99'],['verified','Verified','Destaca tu perfil con la insignia verificada.','buy','verified','7.99'],['donor','Donor','Apoya el desarrollo de Haloia.','buy','donor','2.00'],['gifter','Gifter','Regala una insignia a otro usuario.','buy','gifter','3.99'],['image','Image Host','Desbloquea la insignia Image Host.','buy','image_host','4.99'],['domain','Domain Legend','Insignia para dominios personalizados.','buy','domain_legend','9.99']]},
  {title:'Antigüedad',subtitle:'Reconocimientos para los primeros miembros.',items:[['og','OG','Sé miembro de los primeros días.'],['old_year','Año Viejo','Insignia especial de fin de año.']]},
+ {title:'Eventos especiales',subtitle:'Insignias disponibles durante celebraciones de Haloia.',items:[['christmas','Evento navideño 2026','Insignia especial del evento navideño de Haloia.']]},
 
  {title:'Logros y competencias',subtitle:'Premios por hitos, participación y resultados.',items:[
  ['booster','Server Booster','Impulsa el servidor de Discord.','Boost'],['million','The 100','Insignia de celebración por un millón de usuarios.'],['winner','Winner','Gana un evento de Haloia.'],['second','Second Place','Obtén el segundo lugar en un evento.'],['third','Third Place','Obtén el tercer lugar en un evento.']]}
@@ -2198,7 +2236,7 @@ async function renderBadgesSection(options = {}) {
  else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">'+(item[0]==='donor'?'Donar':'Comprar')+' · USD '+item[5]+'</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
  else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
- const badgeAccent={owner:'#c084fc',staff:'#8b9cff',helper:'#53d99a',bug:'#f5ca62',discord:'#718cff',premium:'#d6a0ff',verified:'#66c7ff',donor:'#ff83bf',gifter:'#ffad69',image:'#61ddc7',domain:'#e38bff',og:'#d6ad72',old_year:'#aab2c0',booster:'#ff8ce1',million:'#f2c45f',winner:'#ffc36b',second:'#c7d0da',third:'#d69a72'}[item[0]]||'#d2a8ff';
+ const badgeAccent={owner:'#c084fc',staff:'#8b9cff',helper:'#53d99a',bug:'#f5ca62',discord:'#718cff',premium:'#d6a0ff',verified:'#66c7ff',donor:'#ff83bf',gifter:'#ffad69',image:'#61ddc7',domain:'#e38bff',og:'#d6ad72',old_year:'#aab2c0',christmas:'#8bd7ff',booster:'#ff8ce1',million:'#f2c45f',winner:'#ffc36b',second:'#c7d0da',third:'#d69a72'}[item[0]]||'#d2a8ff';
  return '<article class="badge-item"><div class="badge-item-icon" style="--badge-accent:'+badgeAccent+'">'+badgeIcon(item[0])+'</div><div class="badge-item-content"><h3>'+item[1]+'</h3><p>'+item[2]+'</p>'+action+'</div></article>';
  }).join('')+'</div></section>').join('');
  main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+'<div class="status"><span class="dot"></span> HALOIA · BADGE COLLECTION</div><h1><span>Badges</span></h1><p class="description">Reconocimientos que representan tu recorrido y participación en Haloia.</p><div class="haloia-badge-summary"><div><b>Tu colección</b><small>Solo las insignias equipadas aparecen en tu perfil público.</small></div><strong>'+userEquipped.size+' equipadas</strong></div><div class="halo-discord-sync-wrap" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 22px"><button id="halo-discord-badge-sync" type="button" style="border:1px solid #8d69ce;background:linear-gradient(110deg,#392454,#242044);color:#f1e8ff;padding:12px 17px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer">↻ Sincronizar con Discord</button><span id="halo-discord-badge-sync-status" role="status" style="font-size:12px;color:#bdb0cf">Comprueba tus roles actuales en el servidor oficial.</span></div>'+markup+
