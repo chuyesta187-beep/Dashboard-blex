@@ -736,7 +736,7 @@ const sendButton=document.getElementById('send-code');
        <div class="halo-access-foot">HALOIA · TU ESPACIO, A TU MANERA</div>
      </section>`;
    const openHaloia = document.getElementById('open-haloia');
-   if (openHaloia) openHaloia.addEventListener('click', renderAppSection);
+   if (openHaloia) openHaloia.addEventListener('click', renderApp);
    document.getElementById('back-home').addEventListener('click', async () => {
      if(supabaseClient)await supabaseClient.auth.signOut();
      localStorage.removeItem('halo_official_access');
@@ -856,7 +856,7 @@ const sendButton=document.getElementById('send-code');
   if(blocked.some(word=>normalized.includes(normalizeHaloName(word))))return 'Ese nombre contiene palabras no permitidas. Prueba con otro.';
   return '';
  }
- async function renderAppSection() {
+ async function renderApp() {
    const main = document.querySelector('main');
    if(supabaseClient){
     const {data:{user}}=await supabaseClient.auth.getUser();
@@ -877,7 +877,7 @@ const sendButton=document.getElementById('send-code');
        const savedUser=updated?.user||user;
        const {error:profileError}=await supabaseClient.from('profiles').upsert({id:user.id,username,display_name:savedUser.user_metadata?.display_name||username,avatar_url:savedUser.user_metadata?.avatar_url||null},{onConflict:'id'});
        if(profileError)console.warn('No se pudo sincronizar la tabla pública profiles:',profileError.message);
-       renderAppSection();
+       renderApp();
       }catch(error){message.textContent=error.message||'No se pudo guardar el usuario. Inténtalo de nuevo.';button.disabled=false;button.textContent='Guardar y continuar';}
      });
      return;
@@ -1117,7 +1117,7 @@ const sendButton=document.getElementById('send-code');
     detail.scrollIntoView({behavior:'smooth',block:'nearest'});
     document.getElementById('settings-detail-back').addEventListener('click',()=>{detail.hidden=true;detail.innerHTML='';});
    }));
-   document.getElementById('settings-back').addEventListener('click',renderAppSection);
+   document.getElementById('settings-back').addEventListener('click',renderApp);
    bindMobileMenu();
  }
  async function renderLeaderboardSection() {
@@ -1165,7 +1165,7 @@ const sendButton=document.getElementById('send-code');
   if(!main)return;
   main.classList.add('app-main');
   main.innerHTML='<section class="app-view" style="max-width:760px;text-align:left"><div class="status"><span class="dot"></span> HALOIA · CUENTA</div><h1 style="margin:22px 0 10px">Cuentas <span>conectadas</span></h1><p class="description" style="margin:0 0 25px;max-width:680px">Vincula Discord y Gmail para acceder al mismo perfil de Haloia desde cualquiera de los dos métodos.</p><div id="halo-connections-content" class="settings-detail" style="max-width:none;margin:0"><p>Comprobando tus conexiones…</p></div><button type="button" class="back-home" id="halo-connections-back">← Volver al inicio</button></section>';
-  main.querySelector('#halo-connections-back').addEventListener('click',renderAppSection);
+  main.querySelector('#halo-connections-back').addEventListener('click',renderApp);
   const panel=main.querySelector('#halo-connections-content');
   if(!supabaseClient){panel.innerHTML='<p>No se pudo conectar con la autenticación de Haloia.</p>';return;}
   try{
@@ -1283,7 +1283,7 @@ const sendButton=document.getElementById('send-code');
        const destination = button.dataset.nav;
        panel.style.display = 'none';
        trigger.setAttribute('aria-expanded','false');
-       if (destination === 'home') renderAppSection();
+       if (destination === 'home') renderApp();
        if (destination === 'leaderboard') renderLeaderboardSection().catch(e => alert(e.message));
        if (destination === 'settings') renderSettingsSection();
        if (destination === 'profile') renderStandaloneSection('Perfil', '');
@@ -1545,7 +1545,7 @@ function renderSupportNew(){
  search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();m.querySelectorAll('#halo-support-faq details').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
  m.querySelector('#halo-support-help').onclick=renderHelpNew;
  m.querySelector('#halo-support-access').onclick=()=>{const target=[...m.querySelectorAll('#halo-support-faq details')].find(x=>x.textContent.includes('código de acceso'));if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'center'});}};
- m.querySelector('#halo-support-home').onclick=renderAppSection;
+ m.querySelector('#halo-support-home').onclick=renderApp;
 }
 
 async function renderProfileSection() {
@@ -2544,7 +2544,7 @@ function escapeHtml(value) {
        console.warn('No se pudieron sincronizar los datos de Discord:',error.message);
      }
    }
-   await renderAppSection();
+   await renderApp();
  }
   const paypalParams = new URLSearchParams(window.location.search);
   await supabaseReady;
@@ -2831,14 +2831,20 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     return;
   }
   let haloAuthPageOpened=false;
-  function openHaloiaForSession(session){
+  async function openHaloiaForSession(session){
    if(!session?.user||haloAuthPageOpened)return;
    haloAuthPageOpened=true;
    sessionStorage.removeItem('halo_oauth_pending');
    if(session.user.email)localStorage.setItem('halo_verified_email',session.user.email.toLowerCase());
-   // OAuth ya completó la autenticación: abrir directamente el panel,
-   // sin volver a mostrar la pantalla intermedia "Bienvenido a Haloia".
-   renderAppSection();
+   // OAuth completado: renderizar el panel oficial de Haloia.
+   try {
+    await renderApp();
+   } catch(error) {
+    haloAuthPageOpened=false;
+    console.error('No se pudo abrir el panel oficial de Haloia:',error);
+    const main=document.querySelector('main');
+    if(main) main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia</div><h1>No se pudo abrir el panel</h1><p class="description">Tu cuenta inició sesión, pero el panel no pudo cargarse. Recarga la página para intentarlo de nuevo.</p></section>';
+   }
   }
   // Procesar el retorno PKCE manualmente y solo una vez.
   if(supabaseClient){
