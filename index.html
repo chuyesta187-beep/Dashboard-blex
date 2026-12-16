@@ -189,7 +189,7 @@ body:has(main.app-main) main.app-main .mobile-menu-panel{border-color:#e58aaa66!
 .mobile-menu-panel.is-open{display:block;animation:panelIn .18s ease-out}
 .mobile-menu-heading{display:flex;flex-direction:column;gap:5px;padding:11px 12px 15px}
 .mobile-menu-brand{color:#f1e7ff;font-size:14px;font-weight:950;letter-spacing:.2em}
-.mobile-menu-caption{color:#9c8ba9;font-size:9px;font-weight:800;letter-spacing:.15em}
+.mobile-menu-caption{color:#e5a6bd;font-size:9px;font-weight:800;letter-spacing:.15em}
 .mobile-menu-panel button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#e8e0ee;text-align:left;font:700 14px inherit;cursor:pointer;transition:background .18s,border-color .18s}
 .mobile-menu-panel button:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:3px;transform:rotate(45deg);background:#9b5cff;box-shadow:0 0 11px #9b5cff88}
 .mobile-menu-panel button:hover{border-color:#a879dc42;background:linear-gradient(100deg,#9b5cff22,#d88cff0c);color:#f0dcff}
@@ -304,7 +304,7 @@ body:not(:has(main.app-main)) .rule{background:linear-gradient(90deg,transparent
 .haloia-footer-modal-content h3{margin:22px 0 8px;color:#e3c8ff;font-size:15px}
 .haloia-footer-modal-content p{margin:10px 0;color:#c7bfce;font-size:14px;line-height:1.75}
 .haloia-footer-modal-close{position:absolute;top:13px;right:15px;width:38px;height:38px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0b;color:#fff;font-size:25px;cursor:pointer}
-.footer-policy-note{padding-top:13px;border-top:1px solid #ffffff18;color:#a99caf!important;font-size:11px!important}
+.footer-policy-note{padding-top:13px;border-top:1px solid #e879a044;color:#a99caf!important;font-size:11px!important}
 .footer-modal-action{display:inline-flex;padding:12px 16px;border:1px solid #a879dc66;border-radius:12px;background:#8b5cf622;color:#e4ccff;text-decoration:none;font-weight:750}
 @media(max-width:560px){.haloia-footer-modal{padding:12px}.haloia-footer-modal-card{max-height:86svh;border-radius:18px}}
 
@@ -697,7 +697,20 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
 @media(max-width:560px){body:not(:has(main.app-main)){padding:16px 12px 94px!important}body:not(:has(main.app-main)) main{margin-top:12px!important}.haloia-footer{width:100%;margin-top:22px;padding:20px 16px 15px;border-radius:18px}.haloia-footer-inner{grid-template-columns:1fr;gap:21px}.haloia-footer-links{grid-template-columns:1fr 1fr;gap:12px}.haloia-footer-bottom{font-size:9px}}
 </style>
 
-</head>
+<style id="haloia-maintenance-styles">
+body:has(main.app-main) .haloia-maintenance-view{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 18px;box-sizing:border-box}
+body:has(main.app-main) .haloia-maintenance-card{width:min(100%,560px);padding:34px 24px;border:1px solid #e879a055;border-radius:28px;background:linear-gradient(145deg,#63243fe8,#281629f2);box-shadow:0 22px 70px #0008,inset 0 1px #ffffff1c;backdrop-filter:blur(18px);box-sizing:border-box}
+body:has(main.app-main) .haloia-maintenance-symbol{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 22px;border:1px solid #ff9fc766;border-radius:24px;background:linear-gradient(135deg,#e879a044,#8d45a955);color:#ffd3e4;font-size:38px;box-shadow:0 0 34px #e879a033}
+body:has(main.app-main) .haloia-maintenance-kicker{color:#f0a9c3;font-size:10px;font-weight:900;letter-spacing:.19em}
+body:has(main.app-main) .haloia-maintenance-card h1{margin:15px 0;font-size:clamp(27px,6vw,42px);line-height:1.12;color:#fff}
+body:has(main.app-main) .haloia-maintenance-card h1 span{background:linear-gradient(100deg,#ffb1ce,#c9a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+body:has(main.app-main) .haloia-maintenance-card .description{color:#e3cbd8;line-height:1.75}
+body:has(main.app-main) .haloia-maintenance-progress{height:5px;margin:26px 0 22px;overflow:hidden;border-radius:99px;background:#ffffff18}
+body:has(main.app-main) .haloia-maintenance-progress span{display:block;width:42%;height:100%;border-radius:99px;background:linear-gradient(90deg,#f06c9f,#b77cff);animation:haloiaMaintPulse 2s ease-in-out infinite alternate}
+@keyframes haloiaMaintPulse{from{transform:translateX(-8%);opacity:.65}to{transform:translateX(145%);opacity:1}}
+body:has(main.app-main) #haloia-maintenance-retry{padding:13px 24px;border:1px solid #f08ab477;border-radius:14px;background:linear-gradient(105deg,#d83c72,#a64b9c);color:#fff;font-weight:850}
+body:has(main.app-main) .haloia-maintenance-footer{margin-top:22px;color:#d5a6ba;font-size:11px;letter-spacing:.2em;font-weight:800}
+</style></head>
 <body>
 
 <div id="haloia-language-widget" aria-label="Selector de idioma">
@@ -1358,8 +1371,8 @@ const sendButton=document.getElementById('send-code');
    if(connectionsItem&&supabaseClient){supabaseClient.auth.getUser().then(({data})=>{const ids=Array.isArray(data?.user?.identities)?data.user.identities:[];const discord=ids.some(x=>String(x.provider||'').toLowerCase()==='discord');const email=ids.some(x=>String(x.provider||'').toLowerCase()==='email');connectionsItem.textContent=discord&&!email?'Conectar Gmail':(!discord?'Conectar Discord':'Cuentas conectadas');}).catch(()=>{});}
    const trigger = area.querySelector('#mobile-menu-trigger');
    const panel = area.querySelector('#mobile-menu-panel');
-   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#241832f7,#100c18f7);color:#ead8ff;font-size:25px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px);';
-   panel.style.cssText = 'display:none;position:fixed;top:0;left:0;bottom:0;width:min(320px,82vw);height:100dvh;max-height:100dvh;overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));border:1px solid #a879dc66;border-left:0;border-radius:0 22px 22px 0;background:linear-gradient(155deg,#21162fff,#0b0912ff);box-shadow:18px 0 65px #000d,0 0 35px #8e50d533;backdrop-filter:blur(22px);color:#eee7f7;box-sizing:border-box;';
+   trigger.style.cssText = 'display:flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border:1px solid #a879dc70;border-radius:14px;background:linear-gradient(145deg,#492039f7,#1b1024f7);color:#ffe0ed;font-size:25px;cursor:pointer;box-shadow:0 9px 30px #000a,0 0 24px #9b5cff24;backdrop-filter:blur(18px);';
+   panel.style.cssText = 'display:none;position:fixed;top:0;left:0;bottom:0;width:min(320px,82vw);height:100dvh;max-height:100dvh;overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));border:1px solid #e879a066;border-left:0;border-radius:0 22px 22px 0;background:linear-gradient(155deg,#4a1d35ff,#170d1bff);box-shadow:18px 0 65px #000d,0 0 35px #e84b8d33;backdrop-filter:blur(22px);color:#fff0f6;box-sizing:border-box;';
    const heading = panel.querySelector('.mobile-menu-heading');
    heading.style.cssText = 'display:flex;flex-direction:column;gap:5px;padding:11px 12px 15px;';
    const brand = panel.querySelector('.mobile-menu-brand');
@@ -1367,20 +1380,20 @@ const sendButton=document.getElementById('send-code');
    const caption = panel.querySelector('.mobile-menu-caption');
    caption.style.cssText = 'color:#9c8ba9;font-size:9px;font-weight:800;letter-spacing:.15em;';
    panel.querySelectorAll('.mobile-menu-group').forEach(group => {
-     group.style.cssText = 'margin:5px 0 13px;padding:10px 8px 8px;border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#ffffff08,#ffffff02);';
+     group.style.cssText = 'margin:5px 0 13px;padding:10px 8px 8px;border:1px solid #e879a033;border-radius:16px;background:linear-gradient(145deg,#e879a01a,#ffffff04);';
    });
    panel.querySelectorAll('.mobile-menu-group-title').forEach(label => {
-     label.style.cssText = 'display:block;padding:0 9px 8px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.16em;';
+     label.style.cssText = 'display:block;padding:0 9px 8px;color:#e5a6bd;font-size:9px;font-weight:900;letter-spacing:.16em;';
    });
    panel.querySelectorAll('[data-nav]').forEach(button => {
      button.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;margin:2px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:#e8e0ee;text-align:left;font:700 13px inherit;cursor:pointer;box-sizing:border-box;transition:background .18s,border-color .18s;';
      const icon = button.querySelector('.mobile-menu-icon');
-     if (icon) { icon.style.cssText = 'display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d946ef66;border-radius:9px;background:linear-gradient(135deg,#ef44442b 0%,#c026d32e 48%,#7c3aed38 100%);color:#f3b4ff;font-size:17px;font-weight:800;box-shadow:inset 0 1px 0 #ffffff18,0 0 14px #c026d322;'; const svg=icon.querySelector('svg'); if(svg){svg.style.filter='drop-shadow(0 0 4px #e879f9aa)';} }
+     if (icon) { icon.style.cssText = 'display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #f08ab477;border-radius:9px;background:linear-gradient(135deg,#ff7cae40 0%,#d83c7240 48%,#9b4c9b55 100%);color:#ffd5e5;font-size:17px;font-weight:800;box-shadow:inset 0 1px 0 #ffffff18,0 0 14px #c026d322;'; const svg=icon.querySelector('svg'); if(svg){svg.style.filter='drop-shadow(0 0 4px #ff9fc7aa)';} }
      const label = button.querySelector('span:nth-child(2)');
      if (label) label.style.cssText = 'flex:1;min-width:0;';
      const arrow = button.querySelector('.mobile-menu-arrow');
-     if (arrow) arrow.style.cssText = 'color:#c084fc;font-size:21px;line-height:1;';
-     button.addEventListener('mouseenter', () => { button.style.background = '#a879dc12'; button.style.borderColor = '#a879dc35'; });
+     if (arrow) arrow.style.cssText = 'color:#ff9fc7;font-size:21px;line-height:1;';
+     button.addEventListener('mouseenter', () => { button.style.background = '#e879a01c'; button.style.borderColor = '#e879a055'; });
      button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; button.style.borderColor = 'transparent'; });
      button.addEventListener('click', () => {
        const destination = button.dataset.nav;
@@ -1402,7 +1415,7 @@ const sendButton=document.getElementById('send-code');
    });
    const signoutButton=panel.querySelector('#halo-menu-signout');
    if(signoutButton){
-     signoutButton.style.cssText='display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:13px 12px;border:1px solid #ff6b8250;border-radius:13px;background:linear-gradient(110deg,#ff53651c,#ff536508);color:#ff9aa8;text-align:left;font:800 13px inherit;cursor:pointer;box-sizing:border-box;';
+     signoutButton.style.cssText='display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:13px 12px;border:1px solid #f08ab477;border-radius:13px;background:linear-gradient(110deg,#d83c7240,#9b4c9b25);color:#ffd5e5;text-align:left;font:800 13px inherit;cursor:pointer;box-sizing:border-box;';
      signoutButton.addEventListener('click',async()=>{
        if(!confirm('¿Quieres cerrar tu sesión de Haloia?'))return;
        signoutButton.disabled=true;
@@ -1420,7 +1433,7 @@ const sendButton=document.getElementById('send-code');
      });
    }
    const accountStyle=document.createElement('style');
-   accountStyle.textContent='.mobile-menu-account{margin:18px 7px 4px;padding:13px 9px 4px;border-top:1px solid #ffffff18}.mobile-menu-account-label{padding:0 4px 9px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.15em}.mobile-menu-logout>span:first-child{display:grid;place-items:center;width:30px;height:30px;border:1px solid #ff6b8240;border-radius:9px;background:#ff53651c;font-size:16px}.mobile-menu-logout:hover{background:#ff536528!important;border-color:#ff6b8270!important}';
+   accountStyle.textContent='.mobile-menu-account{margin:18px 7px 4px;padding:13px 9px 4px;border-top:1px solid #ffffff18}.mobile-menu-account-label{padding:0 4px 9px;color:#9e89b4;font-size:9px;font-weight:900;letter-spacing:.15em}.mobile-menu-logout>span:first-child{display:grid;place-items:center;width:30px;height:30px;border:1px solid #f08ab455;border-radius:9px;background:#d83c722e;font-size:16px}.mobile-menu-logout:hover{background:#d83c7250!important;border-color:#f08ab4aa!important}';
    panel.appendChild(accountStyle);
    trigger.addEventListener('click', () => {
      const open = panel.style.display !== 'block';
@@ -2935,7 +2948,12 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     haloAuthPageOpened=false;
     console.error('No se pudo abrir el panel oficial de Haloia:',error);
     const main=document.querySelector('main');
-    if(main) main.innerHTML='<section class="app-view"><div class="status"><span class="dot"></span> Haloia</div><h1>No se pudo abrir el panel</h1><p class="description">Tu cuenta inició sesión, pero el panel no pudo cargarse. Recarga la página para intentarlo de nuevo.</p></section>';
+    if(main){
+     main.classList.add('app-main');
+     main.innerHTML='<section class="app-view haloia-maintenance-view"><div class="status"><span class="dot"></span> HALOIA · NUEVA EXPERIENCIA</div><div class="haloia-maintenance-card"><div class="haloia-maintenance-symbol" aria-hidden="true">✦</div><span class="haloia-maintenance-kicker">ESTAMOS TRABAJANDO EN ALGO NUEVO</span><h1>Haloia está en <span>remodelación</span></h1><p class="description">Estamos renovando tu espacio para ofrecerte una experiencia más moderna. Muy pronto podrás entrar a tu panel actualizado.</p><div class="haloia-maintenance-progress"><span></span></div><button type="button" id="haloia-maintenance-retry">Volver a intentar</button></div><p class="haloia-maintenance-footer">Gracias por esperar · HALOIA</p></section>';
+     const retry=main.querySelector('#haloia-maintenance-retry');
+     if(retry)retry.addEventListener('click',()=>window.location.reload());
+    }
    }
   }
   // Procesar el retorno PKCE manualmente y solo una vez.
