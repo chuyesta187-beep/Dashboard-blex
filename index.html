@@ -468,20 +468,13 @@ html body #access-panel button#verify-code{
 <button class="send-code login-provider login-provider-google" id="choose-gmail" type="button"><span class="provider-icon google-provider-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg></span><span>Crear con Google</span><span class="provider-arrow" aria-hidden="true">→</span></button>
 <button class="send-code login-provider login-provider-discord" id="login-discord" type="button"><span class="provider-icon discord-provider-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M19.7 5.2a18.4 18.4 0 0 0-4.5-1.4l-.6 1.2a16.8 16.8 0 0 0-5.2 0l-.6-1.2a18.4 18.4 0 0 0-4.5 1.4C1.5 9.4.7 13.5 1.1 17.5a18.5 18.5 0 0 0 5.6 2.8l1.2-1.9-1.9-.9.5-.4a13.2 13.2 0 0 0 11 0l.5.4-1.9.9 1.2 1.9a18.5 18.5 0 0 0 5.6-2.8c.5-4.6-.8-8.7-3.2-12.3ZM8.8 14.8c-1.1 0-2-.9-2-2.1s.9-2.1 2-2.1 2 .9 2 2.1-.9 2.1-2 2.1Zm6.4 0c-1.1 0-2-.9-2-2.1s.9-2.1 2-2.1 2 .9 2 2.1-.9 2.1-2 2.1Z"/></svg></span><span>Crear con Discord</span><span class="provider-arrow" aria-hidden="true">→</span></button>
 <div id="turnstile-container" hidden style="text-align:center;margin:16px auto;min-height:0"></div>
-<div id="gmail-login-area" hidden>
-<div class="rule"></div>
-<label for="access-email">Correo de Gmail</label>
-<input id="access-email" type="email" placeholder="nombre@gmail.com" autocomplete="email" maxlength="254">
-<label for="access-password" style="margin-top:14px">Contraseña de Haloia (opcional para cuentas antiguas)</label>
-<input id="access-password" type="password" placeholder="Tu contraseña de Haloia" autocomplete="current-password">
-<button class="send-code" id="gmail-signin" type="button">Iniciar sesión</button>
-<p style="margin:12px 0 4px;color:#aaa;text-align:center;font-size:12px">¿Cuenta nueva o necesitas recuperar tu contraseña?</p>
-<button class="send-code" id="send-code" type="button">Verificar correo con código</button>
-<div id="code-area" hidden>
-<label for="access-code" style="margin-top:16px">Código de 6 dígitos</label>
-<input id="access-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6">
-<button class="send-code" id="verify-code" type="button">Verificar código</button>
-</div>
+<!-- Compatibilidad interna temporal: estos nodos ocultos evitan romper el controlador heredado. No forman parte de la interfaz. -->
+<div id="gmail-login-area" hidden aria-hidden="true" style="display:none!important">
+<input id="access-email" type="email">
+<input id="access-password" type="password">
+<button id="gmail-signin" type="button"></button>
+<button id="send-code" type="button"></button>
+<div id="code-area" hidden><input id="access-code" type="text"><button id="verify-code" type="button"></button></div>
 </div>
 <p class="access-message" id="access-message" role="status" aria-live="polite"></p>
 </section>
