@@ -3108,7 +3108,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
    await getTurnstile();
    const container=byId('turnstile-container');container.hidden=false;container.innerHTML='';
    const token=await new Promise((resolve,reject)=>{
-    window.turnstile.render(container,{sitekey:'0x4AAAAAAGwZ55Phq_IxepP-',appearance:'always',callback:resolve,'error-callback':()=>reject(new Error('Cloudflare no pudo verificar la solicitud.'))});
+    window.turnstile.render(container,{sitekey:'0x4AAAAAAGwZ55Phq_IxepP-',appearance:'always',callback:resolve,'error-callback':(errorCode)=>{console.error('Haloia Turnstile error:',errorCode);reject(new Error('Cloudflare no pudo verificar la solicitud. Código: '+(errorCode||'desconocido')));}});
    });
    const verify=await fetch('/api/verify-turnstile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),cache:'no-store'});
    const verification=await verify.json().catch(()=>({}));
