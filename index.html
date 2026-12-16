@@ -428,6 +428,42 @@ html body #access-panel button#verify-code{
 .settings-view .halo-account-form button{min-height:46px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(100deg,#d83c72,#8952d8);color:#fff;font-weight:850}
 .settings-view .halo-account-form button:disabled{opacity:.6}
 .settings-view .halo-account-form p{min-height:18px;margin:5px 0;color:#e8b8dc;font-size:12px}
+</style><style id="halo-account-polish-style">
+.settings-view .settings-detail.settings-detail-page{max-width:760px;padding:clamp(16px,3vw,28px);border-color:#b58a5c44;background:linear-gradient(155deg,#171d1b 0%,#15111d 52%,#21121c 100%);box-shadow:0 22px 65px #0007,0 0 34px #c89b5b0b}
+.account-hero{position:relative;overflow:hidden;padding:clamp(20px,4vw,30px);border:1px solid #d7b8793b;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#b68b4b2b,transparent 45%),linear-gradient(125deg,#19392f,#251a27 62%,#4b202b);box-shadow:inset 0 1px #fff2}
+.account-hero:after{content:"✧";position:absolute;right:18px;top:35px;color:#f3d99a22;font-size:100px;line-height:1}
+.account-hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.account-kicker,.account-preview-label{color:#e7c98e;font-size:10px;font-weight:900;letter-spacing:.2em}
+.account-live{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #9bd3aa44;border-radius:99px;background:#4e9a6820;color:#c8edcf;font-size:10px;font-weight:800}
+.account-live i{width:6px;height:6px;border-radius:50%;background:#8ee2a2;box-shadow:0 0 9px #8ee2a2}
+.account-avatar{display:grid;place-items:center;width:48px;height:48px;margin-top:24px;border:1px solid #e4c37c88;border-radius:15px;background:linear-gradient(145deg,#d5a85a33,#d85a6b22);color:#f4d99b;font-size:24px}
+.account-hero-copy h2{margin:13px 0 4px!important;font-size:clamp(25px,5vw,32px)!important;letter-spacing:-.04em}
+.account-hero-copy p{margin:0!important;color:#d4c8d2!important;font-size:13px!important}
+.account-preview{display:flex;flex-direction:column;gap:5px;margin-top:22px;padding:14px 16px;border:1px solid #ffffff20;border-radius:14px;background:#080b0bb0}
+.account-preview strong{color:#fff;font-size:17px}
+.account-preview>span:last-child{color:#d5bb8c;font-size:12px}
+.account-section-heading{display:flex;align-items:flex-start;gap:13px;margin:25px 0 10px}
+.account-section-heading>span{display:grid;place-items:center;flex:0 0 32px;height:32px;border:1px solid #d7b87955;border-radius:10px;color:#e7c98e;font-size:11px;font-weight:900}
+.account-section-heading h3{margin:0 0 4px!important;color:#f7e9d2!important;font-size:16px!important}
+.account-section-heading p{margin:0!important;font-size:12px!important}
+.settings-view .halo-account-form{gap:16px;padding:clamp(15px,3vw,22px);border-color:#ffffff1c;background:linear-gradient(145deg,#15131b,#0e1112)}
+.settings-view .halo-account-form .account-field{display:grid;gap:8px}
+.settings-view .halo-account-form label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;color:#f5e9dc;font-size:13px}
+.account-field label em{color:#b8a68c;font-size:9px;font-style:normal;font-weight:850;letter-spacing:.12em}
+.account-input-wrap{display:flex;align-items:center;min-width:0;min-height:49px;border:1px solid #ffffff25;border-radius:13px;background:#08090de0;transition:border-color .2s,box-shadow .2s}
+.account-input-wrap:focus-within{border-color:#d2ad6c;box-shadow:0 0 0 3px #d2ad6c20}
+.account-input-prefix{flex:0 0 42px;text-align:center;color:#d9b977;font-size:17px}
+.settings-view .halo-account-form .account-input-wrap input{min-width:0;min-height:47px;padding:11px 12px 11px 0;border:0;background:transparent;box-shadow:none}
+.settings-view .halo-account-form .account-input-wrap input:focus{outline:none}
+.account-email-wrap{border-style:dashed}
+.account-lock{padding:0 14px;color:#9e9a9e;font-size:10px}
+.settings-view .halo-account-form small{color:#a99eaa;font-size:11px;line-height:1.5}
+.account-save-row{display:grid;gap:10px;margin-top:3px}
+.settings-view .halo-account-form .account-save-row p{margin:0;color:#e7c98e;font-size:12px}
+.settings-view .halo-account-form button{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 18px;border:1px solid #f2d79a66;border-radius:13px;background:linear-gradient(105deg,#9a3548,#8d6334 55%,#69428e);box-shadow:0 9px 24px #0005,inset 0 1px #fff3;font-size:14px}
+.settings-view .halo-account-form button b{font-size:19px}
+.settings-view .account-back{width:100%;margin:12px 0 0;border-color:#ffffff20;background:#ffffff08}
+@media(max-width:420px){.account-field label em{font-size:8px}.account-hero:after{right:7px;font-size:76px}.account-preview{margin-top:17px}}
 </style><style id="halo-settings-subsections-style">
 .settings-view .halo-settings-subsections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:11px;margin:20px 0}
 .settings-view .halo-settings-subsection{display:flex;align-items:flex-start;gap:12px;min-height:90px;padding:16px;border:1px solid #ffffff16;border-radius:15px;background:linear-gradient(145deg,#1a1421,#100d16);text-align:left}
@@ -812,7 +848,11 @@ html body #access-panel button#verify-code{
       if(error||!user){openSettingsPage();detail.innerHTML='<h2>Cuenta</h2><p>Inicia sesión nuevamente para administrar tus datos.</p><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';document.getElementById('settings-detail-back').addEventListener('click',closeSettingsPage);return;}
       const meta=user.user_metadata||{};
       openSettingsPage();
-      detail.innerHTML='<div class="status"><span class="dot"></span> Datos de tu cuenta</div><h2>Cuenta</h2><h3>Identidad y datos personales</h3><p>Administra tu nombre de usuario y el nombre que se muestra en Haloia. Esto es independiente del editor visual de tu perfil.</p><form id="halo-account-form" class="halo-account-form"><label for="halo-account-username">Nombre de usuario</label><input id="halo-account-username" name="username" minlength="2" maxlength="32" autocomplete="username" required value="'+escapeHtml(String(meta.username||''))+'" placeholder="Tu nombre de usuario"><small>Será tu identificador dentro de Haloia.</small><label for="halo-account-display">Nombre para mostrar</label><input id="halo-account-display" name="display_name" maxlength="50" value="'+escapeHtml(String(meta.display_name||meta.full_name||meta.name||''))+'" placeholder="Cómo quieres que te vean"><label for="halo-account-email">Correo electrónico</label><input id="halo-account-email" type="email" value="'+escapeHtml(String(user.email||''))+'" readonly><small>El correo está vinculado al inicio de sesión.</small><p id="halo-account-message" role="status" aria-live="polite"></p><button type="submit" id="halo-account-save">Guardar cambios</button></form><button class="back-home" id="settings-detail-back" type="button">← Volver a configuración</button>';
+      detail.innerHTML='<div class="account-hero"><div class="account-hero-top"><span class="account-kicker">HALOIA ID</span><span class="account-live"><i></i> Cuenta activa</span></div><div class="account-avatar">✦</div><div class="account-hero-copy"><h2>Tu cuenta</h2><p>Administra la identidad con la que formas parte de Haloia.</p></div><div class="account-preview"><span class="account-preview-label">IDENTIDAD ACTUAL</span><strong id="halo-account-preview-name">'+escapeHtml(String(meta.display_name||meta.full_name||meta.name||'Tu nombre'))+'</strong><span id="halo-account-preview-user">@'+escapeHtml(String(meta.username||'tuusuario'))+'</span></div></div><div class="account-section-heading"><span>01</span><div><h3>Identidad y datos personales</h3><p>Estos datos son independientes del editor visual de tu perfil.</p></div></div><form id="halo-account-form" class="halo-account-form"><div class="account-field"><label for="halo-account-username"><span>Nombre de usuario</span><em>IDENTIFICADOR</em></label><div class="account-input-wrap"><span class="account-input-prefix">@</span><input id="halo-account-username" name="username" minlength="2" maxlength="32" autocomplete="username" required value="'+escapeHtml(String(meta.username||''))+'" placeholder="Tu nombre de usuario"></div><small>Es único y permite que otras personas te encuentren.</small></div><div class="account-field"><label for="halo-account-display"><span>Nombre para mostrar</span><em>PÚBLICO</em></label><div class="account-input-wrap"><span class="account-input-prefix">✧</span><input id="halo-account-display" name="display_name" maxlength="50" value="'+escapeHtml(String(meta.display_name||meta.full_name||meta.name||''))+'" placeholder="Cómo quieres que te vean"></div><small>Es el nombre visible en tu identidad de Haloia.</small></div><div class="account-field"><label for="halo-account-email"><span>Correo electrónico</span><em>INICIO DE SESIÓN</em></label><div class="account-input-wrap account-email-wrap"><span class="account-input-prefix">✉</span><input id="halo-account-email" type="email" value="'+escapeHtml(String(user.email||''))+'" readonly><span class="account-lock">●</span></div><small>Este correo está vinculado a tu método de acceso y no se cambia aquí.</small></div><div class="account-save-row"><p id="halo-account-message" role="status" aria-live="polite"></p><button type="submit" id="halo-account-save"><span>Guardar cambios</span><b>→</b></button></div></form><button class="back-home account-back" id="settings-detail-back" type="button">← Volver a configuración</button>';
+      const accountUsername=document.getElementById('halo-account-username');
+      const accountDisplay=document.getElementById('halo-account-display');
+      accountUsername.addEventListener('input',()=>{document.getElementById('halo-account-preview-user').textContent='@'+(accountUsername.value.trim()||'tuusuario');});
+      accountDisplay.addEventListener('input',()=>{document.getElementById('halo-account-preview-name').textContent=accountDisplay.value.trim()||'Tu nombre';});
       document.getElementById('halo-account-form').addEventListener('submit',async event=>{
        event.preventDefault();
        const form=event.currentTarget,save=form.querySelector('#halo-account-save'),message=form.querySelector('#halo-account-message');
