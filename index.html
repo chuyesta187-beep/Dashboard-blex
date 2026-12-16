@@ -3169,14 +3169,22 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  const current=document.getElementById('haloia-language-current'), empty=document.getElementById('haloia-language-empty');
  let active='es';
  const original=new WeakMap(), rendered=new WeakMap(), originalAttrs=new WeakMap();
+ function translateString(source,dict){
+  let result=source;
+  const phrases=Object.keys(dict).filter(Boolean).sort((a,b)=>b.length-a.length);
+  for(const phrase of phrases){
+   if(result.includes(phrase))result=result.split(phrase).join(dict[phrase]);
+  }
+  return result;
+ }
  function translateTextNode(node,dict){
   const currentValue=node.nodeValue;
   if(!original.has(node)|| (rendered.has(node)&&currentValue!==rendered.get(node))) original.set(node,currentValue);
-  const source=original.get(node), base=source.trim();
-  if(!base)return;
-  const value=dict[base];
-  const next=value!==undefined?source.replace(base,value):source;
-  if(node.nodeValue!==next)node.nodeValue=next;rendered.set(node,next);
+  const source=original.get(node);
+  if(!source.trim())return;
+  const next=translateString(source,dict);
+  if(node.nodeValue!==next)node.nodeValue=next;
+  rendered.set(node,next);
  }
  function translateAttributes(scope,dict){
   const elements=[];
@@ -3189,7 +3197,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     if(!saved){saved={};originalAttrs.set(el,saved);}
     const currentValue=el.getAttribute(attr);
     if(!(attr in saved)|| (saved['_rendered_'+attr]!==undefined&&currentValue!==saved['_rendered_'+attr]))saved[attr]=currentValue;
-    const source=saved[attr],translated=dict[source]||source;
+    const source=saved[attr],translated=translateString(source,dict);
     if(currentValue!==translated)el.setAttribute(attr,translated);saved['_rendered_'+attr]=translated;
    }
   }
