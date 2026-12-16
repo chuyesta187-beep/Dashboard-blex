@@ -2559,7 +2559,7 @@ function escapeHtml(value) {
     return;
   }
   const publicProfileMatch=window.location.pathname.match(/^\/([^/]{1,96})\/?$/);
-  if(publicProfileMatch){
+  if(publicProfileMatch&&!/^\/index\.html$/i.test(window.location.pathname)){
     const unavailableMain=document.querySelector('main');
     unavailableMain.classList.add('app-main');
     document.title='Perfiles · Haloia';
