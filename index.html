@@ -103,6 +103,42 @@ main.app-main{display:flex;align-items:center;justify-content:center;width:100%;
 main.app-main .app-view{width:100%;max-width:920px;margin:0 auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 
 
+/* Tema ambiental de portada aplicado únicamente al panel autenticado */
+body:has(main.app-main){background:radial-gradient(ellipse at 50% 38%,#19382d 0%,#17111d 43%,#08090d 100%)!important;color:#fff}
+body:has(main.app-main):before{background:#9d2945!important;opacity:.24!important}
+body:has(main.app-main):after{background:#27654b!important;opacity:.24!important}
+body:has(main.app-main) main.app-main{background:transparent!important}
+body:has(main.app-main) main.app-main .app-view{color:#f7f5f7!important}
+body:has(main.app-main) main.app-main .status,
+body:has(main.app-main) main.app-main .stats-note{color:#e5a8bd!important;border-color:#b65b744d!important;background:linear-gradient(105deg,#702b402e,#245a4530)!important}
+body:has(main.app-main) main.app-main .dot{background:#d9859d!important;box-shadow:0 0 12px #d9859d!important}
+body:has(main.app-main) main.app-main .stat-card,
+body:has(main.app-main) main.app-main .analytics-card,
+body:has(main.app-main) main.app-main .settings-option,
+body:has(main.app-main) main.app-main .settings-detail,
+body:has(main.app-main) main.app-main .halo-setting-card,
+body:has(main.app-main) main.app-main .halo-profile-panel,
+body:has(main.app-main) main.app-main .halo-studio-section,
+body:has(main.app-main) main.app-main .halo-asset-card,
+body:has(main.app-main) main.app-main [class*="card"],
+body:has(main.app-main) main.app-main [class*="panel"],
+body:has(main.app-main) main.app-main [class*="tile"],
+body:has(main.app-main) main.app-main [class*="box"]{border-color:#a6b9a52b!important;background:linear-gradient(135deg,#25483a9c 0%,#211923c9 52%,#3a1c2bb0 100%)!important;box-shadow:0 16px 42px #0005,inset 0 1px #ffffff0b!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body:has(main.app-main) main.app-main .stat-icon{border-color:#c17a9366!important;background:linear-gradient(135deg,#8f405333,#356b4a55)!important;color:#f0c4d0!important;box-shadow:0 5px 18px #174b3540!important}
+body:has(main.app-main) main.app-main button,
+body:has(main.app-main) main.app-main .app-action,
+body:has(main.app-main) main.app-main .early-access,
+body:has(main.app-main) main.app-main .halo-setting-save{border-color:#b66d805c!important;background:linear-gradient(110deg,#843c52 0%,#5b3548 52%,#315b47 100%)!important;color:#fff!important;box-shadow:0 9px 24px #0004!important}
+body:has(main.app-main) main.app-main input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=file]),
+body:has(main.app-main) main.app-main textarea,
+body:has(main.app-main) main.app-main select{border-color:#91aa9850!important;background:#0d1713d9!important;color:#fff!important}
+body:has(main.app-main) main.app-main h1 span{background:linear-gradient(100deg,#fff 10%,#e5b3c2 55%,#a9c9b2 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+body:has(main.app-main) main.app-main .description,
+body:has(main.app-main) main.app-main .stat-detail{color:#c4c2c6!important}
+body:has(main.app-main) main.app-main .mobile-menu-trigger{border-color:#a66b805c!important;background:linear-gradient(135deg,#462331f7,#203d30f7)!important;color:#f5dce4!important;box-shadow:0 9px 30px #0008!important}
+body:has(main.app-main) main.app-main .mobile-menu-panel{border-color:#a66b805c!important;background:linear-gradient(155deg,#291a22fb,#10251cfc)!important}
+@media(max-width:600px){body:has(main.app-main) main.app-main .stats-grid{gap:11px}}
+
 /* Resumen estadístico provisional */
 .stats-note{margin:34px 0 16px;color:#d99bb8;font-size:11px;font-weight:850;letter-spacing:.16em}
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:100%;margin:0 auto}
