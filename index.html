@@ -479,7 +479,18 @@ html body #access-panel button#verify-code{
 .settings-view [hidden]{display:none!important}
 @keyframes haloSettingsEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.settings-view .settings-detail-page{animation:none}}
-</style></head>
+</style><style id="haloia-home-simple">
+body:not(:has(main.app-main)){background:#09090b!important;padding:18px 14px!important}
+body:not(:has(main.app-main)):before,body:not(:has(main.app-main)):after{display:none!important}
+body:not(:has(main.app-main)) main{background:#111114!important;border:1px solid #29292f!important;border-radius:18px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:not(:has(main.app-main)) .brand-mark:before{display:none!important}
+body:not(:has(main.app-main)) .logo{animation:none!important;filter:none!important}
+body:not(:has(main.app-main)) .status{background:#17131f!important;border-color:#594078!important;color:#d7c4f5!important}
+body:not(:has(main.app-main)) .dot{background:#a78bfa!important;box-shadow:none!important;animation:none!important}
+body:not(:has(main.app-main)) h1 span{background:none!important;color:#c4a7ff!important;-webkit-text-fill-color:currentColor!important}
+body:not(:has(main.app-main)) .access-panel{background:#0c0c0f!important;border-color:#29292f!important;box-shadow:none!important}
+</style>
+</head>
 <body>
 
 <div id="haloia-language-widget">
@@ -491,8 +502,6 @@ html body #access-panel button#verify-code{
  </section>
 </div>
 
-<div class="ambient" aria-hidden="true"></div><div class="glow" aria-hidden="true"></div>
-<span class="rose r1" aria-hidden="true">✦</span><span class="rose r2" aria-hidden="true">✧</span><span class="rose r3" aria-hidden="true">✧</span><span class="rose r4" aria-hidden="true">✦</span>
 
 <main>
 <div class="brand-mark"><img class="logo" src="https://i.ibb.co/29yTj5z/lv-0-20261212180631.png" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
