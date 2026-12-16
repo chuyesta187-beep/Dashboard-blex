@@ -257,6 +257,22 @@ body:not(:has(main.app-main)) .access-panel input{border-color:#ffffff24;border-
 body:not(:has(main.app-main)) .access-panel input:focus{border-color:#9c7bff;box-shadow:0 0 0 3px #8b5cf626;}
 body:not(:has(main.app-main)) .rule{background:linear-gradient(90deg,transparent,#a77cff,#5865f2,transparent);}
 @media(max-width:480px){body:not(:has(main.app-main)){padding:14px 12px}body:not(:has(main.app-main)) main{padding:26px 17px;border-radius:24px}body:not(:has(main.app-main)) .access-panel{padding:16px}}
+
+/* Footer transparente y navegación interna */
+.haloia-footer{background:rgba(10,12,20,.34)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(180,155,255,.24)!important}
+.haloia-footer-links button{padding:0;border:0;background:transparent;color:#aaa5b5;font:inherit;font-size:12px;line-height:1.35;text-align:left;cursor:pointer}
+.haloia-footer-links button:hover{color:#d2baff}
+.haloia-footer-modal[hidden]{display:none!important}
+.haloia-footer-modal{position:fixed;z-index:100000;inset:0;display:grid;place-items:center;padding:18px;background:rgba(3,3,8,.72);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.haloia-footer-modal-card{position:relative;width:min(100%,680px);max-height:min(82svh,760px);overflow:auto;padding:clamp(24px,5vw,38px);border:1px solid rgba(190,160,255,.3);border-radius:23px;background:rgba(17,13,25,.78);box-shadow:0 24px 80px rgba(0,0,0,.5);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#f5f1fa}
+.haloia-footer-modal-content h2{margin:0 42px 22px 0;font-size:clamp(25px,5vw,34px);letter-spacing:-.04em}
+.haloia-footer-modal-content h3{margin:22px 0 8px;color:#e3c8ff;font-size:15px}
+.haloia-footer-modal-content p{margin:10px 0;color:#c7bfce;font-size:14px;line-height:1.75}
+.haloia-footer-modal-close{position:absolute;top:13px;right:15px;width:38px;height:38px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0b;color:#fff;font-size:25px;cursor:pointer}
+.footer-policy-note{padding-top:13px;border-top:1px solid #ffffff18;color:#a99caf!important;font-size:11px!important}
+.footer-modal-action{display:inline-flex;padding:12px 16px;border:1px solid #a879dc66;border-radius:12px;background:#8b5cf622;color:#e4ccff;text-decoration:none;font-weight:750}
+@media(max-width:560px){.haloia-footer-modal{padding:12px}.haloia-footer-modal-card{max-height:86svh;border-radius:18px}}
+
 </style>
 <style>
 /* Haloia custom language selector */
@@ -595,12 +611,48 @@ body:not(:has(main.app-main)) main{flex:0 0 auto!important;margin:auto auto 0!im
    </a>
   </div>
   <div class="haloia-footer-links">
-   <section><h2>Explorar</h2><a href="/">Inicio</a><span>Perfiles</span><span>Insignias</span><span>Novedades</span></section>
-   <section><h2>Información</h2><span>Política de privacidad</span><span>Términos de servicio</span><span>Centro de ayuda</span><a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">Servidor de soporte ↗</a></section>
+   <section><h2>Explorar</h2><a href="/" data-footer-page="home">Inicio</a><button type="button" data-footer-page="profiles">Perfiles</button><button type="button" data-footer-page="badges">Insignias</button><button type="button" data-footer-page="updates">Novedades</button></section>
+   <section><h2>Información</h2><button type="button" data-footer-page="privacy">Política de privacidad</button><button type="button" data-footer-page="terms">Términos de servicio</button><button type="button" data-footer-page="help">Centro de ayuda</button><a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">Servidor de soporte ↗</a></section>
   </div>
   <div class="haloia-footer-bottom"><span>© 2026 Haloia. Todos los derechos reservados.</span><a href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">Discord</a></div>
  </div>
-</footer><!-- Supabase se carga de forma asíncrona desde el controlador de acceso para no bloquear los botones. -->
+</footer>
+<div class="haloia-footer-modal" id="haloia-footer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="haloia-footer-modal-title">
+ <div class="haloia-footer-modal-card">
+  <button class="haloia-footer-modal-close" type="button" aria-label="Cerrar">×</button>
+  <div class="haloia-footer-modal-content" id="haloia-footer-modal-content"></div>
+ </div>
+</div>
+<script id="haloia-footer-navigation">
+(()=>{
+ const modal=document.getElementById('haloia-footer-modal');
+ const content=document.getElementById('haloia-footer-modal-content');
+ if(!modal||!content)return;
+ const pages={
+  profiles:{title:'Perfiles',body:'<p>Descubre las identidades y páginas de la comunidad Haloia.</p><p>La exploración pública de perfiles estará disponible aquí cuando esa sección esté habilitada.</p>'},
+  badges:{title:'Insignias',body:'<p>Consulta las insignias disponibles y las que puedes reclamar en Haloia.</p><p>Esta sección se habilitará con el catálogo de insignias.</p>'},
+  updates:{title:'Novedades',body:'<p>En este apartado encontrarás anuncios, cambios y nuevas funciones de Haloia.</p><p>Próximamente se publicarán aquí las novedades oficiales.</p>'},
+  privacy:{title:'Política de privacidad',body:'<h3>Información y privacidad</h3><p>Haloia es una plataforma para crear perfiles y expresar tu identidad digital. La información que envíes al crear una cuenta o utilizar sus funciones puede ser procesada para prestar y proteger el servicio.</p><h3>Uso de la información</h3><p>Los datos se utilizan para gestionar el acceso a la cuenta, mantener las funciones de la plataforma, atender solicitudes de soporte y proteger el servicio frente a usos indebidos.</p><h3>Visibilidad</h3><p>Antes de publicar información personal en tu perfil, revisa qué contenido será visible para otras personas. No publiques contraseñas, códigos de acceso ni información sensible.</p><h3>Seguridad y contacto</h3><p>Haloia aplica medidas técnicas para proteger el servicio, aunque ningún sistema puede garantizar seguridad absoluta. Para consultas sobre privacidad, contacta con el equipo mediante el servidor oficial de soporte.</p><p class="footer-policy-note">Esta es la información general de privacidad publicada en el sitio; debe actualizarse para reflejar exactamente todos los proveedores, datos y plazos de conservación utilizados por Haloia.</p>'},
+  terms:{title:'Términos de servicio',body:'<h3>Uso de Haloia</h3><p>Al utilizar Haloia, aceptas respetar estos términos y las normas aplicables. Debes proporcionar información correcta y mantener protegidas tus credenciales.</p><h3>Conducta</h3><p>No está permitido suplantar a otras personas, acosar, publicar contenido ilegal, distribuir enlaces maliciosos ni utilizar la plataforma para engañar o perjudicar a otras personas.</p><h3>Contenido y cuentas</h3><p>Eres responsable del contenido que publicas y debes contar con los derechos o permisos necesarios para compartirlo. Haloia puede limitar contenido o cuentas que incumplan las normas o pongan en riesgo el servicio.</p><h3>Cambios del servicio</h3><p>Las funciones pueden cambiar, mejorar o dejar de estar disponibles. Las actualizaciones importantes de estos términos se publicarán en esta sección.</p><p class="footer-policy-note">Estos términos son una versión inicial informativa y deben revisarse antes de considerarse condiciones legales definitivas.</p>'},
+  help:{title:'Centro de ayuda',body:'<p>¿Necesitas ayuda con tu cuenta, inicio de sesión, perfil o insignias?</p><p>Visita el servidor oficial de soporte para comunicarte con la comunidad y recibir asistencia.</p><p><a class="footer-modal-action" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">Abrir servidor de soporte ↗</a></p>'}
+ };
+ function close(){modal.hidden=true;document.body.classList.remove('footer-modal-open');}
+ document.addEventListener('click',event=>{
+  const trigger=event.target.closest('[data-footer-page]');
+  if(trigger){
+   const key=trigger.dataset.footerPage;
+   if(key==='home')return;
+   const page=pages[key];if(!page)return;
+   event.preventDefault();
+   content.innerHTML='<h2 id="haloia-footer-modal-title">'+page.title+'</h2>'+page.body;
+   modal.hidden=false;document.body.classList.add('footer-modal-open');
+   modal.querySelector('.haloia-footer-modal-close').focus();
+  }
+  if(event.target===modal||event.target.closest('.haloia-footer-modal-close'))close();
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+})();
+</script><!-- Supabase se carga de forma asíncrona desde el controlador de acceso para no bloquear los botones. -->
 <script>
 (async () => {
  let supabaseClient=null;
