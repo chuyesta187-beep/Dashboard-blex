@@ -3176,32 +3176,56 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  });
 })();
 </script>
-<style id="haloia-christmas-theme">
-#haloia-holiday-snow{position:fixed;z-index:99990;inset:0;pointer-events:none;overflow:hidden;background-image:radial-gradient(2px 2px at 12% 18%,#fff9 50%,transparent 60%),radial-gradient(2px 2px at 76% 34%,#d9f3ffbb 50%,transparent 60%),radial-gradient(1.5px 1.5px at 43% 72%,#fff9 50%,transparent 60%),radial-gradient(2px 2px at 91% 83%,#fff8 50%,transparent 60%);background-size:230px 260px,310px 350px,270px 300px,360px 390px;animation:haloiaSnowFall 22s linear infinite;opacity:.36}#haloia-holiday-greeting{position:fixed;z-index:99991;top:14px;right:16px;padding:8px 12px;border:1px solid #d7e8ff55;border-radius:999px;background:linear-gradient(110deg,#123b2cdd,#761d35dd);color:#fff2d8;font:800 11px/1.2 system-ui,sans-serif;box-shadow:0 6px 22px #0005;pointer-events:none;letter-spacing:.04em}@keyframes haloiaSnowFall{from{background-position:0 -260px,0 -350px,0 -300px,0 -390px}to{background-position:0 520px,0 700px,0 600px,0 780px}}@media(prefers-reduced-motion:reduce){#haloia-holiday-snow{animation:none}}
-</style><script id="haloia-christmas-theme-script">(()=>{const add=()=>{if(document.getElementById('haloia-holiday-snow'))return;const snow=document.createElement('div');snow.id='haloia-holiday-snow';snow.setAttribute('aria-hidden','true');document.body.appendChild(snow);const tag=document.createElement('div');tag.id='haloia-holiday-greeting';tag.textContent='🎄 Espíritu navideño · Haloia';tag.setAttribute('aria-hidden','true');document.body.appendChild(tag);};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else add();})();</script>
 
-<style id="haloia-christmas-fullsite-v2">
-/* Decoración navideña global: ornamental, ligera y sin bloquear controles. */
-#haloia-xmas-garland{position:fixed;z-index:99989;top:0;left:0;width:100%;height:24px;pointer-events:none;opacity:.92;background:linear-gradient(180deg,#ffffff08,transparent)}
-#haloia-xmas-garland:before{content:"";position:absolute;left:0;right:0;top:5px;height:9px;border-top:1px solid #d9c59a99;border-radius:0 0 50% 50%;filter:drop-shadow(0 2px 3px #0008)}
-#haloia-xmas-garland:after{content:"";position:absolute;left:0;right:0;top:7px;height:13px;background:radial-gradient(ellipse at 4% 30%,#ff6b6b 0 3px,transparent 4px),radial-gradient(ellipse at 12% 65%,#f9d66b 0 3px,transparent 4px),radial-gradient(ellipse at 20% 30%,#75e6b1 0 3px,transparent 4px),radial-gradient(ellipse at 28% 65%,#9ac7ff 0 3px,transparent 4px),radial-gradient(ellipse at 36% 30%,#ff6b6b 0 3px,transparent 4px),radial-gradient(ellipse at 44% 65%,#f9d66b 0 3px,transparent 4px),radial-gradient(ellipse at 52% 30%,#75e6b1 0 3px,transparent 4px),radial-gradient(ellipse at 60% 65%,#9ac7ff 0 3px,transparent 4px),radial-gradient(ellipse at 68% 30%,#ff6b6b 0 3px,transparent 4px),radial-gradient(ellipse at 76% 65%,#f9d66b 0 3px,transparent 4px),radial-gradient(ellipse at 84% 30%,#75e6b1 0 3px,transparent 4px),radial-gradient(ellipse at 92% 65%,#9ac7ff 0 3px,transparent 4px);filter:drop-shadow(0 0 5px #fff7);animation:haloiaXmasTwinkle 2.8s ease-in-out infinite alternate}
-#haloia-xmas-corner{position:fixed;z-index:99988;left:10px;bottom:10px;display:flex;gap:8px;align-items:flex-end;pointer-events:none;opacity:.78;filter:drop-shadow(0 4px 8px #0008);font-size:clamp(19px,3vw,27px)}
-#haloia-xmas-corner span:nth-child(2){font-size:.82em;transform:translateY(-4px)}
-#haloia-xmas-corner-right{position:fixed;z-index:99988;right:10px;bottom:10px;pointer-events:none;opacity:.72;font-size:clamp(20px,3vw,28px);filter:drop-shadow(0 4px 8px #0008)}
-/* Toques festivos sutiles en tarjetas y superficies de las secciones. */
-:is(.stat-card,.analytics-card,.settings-option,.settings-detail,.badge-feature-inner,.template-card,.template-item,.profile-card,.profile-section,.editor-card,.music-card){border-color:#d8b77b35;box-shadow:0 12px 34px #0003,0 0 0 1px #d8b77b08,inset 0 1px #fff1}
-:is(.stat-icon,.settings-option-icon,.badge-preview-icon){border-color:#d8b77b55}
-:is(.app-action,.early-access,.badge-buy,.send-code,.username-form button){background-image:linear-gradient(105deg,#a52b49 0%,#7e3c9e 54%,#3b6e63 100%)}
-@keyframes haloiaXmasTwinkle{from{opacity:.62}to{opacity:1}}
-@media(max-width:520px){#haloia-xmas-garland{height:19px}#haloia-xmas-garland:before{top:4px}#haloia-xmas-garland:after{top:6px}#haloia-xmas-corner{left:6px;bottom:6px}#haloia-xmas-corner-right{right:6px;bottom:6px}}
-@media(prefers-reduced-motion:reduce){#haloia-xmas-garland:after{animation:none}}
+<style id="haloia-christmas-premium">
+:root{--xmas-gold:#e8c982;--xmas-red:#b83d56;--xmas-green:#397b65}
+#haloia-xmas-stage{position:fixed;inset:0;z-index:99980;pointer-events:none;overflow:hidden}
+#haloia-xmas-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.72}
+#haloia-xmas-topper{position:fixed;z-index:99987;top:0;left:0;right:0;height:54px;pointer-events:none;overflow:hidden}
+#haloia-xmas-topper:before{content:"";position:absolute;left:-2%;right:-2%;top:-27px;height:60px;border-bottom:1px solid #d9c18a88;border-radius:0 0 50% 50%;box-shadow:0 4px 13px #0005}
+#haloia-xmas-topper:after{content:"";position:absolute;left:0;right:0;top:13px;height:22px;background:
+radial-gradient(ellipse at 3% 0%,#e7c57a 0 2px,transparent 3px),radial-gradient(ellipse at 7% 60%,#e34f62 0 5px,transparent 6px),
+radial-gradient(ellipse at 15% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 19% 60%,#5bc49a 0 5px,transparent 6px),
+radial-gradient(ellipse at 27% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 31% 60%,#f0cf79 0 5px,transparent 6px),
+radial-gradient(ellipse at 39% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 43% 60%,#e34f62 0 5px,transparent 6px),
+radial-gradient(ellipse at 51% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 55% 60%,#5bc49a 0 5px,transparent 6px),
+radial-gradient(ellipse at 63% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 67% 60%,#f0cf79 0 5px,transparent 6px),
+radial-gradient(ellipse at 75% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 79% 60%,#e34f62 0 5px,transparent 6px),
+radial-gradient(ellipse at 87% 0%,#d8c18b 0 2px,transparent 3px),radial-gradient(ellipse at 91% 60%,#5bc49a 0 5px,transparent 6px),
+radial-gradient(ellipse at 99% 0%,#d8c18b 0 2px,transparent 3px);
+filter:drop-shadow(0 0 6px #f5d99b99);animation:xmasLights 2.4s ease-in-out infinite alternate}
+#haloia-xmas-ribbon{position:fixed;z-index:99986;top:57px;left:50%;transform:translateX(-50%);padding:7px 15px;border:1px solid #d7bb8055;border-radius:0 0 13px 13px;background:linear-gradient(100deg,#183a30ed,#28152fed 48%,#592337ed);color:#f9e8c6;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;box-shadow:0 9px 25px #0005;pointer-events:none;white-space:nowrap}
+#haloia-xmas-left,#haloia-xmas-right{position:fixed;z-index:99985;bottom:0;width:clamp(74px,12vw,155px);height:clamp(120px,19vw,220px);pointer-events:none;opacity:.78;filter:drop-shadow(0 8px 12px #0008)}
+#haloia-xmas-left{left:0}
+#haloia-xmas-right{right:0;transform:scaleX(-1)}
+#haloia-xmas-left:before,#haloia-xmas-right:before{content:"";position:absolute;left:0;bottom:-15px;width:100%;height:100%;background:
+radial-gradient(ellipse at 8% 90%,#235c48 0 14%,transparent 15%),radial-gradient(ellipse at 27% 72%,#31775b 0 17%,transparent 18%),radial-gradient(ellipse at 10% 53%,#235c48 0 16%,transparent 17%),radial-gradient(ellipse at 44% 91%,#174a3b 0 18%,transparent 19%),radial-gradient(ellipse at 28% 100%,#174a3b 0 25%,transparent 26%)}
+#haloia-xmas-left:after,#haloia-xmas-right:after{content:"✦  ✧";position:absolute;left:12px;bottom:58px;color:#f0d28c;font-size:clamp(17px,3vw,27px);text-shadow:0 0 12px #f4d48c}
+#haloia-xmas-seal{position:fixed;z-index:99984;right:17px;top:64px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #e6c98177;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff5,#fff0 55%),linear-gradient(145deg,#a6384f,#28624f);color:#fff0cf;font-size:21px;box-shadow:0 0 0 4px #d9bd7920,0 8px 25px #0005;pointer-events:none}
+:is(.stat-card,.analytics-card,.settings-option,.settings-detail,.badge-feature-inner,.template-card,.template-item,.profile-card,.profile-section,.editor-card,.music-card){position:relative;border-color:#d9bd7948;box-shadow:0 14px 38px #0004,0 0 0 1px #d9bd7910,inset 0 1px #fff2}
+:is(.stat-card,.analytics-card,.settings-option,.settings-detail,.badge-feature-inner,.template-card,.template-item,.profile-card,.profile-section,.editor-card,.music-card):after{content:"✧";position:absolute;top:10px;right:13px;color:#e6c98166;font-size:14px;pointer-events:none}
+:is(.stat-icon,.settings-option-icon,.badge-preview-icon){border-color:#d9bd7980;box-shadow:0 0 20px #d9bd7920}
+:is(.app-action,.early-access,.badge-buy,.send-code,.username-form button){background-image:linear-gradient(105deg,#a73550 0%,#7541a0 52%,#286b57 100%)}
+@keyframes xmasLights{from{opacity:.68}to{opacity:1;filter:drop-shadow(0 0 10px #f5d99b)}}
+@media(max-width:520px){#haloia-xmas-ribbon{top:51px;font-size:9px;padding:6px 10px}#haloia-xmas-seal{top:57px;right:10px;width:34px;height:34px;font-size:17px}#haloia-xmas-left,#haloia-xmas-right{opacity:.52;height:112px;width:68px}#haloia-xmas-topper{height:43px}}
+@media(prefers-reduced-motion:reduce){#haloia-xmas-topper:after{animation:none}}
 </style>
-<script id="haloia-christmas-fullsite-v2">
+<script id="haloia-christmas-premium-script">
 (()=>{const add=()=>{
- if(document.getElementById('haloia-xmas-garland'))return;
- const garland=document.createElement('div');garland.id='haloia-xmas-garland';garland.setAttribute('aria-hidden','true');document.body.appendChild(garland);
- const left=document.createElement('div');left.id='haloia-xmas-corner';left.setAttribute('aria-hidden','true');left.innerHTML='<span>🎁</span><span>🎄</span>';document.body.appendChild(left);
- const right=document.createElement('div');right.id='haloia-xmas-corner-right';right.setAttribute('aria-hidden','true');right.textContent='❄️';document.body.appendChild(right);
+ if(document.getElementById('haloia-xmas-stage'))return;
+ const stage=document.createElement('div');stage.id='haloia-xmas-stage';stage.setAttribute('aria-hidden','true');
+ const canvas=document.createElement('canvas');canvas.id='haloia-xmas-canvas';stage.appendChild(canvas);document.body.appendChild(stage);
+ const topper=document.createElement('div');topper.id='haloia-xmas-topper';topper.setAttribute('aria-hidden','true');document.body.appendChild(topper);
+ const ribbon=document.createElement('div');ribbon.id='haloia-xmas-ribbon';ribbon.textContent='✦ A season of wonder · Haloia ✦';ribbon.setAttribute('aria-hidden','true');document.body.appendChild(ribbon);
+ ['left','right'].forEach(side=>{const b=document.createElement('div');b.id='haloia-xmas-'+side;b.setAttribute('aria-hidden','true');document.body.appendChild(b);});
+ const seal=document.createElement('div');seal.id='haloia-xmas-seal';seal.textContent='❄';seal.setAttribute('aria-hidden','true');document.body.appendChild(seal);
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let w=0,h=0,flakes=[],raf=0;
+ const resize=()=>{const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.min(95,Math.max(38,Math.round(w*h/14500)))} ,()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.6,s:Math.random()*.8+.35,a:Math.random()*.48+.2,drift:Math.random()*.55-.275,phase:Math.random()*6.28}));};
+ const draw=()=>{ctx.clearRect(0,0,w,h);for(const f of flakes){f.y+=f.s;f.x+=f.drift+Math.sin(f.phase+=.012)*.18;if(f.y>h+5){f.y=-5;f.x=Math.random()*w;}if(f.x>w+5)f.x=-5;if(f.x< -5)f.x=w+5;ctx.beginPath();ctx.fillStyle='rgba(255,247,226,'+f.a+')';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}raf=requestAnimationFrame(draw);};
+ resize();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
+ addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();});
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add,{once:true});else add();
 })();
