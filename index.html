@@ -2623,8 +2623,22 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     }
     return;
   }
+  let haloAuthPageOpened=false;
+  function openHaloiaForSession(session){
+   if(!session?.user||haloAuthPageOpened||localStorage.getItem('halo_force_home'))return;
+   haloAuthPageOpened=true;
+   if(session.user.email)localStorage.setItem('halo_verified_email',session.user.email.toLowerCase());
+   showVerifiedPage();
+  }
+  if(supabaseClient){
+   supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session?.user){
+     setTimeout(()=>openHaloiaForSession(session),0);
+    }
+   });
+  }
   const initialSession=supabaseClient?(await supabaseClient.auth.getSession()).data.session:null;
-  if(!paypalParams.has('paypal')&&initialSession?.user&&!localStorage.getItem('halo_force_home')){localStorage.setItem('halo_verified_email',initialSession.user.email.toLowerCase());showVerifiedPage();}
+  if(!paypalParams.has('paypal')&&initialSession?.user)openHaloiaForSession(initialSession);
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
   if (paypalParams.get('paypal') === 'badge_success') {
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
