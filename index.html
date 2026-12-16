@@ -1550,12 +1550,6 @@ function renderSupportNew(){
 
 async function renderProfileSection() {
   const main=document.querySelector('main');
-  if(main){
-    main.classList.add('app-main');
-    main.innerHTML='<section class="app-view" style="max-width:760px;margin:10vh auto;text-align:center"><div class="status"><span class="dot"></span> Haloia</div><h1><span>Perfil en renovación</span></h1><p class="description">No disponible actualmente.</p></section>';
-  }
-  return;
-  const main=document.querySelector('main');
   if(!supabaseClient){renderStandaloneSection('Perfil','La gestión del perfil estará disponible próximamente.');return;}
   const {data:{user}}=await supabaseClient.auth.getUser();
   if(!user){renderStandaloneSection('Perfil','Personaliza la apariencia de tu perfil en Haloia.');return;}
@@ -2562,11 +2556,6 @@ function escapeHtml(value) {
   }
   const publicProfileMatch=window.location.pathname.match(/^\/([^/]{1,96})\/?$/);
   if(publicProfileMatch&&!/^\/index\.html$/i.test(window.location.pathname)){
-    const unavailableMain=document.querySelector('main');
-    unavailableMain.classList.add('app-main');
-    document.title='Perfiles · Haloia';
-    unavailableMain.innerHTML='<section class="app-view" style="max-width:760px;margin:10vh auto;text-align:center"><div class="status"><span class="dot"></span> Haloia</div><h1><span>Perfiles en renovación</span></h1><p class="description">No disponible actualmente.</p></section>';
-    return;
     let requestedUsername=''; try { requestedUsername=decodeURIComponent(publicProfileMatch[1]).trim(); } catch (_) { requestedUsername=''; } if(!requestedUsername || requestedUsername==='.' || requestedUsername==='..') { document.querySelector('main').innerHTML='<h1 class="halo-public-name">Enlace no válido</h1>'; return; }
     const main=document.querySelector('main');
     main.classList.add('app-main');
