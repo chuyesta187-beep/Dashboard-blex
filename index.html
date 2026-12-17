@@ -1398,7 +1398,7 @@ async function renderStoreSection() {
   const payButton=main.querySelector('#halo-store-paypal');
   if(payButton)payButton.addEventListener('click',async()=>{
     payButton.disabled=true;payButton.textContent='Conectando con PayPal…';
-    try{const payment=await postJson('/api/create-order',{product:'premium'});if(!payment.approvalUrl||!/^https:\\/\\/(www\\.)?(sandbox\\.)?paypal\\.com\\//i.test(payment.approvalUrl))throw new Error(payment.error||'PayPal no devolvió un enlace de pago válido.');window.location.assign(payment.approvalUrl);}
+    try{const payment=await postJson('/api/create-order',{product:'premium'});if(!payment.approvalUrl||!(payment.approvalUrl.startsWith('https://www.paypal.com/')||payment.approvalUrl.startsWith('https://paypal.com/')||payment.approvalUrl.startsWith('https://www.sandbox.paypal.com/')||payment.approvalUrl.startsWith('https://sandbox.paypal.com/')))throw new Error(payment.error||'PayPal no devolvió un enlace de pago válido.');window.location.assign(payment.approvalUrl);}
     catch(error){payButton.disabled=false;payButton.textContent='Pagar con PayPal';alert(error.message);}
   });
   if(!document.getElementById('halo-store-premium-style')){
@@ -2454,7 +2454,7 @@ async function renderBadgesSection(options = {}) {
  {title:'Equipo y comunidad',subtitle:'Reconocimientos por participar y ayudar a la comunidad.',items:[
  ['owner','Owner','Insignia oficial del propietario de Haloia.'],['staff','Staff','Forma parte del equipo de Haloia.'],['helper','Helper','Ayuda a los usuarios de la comunidad.'],['bug','Bug Hunter','Reporta errores al equipo.','Reportar'],['discord','Unirse a Discord','Únete a la comunidad de Discord.','Unirse a Discord']]},
  {title:'Premium y productos',subtitle:'Insignias relacionadas con compras, regalos y servicios.',items:[
- ['premium','Premium','Accede a ventajas Premium.','buy','premium','4.99'],['verified','Verified','Destaca tu perfil con la insignia verificada.','buy','verified','7.99'],['donor','Donor','Apoya el desarrollo de Haloia.','buy','donor','2.00'],['gifter','Gifter','Regala una insignia a otro usuario.','buy','gifter','3.99'],['image','Image Host','Desbloquea la insignia Image Host.','buy','image_host','4.99'],['domain','Domain Legend','Insignia para dominios personalizados.','buy','domain_legend','9.99']]},
+ ['premium','Premium','Accede a ventajas Premium.','buy','premium','10.00'],['verified','Verified','Destaca tu perfil con la insignia verificada.','buy','verified','7.99'],['donor','Donor','Apoya el desarrollo de Haloia.','buy','donor','2.00'],['gifter','Gifter','Regala una insignia a otro usuario.','buy','gifter','3.99'],['image','Image Host','Desbloquea la insignia Image Host.','buy','image_host','4.99'],['domain','Domain Legend','Insignia para dominios personalizados.','buy','domain_legend','9.99']]},
  {title:'Antigüedad',subtitle:'Reconocimientos para los primeros miembros.',items:[['og','OG','Sé miembro de los primeros días.'],['old_year','Año Viejo','Insignia especial de fin de año.']]},
  {title:'Eventos especiales',subtitle:'Insignias disponibles durante celebraciones de Haloia.',items:[['christmas','Evento navideño 2026','Insignia especial del evento navideño de Haloia.']]},
 
