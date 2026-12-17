@@ -1378,9 +1378,9 @@ function bindMobileMenu() {
   }
 }
 async function renderStoreSection() {
-  await renderBadgesSection({storeOnly:true});
   const main=document.querySelector('main');
   if(!main)return;
+  main.classList.add('app-main','badges-page');
   main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+
     '<div class="status"><span class="dot"></span> HALOIA MARKETPLACE · TIENDA</div>'+
     '<h1><span>Tienda</span></h1>'+
