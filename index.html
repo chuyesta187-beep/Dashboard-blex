@@ -1338,6 +1338,7 @@ const sendButton=document.getElementById('send-code');
  function mobileMenuMarkup() {
   return '<nav id="mobile-menu-area" class="haloia-horizontal-nav" aria-label="Navegación del panel">' +
     '<button type="button" data-nav="badges" class="haloia-horizontal-link" aria-label="Abrir Badges"><span class="haloia-horizontal-icon">✦</span><span>Badges</span></button>' +
+    '<button type="button" data-nav="store" class="haloia-horizontal-link" aria-label="Abrir Store"><span class="haloia-horizontal-icon">▣</span><span>Store</span></button>' +
     '<button type="button" id="halo-menu-signout" class="haloia-horizontal-link haloia-horizontal-logout"><span class="haloia-horizontal-icon">↪</span><span>Cerrar sesión</span></button>' +
   '</nav>';
 }
@@ -1358,6 +1359,7 @@ function bindMobileMenu() {
   const firstContent=main.firstElementChild;
   if(firstContent)main.insertBefore(nav,firstContent);else main.appendChild(nav);
   nav.querySelector('[data-nav="badges"]').addEventListener('click',()=>renderBadgesNew());
+  nav.querySelector('[data-nav="store"]').addEventListener('click',()=>renderStoreSection());
   const signout=nav.querySelector('#halo-menu-signout');
   signout.addEventListener('click',async()=>{
     if(!confirm('¿Quieres cerrar tu sesión de Haloia?'))return;
