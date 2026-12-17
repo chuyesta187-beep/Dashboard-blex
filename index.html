@@ -1380,23 +1380,20 @@ function bindMobileMenu() {
 async function renderStoreSection() {
   await renderBadgesSection({storeOnly:true});
   const main=document.querySelector('main');
-  const status=main.querySelector('.status');
-  const heading=main.querySelector('h1');
-  const description=main.querySelector('.description');
-  if(status)status.innerHTML='<span class="dot"></span> HALOIA MARKETPLACE · TIENDA';
-  if(heading)heading.innerHTML='<span>Tienda</span>';
-  if(description)description.textContent='Descubre insignias, ventajas y productos digitales para personalizar tu experiencia en Haloia.';
-  const storeView=main.querySelector('.app-view');
-  if(storeView&&!storeView.querySelector('.haloia-refresh-hero')){const hero=document.createElement('div');hero.className='haloia-refresh-hero';hero.innerHTML='<div><b>HALOIA · DIGITAL MARKETPLACE</b><h2>Tu identidad merece destacar.</h2><p>Explora reconocimientos, descubre productos digitales y encuentra nuevas formas de personalizar tu presencia en Haloia.</p></div><div class="haloia-refresh-symbol">✧</div>';storeView.querySelector('.description')?.after(hero);}
-  if(storeView&&!storeView.querySelector('.halo-store-plus')){
-   const plus=document.createElement('section');
-   plus.className='badge-category halo-store-plus';
-   plus.innerHTML='<div class="badge-category-heading"><h2>Planes</h2><p>Ventajas y funciones exclusivas para tu cuenta.</p></div><article class="badge-feature"><div class="badge-feature-inner"><div class="badge-feature-top"><span class="badge-feature-label">HALOIA PLUS</span></div><h2 class="badge-feature-title">Plan Plus</h2><p class="badge-feature-copy">Descubre las ventajas del plan Plus de Haloia.</p><button type="button" class="badge-buy halo-store-plus-open">Ver plan Plus</button></div></article>';
-   const custom=storeView.querySelector('.badge-custom-category');
-   if(custom)storeView.insertBefore(plus,custom);else storeView.appendChild(plus);
-   plus.querySelector('.halo-store-plus-open').addEventListener('click',()=>renderPremiumSection());
+  if(!main)return;
+  main.innerHTML='<section class="app-view">'+mobileMenuMarkup()+
+    '<div class="status"><span class="dot"></span> HALOIA MARKETPLACE · TIENDA</div>'+
+    '<h1><span>Tienda</span></h1>'+
+    '<p class="description">La tienda de Haloia estará disponible próximamente.</p>'+
+    '<div class="halo-store-empty" role="status"><span class="halo-store-empty-symbol">✧</span><h2>Estamos preparando algo nuevo</h2><p>El catálogo de productos y planes estará aquí cuando esté listo.</p></div>'+
+    '</section>';
+  bindMobileMenu();
+  if(!document.getElementById('halo-store-empty-style')){
+    const style=document.createElement('style');style.id='halo-store-empty-style';
+    style.textContent='.badges-page .halo-store-empty{max-width:760px;margin:34px auto 20px;padding:42px 22px;text-align:center;border:1px solid #f08ab455;border-radius:20px;background:linear-gradient(145deg,#351c30,#21152d);box-shadow:0 18px 48px #0004}.badges-page .halo-store-empty-symbol{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 16px;border:1px solid #f08ab477;border-radius:16px;background:#e879a022;color:#ffb6d0;font-size:28px}.badges-page .halo-store-empty h2{margin:0 0 9px;color:#ffe5ef;font-size:20px}.badges-page .halo-store-empty p{margin:0;color:#c7aec1;font-size:13px;line-height:1.6}@media(max-width:520px){.badges-page .halo-store-empty{padding:32px 16px}}';
+    document.head.appendChild(style);
   }
- }
+}
  
 function applyHaloiaCommerceDesign(){
  if(document.getElementById('haloia-commerce-design'))return;
