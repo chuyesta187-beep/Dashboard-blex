@@ -3610,16 +3610,25 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  translations.es=Object.assign(translations.es||{}, {'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.':'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.','Explorar':'Explorar','Inicio':'Inicio','Perfiles':'Perfiles','Insignias':'Insignias','Novedades':'Novedades','Información':'Información','Política de privacidad':'Política de privacidad','Términos de servicio':'Términos de servicio','Centro de ayuda':'Centro de ayuda','Servidor de soporte':'Servidor de soporte','Conecta con nuestra comunidad y recibe ayuda.':'Conecta con nuestra comunidad y recibe ayuda.','© 2026 Haloia. Todos los derechos reservados.':'© 2026 Haloia. Todos los derechos reservados.'});
  const completeLanguages=new Set(['es',...Object.keys(translations)]);
 
+ function getPanel(){return document.querySelector('main.app-main');}
+ function translatePanel(panel,dict){
+  if(!panel)return;
+  const walker=document.createTreeWalker(panel,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode()))translateTextNode(node,dict);
+  translateAttributes(panel,dict);
+ }
  function applyLanguage(code){
   if(!completeLanguages.has(code))code='es';
   active=code; const dict=translations[code]||{};
-  document.documentElement.lang=code;
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let node;while((node=walker.nextNode())){if(root.contains(node))continue;translateTextNode(node,dict);}
-  translateAttributes(document.body,dict);
+  const panel=getPanel();
+  // El selector puede estar visible en otras pantallas, pero la traducción solo afecta al panel autenticado.
+  if(panel){
+   document.documentElement.lang=code;
+   document.documentElement.dir=(code==='ar'||code==='he'||code==='ur'||code==='fa')?'rtl':'ltr';
+   translatePanel(panel,dict);
+  }
   current.textContent=(languageMeta[code]?.short||code.toUpperCase())+' '+(languageMeta[code]?.flag||'🌐');
   list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.code===code)));
-  document.documentElement.dir=(code==='ar'||code==='he'||code==='ur'||code==='fa')?'rtl':'ltr';
   try{localStorage.setItem('haloia_language',code);}catch(e){}
  }
  function render(filter=''){
@@ -3639,14 +3648,26 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  const observer=new MutationObserver(records=>{
   const dict=translations[active]||{};
   for(const record of records){
-   if(record.type==='characterData')translateTextNode(record.target,dict);
-   if(record.type==='attributes')translateAttributes(record.target,dict);
+   const panel=getPanel();
+   if(record.type==='characterData'){
+    if(panel&&panel.contains(record.target))translateTextNode(record.target,dict);
+   }
+   if(record.type==='attributes'){
+    if(panel&&(record.target===panel||panel.contains(record.target)))translateAttributes(record.target,dict);
+   }
    if(record.type==='childList')record.addedNodes.forEach(n=>{
-    if(n.nodeType===Node.TEXT_NODE)translateTextNode(n,dict);
-    else if(n.nodeType===Node.ELEMENT_NODE){
-     const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;
-     while((t=w.nextNode()))translateTextNode(t,dict);
-     translateAttributes(n,dict);
+    if(n.nodeType===Node.TEXT_NODE){
+     if(panel&&panel.contains(n))translateTextNode(n,dict);
+    }else if(n.nodeType===Node.ELEMENT_NODE){
+     if(n.matches('main.app-main'))translatePanel(n,dict);
+     else if(panel&&(panel===n||panel.contains(n))) {
+      const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;
+      while((t=w.nextNode()))translateTextNode(t,dict);
+      translateAttributes(n,dict);
+     }else{
+      const newPanel=n.querySelector?.('main.app-main');
+      if(newPanel)translatePanel(newPanel,dict);
+     }
     }
    });
   }
