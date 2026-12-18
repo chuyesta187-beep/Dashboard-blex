@@ -2,7 +2,7 @@ const PAYPAL_BASE=process.env.PAYPAL_MODE==="live"?"https://api-m.paypal.com":"h
 const PRODUCTS={
  halo_access:{reference:"halo_access",name:"Acceso anticipado a Haloia",price:"3.00"},
  premium:{reference:"halo_badge_premium",name:"Plan Plus de Haloia con insignia Premium",price:"10.00"},
- verified:{reference:"halo_badge_verified",name:"Insignia Verified de Haloia",price:"7.99"},
+ verified:{reference:"halo_badge_verified",name:"Insignia Verified de Haloia",price:"10.00"},
  donor:{reference:"halo_badge_donor",name:"Insignia Donor de Haloia",price:"2.00"},
  gifter:{reference:"halo_badge_gifter",name:"Insignia Gifter de Haloia",price:"3.99"},
  image_host:{reference:"halo_badge_image_host",name:"Insignia Image Host de Haloia",price:"4.99"},
