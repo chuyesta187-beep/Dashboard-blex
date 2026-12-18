@@ -2,7 +2,7 @@ const PAYPAL_BASE=process.env.PAYPAL_MODE==="live"?"https://api-m.paypal.com":"h
 const PRODUCTS={
  halo_access:{reference:"halo_access",price:"3.00",label:"acceso anticipado"},
  premium:{reference:"halo_badge_premium",price:"10.00",label:"Plan Plus con insignia Premium"},
- verified:{reference:"halo_badge_verified",price:"7.99",label:"Verified"},
+ verified:{reference:"halo_badge_verified",price:"10.00",label:"Verified"},
  donor:{reference:"halo_badge_donor",price:"2.00",label:"Donor"},
  gifter:{reference:"halo_badge_gifter",price:"3.99",label:"Gifter"},
  image_host:{reference:"halo_badge_image_host",price:"4.99",label:"Image Host"},
