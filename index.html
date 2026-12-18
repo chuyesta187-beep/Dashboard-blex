@@ -1340,14 +1340,13 @@ function bindMobileMenu() {
   navHolder.innerHTML=mobileMenuMarkup();
   const nav=navHolder.firstElementChild;
   if(!nav)return;
-  nav.style.cssText='position:relative;z-index:20;display:flex;align-items:center;justify-content:center;gap:10px;width:min(100% - 28px,1080px);margin:14px auto 20px;padding:9px 12px;border:1px solid #f08ab455;border-radius:18px;background:linear-gradient(100deg,#512039eF,#2b1835f2,#512039eF);box-shadow:0 10px 32px #0005,inset 0 1px #ffffff18;backdrop-filter:blur(16px);box-sizing:border-box;';
+  nav.style.cssText='position:relative;z-index:20;display:flex;align-items:center;justify-content:center;gap:8px;width:min(100% - 36px,980px);margin:28px auto 18px;padding:7px 9px;border:1px solid #f08ab455;border-radius:15px;background:linear-gradient(100deg,#512039eF,#2b1835f2,#512039eF);box-shadow:0 8px 24px #0004,inset 0 1px #ffffff18;backdrop-filter:blur(16px);box-sizing:border-box;';
   nav.querySelectorAll('.haloia-horizontal-link').forEach(button=>{
-    button.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 17px;border:1px solid #f08ab455;border-radius:12px;background:linear-gradient(110deg,#d83c7240,#9b4c9b35);color:#ffe5ef;font:800 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
+    button.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 14px;border:1px solid #f08ab455;border-radius:10px;background:linear-gradient(110deg,#d83c7240,#9b4c9b35);color:#ffe5ef;font:750 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
     const icon=button.querySelector('.haloia-horizontal-icon');
-    if(icon)icon.style.cssText='display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#e879a033;color:#ffb6d0;font-size:18px;';
+    if(icon)icon.style.cssText='display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#e879a033;color:#ffb6d0;font-size:16px;';
   });
-  const firstContent=main.firstElementChild;
-  if(firstContent)main.insertBefore(nav,firstContent);else main.appendChild(nav);
+  main.appendChild(nav);
   nav.querySelector('[data-nav="badges"]').addEventListener('click',()=>renderBadgesNew());
   nav.querySelector('[data-nav="store"]').addEventListener('click',()=>renderStoreSection());
   const signout=nav.querySelector('#halo-menu-signout');
