@@ -410,7 +410,7 @@ body:has(main.app-main) main.app-main .app-view :is(button,[role="button"]):hove
 </style>
 <style>
 /* Haloia custom language selector */
-#haloia-language-widget{position:fixed!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483000!important;top:max(14px,env(safe-area-inset-top))!important;right:14px!important;left:auto!important;font-family:inherit!important;pointer-events:auto!important}
+#haloia-language-widget{position:fixed!important;display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483000!important;top:max(72px,calc(env(safe-area-inset-top,0px) + 60px))!important;right:14px!important;left:auto!important;font-family:inherit!important;pointer-events:auto!important}
 #haloia-language-toggle{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-height:42px!important}
 #haloia-language-menu{z-index:2147483000!important}
 #haloia-language-toggle{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #d96b9a66;border-radius:13px;background:linear-gradient(145deg,#211426f5,#100d17f5);color:#fff;font:700 13px inherit;box-shadow:0 10px 30px #0008;cursor:pointer;backdrop-filter:blur(16px)}
@@ -1340,7 +1340,7 @@ function bindMobileMenu() {
   navHolder.innerHTML=mobileMenuMarkup();
   const nav=navHolder.firstElementChild;
   if(!nav)return;
-  nav.style.cssText='position:fixed;z-index:9999;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:min(calc(100% - 24px),980px);margin:0;padding:7px 9px;border:1px solid #f08ab455;border-radius:15px;background:linear-gradient(100deg,#512039f2,#2b1835f7,#512039f2);box-shadow:0 8px 28px #0008,inset 0 1px #ffffff18;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-sizing:border-box;';
+  nav.style.cssText='position:fixed;z-index:2147483002;top:max(12px,env(safe-area-inset-top,0px));right:14px;left:auto;bottom:auto;transform:none;display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 28px);margin:0;padding:7px 9px;border:1px solid #f08ab455;border-radius:15px;background:linear-gradient(100deg,#512039f2,#2b1835f7,#512039f2);box-shadow:0 8px 28px #0008,inset 0 1px #ffffff18;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-sizing:border-box;';
   nav.querySelectorAll('.haloia-horizontal-link').forEach(button=>{
     button.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 14px;border:1px solid #f08ab455;border-radius:10px;background:linear-gradient(110deg,#d83c7240,#9b4c9b35);color:#ffe5ef;font:750 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
     const icon=button.querySelector('.haloia-horizontal-icon');
