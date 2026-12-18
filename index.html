@@ -3608,7 +3608,53 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
  translations["zu"]=Object.assign(translations["zu"]||{}, {'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.':'Ubuwena bakho, isitayela sakho. Indawo yokuziveza nokwakha ubuwena bakho bedijithali.','Explorar':'Hlola','Inicio':'Ikhaya','Perfiles':'Amaphrofayela','Insignias':'Amabheji','Novedades':'Izindaba','Información':'Ulwazi','Política de privacidad':'Inqubomgomo yobumfihlo','Términos de servicio':'Imigomo yesevisi','Centro de ayuda':'Isikhungo sosizo','Servidor de soporte':'Iseva yosizo','Conecta con nuestra comunidad y recibe ayuda.':'Xhumana nomphakathi wethu uthole usizo.','© 2026 Haloia. Todos los derechos reservados.':'© 2026 Haloia. Wonke amalungelo agodliwe.'});
  translations["af"]=Object.assign(translations["af"]||{}, {'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.':'Jou identiteit, jou styl. ’n Ruimte om jouself uit te druk en jou eie digitale identiteit te skep.','Explorar':'Verken','Inicio':'Tuis','Perfiles':'Profiele','Insignias':'Kentekens','Novedades':'Nuus','Información':'Inligting','Política de privacidad':'Privaatheidsbeleid','Términos de servicio':'Diensvoorwaardes','Centro de ayuda':'Hulpsentrum','Servidor de soporte':'Ondersteuningsbediener','Conecta con nuestra comunidad y recibe ayuda.':'Maak kontak met ons gemeenskap en kry hulp.','© 2026 Haloia. Todos los derechos reservados.':'© 2026 Haloia. Alle regte voorbehou.'});
  translations.es=Object.assign(translations.es||{}, {'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.':'Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.','Explorar':'Explorar','Inicio':'Inicio','Perfiles':'Perfiles','Insignias':'Insignias','Novedades':'Novedades','Información':'Información','Política de privacidad':'Política de privacidad','Términos de servicio':'Términos de servicio','Centro de ayuda':'Centro de ayuda','Servidor de soporte':'Servidor de soporte','Conecta con nuestra comunidad y recibe ayuda.':'Conecta con nuestra comunidad y recibe ayuda.','© 2026 Haloia. Todos los derechos reservados.':'© 2026 Haloia. Todos los derechos reservados.'});
- const completeLanguages=new Set(['es',...Object.keys(translations)]);
+ 
+ // Cobertura adicional del panel principal: colección de insignias y textos dinámicos.
+ translations["fr"]=Object.assign(translations["fr"]||{}, {
+  'HALOIA · BADGE COLLECTION':'HALOIA · COLLECTION DE BADGES',
+  'HALOIA / BADGE COLLECTION':'HALOIA / COLLECTION DE BADGES',
+  'Reconocimientos que cuentan tu historia.':'Des distinctions qui racontent votre histoire.',
+  'Explora tu colección, consigue nuevas insignias y equipa las que quieras mostrar en tu perfil.':'Explorez votre collection, obtenez de nouveaux badges et équipez ceux que vous souhaitez afficher sur votre profil.',
+  'Tu colección':'Votre collection',
+  'Solo las insignias equipadas aparecen en tu perfil público.':'Seuls les badges équipés apparaissent sur votre profil public.',
+  '7 equipadas':'7 équipés',
+  'Sincronizar con Discord':'Synchroniser avec Discord',
+  'Comprueba tus roles actuales en el servidor oficial.':'Vérifiez vos rôles actuels sur le serveur officiel.',
+  'Insignia oficial del propietario de Haloia.':'Badge officiel du propriétaire de Haloia.',
+  'Equipada':'Équipée','Equipar':'Équiper','Reportar':'Signaler',
+  'Unirse a Discord':'Rejoindre Discord',
+  'Comprar · USD 10.00':'Acheter · 10,00 USD',
+  'Donar · USD 2.00':'Faire un don · 2,00 USD',
+  'Comprar · USD 3.99':'Acheter · 3,99 USD',
+  'Comprar · USD 4.99':'Acheter · 4,99 USD',
+  'Comprar · USD 9.99':'Acheter · 9,99 USD',
+  'Sé miembro de los primeros días.':'Faites partie des premiers membres.',
+  'Insignia especial de fin de año.':'Badge spécial de fin d’année.',
+  'Disponible el 31 de diciembre · 00:00':'Disponible le 31 décembre · 00:00',
+  'Insignia especial del evento navideño de Haloia.':'Badge spécial de l’événement de Noël de Haloia.',
+  'Insignias disponibles durante celebraciones de Haloia.':'Badges disponibles lors des célébrations de Haloia.',
+  'Insignias especiales de campañas y celebraciones.':'Badges spéciaux des campagnes et des célébrations.',
+  'Impulsa el servidor de Discord.':'Soutenez le serveur Discord.',
+  'Insignia de celebración por un millón de usuarios.':'Badge célébrant le million d’utilisateurs.',
+  'Gana un evento de Haloia.':'Remportez un événement Haloia.',
+  'Obtén el segundo lugar en un evento.':'Obtenez la deuxième place lors d’un événement.',
+  'Obtén el tercer lugar en un evento.':'Obtenez la troisième place lors d’un événement.',
+  'Crea una insignia propia con un icono y un nombre personalizados. Revisa la presentación antes de comprar.':'Créez votre propre badge avec une icône et un nom personnalisés. Prévisualisez-le avant l’achat.',
+  'Diseña una insignia personalizada para destacar tu perfil. Antes de adquirirla, podrás revisar su presentación.':'Concevez un badge personnalisé pour mettre votre profil en valeur. Vous pourrez le prévisualiser avant de l’acheter.',
+  'Previsualizar insignia personalizada':'Prévisualiser le badge personnalisé',
+  'Aperçu · Design exclusif':'Aperçu · Design exclusif',
+  'Comprar con PayPal · $10 USD':'Acheter avec PayPal · 10 USD',
+  'Pago procesado mediante PayPal. Precio en dólares estadounidenses.':'Paiement traité par PayPal. Prix en dollars américains.',
+  'Crear una insignia':'Créer un badge',
+  'Badges personalizados':'Badges personnalisés',
+  'Colección':'Collection','Eventos especiales':'Événements spéciaux',
+  'Logros y competencias':'Réalisations et compétitions',
+  'Antigüedad':'Ancienneté','Equipo y comunidad':'Équipe et communauté',
+  'Premium y productos':'Premium et produits',
+  'Año Viejo':'Nouvel An'
+ });
+ 
+const completeLanguages=new Set(['es',...Object.keys(translations)]);
 
  function getPanel(){return document.querySelector('main.app-main');}
  function translatePanel(panel,dict){
