@@ -1376,6 +1376,11 @@ function bindMobileMenu() {
     style.textContent='.haloia-horizontal-nav .haloia-horizontal-icon svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.haloia-horizontal-nav .haloia-horizontal-link{transition:transform .18s ease,border-color .18s ease,background .18s ease}.haloia-horizontal-nav .haloia-horizontal-link:hover{transform:translateY(-2px);border-color:#ff9bc8aa;background:linear-gradient(110deg,#df4e873f,#a75bd13b)}@media(max-width:520px){.haloia-horizontal-nav{justify-content:stretch!important;gap:8px!important;padding:8px!important}.haloia-horizontal-nav .haloia-horizontal-link{flex:1;padding:9px 8px!important;font-size:12px!important}}';
     document.head.appendChild(style);
   }
+  if(!document.getElementById('halo-store-donation-style')){
+    const donationStyle=document.createElement('style');donationStyle.id='halo-store-donation-style';
+    donationStyle.textContent='.halo-store-donation{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:18px;max-width:850px;margin:0 auto 36px;padding:22px 26px;border:1px solid #ff9bc855;border-radius:22px;background:radial-gradient(ellipse at 0 0,#ed6da51c,transparent 45%),linear-gradient(125deg,#24172b,#191b2e 65%,#25203b);box-shadow:0 18px 45px #0005;text-align:left}.halo-store-donation-icon{display:grid;place-items:center;width:62px;height:62px;border-radius:18px;border:1px solid #ff9bc866;background:#ff8fbd18;color:#ffacd0}.halo-store-donation-icon svg{width:34px;height:34px}.halo-store-donation-kicker{color:#ffb6d5;font-size:9px;font-weight:900;letter-spacing:.14em}.halo-store-donation-copy h2{margin:6px 0;color:#fff;font-size:23px;font-weight:850}.halo-store-donation-copy p{margin:0;color:#d8cbdc;font-size:12px;line-height:1.6}.halo-store-donation-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}.halo-store-donation-stepper{display:flex;align-items:center;gap:13px;padding:5px;border:1px solid #ffffff24;border-radius:12px;background:#0e0b17a8}.halo-store-donation-stepper button{width:32px;height:30px;border:0;border-radius:8px;background:#ffffff12;color:#fff;font-size:20px;cursor:pointer}.halo-store-donation-stepper output{min-width:64px;color:#fff;text-align:center;font-size:15px;font-weight:850}.halo-store-donation-stepper small{color:#cdbbd0;font-size:9px}.halo-donation-paypal{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid #ffffff35;border-radius:10px;background:linear-gradient(180deg,#fff,#eaf1f8);color:#17345d;font-size:12px;font-weight:850;cursor:pointer}.halo-donation-paypal svg{width:30px;height:19px}.halo-donation-paypal:disabled{opacity:.65;cursor:wait}.halo-store-donation-note{grid-column:2/4;margin:0;color:#bcaec4;font-size:10px}@media(max-width:560px){.halo-store-donation{grid-template-columns:52px minmax(0,1fr);gap:12px;padding:17px;border-radius:18px}.halo-store-donation-icon{width:50px;height:50px;border-radius:14px}.halo-store-donation-icon svg{width:29px;height:29px}.halo-store-donation-copy h2{font-size:20px}.halo-store-donation-controls{grid-column:1/3;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}.halo-store-donation-note{grid-column:1/3}}';
+    document.head.appendChild(donationStyle);
+  }
 }
 async function renderStoreSection() {
   const main=document.querySelector('main');
@@ -1403,9 +1408,15 @@ async function renderStoreSection() {
     '<p class="halo-store-paypal-note">Pago seguro en PayPal. Precio en dólares estadounidenses.</p>'+
     '</section>'+
     '<section class="halo-store-verified" aria-label="Verified Badge">'+
-      '<div class="halo-store-verified-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.5 40 10v12.2c0 10.6-6.6 18.2-16 23.1C14.6 40.4 8 32.8 8 22.2V10L24 3.5Z" fill="url(#haloVerifiedGradient)" stroke="#a9c8ff" stroke-width="1.4"/><path d="m16.5 24.5 5 5 10.5-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="haloVerifiedGradient" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#76b7ff"/><stop offset="1" stop-color="#3154c8"/></linearGradient></defs></svg></div>'+
+      '<div class="halo-store-verified-icon">'+badgeIcon('verified')+'</div>'+
       '<div class="halo-store-verified-copy"><span class="halo-store-verified-kicker">INSIGNIA PARA TU PERFIL</span><h2>Verified Badge</h2><p>Insignia de verificación para destacar tu perfil en Haloia.</p></div>'+
       '<div class="halo-store-verified-price"><strong>$10 <small>USD</small></strong><span>Pago único</span><button type="button" id="halo-store-verified-paypal" class="halo-store-verified-paypal"><svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#003087" d="M17 4h17c9 0 13 5 11 13-1 7-6 11-15 11h-6l-2 9H11L17 4zm9 8-2 9h6c3 0 5-2 6-5 0-3-1-4-4-4h-6z"/><path fill="#009cde" d="M26 10h17c8 0 12 5 10 12-1 7-6 11-14 11h-6l-1 5H20l2-12h8c8 0 13-4 14-11 0-2-1-4-3-5h-15z"/></svg><span>Pagar con PayPal</span></button></div>'+
+    '</section>'+
+    '<section class="halo-store-donation" aria-label="Donar a Haloia">'+
+      '<div class="halo-store-donation-icon">'+badgeIcon('donor')+'</div>'+
+      '<div class="halo-store-donation-copy"><span class="halo-store-donation-kicker">APOYA A HALOIA</span><h2>Donar</h2><p>Apoya el desarrollo de Haloia y recibe la insignia Donor en tu colección.</p></div>'+
+      '<div class="halo-store-donation-controls"><div class="halo-store-donation-stepper"><button type="button" id="halo-donation-minus" aria-label="Disminuir donación">−</button><output id="halo-donation-amount">$5 <small>USD</small></output><button type="button" id="halo-donation-plus" aria-label="Aumentar donación">+</button></div><button type="button" id="halo-donation-paypal" class="halo-donation-paypal"><svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#003087" d="M17 4h17c9 0 13 5 11 13-1 7-6 11-15 11h-6l-2 9H11L17 4zm9 8-2 9h6c3 0 5-2 6-5 0-3-1-4-4-4h-6z"/><path fill="#009cde" d="M26 10h17c8 0 12 5 10 12-1 7-6 11-14 11h-6l-1 5H20l2-12h8c8 0 13-4 14-11 0-2-1-4-3-5h-15z"/></svg><span>Donar con PayPal</span></button></div>'+
+      '<p class="halo-store-donation-note">Desde $5 USD · La insignia Donor se añadirá después de confirmar el pago.</p>'+
     '</section>'+
     '</section>';
   bindMobileMenu();
@@ -1426,6 +1437,17 @@ async function renderStoreSection() {
     verifiedPayButton.disabled=true;verifiedPayButton.textContent='Conectando…';
     try{const payment=await postJson('/api/create-order',{product:'verified'});if(!payment.approvalUrl||!(payment.approvalUrl.startsWith('https://www.paypal.com/')||payment.approvalUrl.startsWith('https://paypal.com/')||payment.approvalUrl.startsWith('https://www.sandbox.paypal.com/')||payment.approvalUrl.startsWith('https://sandbox.paypal.com/')))throw new Error(payment.error||'PayPal no devolvió un enlace válido.');window.location.assign(payment.approvalUrl);}
     catch(error){verifiedPayButton.disabled=false;verifiedPayButton.textContent='Pagar con PayPal';alert(error.message);}
+  });
+  let donationAmount=5;
+  const donationOutput=main.querySelector('#halo-donation-amount');
+  const updateDonationAmount=()=>{if(donationOutput)donationOutput.innerHTML='$'+donationAmount+' <small>USD</small>';};
+  main.querySelector('#halo-donation-minus')?.addEventListener('click',()=>{donationAmount=Math.max(5,donationAmount-1);updateDonationAmount();});
+  main.querySelector('#halo-donation-plus')?.addEventListener('click',()=>{donationAmount=Math.min(999999,donationAmount+1);updateDonationAmount();});
+  const donationButton=main.querySelector('#halo-donation-paypal');
+  donationButton?.addEventListener('click',async()=>{
+    donationButton.disabled=true;donationButton.querySelector('span').textContent='Conectando con PayPal…';
+    try{const payment=await postJson('/api/create-order',{product:'donation',amount:donationAmount});if(!payment.approvalUrl||!(payment.approvalUrl.startsWith('https://www.paypal.com/')||payment.approvalUrl.startsWith('https://paypal.com/')||payment.approvalUrl.startsWith('https://www.sandbox.paypal.com/')||payment.approvalUrl.startsWith('https://sandbox.paypal.com/')))throw new Error(payment.error||'PayPal no devolvió un enlace válido.');window.location.assign(payment.approvalUrl);}
+    catch(error){donationButton.disabled=false;donationButton.querySelector('span').textContent='Donar con PayPal';alert(error.message);}
   });
   const payButton=main.querySelector('#halo-store-paypal');
   if(payButton)payButton.addEventListener('click',async()=>{
@@ -2968,7 +2990,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
     history.replaceState(null,'',window.location.pathname);
     document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>compra</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
-    if(orderId){postJson('/api/capture-order',{orderId,product}).then(async()=>{
+    if(orderId){const donationAmount=product==='donation'?Number(paypalParams.get('amount')):undefined;postJson('/api/capture-order',{orderId,product,...(product==='donation'?{amount:donationAmount}:{})}).then(async()=>{
      let badgeSaved=false;
      if(product==='image_host_access'&&supabaseClient){
       const {data:{user}}=await supabaseClient.auth.getUser();
@@ -2981,6 +3003,23 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
        if(!badges.includes('premium'))badges.push('premium');
        const {error}=await supabaseClient.auth.updateUser({data:{haloia_badges:badges}});
        if(error)throw error;
+       badgeSaved=true;
+      }
+     }
+     if(product==='donation'&&supabaseClient){
+      const {data:{user}}=await supabaseClient.auth.getUser();
+      if(user){
+       const badges=Array.isArray(user.user_metadata?.haloia_badges)?[...user.user_metadata.haloia_badges]:[];
+       if(!badges.includes('donor'))badges.push('donor');
+       const {error}=await supabaseClient.auth.updateUser({data:{haloia_badges:badges}});
+       if(error)throw error;
+       const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('public_data').eq('id',user.id).maybeSingle();
+       if(profileError)throw profileError;
+       const publicData=profile?.public_data&&typeof profile.public_data==='object'?profile.public_data:{};
+       const owned=Array.isArray(publicData.owned_badges)?[...publicData.owned_badges]:[];
+       if(!owned.includes('donor'))owned.push('donor');
+       const {error:saveProfileError}=await supabaseClient.from('profiles').upsert({id:user.id,public_data:{...publicData,owned_badges:owned}},{onConflict:'id'});
+       if(saveProfileError)throw saveProfileError;
        badgeSaved=true;
       }
      }
@@ -3002,7 +3041,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
       }
      }
      const p=document.getElementById('payment-status');
-     if(p)p.textContent=product==='image_host_access'?(badgeSaved?'¡Compra confirmada! El acceso a Imágenes Host ya está asociado a tu cuenta.':'Pago confirmado. Inicia sesión en Haloia para asociar el acceso a tu cuenta.'):product==='verified'?(badgeSaved?'¡Compra confirmada! La insignia Verified ya está en tu colección de Badges. Equípala desde Badges.':'Pago confirmado. Inicia sesión en Haloia para asociar la insignia Verified.'):product==='premium'?(badgeSaved?'¡Compra confirmada! La insignia Premium ya está añadida a tu colección. Las funciones Plus se habilitarán próximamente.':'Pago confirmado. Inicia sesión en tu cuenta Haloia para asociar la insignia Premium.'):'¡Pago confirmado! PayPal confirmó el importe.';
+     if(p)p.textContent=product==='image_host_access'?(badgeSaved?'¡Compra confirmada! El acceso a Imágenes Host ya está asociado a tu cuenta.':'Pago confirmado. Inicia sesión en Haloia para asociar el acceso a tu cuenta.'):product==='verified'?(badgeSaved?'¡Compra confirmada! La insignia Verified ya está en tu colección de Badges. Equípala desde Badges.':'Pago confirmado. Inicia sesión en Haloia para asociar la insignia Verified.'):product==='premium'?(badgeSaved?'¡Compra confirmada! La insignia Premium ya está añadida a tu colección. Las funciones Plus se habilitarán próximamente.':'Pago confirmado. Inicia sesión en tu cuenta Haloia para asociar la insignia Premium.'):product==='donation'?(badgeSaved?'¡Gracias por apoyar Haloia! La insignia Donor ya está en tu colección de Badges.':'Pago confirmado. Inicia sesión en Haloia para asociar la insignia Donor.'):'¡Pago confirmado! PayPal confirmó el importe.';
      const b=document.createElement('button');b.className='back-home';b.textContent=product==='image_host_access'?'Volver a Imágenes Host':product==='premium'?'Volver a Premium':'Volver a Badges';b.onclick=product==='image_host_access'?renderImageHostSection:product==='premium'?renderPremiumSection:renderBadgesSection;document.querySelector('main').appendChild(b);
     }).catch(e=>{const p=document.getElementById('payment-status');if(p)p.textContent=e.message+' Si PayPal ya te cobró, conserva el recibo y contacta con soporte.';});}
     else document.getElementById('payment-status').textContent='PayPal no devolvió el identificador de la orden.';
