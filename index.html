@@ -3863,7 +3863,7 @@ const completeLanguages=new Set(['es',...Object.keys(translations)]);
 </html>
 +donationAmount+' <small>USD</small>';};
   main.querySelector('#halo-donation-minus')?.addEventListener('click',()=>{donationAmount=Math.max(5,donationAmount-1);updateDonationAmount();});
-  main.querySelector('#halo-donation-plus')?.addEventListener('click',()=>{donationAmount=Math.min(1000,donationAmount+1);updateDonationAmount();});
+  main.querySelector('#halo-donation-plus')?.addEventListener('click',()=>{donationAmount=Math.min(999999,donationAmount+1);updateDonationAmount();});
   const donationButton=main.querySelector('#halo-donation-paypal');
   if(donationButton)donationButton.addEventListener('click',async()=>{
     donationButton.disabled=true;donationButton.querySelector('span').textContent='Conectando con PayPal…';
