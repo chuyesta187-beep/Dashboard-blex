@@ -16,15 +16,15 @@
   "theme_color": "#09060d",
   "icons": [
     {
-      "src": "/assets/haloia-logo.svg",
+      "src": "/assets/haloia-logo.webp",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/assets/haloia-logo.svg",
+      "src": "/assets/haloia-logo.webp",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/webp",
       "purpose": "any maskable"
     }
   ]
