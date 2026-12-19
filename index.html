@@ -2539,8 +2539,8 @@ async function renderBadgesSection(options = {}) {
  else if(!isOwner&&(purchasedBadges.has(item[0])||purchasedBadges.has(item[4]))) {const key=purchasedBadges.has(item[4])?item[4]:item[0];action='<button class="badge-action-label halo-user-equip" type="button" data-user-equip="'+key+'" aria-pressed="'+userEquipped.has(key)+'">'+(userEquipped.has(key)?'Equipada':'Equipar')+'</button>';}
  else if(item[3]==='buy'&&purchasedBadges.has(item[4])) action='<span class="badge-action-label">Adquirida</span>';
  else if(isOwner&&!storeOnly) action='<button class="badge-action-label halo-owner-equip" type="button" data-owner-equip="'+badgeKey+'" aria-pressed="'+ownerEquipped.has(badgeKey)+'">'+(ownerEquipped.has(badgeKey)?'Equipado':'Equipar')+'</button>';
- else if(item[3]==='donate') action='<button class="badge-action-label halo-open-donation" type="button">Donar · Desde USD 3</button>';
- else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">Comprar · USD '+item[5]+'</button>';
+ else if(item[3]==='donate') action='<button class="badge-action-label halo-open-donation" type="button">Donar</button>';
+ else if(item[3]==='buy') action='<button class="badge-action-label badge-purchase-trigger" type="button" data-product="'+item[4]+'" data-name="'+item[1]+'" data-price="'+item[5]+'">Comprar</button>';
  else if(item[0]==='discord'||item[0]==='booster') action='<a class="badge-action-label" href="https://discord.gg/MNf3fzuNUT" target="_blank" rel="noopener noreferrer">'+item[3]+'</a>';
  else if(item[3]) action='<span class="badge-action-label">'+item[3]+'</span>';
  const badgeAccent={owner:'#c084fc',staff:'#8b9cff',helper:'#53d99a',bug:'#f5ca62',discord:'#718cff',premium:'#d6a0ff',verified:'#66c7ff',donor:'#ff83bf',gifter:'#ffad69',image:'#61ddc7',domain:'#e38bff',og:'#d6ad72',old_year:'#aab2c0',christmas:'#8bd7ff',booster:'#ff8ce1',million:'#f2c45f',winner:'#ffc36b',second:'#c7d0da',third:'#d69a72'}[item[0]]||'#d2a8ff';
