@@ -1418,6 +1418,15 @@ async function renderStoreSection() {
       '<div class="halo-store-donation-controls"><div class="halo-store-donation-stepper"><button type="button" id="halo-donation-minus" aria-label="Disminuir donación">−</button><output id="halo-donation-amount">$3 <small>USD</small></output><button type="button" id="halo-donation-plus" aria-label="Aumentar donación">+</button></div><button type="button" id="halo-donation-paypal" class="halo-donation-paypal"><svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#003087" d="M17 4h17c9 0 13 5 11 13-1 7-6 11-15 11h-6l-2 9H11L17 4zm9 8-2 9h6c3 0 5-2 6-5 0-3-1-4-4-4h-6z"/><path fill="#009cde" d="M26 10h17c8 0 12 5 10 12-1 7-6 11-14 11h-6l-1 5H20l2-12h8c8 0 13-4 14-11 0-2-1-4-3-5h-15z"/></svg><span>Donar con PayPal</span></button></div>'+
       '<p class="halo-store-donation-note">Desde $3 USD · La insignia Donar se añadirá después de confirmar el pago.</p>'+
     '</section>'+
+    '<section class="halo-store-gift" aria-label="Enviar regalo">'+
+      '<div class="halo-store-gift-head"><span>🎁</span><div><h2>Gifter</h2><p>Regala una insignia a otro usuario.</p></div></div>'+
+      '<label for="halo-gift-discord">ID de Discord del destinatario</label>'+
+      '<input id="halo-gift-discord" inputmode="numeric" autocomplete="off" placeholder="Ej. 123456789012345678" maxlength="20">'+
+      '<div class="halo-store-gift-product"><span>Producto</span><strong>Premium · $20 USD</strong></div>'+
+      '<button type="button" id="halo-gift-paypal" class="halo-store-gift-paypal">🎁 Regalar con PayPal</button>'+
+      '<p class="halo-store-gift-note">El destinatario podrá reclamar su regalo desde Haloia.</p>'+
+      '<div id="halo-gift-inbox" class="halo-gift-inbox" aria-live="polite"></div>'+
+    '</section>'+
     '</section>';
   bindMobileMenu();
   const premiumInfo=main.querySelector('#halo-store-premium-info');
@@ -1449,6 +1458,23 @@ async function renderStoreSection() {
     try{const payment=await postJson('/api/create-order',{product:'donation',amount:donationAmount});if(!payment.approvalUrl||!(payment.approvalUrl.startsWith('https://www.paypal.com/')||payment.approvalUrl.startsWith('https://paypal.com/')||payment.approvalUrl.startsWith('https://www.sandbox.paypal.com/')||payment.approvalUrl.startsWith('https://sandbox.paypal.com/')))throw new Error(payment.error||'PayPal no devolvió un enlace válido.');window.location.assign(payment.approvalUrl);}
     catch(error){donationButton.disabled=false;donationButton.querySelector('span').textContent='Donar con PayPal';alert(error.message);}
   });
+  const giftButton=main.querySelector('#halo-gift-paypal');
+  giftButton?.addEventListener('click',async()=>{
+    const discordId=main.querySelector('#halo-gift-discord')?.value.trim()||'';
+    if(!/^\\d{17,20}$/.test(discordId)){alert('Introduce un ID de Discord válido.');return;}
+    giftButton.disabled=true;giftButton.textContent='Preparando regalo…';
+    try{const payment=await postJson('/api/gifts/create-order',{discordId});if(!payment.approvalUrl||!payment.approvalUrl.startsWith('https://'))throw new Error('PayPal no devolvió un enlace válido.');window.location.assign(payment.approvalUrl);}
+    catch(error){giftButton.disabled=false;giftButton.textContent='🎁 Regalar con PayPal';alert(error.message);}
+  });
+  const giftInbox=main.querySelector('#halo-gift-inbox');
+  if(giftInbox&&supabaseClient){
+    (async()=>{try{const {data:{session}}=await supabaseClient.auth.getSession();if(!session?.access_token)return;const r=await fetch('/api/gifts/list',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudieron cargar los regalos.');if(!d.gifts?.length)return;giftInbox.innerHTML='<h3>Regalos recibidos</h3>'+d.gifts.map(g=>'<div class="halo-gift-item"><span>Premium</span><button type="button" data-gift-claim="'+g.id+'">Reclamar</button></div>').join('');giftInbox.querySelectorAll('[data-gift-claim]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Reclamando…';try{await postJson('/api/gifts/claim',{giftId:button.dataset.giftClaim});button.closest('.halo-gift-item').remove();alert('¡Has recibido la insignia Premium!');}catch(error){button.disabled=false;button.textContent='Reclamar';alert(error.message);}}));}catch(error){giftInbox.textContent=error.message;}})();
+  }
+  if(!document.getElementById('halo-store-gift-style')){
+    const style=document.createElement('style');style.id='halo-store-gift-style';
+    style.textContent='.halo-store-gift{max-width:850px;margin:20px auto 32px;padding:22px;border:1px solid #d78ac655;border-radius:20px;background:linear-gradient(135deg,#28182f,#171323);box-shadow:0 16px 42px #0005;text-align:left}.halo-store-gift-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}.halo-store-gift-head>span{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#d77ac522;font-size:25px}.halo-store-gift h2{margin:0;color:#fff;font-size:21px}.halo-store-gift p{margin:4px 0 0;color:#c9bbd1;font-size:12px}.halo-store-gift label,.halo-store-gift-product{display:block;margin:12px 0 7px;color:#e7dbea;font-size:12px}.halo-store-gift input{box-sizing:border-box;width:100%;height:45px;padding:0 13px;border:1px solid #ffffff26;border-radius:11px;background:#0d0a13;color:#fff;font:inherit}.halo-store-gift-product{display:flex;justify-content:space-between;gap:12px;padding:13px;border-radius:11px;background:#ffffff0b}.halo-store-gift-product strong{color:#fff}.halo-store-gift-paypal,.halo-gift-item button{min-height:42px;padding:10px 15px;border:0;border-radius:10px;background:#f1d9ed;color:#29142b;font-weight:800;cursor:pointer}.halo-store-gift-paypal{width:100%;margin-top:12px}.halo-store-gift-paypal:disabled,.halo-gift-item button:disabled{opacity:.6}.halo-store-gift-note{margin-top:10px!important}.halo-gift-inbox h3{margin:20px 0 10px;color:#fff}.halo-gift-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin-top:8px;border:1px solid #ffffff1c;border-radius:11px;color:#fff}@media(max-width:520px){.halo-store-gift{padding:17px}.halo-store-gift-product{font-size:11px}}';
+    document.head.appendChild(style);
+  }
   const payButton=main.querySelector('#halo-store-paypal');
   if(payButton)payButton.addEventListener('click',async()=>{
     payButton.disabled=true;payButton.querySelector('span').textContent='Conectando con PayPal…';
@@ -2988,6 +3014,14 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
   }
   if(!paypalParams.has('paypal')&&initialSession?.user)openHaloiaForSession(initialSession);
   else if(!initialSession?.user){localStorage.removeItem('halo_verified_email');}
+  if (paypalParams.get('paypal') === 'gift_success') {
+    const orderId=paypalParams.get('token'),giftId=paypalParams.get('gift');
+    history.replaceState(null,'',window.location.pathname);
+    document.querySelector('main').innerHTML='<div class="status"><span class="dot"></span> PayPal</div><h1>Confirmando <span>regalo</span></h1><p class="description" id="payment-status">Estamos verificando el pago directamente con PayPal.</p>';
+    if(orderId&&giftId){postJson('/api/gifts/capture-order',{orderId,giftId}).then(()=>{document.querySelector('#payment-status').textContent='Pago confirmado. El regalo está disponible para que el destinatario lo reclame.';}).catch(error=>{document.querySelector('#payment-status').textContent=error.message;});}
+    else document.querySelector('#payment-status').textContent='No se recibieron los datos necesarios para confirmar el regalo.';
+  }
+  if (paypalParams.get('paypal') === 'gift_cancel') history.replaceState(null,'',window.location.pathname);
   if (paypalParams.get('paypal') === 'badge_success') {
     const orderId=paypalParams.get('token'), product=paypalParams.get('product')||'custom_badge';
     history.replaceState(null,'',window.location.pathname);
