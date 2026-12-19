@@ -10,20 +10,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Haloia">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="https://i.ibb.co/29yTj5z/lv-0-20261212180631.png">
-<link rel="apple-touch-icon" href="https://i.ibb.co/29yTj5z/lv-0-20261212180631.png">
+<link rel="icon" type="image/png" href="/assets/haloia-logo.svg">
+<link rel="apple-touch-icon" href="/assets/haloia-logo.svg">
 <meta name="description" content="Diseña tu perfil, expresa tu estilo y crea tu propia identidad digital. Descubre Haloia.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Haloia">
 <meta property="og:title" content="Haloia — Tu identidad, tu estilo">
 <meta property="og:description" content="Diseña tu perfil, expresa tu estilo y crea tu propia identidad digital. Descubre Haloia.">
 <meta property="og:url" content="https://haloia.lol/">
-<meta property="og:image" content="https://haloia.lol/assets/halo-logo.jpg">
+<meta property="og:image" content="https://haloia.lol/assets/haloia-logo.svg">
 <meta property="og:image:alt" content="Haloia — identidad digital">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Haloia — Tu identidad, tu estilo">
 <meta name="twitter:description" content="Diseña tu perfil, expresa tu estilo y crea tu propia identidad digital. Descubre Haloia.">
-<meta name="twitter:image" content="https://haloia.lol/assets/halo-logo.jpg">
+<meta name="twitter:image" content="https://haloia.lol/assets/haloia-logo.svg">
 <title>Haloia — Tu identidad, tu estilo</title>
 <style>
 :root{color-scheme:dark;--pink:#ff3d63;--violet:#8747ff;--muted:#c0b3c9;--halo-gradient:linear-gradient(115deg,#ff365f 0%,#d33b91 48%,#8747ff 100%)}
@@ -722,7 +722,7 @@ body:has(main.app-main) .haloia-maintenance-footer{margin-top:22px;color:#d5a6ba
 
 
 <main>
-<div class="brand-mark"><img class="logo" src="https://i.ibb.co/29yTj5z/lv-0-20261212180631.png" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
+<div class="brand-mark"><img class="logo" src="/assets/haloia-logo.svg" alt="Logo de Haloia" width="240" height="240" fetchpriority="high"></div>
 <div class="status"><span class="dot"></span> Tu espacio digital</div>
 <h1>Bienvenido a <span>Haloia</span></h1>
 <p class="description">Diseña tu perfil, expresa tu estilo y crea tu propia identidad digital en Haloia.</p>
@@ -746,7 +746,7 @@ body:has(main.app-main) .haloia-maintenance-footer{margin-top:22px;color:#d5a6ba
  <div class="haloia-footer-inner">
   <div class="haloia-footer-main">
    <a class="haloia-footer-brand" href="/" aria-label="Haloia, inicio">
-    <img src="https://i.ibb.co/29yTj5z/lv-0-20261212180631.png" alt="Logo de Haloia" width="48" height="48" loading="lazy">
+    <img src="/assets/haloia-logo.svg" alt="Logo de Haloia" width="48" height="48" loading="lazy">
     <span>Haloia</span>
    </a>
    <p class="haloia-footer-tagline">Tu identidad, tu estilo. Un espacio para expresarte y crear tu propia identidad digital.</p>
@@ -2759,7 +2759,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
           const data=publicProfile.public_data&&typeof publicProfile.public_data==='object'?publicProfile.public_data:{};
           const prefs=data.preferences&&typeof data.preferences==='object'?data.preferences:{};
           const owner=['haloiaoficial','haloia-owner','haloia-owner-oficial','haloia-founder'].includes(String(publicProfile.username).toLowerCase());
-          const avatar=publicProfile.avatar_url||'/assets/halo-logo.jpg';
+          const avatar=publicProfile.avatar_url||'/assets/haloia-logo.svg';
           const displayName=publicProfile.display_name||publicProfile.username;
           const description=String(prefs.description|| (owner?'La experiencia social que conecta tu mundo.':'Perfil público de Haloia.')).slice(0,280);
           // La lista pública de insignias equipadas es la fuente de verdad:
@@ -2799,7 +2799,7 @@ body:has(.halo-public-profile) .halo-public-back{margin:22px auto 0!important;pa
           const youtubeMusic=youtubeMusicId?'<iframe id="halo-profile-youtube-audio" title="Música de fondo" src="https://www.youtube-nocookie.com/embed/'+youtubeMusicId+'?autoplay=1&mute=0&controls=0&loop=1&playlist='+youtubeMusicId+'&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" style="position:fixed;width:1px;height:1px;opacity:.001;pointer-events:none;left:-10px;bottom:-10px;border:0" aria-hidden="true"></iframe>':'';
           const linksMarkup=profileLinks.filter(item=>item&&item.name&&/^https?:\/\//i.test(String(item.url||''))).map(item=>'<a class="halo-public-link" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(item.name)+' ↗</a>').join('');
           const socialsLink=/^https:\/\//i.test(socials)?'<a class="halo-public-link" href="'+escapeHtml(socials)+'" target="_blank" rel="noopener noreferrer">Red social ↗</a>':'';
-          target.innerHTML='<div class="halo-public-brand"><img src="/assets/halo-logo.jpg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+youtubeMusic+'<section class="halo-public-links">'+linksMarkup+socialsLink+'</section>'+publicSections+'<section class="halo-profile-engagement" aria-label="Interacciones del perfil" style="position:fixed;z-index:50;right:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #c49aff40;border-radius:999px;background:#100b19b8;box-shadow:0 5px 22px #0006;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f2e8ff"><button id="halo-profile-like" type="button" aria-label="Me gusta" title="Me gusta" style="display:inline-flex;align-items:center;gap:5px;padding:3px 4px;border:0;background:transparent;color:#f0dfff;font-size:15px;font-weight:800;cursor:pointer"><span aria-hidden="true">♡</span><span id="halo-profile-likes">—</span></button><span aria-label="Visitas" title="Visitas" style="font-size:12px;color:#d9c9e9"><strong id="halo-profile-views">—</strong></span><span id="halo-profile-engagement-note" role="status" hidden style="position:absolute;right:0;bottom:calc(100% + 8px);max-width:230px;padding:8px 10px;border:1px solid #c49aff40;border-radius:10px;background:#100b19;color:#d9c9e9;font-size:11px"></span></section>';
+          target.innerHTML='<div class="halo-public-brand"><img src="/assets/haloia-logo.svg" alt="Haloia" onerror="this.style.display=\'none\'"><span>HALOIA</span><i>✦</i></div><div class="halo-public-cover '+(owner?'is-owner':'')+'" data-effect="'+escapeHtml(effect)+'" style="filter:brightness('+brightness+'%);"><div class="halo-public-orbit"></div><div class="halo-public-stars"></div><img class="halo-public-avatar" src="'+escapeHtml(avatar)+'" alt="Avatar de '+escapeHtml(displayName)+'"></div><div class="halo-public-heading"><h1 class="halo-public-name" data-name-effect="'+nameEffect+'">'+escapeHtml(displayName)+'</h1>'+'<div class="halo-public-user">@'+escapeHtml(publicProfile.username)+'</div>'+(location?'<div class="halo-public-location">⌖ '+escapeHtml(location)+'</div>':'')+(showBadges?'<div class="halo-public-badges">'+chips+'</div>':'')+'</div><p class="halo-public-description">'+escapeHtml(description)+'</p>'+music+youtubeMusic+'<section class="halo-public-links">'+linksMarkup+socialsLink+'</section>'+publicSections+'<section class="halo-profile-engagement" aria-label="Interacciones del perfil" style="position:fixed;z-index:50;right:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #c49aff40;border-radius:999px;background:#100b19b8;box-shadow:0 5px 22px #0006;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#f2e8ff"><button id="halo-profile-like" type="button" aria-label="Me gusta" title="Me gusta" style="display:inline-flex;align-items:center;gap:5px;padding:3px 4px;border:0;background:transparent;color:#f0dfff;font-size:15px;font-weight:800;cursor:pointer"><span aria-hidden="true">♡</span><span id="halo-profile-likes">—</span></button><span aria-label="Visitas" title="Visitas" style="font-size:12px;color:#d9c9e9"><strong id="halo-profile-views">—</strong></span><span id="halo-profile-engagement-note" role="status" hidden style="position:absolute;right:0;bottom:calc(100% + 8px);max-width:230px;padding:8px 10px;border:1px solid #c49aff40;border-radius:10px;background:#100b19;color:#d9c9e9;font-size:11px"></span></section>';
           const profileMusic=document.getElementById('halo-profile-background-audio');
           if(profileMusic){profileMusic.volume=Math.max(0,Math.min(100,Number(prefs.volume??100)))/100;const playButton=target.querySelector('[data-halo-music-play]'),progress=target.querySelector('[data-halo-music-progress]'),volume=target.querySelector('[data-halo-music-volume]');playButton?.addEventListener('click',async()=>{try{if(profileMusic.paused){await profileMusic.play();playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','Pausar música');}else{profileMusic.pause();playButton.textContent='▶';playButton.setAttribute('aria-label','Reproducir música');}}catch{playButton.textContent='▶';}});profileMusic.addEventListener('play',()=>{if(playButton){playButton.textContent='Ⅱ';playButton.setAttribute('aria-label','Pausar música');}});profileMusic.addEventListener('pause',()=>{if(playButton){playButton.textContent='▶';playButton.setAttribute('aria-label','Reproducir música');}});profileMusic.addEventListener('timeupdate',()=>{if(progress&&profileMusic.duration)progress.value=String(profileMusic.currentTime/profileMusic.duration*100);});progress?.addEventListener('input',()=>{if(profileMusic.duration)profileMusic.currentTime=Number(progress.value)/100*profileMusic.duration;});volume?.addEventListener('input',()=>{profileMusic.volume=Number(volume.value)/100;});}
           const badgeDialog=document.createElement('div');
