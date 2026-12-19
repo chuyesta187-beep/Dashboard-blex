@@ -705,7 +705,12 @@ body:has(main.app-main) .haloia-maintenance-progress span{display:block;width:42
 @keyframes haloiaMaintPulse{from{transform:translateX(-8%);opacity:.65}to{transform:translateX(145%);opacity:1}}
 body:has(main.app-main) #haloia-maintenance-retry{padding:13px 24px;border:1px solid #f08ab477;border-radius:14px;background:linear-gradient(105deg,#d83c72,#a64b9c);color:#fff;font-weight:850}
 body:has(main.app-main) .haloia-maintenance-footer{margin-top:22px;color:#d5a6ba;font-size:11px;letter-spacing:.2em;font-weight:800}
-</style></head>
+</style>
+<style id="haloia-logo-no-blur">
+.brand-mark:before{display:none!important;content:none!important}
+.logo{filter:none!important;box-shadow:none!important}
+</style>
+</head>
 <body>
 
 <div id="haloia-language-widget" aria-label="Selector de idioma">
