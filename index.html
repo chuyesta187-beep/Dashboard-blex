@@ -1461,7 +1461,7 @@ async function renderStoreSection() {
   const giftButton=main.querySelector('#halo-gift-paypal');
   giftButton?.addEventListener('click',async()=>{
     const discordId=main.querySelector('#halo-gift-discord')?.value.trim()||'';
-    if(!/^\\d{17,20}$/.test(discordId)){alert('Introduce un ID de Discord válido.');return;}
+    if(!/^\d{17,20}$/.test(discordId)){alert('Introduce un ID de Discord válido.');return;}
     giftButton.disabled=true;giftButton.textContent='Preparando regalo…';
     try{const payment=await postJson('/api/gifts/create-order',{discordId});if(!payment.approvalUrl||!payment.approvalUrl.startsWith('https://'))throw new Error('PayPal no devolvió un enlace válido.');window.location.assign(payment.approvalUrl);}
     catch(error){giftButton.disabled=false;giftButton.textContent='🎁 Regalar con PayPal';alert(error.message);}
