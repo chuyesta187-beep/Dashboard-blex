@@ -3,50 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050505">
-<meta name="description" content="Encuentra los mejores bots, aplicaciones y servidores de Discord en bottz.lol.">
-<title>bottz.lol — Bots, aplicaciones y servidores de Discord</title>
+<meta name="theme-color" content="#202127">
+<meta name="description" content="Encuentra y descubre bots, aplicaciones y servidores de Discord en bottz.lol.">
+<title>bottz.lol — Directorio de bots de Discord</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--line:#242424;--muted:#929292;--white:#f5f5f5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-.wrap{width:min(1080px,calc(100% - 44px));margin:auto}
-header{height:104px;display:flex;align-items:center;justify-content:flex-end}
-.logo{width:76px;height:76px;object-fit:contain}
-.hero{padding:42px 0 48px;border-bottom:1px solid var(--line)}
-h1{font-size:clamp(34px,6vw,58px);letter-spacing:-2.6px;margin:0 0 16px;font-weight:750}
-.lead{font-size:17px;line-height:1.7;color:#b8b8b8;max-width:720px;margin:0}
-.sublead{color:#777;margin:14px 0 0;font-size:15px}
-.categories{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.category{border:1px solid #303030;background:#101010;color:#ddd;padding:10px 15px;border-radius:7px;font-size:13px;letter-spacing:.1px}
-.section{padding:42px 0 80px}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
-h2{font-size:25px;letter-spacing:-.8px;margin:0 0 8px}
-.section-head p{margin:0;color:var(--muted);font-size:14px}
-.empty{border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#0c0c0c,#080808);min-height:170px;display:grid;place-items:center;text-align:center;padding:28px;color:#777}
-.empty strong{display:block;color:#ddd;font-size:14px;font-weight:600;margin-bottom:7px}
-@media(max-width:600px){header{height:84px}.logo{width:62px;height:62px}.hero{padding:30px 0 36px}.lead{font-size:15px}.section-head{display:block}.section-head p{margin-top:8px}}
+:root{color-scheme:dark;--bg:#202127;--panel:#252832;--line:#343743;--muted:#aeb2c0;--text:#f5f6fb;--accent:#6264df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.topbar{height:88px;border-bottom:1px solid #343640;background:#1d1f25}
+.topbar-inner{width:min(1160px,calc(100% - 42px));height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:15px;font-size:22px;font-weight:650;letter-spacing:.2px}
+.logo{width:58px;height:58px;object-fit:contain}
+main{width:min(1160px,calc(100% - 42px));margin:auto}
+.hero{padding:62px 0 55px;border-bottom:1px solid #343640}
+h1{font-size:clamp(34px,5vw,48px);letter-spacing:-1.5px;margin:0 0 20px;font-weight:720}
+.lead{font-size:clamp(18px,2.5vw,24px);line-height:1.65;color:#d1d3dc;max-width:850px;margin:0 0 24px;font-weight:560}
+.search{height:64px;display:flex;align-items:center;gap:14px;border:1px solid #6567d8;border-radius:14px;background:#191b22;padding:0 20px;max-width:850px;box-shadow:0 0 0 1px #6264df12}
+.search span{font-size:22px;color:#888bff}
+.search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:17px}
+.search input::placeholder{color:#a4a6b1}
+.categories{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
+.category{border:0;border-radius:28px;background:#5b5fd5;color:white;padding:11px 19px;font-size:16px;font-weight:650}
+.category:hover{background:#7073ed}
+.section{padding:76px 0 90px}
+h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
+.section p{font-size:17px;color:var(--muted);margin:0}
+.empty{margin-top:34px;min-height:180px;border:1px solid #3a3d49;border-radius:13px;background:#242832;display:grid;place-items:center;text-align:center;padding:30px;color:#aeb2c0}
+.empty strong{display:block;color:#f1f2f7;font-size:17px;margin-bottom:8px}
+@media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:10px}.logo{width:50px;height:50px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:15px;padding:10px 16px}.section{padding:58px 0 70px}.section p{font-size:15px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><img class="logo" id="bottz-logo" alt="Logo de invierno de bottz.lol"></header>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><span>bottz.lol</span></div><img class="logo" src="/logo.b64" alt="Logo de bottz.lol"></div></header>
 <main>
 <section class="hero">
-<h1>bottz.lol</h1>
-<p class="lead">Encuentra los mejores bots, aplicaciones y servidores de Discord en bottz.lol, incluidos los mejores bots de música y economía.</p>
-<p class="sublead">Un bot de tickets para gestionar el soporte…</p>
+<h1>Bots de Discord</h1>
+<p class="lead">Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.</p>
+<label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="¿Qué bot estás buscando?" aria-label="Buscar bots"></label>
 <div class="categories" aria-label="Categorías de bots">
 <span class="category">Tickets</span><span class="category">Música</span><span class="category">Moderación</span><span class="category">Diversión</span><span class="category">Juegos</span><span class="category">Verificación</span>
 </div>
 </section>
 <section class="section">
-<div class="section-head"><div><h2>Los mejores bots y aplicaciones de Discord</h2><p>Estos bots fueron votados como los mejores durante las últimas 12 horas.</p></div></div>
-<div class="empty"><div><strong>Descubre excelentes bots para Discord</strong>Las fichas de bots aparecerán aquí próximamente.</div></div>
+<h2>Los mejores bots y aplicaciones de Discord</h2>
+<p>Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
+<div class="empty"><div><strong>Próximamente encontrarás bots destacados</strong>Estamos preparando el catálogo de Bottz.</div></div>
 </section>
 </main>
-</div>
-<script>
-fetch('/logo.b64').then(r=>r.text()).then(data=>{document.getElementById('bottz-logo').src='data:image/webp;base64,'+data.trim()}).catch(()=>{});
-</script>
 </body>
 </html>
