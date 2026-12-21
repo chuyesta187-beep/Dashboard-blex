@@ -103,8 +103,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     <h2 id="auth-title">Unirse a Discord</h2>
     <p>Elige si también quieres unirte al servidor de Discord. Puedes desmarcar la opción para iniciar sesión en Bottz sin unirte.</p>
     <label class="join-option"><input id="join-discord" type="checkbox" checked><span>También quiero unirme al servidor de Discord</span></label>
+    <div id="turnstile-area" hidden style="margin-top:18px"><p style="margin:0 0 12px;color:#aaa">Verifica que eres una persona para continuar.</p><div id="turnstile-widget"></div></div>
     <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary" id="auth-continue">Continuar</button></div>
-    <p class="auth-status" id="auth-status" hidden>La conexión de Supabase, la verificación real de Cloudflare y Discord OAuth todavía necesitan sus claves y la función segura del servidor. Esta pantalla no simula una verificación ni inicia una sesión falsa.</p>
+    <p class="auth-status" id="auth-status" hidden></p>
   </section>
 </div>
 <main>
@@ -127,6 +128,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <div class="empty"><div><strong data-i18n="coming">Próximamente encontrarás bots destacados</strong><span data-i18n="preparing">Estamos preparando el catálogo de Bottz.</span></div></div>
 </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const authBackdrop=document.getElementById("auth-backdrop");
 const authStatus=document.getElementById("auth-status");
@@ -134,7 +136,66 @@ const loginLink=document.querySelector(".discord-login");
 loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;authBackdrop.classList.add("open");});
 document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop.classList.remove("open"));
 authBackdrop.addEventListener("click",event=>{if(event.target===authBackdrop)authBackdrop.classList.remove("open")});
-document.getElementById("auth-continue").addEventListener("click",()=>{authStatus.hidden=false;});
+const turnstileArea=document.getElementById("turnstile-area");
+const continueButton=document.getElementById("auth-continue");
+let turnstileWidgetId=null,turnstileToken=null,turnstileLoading=null;
+const TURNSTILE_SITE_KEY="0x4AAAAAAGwZ55Phq_IxepP-";
+let supabaseClient=null;
+async function loadTurnstile(){
+  if(window.turnstile)return;
+  if(!turnstileLoading)turnstileLoading=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async=true;script.defer=true;
+    script.onload=resolve;script.onerror=()=>reject(new Error("No se pudo cargar Cloudflare Turnstile."));
+    document.head.appendChild(script);
+  });
+  await turnstileLoading;
+}
+async function getSupabaseClient(){
+  if(supabaseClient)return supabaseClient;
+  if(!window.supabase?.createClient)throw new Error("No se pudo cargar el cliente de Supabase.");
+  const response=await fetch("/api/config");
+  const config=await response.json();
+  if(!response.ok||!config.url||!config.anonKey)throw new Error(config.error||"Falta configurar SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.");
+  supabaseClient=window.supabase.createClient(config.url,config.anonKey);
+  return supabaseClient;
+}
+loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;turnstileArea.hidden=true;authBackdrop.classList.add("open");});
+continueButton.addEventListener("click",async()=>{
+  continueButton.disabled=true;continueButton.textContent="Cargando…";authStatus.hidden=true;
+  try{
+    turnstileArea.hidden=false;
+    await loadTurnstile();
+    if(turnstileWidgetId===null){
+      turnstileWidgetId=window.turnstile.render("#turnstile-widget",{
+        sitekey:TURNSTILE_SITE_KEY,
+        callback:token=>{turnstileToken=token;authStatus.hidden=true;continueButton.disabled=false;continueButton.textContent="Continuar";},
+        "expired-callback":()=>{turnstileToken=null;},
+        "error-callback":()=>{turnstileToken=null;authStatus.textContent="No se pudo completar Cloudflare. Inténtalo de nuevo.";authStatus.hidden=false;}
+      });
+      continueButton.disabled=false;continueButton.textContent="Verificar y continuar";
+      return;
+    }
+    if(!turnstileToken){
+      continueButton.disabled=false;continueButton.textContent="Verificar y continuar";
+      return;
+    }
+    const verify=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:turnstileToken})});
+    const result=await verify.json();
+    if(!verify.ok||!result.success)throw new Error(result.error||"Cloudflare no pudo validar la verificación.");
+    sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
+    const client=await getSupabaseClient();
+    const {error}=await client.auth.signInWithOAuth({
+      provider:"discord",
+      options:{redirectTo:"https://bottz.vercel.app/",scopes:"identify email guilds.join"}
+    });
+    if(error)throw error;
+  }catch(error){
+    authStatus.textContent=error.message||"No se pudo iniciar sesión.";
+    authStatus.hidden=false;continueButton.disabled=false;continueButton.textContent="Continuar";
+  }
+});
 const openButton=document.getElementById("menu-open");
 const closeButton=document.getElementById("menu-close");
 const backdrop=document.getElementById("backdrop");
