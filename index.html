@@ -4,55 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050505">
-<meta name="description" content="Encuentra y descubre bots, aplicaciones y servidores de Discord en bottz.lol.">
+<meta name="description" content="Descubre bots, aplicaciones y servidores de Discord en bottz.lol.">
 <title>bottz.lol — Directorio de bots de Discord</title>
 <style>
 :root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#292929;--muted:#a1a1a1;--text:#f7f7f7}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.topbar{height:88px;border-bottom:1px solid var(--line);background:#080808}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.topbar{height:88px;border-bottom:1px solid var(--line);background:#080808;position:relative;z-index:5}
 .topbar-inner{width:min(1160px,calc(100% - 42px));height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:15px;font-size:22px;font-weight:700;letter-spacing:.2px}
-.logo{width:58px;height:58px;object-fit:contain}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:750;letter-spacing:.2px;color:#fff;text-decoration:none}
+.logo{width:52px;height:52px;object-fit:contain;display:block}
+.menu-button{width:54px;height:48px;border:1px solid #333;border-radius:8px;background:#0c0c0c;color:#fff;display:grid;place-items:center;cursor:pointer}
+.menu-button svg{width:27px;height:27px}
 main{width:min(1160px,calc(100% - 42px));margin:auto}
 .hero{padding:62px 0 55px;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(34px,5vw,48px);letter-spacing:-1.5px;margin:0 0 20px;font-weight:720}
 .lead{font-size:clamp(18px,2.5vw,24px);line-height:1.65;color:#d0d0d0;max-width:850px;margin:0 0 24px;font-weight:560}
 .search{height:64px;display:flex;align-items:center;gap:14px;border:1px solid #555;border-radius:12px;background:#101010;padding:0 20px;max-width:850px}
-.search:focus-within{border-color:#eee}
-.search span{font-size:22px;color:#eee}
+.search:focus-within{border-color:#eee}.search svg{width:22px;height:22px;flex:none}
 .search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:17px}
 .search input::placeholder{color:#999}
 .categories{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
-.category{border:1px solid #555;border-radius:28px;background:#f2f2f2;color:#080808;padding:11px 19px;font-size:16px;font-weight:650}
+.category{display:inline-flex;align-items:center;gap:9px;border:1px solid #555;border-radius:28px;background:#f2f2f2;color:#080808;padding:10px 17px;font-size:15px;font-weight:650;cursor:pointer}
 .category:nth-child(even){background:#111;color:#f5f5f5;border-color:#555}
-.category:hover{background:#d4d4d4;color:#000}
-.category:nth-child(even):hover{background:#292929;color:#fff}
+.category svg{width:19px;height:19px;display:block;flex:none}
+.category:hover{background:#d4d4d4;color:#000}.category:nth-child(even):hover{background:#292929;color:#fff}
 .section{padding:76px 0 90px}
 h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .section p{font-size:17px;color:var(--muted);margin:0}
 .empty{margin-top:34px;min-height:180px;border:1px solid #303030;border-radius:12px;background:#0c0c0c;display:grid;place-items:center;text-align:center;padding:30px;color:#999}
 .empty strong{display:block;color:#f1f1f1;font-size:17px;margin-bottom:8px}
-@media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:10px}.logo{width:50px;height:50px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:15px;padding:10px 16px}.section{padding:58px 0 70px}.section p{font-size:15px}}
+.drawer-backdrop{position:fixed;inset:0;background:#000b;z-index:8;opacity:0;visibility:hidden;transition:.22s}
+.drawer{position:fixed;z-index:9;right:0;top:0;height:100dvh;width:min(340px,86vw);background:#0b0b0b;border-left:1px solid #333;padding:24px;transform:translateX(102%);transition:transform .24s ease;display:flex;flex-direction:column}
+body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{opacity:1;visibility:visible}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid #292929}
+.drawer-title{font-size:19px;font-weight:750}.close-button{background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+.drawer-nav{display:grid;gap:7px;padding-top:18px}
+.drawer-nav a{padding:13px 12px;border-radius:7px;color:#eee;text-decoration:none;font-size:16px}
+.drawer-nav a:hover{background:#1c1c1c}
+.drawer-foot{margin-top:auto;padding-top:20px;border-top:1px solid #292929;color:#777;font-size:13px}
+@media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:9px}.logo{width:46px;height:46px}.menu-button{width:48px;height:44px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:14px;padding:9px 14px;gap:7px}.category svg{width:17px;height:17px}.section{padding:58px 0 70px}.section p{font-size:15px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><div class="brand"><span>bottz.lol</span></div><img class="logo" id="bottz-logo" alt="Logo de bottz.lol"></div></header>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="/" aria-label="bottz.lol, inicio"><img class="logo" id="bottz-logo" alt=""><span>bottz.lol</span></a>
+<button class="menu-button" id="menu-open" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Menú lateral">
+<div class="drawer-head"><span class="drawer-title">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
+<nav class="drawer-nav">
+<a href="/">Inicio</a><a href="#bots">Explorar bots</a><a href="#categorias">Categorías</a><a href="#destacados">Bots destacados</a><a href="#servidores">Servidores</a><a href="#aplicaciones">Aplicaciones</a>
+</nav>
+<div class="drawer-foot">bottz.lol · Directorio de Discord</div>
+</aside>
 <main>
 <section class="hero">
 <h1>Bots de Discord</h1>
 <p class="lead">Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.</p>
-<label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="¿Qué bot estás buscando?" aria-label="Buscar bots"></label>
-<div class="categories" aria-label="Categorías de bots">
-<span class="category">Tickets</span><span class="category">Música</span><span class="category">Moderación</span><span class="category">Diversión</span><span class="category">Juegos</span><span class="category">Verificación</span>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="¿Qué bot estás buscando?" aria-label="Buscar bots"></label>
+<div class="categories" id="categorias" aria-label="Categorías de bots">
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></svg>Tickets</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v11.2a4 4 0 1 1-2-3.46V6l11-2v10.2a4 4 0 1 1-2-3.46V3.8z"/></svg>Música</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>Moderación</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4"/><path d="m5.6 5.6 2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/></svg>Diversión</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10l3 9-4 2-4-3-4 3-4-2z"/><path d="M9 11v4m-2-2h4m5-1h.01M17 14h.01"/></svg>Juegos</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-3 7.7-7 10-4-2.3-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Verificación</button>
 </div>
 </section>
-<section class="section">
-<h2>Los mejores bots y aplicaciones de Discord</h2>
+<section class="section" id="bots">
+<h2 id="destacados">Los mejores bots y aplicaciones de Discord</h2>
 <p>Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
 <div class="empty"><div><strong>Próximamente encontrarás bots destacados</strong>Estamos preparando el catálogo de Bottz.</div></div>
 </section>
 </main>
-<script>fetch("/logo.b64").then(r=>{if(!r.ok)throw new Error("Logo no disponible");return r.text()}).then(data=>{document.getElementById("bottz-logo").src="data:image/webp;base64,"+data.trim()}).catch(()=>{});</script>
+<script>
+fetch("/logo.b64").then(r=>{if(!r.ok)throw new Error("Logo no disponible");return r.text()}).then(data=>{document.getElementById("bottz-logo").src="data:image/webp;base64,"+data.trim()}).catch(()=>{});
+const open=document.getElementById("menu-open"),close=document.getElementById("menu-close"),backdrop=document.getElementById("backdrop");
+function setMenu(show){document.body.classList.toggle("menu-open",show);open.setAttribute("aria-expanded",String(show))}
+open.addEventListener("click",()=>setMenu(true));close.addEventListener("click",()=>setMenu(false));backdrop.addEventListener("click",()=>setMenu(false));
+document.querySelectorAll(".drawer-nav a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+</script>
 </body>
 </html>
