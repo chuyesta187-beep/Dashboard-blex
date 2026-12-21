@@ -41,7 +41,19 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .drawer-nav{display:grid;gap:7px;padding-top:18px}
 .drawer-nav a{padding:13px 12px;border-radius:7px;color:#eee;text-decoration:none;font-size:16px}
 .drawer-nav a:hover{background:#1c1c1c}
-.drawer-foot{margin-top:auto;padding-top:20px;border-top:1px solid #292929;color:#777;font-size:13px}
+.drawer-bottom{margin-top:auto;padding-top:18px;border-top:1px solid #292929}
+.language-wrap{position:relative}
+.language-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid #333;border-radius:8px;background:#111;color:#f5f5f5;font:inherit;cursor:pointer}
+.language-current{display:flex;align-items:center;gap:10px}
+.language-code{font-size:12px;font-weight:800;letter-spacing:.5px;color:#aaa}
+.language-toggle svg{width:18px;height:18px;transition:transform .18s}
+.language-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.language-list{margin-top:7px;padding:6px;border:1px solid #333;border-radius:8px;background:#141414;display:grid;gap:3px}
+.language-list[hidden]{display:none}
+.language-list button{padding:10px;border:0;border-radius:6px;background:transparent;color:#eee;text-align:left;font:inherit;cursor:pointer}
+.language-list button:hover{background:#252525}
+.discord-login{display:block;margin-top:13px;padding:13px 14px;border-radius:8px;background:#5865f2;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+.drawer-foot{padding-top:15px;color:#777;font-size:12px}
 @media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:9px}.logo{width:46px;height:46px}.menu-button{width:48px;height:44px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:14px;padding:9px 14px;gap:7px}.category svg{width:17px;height:17px}.section{padding:58px 0 70px}.section p{font-size:15px}}
 </style>
 </head>
@@ -54,9 +66,28 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <aside class="drawer" id="drawer" aria-label="Menú lateral">
 <div class="drawer-head"><span class="drawer-title">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
 <nav class="drawer-nav">
-<a href="/">Inicio</a><a href="#bots">Explorar bots</a><a href="#categorias">Categorías</a><a href="#destacados">Bots destacados</a><a href="#servidores">Servidores</a><a href="#aplicaciones">Aplicaciones</a>
+<a href="#servidores">Servidores</a>
+<a href="#emojis">Emojis</a>
+<a href="#anadir-servidor">Añadir servidor</a>
+<a href="#bots-musica">Bots de música</a>
 </nav>
-<div class="drawer-foot">bottz.lol · Directorio de Discord</div>
+<div class="drawer-bottom">
+  <div class="language-wrap">
+    <button class="language-toggle" id="language-toggle" type="button" aria-expanded="false" aria-controls="language-list">
+      <span class="language-current"><span class="language-code">ES</span> Español</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="language-list" id="language-list" hidden>
+      <button type="button" data-language="es">🇪🇸 Español</button>
+      <button type="button" data-language="en">🇺🇸 English</button>
+      <button type="button" data-language="pt">🇧🇷 Português</button>
+      <button type="button" data-language="fr">🇫🇷 Français</button>
+      <button type="button" data-language="de">🇩🇪 Deutsch</button>
+    </div>
+  </div>
+  <a class="discord-login" href="#entrar-con-discord">Entrar con Discord</a>
+  <div class="drawer-foot">bottz.lol</div>
+</div>
 </aside>
 <main>
 <section class="hero">
@@ -91,7 +122,21 @@ openButton.addEventListener("click",()=>setMenu(true));
 closeButton.addEventListener("click",()=>setMenu(false));
 backdrop.addEventListener("click",()=>setMenu(false));
 document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
-document.addEventListener("keydown",event=>{if(event.key==="Escape")setMenu(false)});
+const languageToggle=document.getElementById("language-toggle");
+const languageList=document.getElementById("language-list");
+languageToggle.addEventListener("click",()=>{
+  const expanded=languageToggle.getAttribute("aria-expanded")==="true";
+  languageToggle.setAttribute("aria-expanded",String(!expanded));
+  languageList.hidden=expanded;
+});
+languageList.querySelectorAll("button").forEach(option=>option.addEventListener("click",()=>{
+  const names={es:["ES","Español"],en:["EN","English"],pt:["PT","Português"],fr:["FR","Français"],de:["DE","Deutsch"]};
+  const selected=names[option.dataset.language];
+  languageToggle.querySelector(".language-current").innerHTML='<span class="language-code">'+selected[0]+'</span> '+selected[1];
+  languageToggle.setAttribute("aria-expanded","false");
+  languageList.hidden=true;
+}));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(false);languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true}});
 </script>
 </body>
 </html>
