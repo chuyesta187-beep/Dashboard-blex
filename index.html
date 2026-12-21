@@ -64,12 +64,12 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </div></header>
 <div class="drawer-backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer" aria-label="Menú lateral">
-<div class="drawer-head"><span class="drawer-title">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
+<div class="drawer-head"><span class="drawer-title" data-i18n="menu">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
 <nav class="drawer-nav">
-<a href="#servidores">Servidores</a>
-<a href="#emojis">Emojis</a>
-<a href="#anadir-servidor">Añadir servidor</a>
-<a href="#bots-musica">Bots de música</a>
+<a href="#servidores" data-i18n="servers">Servidores</a>
+<a href="#emojis" data-i18n="emojis">Emojis</a>
+<a href="#anadir-servidor" data-i18n="addServer">Añadir servidor</a>
+<a href="#bots-musica" data-i18n="musicBots">Bots de música</a>
 </nav>
 <div class="drawer-bottom">
   <div class="language-wrap">
@@ -85,28 +85,28 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
       <button type="button" data-language="de">🇩🇪 Deutsch</button>
     </div>
   </div>
-  <a class="discord-login" href="#entrar-con-discord">Entrar con Discord</a>
+  <a class="discord-login" href="#entrar-con-discord" data-i18n="discordLogin">Entrar con Discord</a>
   <div class="drawer-foot">bottz.lol</div>
 </div>
 </aside>
 <main>
 <section class="hero">
-<h1>Bots de Discord</h1>
-<p class="lead">Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.</p>
-<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="¿Qué bot estás buscando?" aria-label="Buscar bots"></label>
+<h1 data-i18n="heroTitle">Bots de Discord</h1>
+<p class="lead" data-i18n="lead">Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.</p>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="¿Qué bot estás buscando?" data-i18n-placeholder="search" aria-label="Buscar bots" data-i18n-aria="search"></label>
 <div class="categories" id="categorias" aria-label="Categorías de bots">
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></svg>Tickets</button>
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v11.2a4 4 0 1 1-2-3.46V6l11-2v10.2a4 4 0 1 1-2-3.46V3.8z"/></svg>Música</button>
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>Moderación</button>
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4"/><path d="m5.6 5.6 2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/></svg>Diversión</button>
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10l3 9-4 2-4-3-4 3-4-2z"/><path d="M9 11v4m-2-2h4m5-1h.01M17 14h.01"/></svg>Juegos</button>
-<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-3 7.7-7 10-4-2.3-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Verificación</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-5 3z"/><path d="M8 9h8M8 12.5h5"/></svg data-i18n="tickets">Tickets</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3v11.2a4 4 0 1 1-2-3.46V6l11-2v10.2a4 4 0 1 1-2-3.46V3.8z"/></svg data-i18n="music">Música</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg data-i18n="moderation">Moderación</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4m0 10v4M3 12h4m10 0h4"/><path d="m5.6 5.6 2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="3.2"/></svg data-i18n="fun">Diversión</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10l3 9-4 2-4-3-4 3-4-2z"/><path d="M9 11v4m-2-2h4m5-1h.01M17 14h.01"/></svg data-i18n="games">Juegos</button>
+<button class="category" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-3 7.7-7 10-4-2.3-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg data-i18n="verification">Verificación</button>
 </div>
 </section>
 <section class="section" id="bots">
-<h2 id="destacados">Los mejores bots y aplicaciones de Discord</h2>
-<p>Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
-<div class="empty"><div><strong>Próximamente encontrarás bots destacados</strong>Estamos preparando el catálogo de Bottz.</div></div>
+<h2 id="destacados" data-i18n="bestBots">Los mejores bots y aplicaciones de Discord</h2>
+<p data-i18n="chosen">Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
+<div class="empty"><div><strong data-i18n="coming">Próximamente encontrarás bots destacados</strong><span data-i18n="preparing">Estamos preparando el catálogo de Bottz.</span></div></div>
 </section>
 </main>
 <script>
@@ -129,13 +129,25 @@ languageToggle.addEventListener("click",()=>{
   languageToggle.setAttribute("aria-expanded",String(!expanded));
   languageList.hidden=expanded;
 });
-languageList.querySelectorAll("button").forEach(option=>option.addEventListener("click",()=>{
-  const names={es:["ES","Español"],en:["EN","English"],pt:["PT","Português"],fr:["FR","Français"],de:["DE","Deutsch"]};
-  const selected=names[option.dataset.language];
-  languageToggle.querySelector(".language-current").innerHTML='<span class="language-code">'+selected[0]+'</span> '+selected[1];
-  languageToggle.setAttribute("aria-expanded","false");
-  languageList.hidden=true;
-}));
+const translations={
+es:{menu:"Menú",servers:"Servidores",emojis:"Emojis",addServer:"Añadir servidor",musicBots:"Bots de música",discordLogin:"Entrar con Discord",heroTitle:"Bots de Discord",lead:"Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.",search:"¿Qué bot estás buscando?",tickets:"Tickets",music:"Música",moderation:"Moderación",fun:"Diversión",games:"Juegos",verification:"Verificación",bestBots:"Los mejores bots y aplicaciones de Discord",chosen:"Estos bots fueron elegidos como los mejores durante las últimas 12 horas.",coming:"Próximamente encontrarás bots destacados",preparing:"Estamos preparando el catálogo de Bottz."},
+en:{menu:"Menu",servers:"Servers",emojis:"Emojis",addServer:"Add server",musicBots:"Music bots",discordLogin:"Login with Discord",heroTitle:"Discord bots",lead:"Find the best bots, apps, and servers in our Discord directory, including top music and economy bots.",search:"What bot are you looking for?",tickets:"Tickets",music:"Music",moderation:"Moderation",fun:"Fun",games:"Games",verification:"Verification",bestBots:"The best Discord bots and apps",chosen:"These bots were selected as the best over the last 12 hours.",coming:"Featured bots coming soon",preparing:"We're preparing the Bottz catalog."},
+pt:{menu:"Menu",servers:"Servidores",emojis:"Emojis",addServer:"Adicionar servidor",musicBots:"Bots de música",discordLogin:"Entrar com Discord",heroTitle:"Bots do Discord",lead:"Encontre os melhores bots, aplicativos e servidores no nosso diretório do Discord, incluindo bots de música e economia.",search:"Qual bot você está procurando?",tickets:"Tickets",music:"Música",moderation:"Moderação",fun:"Diversão",games:"Jogos",verification:"Verificação",bestBots:"Os melhores bots e aplicativos do Discord",chosen:"Estes bots foram escolhidos como os melhores nas últimas 12 horas.",coming:"Bots em destaque em breve",preparing:"Estamos preparando o catálogo Bottz."},
+fr:{menu:"Menu",servers:"Serveurs",emojis:"Emojis",addServer:"Ajouter un serveur",musicBots:"Bots musicaux",discordLogin:"Se connecter avec Discord",heroTitle:"Bots Discord",lead:"Trouvez les meilleurs bots, applications et serveurs dans notre annuaire Discord, y compris les meilleurs bots de musique et d'économie.",search:"Quel bot recherchez-vous ?",tickets:"Tickets",music:"Musique",moderation:"Modération",fun:"Divertissement",games:"Jeux",verification:"Vérification",bestBots:"Les meilleurs bots et applications Discord",chosen:"Ces bots ont été sélectionnés parmi les meilleurs au cours des 12 dernières heures.",coming:"Des bots à la une bientôt",preparing:"Nous préparons le catalogue Bottz."},
+de:{menu:"Menü",servers:"Server",emojis:"Emojis",addServer:"Server hinzufügen",musicBots:"Musik-Bots",discordLogin:"Mit Discord anmelden",heroTitle:"Discord-Bots",lead:"Finde die besten Bots, Apps und Server in unserem Discord-Verzeichnis, darunter Musik- und Economy-Bots.",search:"Welchen Bot suchst du?",tickets:"Tickets",music:"Musik",moderation:"Moderation",fun:"Unterhaltung",games:"Spiele",verification:"Verifizierung",bestBots:"Die besten Discord-Bots und Apps",chosen:"Diese Bots wurden in den letzten 12 Stunden als die besten ausgewählt.",coming:"Empfohlene Bots folgen bald",preparing:"Wir bereiten den Bottz-Katalog vor."}
+};
+const languageNames={es:["ES","Español","🇪🇸"],en:["EN","English","🇺🇸"],pt:["PT","Português","🇧🇷"],fr:["FR","Français","🇫🇷"],de:["DE","Deutsch","🇩🇪"]};
+function applyLanguage(code){
+ const dict=translations[code]||translations.es;
+ document.documentElement.lang=code;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[key])el.textContent=dict[key]});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const key=el.dataset.i18nPlaceholder;if(dict[key])el.placeholder=dict[key]});
+ document.querySelectorAll("[data-i18n-aria]").forEach(el=>{const key=el.dataset.i18nAria;if(dict[key])el.setAttribute("aria-label",dict[key])});
+ const selected=languageNames[code];
+ languageToggle.querySelector(".language-current").innerHTML='<span class="language-code">'+selected[0]+'</span> '+selected[2]+' '+selected[1];
+ languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true;
+}
+languageList.querySelectorAll("button").forEach(option=>option.addEventListener("click",()=>applyLanguage(option.dataset.language)));
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(false);languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true}});
 </script>
 </body>
