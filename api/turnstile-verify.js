@@ -1,10 +1,9 @@
-export default async function handler(req,res){
+module.exports = async function handler(req,res){
   if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({success:false,error:"Method not allowed"});}
   const secret=process.env.TURNSTILE_SECRET_KEY;
   if(!secret)return res.status(503).json({success:false,error:"Falta TURNSTILE_SECRET_KEY en Vercel."});
-  let token;
-  try{token=req.body?.token;if(typeof token!=="string"||!token.trim())return res.status(400).json({success:false,error:"Falta el token de Cloudflare."});}
-  catch{return res.status(400).json({success:false,error:"Solicitud inválida."});}
+  const token=req.body?.token;
+  if(typeof token!=="string"||!token.trim())return res.status(400).json({success:false,error:"Falta el token de Cloudflare."});
   try{
     const form=new URLSearchParams({secret,response:token});
     const ip=req.headers["x-forwarded-for"]?.split(",")[0]?.trim();
@@ -15,4 +14,4 @@ export default async function handler(req,res){
     if(result.hostname!=="bottz.vercel.app")return res.status(400).json({success:false,error:"El dominio de verificación no coincide."});
     return res.status(200).json({success:true});
   }catch{return res.status(502).json({success:false,error:"No se pudo contactar con Cloudflare."});}
-}
+};
