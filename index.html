@@ -3,32 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#202127">
+<meta name="theme-color" content="#050505">
 <meta name="description" content="Encuentra y descubre bots, aplicaciones y servidores de Discord en bottz.lol.">
 <title>bottz.lol — Directorio de bots de Discord</title>
 <style>
-:root{color-scheme:dark;--bg:#202127;--panel:#252832;--line:#343743;--muted:#aeb2c0;--text:#f5f6fb;--accent:#6264df}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-.topbar{height:88px;border-bottom:1px solid #343640;background:#1d1f25}
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--line:#292929;--muted:#a1a1a1;--text:#f7f7f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.topbar{height:88px;border-bottom:1px solid var(--line);background:#080808}
 .topbar-inner{width:min(1160px,calc(100% - 42px));height:100%;margin:auto;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:15px;font-size:22px;font-weight:650;letter-spacing:.2px}
+.brand{display:flex;align-items:center;gap:15px;font-size:22px;font-weight:700;letter-spacing:.2px}
 .logo{width:58px;height:58px;object-fit:contain}
 main{width:min(1160px,calc(100% - 42px));margin:auto}
-.hero{padding:62px 0 55px;border-bottom:1px solid #343640}
+.hero{padding:62px 0 55px;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(34px,5vw,48px);letter-spacing:-1.5px;margin:0 0 20px;font-weight:720}
-.lead{font-size:clamp(18px,2.5vw,24px);line-height:1.65;color:#d1d3dc;max-width:850px;margin:0 0 24px;font-weight:560}
-.search{height:64px;display:flex;align-items:center;gap:14px;border:1px solid #6567d8;border-radius:14px;background:#191b22;padding:0 20px;max-width:850px;box-shadow:0 0 0 1px #6264df12}
-.search span{font-size:22px;color:#888bff}
+.lead{font-size:clamp(18px,2.5vw,24px);line-height:1.65;color:#d0d0d0;max-width:850px;margin:0 0 24px;font-weight:560}
+.search{height:64px;display:flex;align-items:center;gap:14px;border:1px solid #555;border-radius:12px;background:#101010;padding:0 20px;max-width:850px}
+.search:focus-within{border-color:#eee}
+.search span{font-size:22px;color:#eee}
 .search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:17px}
-.search input::placeholder{color:#a4a6b1}
+.search input::placeholder{color:#999}
 .categories{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
-.category{border:0;border-radius:28px;background:#5b5fd5;color:white;padding:11px 19px;font-size:16px;font-weight:650}
-.category:hover{background:#7073ed}
+.category{border:1px solid #555;border-radius:28px;background:#f2f2f2;color:#080808;padding:11px 19px;font-size:16px;font-weight:650}
+.category:nth-child(even){background:#111;color:#f5f5f5;border-color:#555}
+.category:hover{background:#d4d4d4;color:#000}
+.category:nth-child(even):hover{background:#292929;color:#fff}
 .section{padding:76px 0 90px}
 h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .section p{font-size:17px;color:var(--muted);margin:0}
-.empty{margin-top:34px;min-height:180px;border:1px solid #3a3d49;border-radius:13px;background:#242832;display:grid;place-items:center;text-align:center;padding:30px;color:#aeb2c0}
-.empty strong{display:block;color:#f1f2f7;font-size:17px;margin-bottom:8px}
+.empty{margin-top:34px;min-height:180px;border:1px solid #303030;border-radius:12px;background:#0c0c0c;display:grid;place-items:center;text-align:center;padding:30px;color:#999}
+.empty strong{display:block;color:#f1f1f1;font-size:17px;margin-bottom:8px}
 @media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:10px}.logo{width:50px;height:50px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:15px;padding:10px 16px}.section{padding:58px 0 70px}.section p{font-size:15px}}
 </style>
 </head>
