@@ -55,6 +55,14 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .discord-login{display:block;margin-top:13px;padding:13px 14px;border-radius:8px;background:#5865f2;color:#fff;text-align:center;text-decoration:none;font-weight:700}
 .drawer-foot{padding-top:15px;color:#777;font-size:12px}
 @media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:9px}.logo{width:46px;height:46px}.menu-button{width:48px;height:44px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:14px;padding:9px 14px;gap:7px}.category svg{width:17px;height:17px}.section{padding:58px 0 70px}.section p{font-size:15px}}
+
+.auth-backdrop{position:fixed;inset:0;z-index:20;background:#000c;display:none;place-items:center;padding:20px}
+.auth-backdrop.open{display:grid}.auth-dialog{width:min(430px,100%);background:#101010;border:1px solid #383838;border-radius:12px;padding:26px;box-shadow:0 24px 80px #0009}
+.auth-dialog h2{font-size:24px;margin:0 0 10px}.auth-dialog p{color:#aaa;line-height:1.55;margin:0 0 20px}
+.join-option{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #383838;border-radius:9px;background:#151515;cursor:pointer;color:#eee}
+.join-option input{width:18px;height:18px;accent-color:#5865f2;flex:none}.auth-actions{display:flex;gap:10px;margin-top:20px}
+.auth-actions button{flex:1;padding:12px;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#eee;font:inherit;font-weight:650;cursor:pointer}
+.auth-actions .primary{background:#5865f2;border-color:#5865f2;color:white}.auth-status{margin-top:16px!important;padding:12px;border:1px solid #4a4027;border-radius:8px;background:#211d13;color:#e8d8a8!important;font-size:14px}
 </style>
 </head>
 <body>
@@ -89,6 +97,16 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div class="drawer-foot">bottz.lol</div>
 </div>
 </aside>
+
+<div class="auth-backdrop" id="auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <section class="auth-dialog">
+    <h2 id="auth-title">Unirse a Discord</h2>
+    <p>Elige si también quieres unirte al servidor de Discord. Puedes desmarcar la opción para iniciar sesión en Bottz sin unirte.</p>
+    <label class="join-option"><input id="join-discord" type="checkbox" checked><span>También quiero unirme al servidor de Discord</span></label>
+    <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary" id="auth-continue">Continuar</button></div>
+    <p class="auth-status" id="auth-status" hidden>La conexión de Supabase, la verificación real de Cloudflare y Discord OAuth todavía necesitan sus claves y la función segura del servidor. Esta pantalla no simula una verificación ni inicia una sesión falsa.</p>
+  </section>
+</div>
 <main>
 <section class="hero">
 <h1 data-i18n="heroTitle">Bots de Discord</h1>
@@ -110,6 +128,13 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </section>
 </main>
 <script>
+const authBackdrop=document.getElementById("auth-backdrop");
+const authStatus=document.getElementById("auth-status");
+const loginLink=document.querySelector(".discord-login");
+loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;authBackdrop.classList.add("open");});
+document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop.classList.remove("open"));
+authBackdrop.addEventListener("click",event=>{if(event.target===authBackdrop)authBackdrop.classList.remove("open")});
+document.getElementById("auth-continue").addEventListener("click",()=>{authStatus.hidden=false;});
 const openButton=document.getElementById("menu-open");
 const closeButton=document.getElementById("menu-close");
 const backdrop=document.getElementById("backdrop");
