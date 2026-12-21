@@ -156,7 +156,8 @@ async function getSupabaseClient(){
   if(supabaseClient)return supabaseClient;
   if(!window.supabase?.createClient)throw new Error("No se pudo cargar el cliente de Supabase.");
   const response=await fetch("/api/config");
-  const config=await response.json();
+  const raw=await response.text();
+  let config;try{config=JSON.parse(raw)}catch{throw new Error("Vercel no devolvió JSON en /api/config: "+raw.slice(0,140))}
   if(!response.ok||!config.url||!config.anonKey)throw new Error(config.error||"Falta configurar SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.");
   supabaseClient=window.supabase.createClient(config.url,config.anonKey);
   return supabaseClient;
@@ -197,7 +198,8 @@ continueButton.addEventListener("click",async()=>{
       return;
     }
     const verify=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:turnstileToken})});
-    const result=await verify.json();
+    const rawVerify=await verify.text();
+    let result;try{result=JSON.parse(rawVerify)}catch{throw new Error("Vercel no devolvió JSON al validar Cloudflare: "+rawVerify.slice(0,140))}
     if(!verify.ok||!result.success)throw new Error(result.error||"Cloudflare no pudo validar la verificación.");
     sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
     const client=await getSupabaseClient();
