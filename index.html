@@ -37,7 +37,7 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="topbar-inner"><div class="brand"><span>bottz.lol</span></div><img class="logo" src="/logo.b64" alt="Logo de bottz.lol"></div></header>
+<header class="topbar"><div class="topbar-inner"><div class="brand"><span>bottz.lol</span></div><img class="logo" id="bottz-logo" alt="Logo de bottz.lol"></div></header>
 <main>
 <section class="hero">
 <h1>Bots de Discord</h1>
@@ -53,5 +53,6 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 <div class="empty"><div><strong>Próximamente encontrarás bots destacados</strong>Estamos preparando el catálogo de Bottz.</div></div>
 </section>
 </main>
+<script>fetch("/logo.b64").then(r=>{if(!r.ok)throw new Error("Logo no disponible");return r.text()}).then(data=>{document.getElementById("bottz-logo").src="data:image/webp;base64,"+data.trim()}).catch(()=>{});</script>
 </body>
 </html>
