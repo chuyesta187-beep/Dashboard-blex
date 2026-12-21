@@ -180,7 +180,23 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(data.session){
    const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
    sessionStorage.removeItem("bottz_join_discord");
-   if(wantsJoin)console.info("Discord OAuth completado; falta configurar la unión automática al servidor.");
+   if(wantsJoin){
+    if(!data.session.provider_token){
+     authBackdrop.classList.add("open");
+     authMessage("Discord no devolvió el permiso para unirse. Cierra sesión y vuelve a entrar con Discord.");
+    }else{
+     try{
+      const joined=await fetch("/api/discord-join",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({providerToken:data.session.provider_token})});
+      const result=await joined.json();
+      if(!joined.ok||!result.success)throw new Error(result.error||"No se pudo unir al servidor.");
+      authBackdrop.classList.add("open");
+      authMessage(result.alreadyMember?"Sesión iniciada. Ya eras miembro del servidor oficial de Bottz.":"Sesión iniciada y unión al servidor oficial completada.");
+     }catch(error){
+      authBackdrop.classList.add("open");
+      authMessage(error.message||"No se pudo completar la unión al servidor.");
+     }
+    }
+   }
   }
  }
 })();
