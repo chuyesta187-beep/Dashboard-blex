@@ -161,6 +161,21 @@ async function getSupabaseClient(){
   supabaseClient=window.supabase.createClient(config.url,config.anonKey);
   return supabaseClient;
 }
+getSupabaseClient().then(async client=>{
+  const {data,error}=await client.auth.getSession();
+  const joinChoice=sessionStorage.getItem("bottz_join_discord");
+  if(error||!data.session||joinChoice===null)return;
+  sessionStorage.removeItem("bottz_join_discord");
+  authBackdrop.classList.add("open");
+  authStatus.textContent=joinChoice==="1"
+    ?"Sesión iniciada. La incorporación al servidor todavía requiere configurar el ID del servidor y el bot de Bottz en Vercel."
+    :"Sesión iniciada correctamente en Bottz.";
+  authStatus.hidden=false;
+  document.getElementById("auth-title").textContent="Conexión completada";
+  document.querySelector(".join-option").hidden=true;
+  turnstileArea.hidden=true;
+  continueButton.hidden=true;
+}).catch(()=>{});
 loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;turnstileArea.hidden=true;authBackdrop.classList.add("open");});
 continueButton.addEventListener("click",async()=>{
   continueButton.disabled=true;continueButton.textContent="Cargando…";authStatus.hidden=true;
