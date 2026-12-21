@@ -47,7 +47,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
-<a class="brand" href="/" aria-label="bottz.lol, inicio"><img class="logo" id="bottz-logo" alt=""><span>bottz.lol</span></a>
+<a class="brand" href="/" aria-label="bottz.lol, inicio"><img class="logo" src="/logo.svg" alt="Logo de Bottz"><span>bottz.lol</span></a>
 <button class="menu-button" id="menu-open" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </div></header>
 <div class="drawer-backdrop" id="backdrop"></div>
@@ -79,7 +79,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </section>
 </main>
 <script>
-fetch("/logo.b64").then(r=>{if(!r.ok)throw new Error("Logo no disponible");return r.text()}).then(data=>{document.getElementById("bottz-logo").src="data:image/webp;base64,"+data.trim()}).catch(()=>{});
+return r.text()}).then(data=>{document.getElementById("bottz-logo").src="data:image/webp;base64,"+data.trim()}).catch(()=>{});
 const open=document.getElementById("menu-open"),close=document.getElementById("menu-close"),backdrop=document.getElementById("backdrop");
 function setMenu(show){document.body.classList.toggle("menu-open",show);open.setAttribute("aria-expanded",String(show))}
 open.addEventListener("click",()=>setMenu(true));close.addEventListener("click",()=>setMenu(false));backdrop.addEventListener("click",()=>setMenu(false));
