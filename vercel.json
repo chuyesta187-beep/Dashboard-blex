@@ -1,7 +1,14 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/*.js", "use": "@vercel/node" },
+    { "src": "api/config.js", "use": "@vercel/node" },
+    { "src": "api/turnstile-verify.js", "use": "@vercel/node" },
+    { "src": "api/discord-join.js", "use": "@vercel/node" },
     { "src": "**/*", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "^/api/config/?$", "dest": "/api/config.js" },
+    { "src": "^/api/turnstile-verify/?$", "dest": "/api/turnstile-verify.js" },
+    { "src": "^/api/discord-join/?$", "dest": "/api/discord-join.js" }
   ]
 }
