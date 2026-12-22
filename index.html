@@ -154,7 +154,10 @@ async function loadAuth(){
   authConfig=data;
   if(!window.supabase?.createClient)throw new Error("No se pudo cargar el cliente de Supabase.");
   authClient=window.supabase.createClient(data.url,data.anonKey);
- }catch(error){authMessage(error.message||"No se pudo preparar el inicio de sesión.");}
+ }catch(error){
+  authMessage(error.message||"No se pudo preparar el inicio de sesión.");
+  throw error;
+ }
 }
 loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;turnstileToken="";authBackdrop.classList.add("open");if(window.turnstile&&!turnstileWidgetId){turnstileWidgetId=window.turnstile.render("#turnstile-widget",{sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",callback:token=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";authMessage("No se pudo cargar la verificación de Cloudflare.");}});}});
 document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop.classList.remove("open"));
@@ -164,7 +167,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
  button.disabled=true;
  try{
   if(!authClient)await loadAuth();
-  if(!authClient)throw new Error("No se pudo conectar con Supabase. Revisa /api/config.");
+  if(!authClient)throw new Error("No se pudo inicializar Supabase. Comprueba que /api/config esté disponible.");
   if(!turnstileToken)throw new Error("Completa primero la verificación de Cloudflare.");
   const check=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:turnstileToken})});
   const verified=await check.json();
@@ -176,8 +179,9 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
  finally{button.disabled=false;}
 });
 (async()=>{
- await loadAuth();
- if(authClient){
+ try{
+  await loadAuth();
+  if(authClient){
   const {data}=await authClient.auth.getSession();
   if(data.session){
    const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
@@ -200,6 +204,9 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
     }
    }
   }
+  }
+ }catch(error){
+  authMessage(error.message||"No se pudo preparar el inicio de sesión.");
  }
 })();
 
