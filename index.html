@@ -52,7 +52,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .language-list[hidden]{display:none}
 .language-list button{padding:10px;border:0;border-radius:6px;background:transparent;color:#eee;text-align:left;font:inherit;cursor:pointer}
 .language-list button:hover{background:#252525}
-.discord-login{display:block;margin-top:13px;padding:13px 14px;border-radius:8px;background:#5865f2;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+.discord-login{display:block;margin-top:13px;min-height:46px;padding:10px 14px;border-radius:8px;background:#5865f2;color:#fff;text-align:center;text-decoration:none;font-weight:700}.account-login{display:flex;align-items:center;gap:11px;background:#151515;border:1px solid #383838;text-align:left;padding:6px 10px;overflow:hidden}.account-login img,.account-avatar-fallback{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover}.account-avatar-fallback{display:grid;place-items:center;background:#5865f2;color:white;font-weight:750}.account-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5f5f5;font-size:14px;font-weight:650}
 .drawer-foot{padding-top:15px;color:#777;font-size:12px}
 @media(max-width:600px){.topbar{height:76px}.brand{font-size:19px;gap:9px}.logo{width:46px;height:46px}.menu-button{width:48px;height:44px}.hero{padding:48px 0 42px}.lead{font-size:19px;line-height:1.55}.search{height:58px;padding:0 15px}.search input{font-size:15px}.category{font-size:14px;padding:9px 14px;gap:7px}.category svg{width:17px;height:17px}.section{padding:58px 0 70px}.section p{font-size:15px}}
 
@@ -144,6 +144,31 @@ let authClient=null;
 let authConfig=null;
 let turnstileWidgetId=null;
 function authMessage(message){authStatus.textContent=message;authStatus.hidden=false;}
+function showDiscordAccount(session){
+ if(!session?.user)return;
+ const meta=session.user.user_metadata||{};
+ const name=meta.global_name||meta.full_name||meta.name||meta.user_name||session.user.email?.split("@")[0]||"Discord";
+ const avatar=meta.avatar_url||meta.picture||"";
+ loginLink.classList.add("account-login");
+ loginLink.dataset.loggedIn="1";
+ loginLink.href="#cuenta";
+ loginLink.setAttribute("aria-label","Sesión iniciada como "+name);
+ loginLink.replaceChildren();
+ if(avatar){
+  const img=document.createElement("img");
+  img.src=avatar;img.alt="";img.referrerPolicy="no-referrer";
+  loginLink.appendChild(img);
+ }else{
+  const fallback=document.createElement("span");
+  fallback.className="account-avatar-fallback";
+  fallback.textContent=(name.trim()[0]||"D").toUpperCase();
+  loginLink.appendChild(fallback);
+ }
+ const label=document.createElement("span");
+ label.className="account-name";
+ label.textContent=name;
+ loginLink.appendChild(label);
+}
 async function loadAuth(){
  try{
   const response=await fetch("/api/config",{cache:"no-store",headers:{"Accept":"application/json"}});
@@ -159,7 +184,7 @@ async function loadAuth(){
   throw error;
  }
 }
-loginLink.addEventListener("click",event=>{event.preventDefault();authStatus.hidden=true;turnstileToken="";authBackdrop.classList.add("open");if(window.turnstile&&!turnstileWidgetId){turnstileWidgetId=window.turnstile.render("#turnstile-widget",{sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",callback:token=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";authMessage("No se pudo cargar la verificación de Cloudflare.");}});}});
+loginLink.addEventListener("click",event=>{event.preventDefault();if(loginLink.dataset.loggedIn==="1")return;authStatus.hidden=true;turnstileToken="";authBackdrop.classList.add("open");if(window.turnstile&&!turnstileWidgetId){turnstileWidgetId=window.turnstile.render("#turnstile-widget",{sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",callback:token=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";authMessage("No se pudo cargar la verificación de Cloudflare.");}});}});
 document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop.classList.remove("open"));
 authBackdrop.addEventListener("click",event=>{if(event.target===authBackdrop)authBackdrop.classList.remove("open");});
 document.getElementById("auth-continue").addEventListener("click",async()=>{
@@ -184,6 +209,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(authClient){
   const {data}=await authClient.auth.getSession();
   if(data.session){
+   showDiscordAccount(data.session);
    const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
    sessionStorage.removeItem("bottz_join_discord");
    if(wantsJoin){
@@ -195,8 +221,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
       const joined=await fetch("/api/discord-join",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({providerToken:data.session.provider_token})});
       const result=await joined.json();
       if(!joined.ok||!result.success)throw new Error(result.error||"No se pudo unir al servidor.");
-      authBackdrop.classList.add("open");
-      authMessage(result.alreadyMember?"Sesión iniciada. Ya eras miembro del servidor oficial de Bottz.":"Sesión iniciada y unión al servidor oficial completada.");
+      authBackdrop.classList.remove("open");
      }catch(error){
       authBackdrop.classList.add("open");
       authMessage(error.message||"No se pudo completar la unión al servidor.");
