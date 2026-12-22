@@ -143,7 +143,17 @@ let turnstileToken="";
 let authClient=null;
 let authConfig=null;
 let turnstileWidgetId=null;
-function authMessage(message){authStatus.textContent=message;authStatus.hidden=false;}
+function readableError(value,fallback="Ocurrió un error al iniciar sesión."){
+ if(typeof value==="string"&&value.trim())return value;
+ if(value&&typeof value==="object"){
+  const message=value.message;
+  if(typeof message==="string"&&message.trim())return message;
+  if(message&&typeof message==="object")return message.error_description||message.error||message.msg||JSON.stringify(message);
+  return value.error_description||value.error||value.msg||value.description||JSON.stringify(value);
+ }
+ return fallback;
+}
+function authMessage(message){authStatus.textContent=readableError(message);authStatus.hidden=false;}
 function showDiscordAccount(session){
  if(!session?.user)return;
  const meta=session.user.user_metadata||{};
@@ -180,7 +190,7 @@ async function loadAuth(){
   if(!window.supabase?.createClient)throw new Error("No se pudo cargar el cliente de Supabase.");
   authClient=window.supabase.createClient(data.url,data.anonKey);
  }catch(error){
-  authMessage(error.message||"No se pudo preparar el inicio de sesión.");
+  authMessage(readableError(error,"No se pudo preparar el inicio de sesión."));
   throw error;
  }
 }
@@ -195,12 +205,14 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(!authClient)throw new Error("No se pudo inicializar Supabase. Comprueba que /api/config esté disponible.");
   if(!turnstileToken)throw new Error("Completa primero la verificación de Cloudflare.");
   const check=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:turnstileToken})});
-  const verified=await check.json();
-  if(!check.ok||!verified.success)throw new Error(verified.error||"Cloudflare no pudo verificarte.");
+  let verified={};
+  const verifyRaw=await check.text();
+  try{verified=verifyRaw?JSON.parse(verifyRaw):{};}catch{throw new Error("El servidor de verificación respondió de forma inválida (HTTP "+check.status+").");}
+  if(!check.ok||!verified.success)throw new Error(readableError(verified.error,"Cloudflare no pudo verificarte."));
   sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
   const {error}=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds.join"}});
   if(error)throw error;
- }catch(error){authMessage(error.message||"No se pudo iniciar sesión.");if(window.turnstile&&turnstileWidgetId){window.turnstile.reset(turnstileWidgetId);turnstileToken="";}}
+ }catch(error){authMessage(readableError(error,"No se pudo iniciar sesión."));if(window.turnstile&&turnstileWidgetId){window.turnstile.reset(turnstileWidgetId);turnstileToken="";}}
  finally{button.disabled=false;}
 });
 (async()=>{
