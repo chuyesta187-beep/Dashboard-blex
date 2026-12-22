@@ -61,7 +61,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .auth-dialog h2{font-size:24px;margin:0 0 10px}.auth-dialog p{color:#aaa;line-height:1.55;margin:0 0 18px}
 .join-option{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #383838;border-radius:9px;background:#151515;cursor:pointer;color:#eee}
 .join-option input{width:18px;height:18px;accent-color:#5865f2;flex:none}
-.auth-actions #auth-continue{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:126px}.continue-lock{width:17px;height:17px;position:relative;display:inline-block;flex:none;transition:opacity .18s,transform .18s}.continue-lock:before{content:"";position:absolute;width:9px;height:8px;left:4px;top:0;border:2px solid currentColor;border-bottom:0;border-radius:8px 8px 0 0}.continue-lock i{position:absolute;left:2px;top:7px;width:13px;height:10px;border:2px solid currentColor;border-radius:3px;background:currentColor}.continue-lock i:after{content:"";position:absolute;left:4px;top:2px;width:2px;height:3px;border-radius:2px;background:#252525}.auth-actions #auth-continue:not(:disabled) .continue-lock{display:none}.auth-actions #auth-continue:disabled{opacity:.68;cursor:not-allowed}
+.auth-actions #auth-continue{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:126px}.continue-lock{width:22px;height:22px;display:inline-grid;place-items:center;flex:none;border-radius:7px;background:linear-gradient(145deg,#818cff,#5865f2);box-shadow:0 2px 8px #5865f255,inset 0 1px 1px #ffffff66;position:relative}.continue-lock:before{content:"";position:absolute;width:9px;height:9px;top:3px;border:2px solid #fff;border-bottom:0;border-radius:8px 8px 0 0}.continue-lock i{position:absolute;width:14px;height:11px;bottom:2px;border-radius:3px;background:#fff;box-shadow:0 1px 2px #20244a55}.continue-lock i:after{content:"";position:absolute;left:6px;top:3px;width:2px;height:3px;border-radius:2px;background:#5865f2}.auth-actions #auth-continue:not(:disabled) .continue-lock{display:none}.auth-actions #auth-continue:disabled{opacity:.68;cursor:not-allowed}
 .auth-actions{display:flex;gap:10px;margin-top:18px}.auth-actions button{flex:1;padding:12px;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#eee;font:inherit;font-weight:650;cursor:pointer}
 .auth-actions .primary{background:#5865f2;border-color:#5865f2;color:white}
 .auth-status{margin-top:15px!important;padding:11px;border:1px solid #414141;border-radius:8px;background:#171717;color:#ddd!important;font-size:14px}
@@ -236,21 +236,33 @@ document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop
 authBackdrop.addEventListener("click",event=>{if(event.target===authBackdrop)authBackdrop.classList.remove("open");});
 document.getElementById("auth-continue").addEventListener("click",async()=>{
  const button=document.getElementById("auth-continue");
+ if(button.disabled)return;
+ if(!turnstileToken){setContinueEnabled(false);authMessage("Primero termina la verificación de Cloudflare.");return;}
  button.disabled=true;
+ let stage="Preparando la conexión";
  try{
-  if(!authClient)await loadAuth();
-  if(!authClient)throw new Error("No se pudo inicializar Supabase. Comprueba que /api/config esté disponible.");
-  if(!turnstileToken)throw new Error("Completa primero la verificación de Cloudflare.");
-  const check=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:turnstileToken})});
-  let verified={};
+  if(!authClient){stage="Conectando con Supabase";await loadAuth();}
+  if(!authClient)throw new Error("Supabase no está inicializado. Revisa /api/config.");
+  stage="Validando la verificación";
+  const check=await fetch("/api/turnstile-verify",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({token:turnstileToken})});
   const verifyRaw=await check.text();
-  try{verified=verifyRaw?JSON.parse(verifyRaw):{};}catch{throw new Error("El servidor de verificación respondió de forma inválida (HTTP "+check.status+").");}
-  if(!check.ok||!verified.success)throw new Error(readableError(verified.error,"Cloudflare no pudo verificarte."));
+  let verified;
+  try{verified=JSON.parse(verifyRaw);}catch{throw new Error("El servidor de verificación respondió de forma inválida (HTTP "+check.status+").");}
+  if(!check.ok||verified.success!==true)throw new Error(readableError(verified?.error||verified?.message,"Cloudflare no aceptó la verificación (HTTP "+check.status+")."));
   sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
-  const {error}=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds.join"}});
-  if(error)throw error;
- }catch(error){authMessage(readableError(error,"No se pudo iniciar sesión."));turnstileToken="";setContinueEnabled(false);if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);}
- finally{if(turnstileToken)setContinueEnabled(true);}
+  stage="Abriendo la autorización de Discord";
+  const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds.join"}});
+  if(result?.error)throw new Error(readableError(result.error,"Supabase no pudo iniciar la autorización de Discord."));
+  if(!result?.data?.url)throw new Error("Supabase no devolvió el enlace de autorización de Discord.");
+  location.assign(result.data.url);
+ }catch(error){
+  authMessage(stage+": "+readableError(error,"Error desconocido. Revisa la configuración de Supabase y Discord."));
+  turnstileToken="";
+  setContinueEnabled(false);
+  if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+ }finally{
+  if(turnstileToken)setContinueEnabled(true);
+ }
 });
 (async()=>{
  try{
