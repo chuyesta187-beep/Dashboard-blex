@@ -61,6 +61,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .auth-dialog h2{font-size:24px;margin:0 0 10px}.auth-dialog p{color:#aaa;line-height:1.55;margin:0 0 18px}
 .join-option{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid #383838;border-radius:9px;background:#151515;cursor:pointer;color:#eee}
 .join-option input{width:18px;height:18px;accent-color:#5865f2;flex:none}
+.auth-actions #auth-continue{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:126px}.continue-lock{width:17px;height:17px;position:relative;display:inline-block;flex:none;transition:opacity .18s,transform .18s}.continue-lock:before{content:"";position:absolute;width:9px;height:8px;left:4px;top:0;border:2px solid currentColor;border-bottom:0;border-radius:8px 8px 0 0}.continue-lock i{position:absolute;left:2px;top:7px;width:13px;height:10px;border:2px solid currentColor;border-radius:3px;background:currentColor}.continue-lock i:after{content:"";position:absolute;left:4px;top:2px;width:2px;height:3px;border-radius:2px;background:#252525}.auth-actions #auth-continue:not(:disabled) .continue-lock{display:none}.auth-actions #auth-continue:disabled{opacity:.68;cursor:not-allowed}
 .auth-actions{display:flex;gap:10px;margin-top:18px}.auth-actions button{flex:1;padding:12px;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#eee;font:inherit;font-weight:650;cursor:pointer}
 .auth-actions .primary{background:#5865f2;border-color:#5865f2;color:white}
 .auth-status{margin-top:15px!important;padding:11px;border:1px solid #414141;border-radius:8px;background:#171717;color:#ddd!important;font-size:14px}
@@ -107,7 +108,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <p>Elige si también quieres unirte al servidor oficial. Puedes desmarcar la opción para iniciar sesión solamente.</p>
   <label class="join-option"><input id="join-discord" type="checkbox" checked><span>También quiero unirme al servidor de Discord</span></label>
   <div id="turnstile-widget"></div>
-  <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary" id="auth-continue" disabled>Continuar</button></div>
+  <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary continue-locked" id="auth-continue" disabled><span class="continue-lock" aria-hidden="true"><i></i></span><span class="continue-label">Continuar</span></button></div>
   <p class="auth-status" id="auth-status" role="status" hidden></p>
  </section>
 </div>
@@ -143,13 +144,19 @@ let turnstileToken="";
 let authClient=null;
 let authConfig=null;
 let turnstileWidgetId=null;
-function readableError(value,fallback="Ocurrió un error al iniciar sesión."){
- if(typeof value==="string"&&value.trim())return value;
+function readableError(value,fallback="Ocurrió un error al iniciar sesión.",depth=0){
+ if(depth>4)return fallback;
+ if(typeof value==="string")return value.trim()&&value!=="[object Object]"?value:fallback;
+ if(value instanceof Error)return readableError(value.message,fallback,depth+1);
  if(value&&typeof value==="object"){
-  const message=value.message;
-  if(typeof message==="string"&&message.trim())return message;
-  if(message&&typeof message==="object")return message.error_description||message.error||message.msg||JSON.stringify(message);
-  return value.error_description||value.error||value.msg||value.description||JSON.stringify(value);
+  for(const key of ["message","error_description","error","msg","description","details","hint"]){
+   if(value[key]!==undefined&&value[key]!==null){
+    const result=readableError(value[key],"",depth+1);
+    if(result)return result;
+   }
+  }
+  if(Array.isArray(value))return value.map(item=>readableError(item,"",depth+1)).filter(Boolean).join(" · ")||fallback;
+  try{const json=JSON.stringify(value);return json&&json!=="{}"?json:fallback;}catch{return fallback;}
  }
  return fallback;
 }
@@ -197,6 +204,7 @@ async function loadAuth(){
 function setContinueEnabled(enabled){
  const button=document.getElementById("auth-continue");
  button.disabled=!enabled;
+ button.classList.toggle("continue-locked",!enabled);
 }
 function mountTurnstile(){
  if(!window.turnstile||turnstileWidgetId!==null)return;
