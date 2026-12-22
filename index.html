@@ -192,7 +192,7 @@ async function loadAuth(){
   const raw=await response.text();
   let data={};
   try{data=raw?JSON.parse(raw):{};}catch{throw new Error(response.status===404?"Vercel todavía no está publicando la función /api/config. Espera a que termine el despliegue y revisa que este proyecto esté conectado a la rama main.":"El servidor devolvió una respuesta inválida al cargar la configuración.");}
-  if(!response.ok)throw new Error((data&&data.error?String(data.error):"No se pudo cargar la configuración de Supabase")+" (HTTP "+response.status+").");
+  if(!response.ok)throw new Error(readableError(data&&data.error,"No se pudo cargar la configuración de Supabase")+" (HTTP "+response.status+").");
   if(!data||typeof data!=="object")throw new Error("La API /api/config no devolvió un objeto de configuración válido.");
   if(typeof data.url!=="string"||!data.url.trim())throw new Error("Vercel no está entregando SUPABASE_URL. Revisa esa variable en el proyecto Bottz.");
   if(typeof data.anonKey!=="string"||!data.anonKey.trim())throw new Error("Vercel no está entregando SUPABASE_ANON_KEY. Revisa esa variable en el proyecto Bottz.");
