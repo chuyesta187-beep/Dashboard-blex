@@ -107,7 +107,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <p>Elige si también quieres unirte al servidor oficial. Puedes desmarcar la opción para iniciar sesión solamente.</p>
   <label class="join-option"><input id="join-discord" type="checkbox" checked><span>También quiero unirme al servidor de Discord</span></label>
   <div id="turnstile-widget"></div>
-  <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary" id="auth-continue">Continuar</button></div>
+  <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary" id="auth-continue" disabled>Continuar</button></div>
   <p class="auth-status" id="auth-status" role="status" hidden></p>
  </section>
 </div>
@@ -194,7 +194,36 @@ async function loadAuth(){
   throw error;
  }
 }
-loginLink.addEventListener("click",event=>{event.preventDefault();if(loginLink.dataset.loggedIn==="1")return;authStatus.hidden=true;turnstileToken="";authBackdrop.classList.add("open");if(window.turnstile&&!turnstileWidgetId){turnstileWidgetId=window.turnstile.render("#turnstile-widget",{sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",callback:token=>{turnstileToken=token;},"expired-callback":()=>{turnstileToken="";},"error-callback":()=>{turnstileToken="";authMessage("No se pudo cargar la verificación de Cloudflare.");}});}});
+function setContinueEnabled(enabled){
+ const button=document.getElementById("auth-continue");
+ button.disabled=!enabled;
+}
+function mountTurnstile(){
+ if(!window.turnstile||turnstileWidgetId!==null)return;
+ turnstileWidgetId=window.turnstile.render("#turnstile-widget",{
+  sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",
+  callback:token=>{turnstileToken=token;setContinueEnabled(true);authStatus.hidden=true;},
+  "expired-callback":()=>{turnstileToken="";setContinueEnabled(false);},
+  "error-callback":()=>{turnstileToken="";setContinueEnabled(false);authMessage("No se pudo cargar la verificación de Cloudflare. Recarga e inténtalo de nuevo.");}
+ });
+}
+loginLink.addEventListener("click",event=>{
+ event.preventDefault();
+ if(loginLink.dataset.loggedIn==="1")return;
+ authStatus.hidden=true;
+ turnstileToken="";
+ setContinueEnabled(false);
+ authBackdrop.classList.add("open");
+ if(window.turnstile){
+  if(turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+  else mountTurnstile();
+ }else{
+  const waitForTurnstile=setInterval(()=>{
+   if(window.turnstile){clearInterval(waitForTurnstile);mountTurnstile();}
+  },150);
+  setTimeout(()=>clearInterval(waitForTurnstile),10000);
+ }
+});
 document.getElementById("auth-cancel").addEventListener("click",()=>authBackdrop.classList.remove("open"));
 authBackdrop.addEventListener("click",event=>{if(event.target===authBackdrop)authBackdrop.classList.remove("open");});
 document.getElementById("auth-continue").addEventListener("click",async()=>{
@@ -212,8 +241,8 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
   const {error}=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds.join"}});
   if(error)throw error;
- }catch(error){authMessage(readableError(error,"No se pudo iniciar sesión."));if(window.turnstile&&turnstileWidgetId){window.turnstile.reset(turnstileWidgetId);turnstileToken="";}}
- finally{button.disabled=false;}
+ }catch(error){authMessage(readableError(error,"No se pudo iniciar sesión."));turnstileToken="";setContinueEnabled(false);if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);}
+ finally{if(turnstileToken)setContinueEnabled(true);}
 });
 (async()=>{
  try{
