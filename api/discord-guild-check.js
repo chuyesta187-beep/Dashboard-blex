@@ -20,11 +20,18 @@ module.exports = async function handler(req, res) {
     });
     const guild = await response.json().catch(() => ({}));
 
-    if (response.status === 404 || response.status === 403) {
+    if (response.status === 404) {
       return res.status(200).json({
         success: false,
         code: "BOT_NOT_IN_GUILD",
-        error: "Bottz necesita estar en este servidor para consultar su nivel NSFW."
+        error: "Bottz todavía no está añadido a este servidor."
+      });
+    }
+    if (response.status === 403) {
+      return res.status(502).json({
+        success: false,
+        code: "DISCORD_FORBIDDEN",
+        error: "Discord rechazó la consulta del servidor. Comprueba que el bot Bottz tenga acceso."
       });
     }
     if (!response.ok) {
