@@ -1285,18 +1285,29 @@ function openAddSubpage(type){
  ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page","add-page"].forEach(id=>{
   const page=document.getElementById(id);if(page)page.hidden=true;
  });
- if(type==="servers")serverPage.hidden=false;
- else if(type==="bots"){
-  botSubmitPage.hidden=false;
-  document.getElementById("bot-publishing-workspace").hidden=false;
-  resetBotEntryView();
-  document.getElementById("bot-lookup-card").hidden=false;
- }else if(type==="emojis")emojisPage.hidden=false;
+ const target=type==="servers"?serverPage:type==="bots"?botSubmitPage:emojisPage;
+ if(!target)return;
+ target.hidden=false;
+ if(type==="bots"){
+  const workspace=document.getElementById("bot-publishing-workspace");
+  if(workspace)workspace.hidden=false;
+  const lookup=document.getElementById("bot-lookup-card");
+  if(lookup)lookup.hidden=false;
+  try{resetBotEntryView();}catch(error){console.error("No se pudo reiniciar el formulario de bot:",error);}
+  if(lookup)lookup.hidden=false;
+ }
  window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll("[data-add-type]").forEach(option=>option.addEventListener("click",()=>{
- openAddSubpage(option.dataset.addType);
-}));
+// Delegación en captura para que las tarjetas siempre abran su sección independiente.
+document.addEventListener("click",event=>{
+ const option=event.target.closest("[data-add-type]");
+ if(!option)return;
+ const type=option.getAttribute("data-add-type");
+ if(!["servers","bots","emojis"].includes(type))return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ openAddSubpage(type);
+},true);
 ["server-back","bot-submit-back","emojis-back"].forEach(id=>{
  const back=document.getElementById(id);
  if(back)back.addEventListener("click",event=>{
