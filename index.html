@@ -702,6 +702,22 @@ const serversMenuLink=document.getElementById("menu-servers-link");
 const botsMenuLink=document.getElementById("menu-bots-link");
 const emojisMenuLink=document.getElementById("emojis-menu-link");
 const addPage=document.getElementById("add-page");
+const addMenuLink=document.getElementById("menu-add-link");
+function openAddPage(){
+ localStorage.setItem("bottz_active_section","add");
+ setMenu(false);
+ ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
+  const page=document.getElementById(id);
+  if(page)page.hidden=true;
+ });
+ addPage.hidden=false;
+ window.scrollTo(0,0);
+}
+addMenuLink.addEventListener("click",event=>{
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ openAddPage();
+},true);
 const homeHero=document.getElementById("home-hero");
 const botsSection=document.getElementById("bots");
 const emojisPage=document.getElementById("emojis-page");
@@ -1247,15 +1263,7 @@ function applyLanguage(code){
 }
 languageList.querySelectorAll("button").forEach(option=>option.addEventListener("click",()=>applyLanguage(option.dataset.language)));
 
-// Selector único para agregar publicaciones
-const addMenuLink=document.getElementById("menu-add-link");
-function openAddPage(){
- localStorage.setItem("bottz_active_section","add");
- setMenu(false);
- homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=false;
- window.scrollTo({top:0,behavior:"smooth"});
-}
-addMenuLink.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openAddPage();});
+// El botón Agregar se gestiona al inicializar la navegación.
 document.getElementById("add-back").addEventListener("click",()=>{
  localStorage.setItem("bottz_active_section","home");
  addPage.hidden=true;emptyDirectoryPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;
