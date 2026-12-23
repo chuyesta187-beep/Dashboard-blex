@@ -22,6 +22,10 @@
       "use": "@vercel/node"
     },
     {
+      "src": "api/discord-guild-check.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "**/*",
       "use": "@vercel/static"
     }
@@ -46,6 +50,10 @@
     {
       "src": "^/api/bot-ownership/?$",
       "dest": "/api/bot-ownership.js"
+    },
+    {
+      "src": "^/api/discord-guild-check/?$",
+      "dest": "/api/discord-guild-check.js"
     }
   ]
 }
