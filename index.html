@@ -165,9 +165,19 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .bot-found-status{color:#25c99a;font-size:13px;font-weight:700;margin-top:5px}
 .bot-steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;color:#aaa;font-size:13px}
 .bot-steps span{border:1px solid #333;border-radius:30px;padding:8px 13px}.bot-steps .active{background:#fff;color:#111;border-color:#fff}
-.bot-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.bot-category-option{border:1px solid #333;border-radius:30px;padding:12px;background:#090909;color:#ddd;text-align:left;font:inherit;cursor:pointer}
-.bot-category-option[aria-pressed="true"]{border-color:#fff;background:#242424;color:#fff}
+.bot-category-picker{position:relative}
+.bot-category-trigger{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid #383838;border-radius:11px;background:#080808;color:#eee;font:inherit;font-weight:450;text-align:left;cursor:pointer}
+.bot-category-trigger:hover,.bot-category-trigger[aria-expanded="true"]{border-color:#888}
+.bot-category-trigger span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bot-category-chevron{width:9px;height:9px;border-right:2px solid #aaa;border-bottom:2px solid #aaa;transform:rotate(45deg);margin:0 4px 5px;flex:none;transition:transform .18s}
+.bot-category-trigger[aria-expanded="true"] .bot-category-chevron{transform:rotate(225deg);margin-bottom:-4px}
+.bot-category-menu{position:absolute;z-index:12;top:calc(100% + 7px);left:0;right:0;max-height:290px;overflow:auto;padding:7px;border:1px solid #383838;border-radius:12px;background:#111;box-shadow:0 18px 40px #000b;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.bot-category-menu[hidden]{display:none}
+.bot-category-option{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#ddd;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.bot-category-option:before{content:"";width:16px;height:16px;flex:none;border:1px solid #666;border-radius:4px;background:#090909}
+.bot-category-option[aria-pressed="true"]{border-color:#555;background:#222;color:#fff}
+.bot-category-option[aria-pressed="true"]:before{content:"✓";display:grid;place-items:center;border-color:#eee;background:#eee;color:#111;font-size:12px;font-weight:900}
+@media(max-width:560px){.bot-category-menu{grid-template-columns:1fr}}
 .bot-preview{overflow:hidden;border:1px solid #303030;border-radius:20px;background:#080808;margin-top:20px}
 .bot-preview-banner{height:135px;background:linear-gradient(120deg,#1b1b2b,#111)}
 .bot-preview-body{padding:18px}
@@ -344,7 +354,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <form id="bot-details-form">
    <label class="bot-submit-field">Descripción corta *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
    <label class="bot-submit-field">Descripción detallada (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
-   <div class="bot-submit-field">Categorías * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-grid" id="bot-category-grid"></div></div>
+   <div class="bot-submit-field">Categorías * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-picker"><button class="bot-category-trigger" id="bot-category-trigger" type="button" aria-expanded="false" aria-controls="bot-category-grid"><span id="bot-category-selection-label">Seleccionar categorías</span><span class="bot-category-chevron" aria-hidden="true"></span></button><div class="bot-category-menu" id="bot-category-grid" hidden></div></div></div>
    <label class="bot-submit-field">Enlace para invitar al bot *<input id="bot-invite-url" type="url" required placeholder="https://discord.com/oauth2/authorize?..."></label>
    <label class="bot-submit-field">Invitación al servidor de soporte<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
    <label class="bot-submit-field">Sitio web<input id="bot-website-url" type="url" placeholder="https://..."></label>
@@ -748,6 +758,8 @@ function resetBotEntryView(){
  selectedBotCategories=[];
  botCategoryGrid.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed","false"));
  document.getElementById("bot-category-count").textContent="0/12 seleccionadas";
+ botCategorySelectionLabel.textContent="Seleccionar categorías";
+ botCategoryTrigger.setAttribute("aria-expanded","false");botCategoryGrid.hidden=true;
  document.getElementById("bot-short-count").textContent="0/150";
  document.getElementById("bot-long-count").textContent="Mínimo 100 caracteres · 0/8192";
  document.getElementById("bot-preview-description").textContent="Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.";
@@ -889,6 +901,8 @@ document.getElementById("bot-delete-draft").addEventListener("click",()=>{
   selectedBotCategories=[];
   botCategoryGrid.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed","false"));
   document.getElementById("bot-category-count").textContent="0/12 seleccionadas";
+  botCategorySelectionLabel.textContent="Seleccionar categorías";
+  botCategoryTrigger.setAttribute("aria-expanded","false");botCategoryGrid.hidden=true;
   document.getElementById("bot-short-count").textContent="0/150";
   document.getElementById("bot-long-count").textContent="Mínimo 100 caracteres · 0/8192";
   document.getElementById("bot-preview-description").textContent="Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.";
@@ -922,6 +936,16 @@ document.getElementById("bot-change").addEventListener("click",()=>{
  document.getElementById("bot-client-id").value="";document.getElementById("bot-found-card").hidden=true;document.getElementById("bot-continue").hidden=true;checkedBot=null;
 });
 const botCategoryGrid=document.getElementById("bot-category-grid");
+const botCategoryTrigger=document.getElementById("bot-category-trigger");
+const botCategorySelectionLabel=document.getElementById("bot-category-selection-label");
+botCategoryTrigger.addEventListener("click",()=>{
+ const open=botCategoryTrigger.getAttribute("aria-expanded")==="true";
+ botCategoryTrigger.setAttribute("aria-expanded",String(!open));
+ botCategoryGrid.hidden=open;
+});
+document.addEventListener("click",event=>{
+ if(!event.target.closest(".bot-category-picker")){botCategoryTrigger.setAttribute("aria-expanded","false");botCategoryGrid.hidden=true;}
+});
 botCategoryNames.forEach(name=>{
  const b=document.createElement("button");b.type="button";b.className="bot-category-option";b.textContent=name;b.setAttribute("aria-pressed","false");
  b.addEventListener("click",()=>{
@@ -929,6 +953,7 @@ botCategoryNames.forEach(name=>{
   else if(selectedBotCategories.length<12)selectedBotCategories.push(name);
   b.setAttribute("aria-pressed",String(selectedBotCategories.includes(name)));
   document.getElementById("bot-category-count").textContent=selectedBotCategories.length+"/12 seleccionadas";
+  botCategorySelectionLabel.textContent=selectedBotCategories.length?selectedBotCategories.join(", "):"Seleccionar categorías";
   document.getElementById("bot-preview-category").textContent=selectedBotCategories[0]||"Categoría";
  });
  botCategoryGrid.appendChild(b);
