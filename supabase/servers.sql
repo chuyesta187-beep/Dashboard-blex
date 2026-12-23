@@ -33,3 +33,6 @@ with check (auth.uid() = owner_id);
 
 grant select on public.servers to anon, authenticated;
 grant insert, update on public.servers to authenticated;
+
+-- Actualiza el esquema que utiliza la API REST de Supabase.
+notify pgrst, 'reload schema';
