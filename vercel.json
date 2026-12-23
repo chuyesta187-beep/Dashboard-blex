@@ -38,6 +38,10 @@
     {
       "src": "^/api/bot-check/?$",
       "dest": "/api/bot-check.js"
+    },
+    {
+      "src": "^/api/bot-ownership/?$",
+      "dest": "/api/bot-ownership.js"
     }
   ]
 }
