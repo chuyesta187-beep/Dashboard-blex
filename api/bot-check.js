@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
     if (data.bot !== true) return res.status(400).json({ error: "Este ID corresponde a una cuenta que no es un bot." });
     const avatar = data.avatar ? "https://cdn.discordapp.com/avatars/" + data.id + "/" + data.avatar + ".png?size=128" : null;
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ id: data.id, name: data.global_name || data.username || "Discord Bot", avatar, isBot: true });
+    return res.status(200).json({ id: data.id, name: data.username || data.global_name || "Discord Bot", username: data.username || null, avatar, isBot: true });
   } catch (error) {
     return res.status(502).json({ error: "No se pudo conectar con Discord." });
   }
