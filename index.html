@@ -117,7 +117,12 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .emoji-submit-form{display:grid;gap:17px}.emoji-submit-form[hidden]{display:none}.emoji-open-form{width:100%;margin:4px 0 18px}
 .emoji-field{display:grid;gap:8px;color:#eee;font-size:14px;font-weight:650}
 .emoji-field input[type="text"],.emoji-field input[type="file"],.emoji-field textarea{width:100%;min-width:0;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
-.emoji-field input[type="file"]{padding:10px;color:#bbb}
+.emoji-field input[type="file"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.emoji-file-picker{min-width:0;display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #393939;border-radius:10px;background:#111}
+.emoji-file-button{flex:none;padding:10px 14px;border:1px solid #555;border-radius:7px;background:#202020;color:#f5f5f5;font-size:13px;font-weight:700;cursor:pointer}
+.emoji-file-button:hover{background:#2a2a2a}
+.emoji-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#999;font-size:13px;font-weight:450}
+.emoji-field input[type="file"]:focus-visible+.emoji-file-button{outline:2px solid #eee;outline-offset:2px}
 .emoji-field input:focus,.emoji-field textarea:focus{outline:1px solid #aaa;border-color:#aaa}
 .emoji-field textarea{resize:vertical;line-height:1.5}
 .emoji-field small{color:#888;font-size:12px;font-weight:400}
@@ -200,7 +205,11 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     <button class="emoji-submit-button emoji-open-form" id="emoji-open-form" type="button">Añadir</button>
     <form class="emoji-submit-form" id="emoji-submit-form" hidden>
       <label class="emoji-field">Archivo del emoji
-        <input id="emoji-file" name="emoji-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+        <div class="emoji-file-picker">
+          <input id="emoji-file" name="emoji-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+          <label class="emoji-file-button" for="emoji-file">Elegir archivo</label>
+          <span class="emoji-file-name" id="emoji-file-name">Ningún archivo seleccionado</span>
+        </div>
         <small>Puedes elegir una imagen desde tu galería o tus archivos.</small>
       </label>
       <label class="emoji-field">Nombre
@@ -446,24 +455,60 @@ function showEmojisPage(show){
   homeHero.hidden=show;
   botsSection.hidden=show;
   emojisPage.hidden=!show;
+  if(show){
+    emojiSubmitForm.hidden=true;
+    document.getElementById("emoji-open-form").hidden=false;
+  }
   window.scrollTo({top:0,behavior:"smooth"});
 }
-emojisMenuLink.addEventListener("click",event=>{
+emojisMenuLink.addEventListener("click",async event=>{
   event.preventDefault();
   setMenu(false);
-  if(!currentAccountSession){
+  let session=currentAccountSession;
+  try{
+    if(!authClient)await loadAuth();
+    if(authClient){
+      const result=await authClient.auth.getSession();
+      session=result.data?.session||null;
+    }
+  }catch(error){
+    authBackdrop.classList.add("open");
+    authMessage("No se pudo comprobar tu sesión. Intenta iniciar sesión con Discord.");
+    return;
+  }
+  if(!session){
     sessionStorage.setItem("bottz_open_emojis_after_login","1");
     loginLink.click();
     authMessage("Para añadir un emoji, primero inicia sesión con Discord.");
     return;
   }
+  showDiscordAccount(session);
   showEmojisPage(true);
 });
 document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
 const emojiSubmitForm=document.getElementById("emoji-submit-form");
-document.getElementById("emoji-open-form").addEventListener("click",()=>{
+document.getElementById("emoji-open-form").addEventListener("click",async()=>{
+  let session=currentAccountSession;
+  try{
+    if(!authClient)await loadAuth();
+    if(authClient){
+      const result=await authClient.auth.getSession();
+      session=result.data?.session||null;
+    }
+  }catch(error){}
+  if(!session){
+    sessionStorage.setItem("bottz_open_emojis_after_login","1");
+    loginLink.click();
+    authMessage("Para añadir un emoji, primero inicia sesión con Discord.");
+    return;
+  }
+  showDiscordAccount(session);
   emojiSubmitForm.hidden=false;
   document.getElementById("emoji-open-form").hidden=true;
+});
+document.getElementById("emoji-file").addEventListener("change",event=>{
+  const file=event.target.files?.[0];
+  document.getElementById("emoji-file-name").textContent=file?file.name:"Ningún archivo seleccionado";
 });
 emojiSubmitForm.addEventListener("submit",event=>{
   event.preventDefault();
