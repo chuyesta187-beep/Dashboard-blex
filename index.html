@@ -756,7 +756,7 @@ function openBotSubmitPage(){
   homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 }
-botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);openBotSubmitPage();});
+botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);resetBotEntryView();openBotSubmitPage();});
 document.getElementById("bot-submit-back").addEventListener("click",()=>{localStorage.setItem("bottz_active_section","home");botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
 function botStatus(message){botCheckStatus.textContent=typeof message==="string"?message:"No se pudo mostrar el resultado de Discord. Inténtalo otra vez.";botCheckStatus.hidden=false;}
 function renderBotAvatar(target,bot){
@@ -1015,7 +1015,7 @@ function renderSavedBotDraft(){
  let bot=null;
  try{bot=JSON.parse(localStorage.getItem("bottz_pending_bot_verification")||"null");}catch{}
  list.replaceChildren();
- if(!bot||!/^\\d{17,20}$/.test(String(bot.id||""))){
+ if(!bot||!/^[0-9]{17,20}$/.test(String(bot.id||""))){
   const note=document.createElement("p");note.className="bot-submit-note";note.textContent="Todavía no has publicado ningún bot. Los bots aprobados aparecerán aquí.";list.appendChild(note);return;
  }
  const card=document.createElement("div");card.className="bot-found";card.style.marginTop="12px";
@@ -1054,10 +1054,7 @@ function restoreActiveSection(){
  botSubmitPage.hidden=section!=="bots";
  if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
  if(section==="bots"){
-  document.getElementById("bot-client-id").value="";
-  document.getElementById("bot-found-card").hidden=true;
-  document.getElementById("bot-continue").hidden=true;
-  document.getElementById("bot-verification-panel").hidden=true;
+  resetBotEntryView();
  }
  renderSavedBotDraft();
 }
