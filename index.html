@@ -156,7 +156,15 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .server-progress{margin:16px 0}.server-progress>div:first-child{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}.server-progress strong{font-size:25px}.server-progress span{color:#999;font-size:12px}
 .server-progress-track{height:7px;background:#303030;border-radius:20px;overflow:hidden}.server-progress-track>span{display:block;width:0;height:100%;background:#fff;transition:width .2s}
 .server-requirement-list{display:grid;gap:9px;margin:14px 0}
-.server-requirement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #303030;border-radius:9px;background:#151515}
+.server-requirement{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:12px;border:1px solid #303030;border-radius:9px;background:#151515}
+.server-requirement-mark{width:30px;height:30px;display:grid;place-items:center;flex:none;color:#ed5964}
+.server-requirement-mark svg{width:30px;height:30px;display:block}
+.server-requirement.pass .server-requirement-mark{color:#42d69a}
+.server-requirement-copy{min-width:0;display:grid;gap:4px}
+.server-requirement-copy strong{font-size:13px;font-weight:650}
+.server-requirement-status{font-size:12px;color:#999;white-space:normal}
+.server-requirement.pass .server-requirement-status{color:#54d6a0}
+.server-requirement.fail .server-requirement-status{color:#ed7b83}
 .server-requirement strong{font-size:13px;font-weight:600}.server-requirement-status{font-size:12px;color:#aaa;white-space:nowrap}.server-requirement.pass .server-requirement-status{color:#54d6a0}
 #server-submit-form{margin-top:18px}
 /* Añadir bot */
@@ -734,10 +742,15 @@ let selectedServerGuild=null;
 function serverStatus(message){serverListStatus.textContent=message;serverListStatus.hidden=false;}
 function snowflakeCreatedAt(id){return Number((BigInt(id)>>22n)+1420070400000n);}
 function serverRequirement(label,passed,detail){
- const row=document.createElement("div");row.className="server-requirement"+(passed?" pass":"");
+ const row=document.createElement("div");row.className="server-requirement"+(passed?" pass":" fail");
+ const mark=document.createElement("span");mark.className="server-requirement-mark";mark.setAttribute("role","img");mark.setAttribute("aria-label",passed?"Requisito cumplido":"Requisito no cumplido");
+ mark.innerHTML=passed
+  ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.8 20 5l5.1-.1 1.5 4.8 4 3.1-1.8 4.8 1.8 4.8-4 3.1-1.5 4.8-5.1-.1-4 3.2-4-3.2-5.1.1-1.5-4.8-4-3.1 1.8-4.8-1.8-4.8 4-3.1 1.5-4.8 5.1.1Z" fill="currentColor"/><path d="m9.5 16.2 4.2 4.1 8.8-9" fill="none" stroke="#09251b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.8 20 5l5.1-.1 1.5 4.8 4 3.1-1.8 4.8 1.8 4.8-4 3.1-1.5 4.8-5.1-.1-4 3.2-4-3.2-5.1.1-1.5-4.8-4-3.1 1.8-4.8-1.8-4.8 4-3.1 1.5-4.8 5.1.1Z" fill="currentColor"/><path d="m11 11 10 10m0-10L11 21" fill="none" stroke="#310d12" stroke-width="2.8" stroke-linecap="round"/></svg>';
+ const copy=document.createElement("div");copy.className="server-requirement-copy";
  const name=document.createElement("strong");name.textContent=label;
- const status=document.createElement("span");status.className="server-requirement-status";status.textContent=(passed?"✓ ":"○ ")+detail;
- row.append(name,status);return row;
+ const status=document.createElement("span");status.className="server-requirement-status";status.textContent=detail;
+ copy.append(name,status);row.append(mark,copy);return row;
 }
 function showServerRequirements(g){
  selectedServerGuild=g;
