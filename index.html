@@ -41,6 +41,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .drawer-nav{display:grid;gap:7px;padding-top:18px}
 .drawer-nav a{padding:13px 12px;border-radius:7px;color:#eee;text-decoration:none;font-size:16px}
 .drawer-nav a:hover{background:#1c1c1c}
+.drawer-nav-divider{height:1px;margin:8px 4px;background:#292929}
 .construction-page{min-height:58vh;padding:28px 20px}
 .construction-page[hidden]{display:none}
 .construction-back{border:1px solid #333;background:#111;color:#eee;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
@@ -219,7 +220,12 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <aside class="drawer" id="drawer" aria-label="Menú lateral">
 <div class="drawer-head"><span class="drawer-title" data-i18n="menu">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
 <nav class="drawer-nav">
-<a href="#emojis" id="emojis-menu-link" data-i18n="emojis">Añadir emoji</a>
+<a href="#inicio" id="menu-home-link">Inicio</a>
+<a href="#servidores" id="menu-servers-link">Servidores</a>
+<a href="#bots" id="menu-bots-link">Bots</a>
+<a href="#emojis" id="emojis-menu-link">Emojis</a>
+<div class="drawer-nav-divider" aria-hidden="true"></div>
+<a href="#anadir-emoji" id="add-emoji-menu-link" data-i18n="emojis">Añadir emoji</a>
 <a href="#anadir-servidor" data-i18n="addServer">Añadir servidor</a>
 <a href="#anadir-bot" data-i18n="addBot">Añadir bot</a>
 <a href="#bots-musica" data-i18n="musicBots">Bots de música</a>
@@ -634,8 +640,30 @@ openButton.addEventListener("click",()=>setMenu(true));
 closeButton.addEventListener("click",()=>setMenu(false));
 backdrop.addEventListener("click",()=>setMenu(false));
 document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
+const homeMenuLink=document.getElementById("menu-home-link");
+const serversMenuLink=document.getElementById("menu-servers-link");
+const botsMenuLink=document.getElementById("menu-bots-link");
+const addEmojiMenuLink=document.getElementById("add-emoji-menu-link");
 const emojisMenuLink=document.getElementById("emojis-menu-link");
 const emojisPage=document.getElementById("emojis-page");
+homeMenuLink.addEventListener("click",event=>{
+ event.preventDefault();setMenu(false);
+ localStorage.setItem("bottz_active_section","home");
+ homeHero.hidden=false;botsSection.hidden=false;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+botsMenuLink.addEventListener("click",event=>{
+ event.preventDefault();setMenu(false);
+ localStorage.setItem("bottz_active_section","home");
+ homeHero.hidden=false;botsSection.hidden=false;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;
+ botsSection.scrollIntoView({behavior:"smooth",block:"start"});
+});
+serversMenuLink.addEventListener("click",event=>{
+ event.preventDefault();serverMenuLink.click();
+});
+addEmojiMenuLink.addEventListener("click",event=>{
+ event.preventDefault();emojisMenuLink.click();
+});
 const serverMenuLink=document.querySelector('a[href="#anadir-servidor"]');
 const serverPage=document.getElementById("server-page");
 const homeHero=document.getElementById("home-hero");
