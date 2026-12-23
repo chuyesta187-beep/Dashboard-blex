@@ -851,18 +851,27 @@ async function loadManageableServers(){
     serverStatus("Comprobando los requisitos del servidor con Discord...");
     const selected={...g,nsfw_level:null};
     try{
-     const check=await fetch("/api/discord-guild-check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guildId:g.id})});
-     const result=await check.json();
+     const check=await fetch("/api/discord-guild-check",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({guildId:g.id})});
+     const raw=await check.text();
+     let result={};
+     try{result=raw?JSON.parse(raw):{};}catch(parseError){throw new Error("La API de Bottz respondió con un formato inválido (HTTP "+check.status+").");}
      if(result.success===true){
       selected.botPresent=true;
       selected.nsfw_level=Number(result.nsfw_level);
-     }else{
+     }else if(result.code==="BOT_NOT_IN_GUILD"){
       selected.botPresent=false;
       selected.bot_check_error=result.error||"Añade Bottz a este servidor.";
       selected.nsfw_check_error="Añade Bottz al servidor para que Discord permita comprobar el nivel NSFW.";
+     }else{
+      selected.botPresent=null;
+      selected.bot_check_error=result.error||"No se pudo verificar si Bottz está en el servidor.";
+      selected.nsfw_check_error=result.error||("No se pudo comprobar el nivel NSFW (HTTP "+check.status+").");
      }
+     if(!check.ok&&!result.error)throw new Error("La API de Bottz respondió HTTP "+check.status+".");
     }catch(error){
-     selected.nsfw_check_error="No se pudo conectar con Bottz para comprobar el nivel NSFW.";
+     selected.botPresent=null;
+     selected.bot_check_error=error.message||"No se pudo conectar con Bottz.";
+     selected.nsfw_check_error=error.message||"No se pudo conectar con Bottz para comprobar el nivel NSFW.";
     }
     showServerRequirements(selected);
    });
