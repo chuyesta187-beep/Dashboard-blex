@@ -368,6 +368,10 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
+   if(sessionStorage.getItem("bottz_open_emojis_after_login")==="1"){
+    sessionStorage.removeItem("bottz_open_emojis_after_login");
+    showEmojisPage(true);
+   }
    const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
    sessionStorage.removeItem("bottz_join_discord");
    if(wantsJoin){
@@ -447,6 +451,12 @@ function showEmojisPage(show){
 emojisMenuLink.addEventListener("click",event=>{
   event.preventDefault();
   setMenu(false);
+  if(!currentAccountSession){
+    sessionStorage.setItem("bottz_open_emojis_after_login","1");
+    loginLink.click();
+    authMessage("Para añadir un emoji, primero inicia sesión con Discord.");
+    return;
+  }
   showEmojisPage(true);
 });
 document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
