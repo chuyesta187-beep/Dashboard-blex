@@ -377,9 +377,13 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
-   if(sessionStorage.getItem("bottz_open_emojis_after_login")==="1"){
-    sessionStorage.removeItem("bottz_open_emojis_after_login");
+   if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
+    sessionStorage.removeItem("bottz_open_emoji_form_after_login");
     showEmojisPage(true);
+    emojiSubmitForm.hidden=false;
+    emojiSubmitForm.style.display="grid";
+    document.getElementById("emoji-open-form").hidden=true;
+    document.getElementById("emoji-open-form").style.display="none";
    }
    const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
    sessionStorage.removeItem("bottz_join_discord");
@@ -463,9 +467,14 @@ function showEmojisPage(show){
   }
   window.scrollTo({top:0,behavior:"smooth"});
 }
-emojisMenuLink.addEventListener("click",async event=>{
+emojisMenuLink.addEventListener("click",event=>{
   event.preventDefault();
   setMenu(false);
+  showEmojisPage(true);
+});
+document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
+const emojiSubmitForm=document.getElementById("emoji-submit-form");
+document.getElementById("emoji-open-form").addEventListener("click",async()=>{
   let session=currentAccountSession;
   try{
     if(!authClient)await loadAuth();
@@ -479,29 +488,9 @@ emojisMenuLink.addEventListener("click",async event=>{
     return;
   }
   if(!session){
-    sessionStorage.setItem("bottz_open_emojis_after_login","1");
+    sessionStorage.setItem("bottz_open_emoji_form_after_login","1");
     loginLink.click();
-    authMessage("Para añadir un emoji, primero inicia sesión con Discord.");
-    return;
-  }
-  showDiscordAccount(session);
-  showEmojisPage(true);
-});
-document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
-const emojiSubmitForm=document.getElementById("emoji-submit-form");
-document.getElementById("emoji-open-form").addEventListener("click",async()=>{
-  let session=currentAccountSession;
-  try{
-    if(!authClient)await loadAuth();
-    if(authClient){
-      const result=await authClient.auth.getSession();
-      session=result.data?.session||null;
-    }
-  }catch(error){}
-  if(!session){
-    sessionStorage.setItem("bottz_open_emojis_after_login","1");
-    loginLink.click();
-    authMessage("Para añadir un emoji, primero inicia sesión con Discord.");
+    authMessage("Para abrir el formulario y añadir un emoji, primero inicia sesión con Discord.");
     return;
   }
   showDiscordAccount(session);
