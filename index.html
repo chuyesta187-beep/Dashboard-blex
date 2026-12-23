@@ -234,6 +234,14 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     </form>
   </div>
 </section>
+<section class="section construction-page" id="server-page" hidden aria-labelledby="server-page-title">
+  <button class="construction-back" id="server-back" type="button">← Volver al inicio</button>
+  <div class="emoji-submit-wrap">
+    <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
+    <h2 id="server-page-title">Añadir servidor</h2>
+    <p class="emoji-intro">Bienvenido a Añadir servidor. Aquí podrás publicar tu servidor de Discord en Bottz para que otras personas lo descubran y se unan a tu comunidad.</p>
+  </div>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -464,11 +472,14 @@ backdrop.addEventListener("click",()=>setMenu(false));
 document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
 const emojisMenuLink=document.getElementById("emojis-menu-link");
 const emojisPage=document.getElementById("emojis-page");
+const serverMenuLink=document.querySelector('a[href="#anadir-servidor"]');
+const serverPage=document.getElementById("server-page");
 const homeHero=document.getElementById("home-hero");
 const botsSection=document.getElementById("bots");
 function showEmojisPage(show){
   homeHero.hidden=show;
   botsSection.hidden=show;
+  serverPage.hidden=true;
   emojisPage.hidden=!show;
   if(show){
     emojiSubmitForm.hidden=true;
@@ -484,6 +495,21 @@ emojisMenuLink.addEventListener("click",event=>{
   showEmojisPage(true);
 });
 document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
+serverMenuLink.addEventListener("click",event=>{
+  event.preventDefault();
+  setMenu(false);
+  homeHero.hidden=true;
+  botsSection.hidden=true;
+  emojisPage.hidden=true;
+  serverPage.hidden=false;
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+document.getElementById("server-back").addEventListener("click",()=>{
+  serverPage.hidden=true;
+  homeHero.hidden=false;
+  botsSection.hidden=false;
+  window.scrollTo({top:0,behavior:"smooth"});
+});
 const emojiSubmitForm=document.getElementById("emoji-submit-form");
 document.getElementById("emoji-open-form").addEventListener("click",async()=>{
   let session=currentAccountSession;
