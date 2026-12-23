@@ -18,6 +18,10 @@
       "use": "@vercel/node"
     },
     {
+      "src": "api/bot-ownership.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "**/*",
       "use": "@vercel/static"
     }
