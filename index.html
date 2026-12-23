@@ -501,7 +501,10 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
-   if(sessionStorage.getItem("bottz_pending_bot_verification"))await resumeBotOwnershipVerification(data.session);
+   if(sessionStorage.getItem("bottz_pending_bot_verification")){
+    openBotSubmitPage();
+    await resumeBotOwnershipVerification(data.session);
+   }
    if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
     sessionStorage.removeItem("bottz_open_emoji_form_after_login");
     showEmojisPage(true);
