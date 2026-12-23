@@ -501,7 +501,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
-   if(sessionStorage.getItem("bottz_pending_bot_verification")){
+   if(localStorage.getItem("bottz_pending_bot_verification")||sessionStorage.getItem("bottz_pending_bot_verification")){
     openBotSubmitPage();
     restorePendingBotVerification();
     await resumeBotOwnershipVerification(data.session);
@@ -766,8 +766,9 @@ function showBotDetails(bot){
  document.getElementById("bot-details-card").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function restorePendingBotVerification(){
- const raw=sessionStorage.getItem("bottz_pending_bot_verification");
+ const raw=localStorage.getItem("bottz_pending_bot_verification")||sessionStorage.getItem("bottz_pending_bot_verification");
  if(!raw)return null;
+ localStorage.setItem("bottz_pending_bot_verification",raw);
  try{
   const bot=JSON.parse(raw);
   if(!bot||!/^\\d{17,20}$/.test(String(bot.id||"")))throw new Error("invalid bot");
@@ -780,7 +781,7 @@ function restorePendingBotVerification(){
   document.getElementById("bot-continue").hidden=false;
   return checkedBot;
  }catch{
-  sessionStorage.removeItem("bottz_pending_bot_verification");
+  localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
   botStatus("No se pudo recuperar el bot que estabas verificando.");
   return null;
  }
@@ -794,7 +795,7 @@ async function resumeBotOwnershipVerification(session){
   const response=await fetch("/api/bot-ownership",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({botId:bot.id,providerToken:session.provider_token})});
   const result=await response.json();
   if(!response.ok||result.verified!==true)throw new Error(result.error||"Discord no pudo confirmar que administras esta aplicación.");
-  sessionStorage.removeItem("bottz_pending_bot_verification");
+  localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
   botStatus("Propiedad verificada con Discord. Ya puedes continuar.");
   showBotDetails(bot);
  }catch(error){
@@ -806,14 +807,14 @@ document.getElementById("bot-continue").addEventListener("click",async()=>{
  if(!currentAccountSession?.user){botStatus("Inicia sesión con Discord en Bottz para verificar la propiedad.");return;}
  const button=document.getElementById("bot-continue");
  button.disabled=true;button.textContent="Abriendo autorización...";
- sessionStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
+ localStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
  try{
   const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify applications.entitlements",queryParams:{prompt:"consent"}}});
   if(result?.error)throw result.error;
   if(!result?.data?.url)throw new Error("Discord no devolvió el enlace de autorización.");
   location.assign(result.data.url);
  }catch(error){
-  sessionStorage.removeItem("bottz_pending_bot_verification");
+  localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
   button.disabled=false;button.textContent="Verificar propiedad con Bottz →";
   botStatus(error?.message||"No se pudo iniciar la autorización de Discord.");
  }
@@ -831,6 +832,8 @@ botCategoryNames.forEach(name=>{
   b.setAttribute("aria-pressed",String(selectedBotCategories.includes(name)));
   document.getElementById("bot-category-count").textContent=selectedBotCategories.length+"/12 seleccionadas";
   document.getElementById("bot-preview-category").textContent=selectedBotCategories[0]||"Categoría";
+ localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
+ document.getElementById("bot-client-id").value="";document.getElementById("bot-found-card").hidden=true;document.getElementById("bot-continue").hidden=true;
  });
  botCategoryGrid.appendChild(b);
 });
