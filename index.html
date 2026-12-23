@@ -503,6 +503,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
    showDiscordAccount(data.session);
    if(sessionStorage.getItem("bottz_pending_bot_verification")){
     openBotSubmitPage();
+    restorePendingBotVerification();
     await resumeBotOwnershipVerification(data.session);
    }
    if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
@@ -764,28 +765,40 @@ function showBotDetails(bot){
  document.getElementById("bot-invite-url").value="https://discord.com/oauth2/authorize?client_id="+bot.id+"&permissions=0&scope=bot%20applications.commands";
  document.getElementById("bot-details-card").scrollIntoView({behavior:"smooth",block:"start"});
 }
-async function resumeBotOwnershipVerification(session){
+function restorePendingBotVerification(){
  const raw=sessionStorage.getItem("bottz_pending_bot_verification");
- if(!raw)return;
- let bot;
- try{bot=JSON.parse(raw);}catch{sessionStorage.removeItem("bottz_pending_bot_verification");botStatus("No se pudo recuperar el bot que estabas verificando.");return;}
- if(!session?.provider_token){sessionStorage.removeItem("bottz_pending_bot_verification");botStatus("Discord no entregó el permiso necesario. Vuelve a iniciar la verificación.");return;}
+ if(!raw)return null;
+ try{
+  const bot=JSON.parse(raw);
+  if(!bot||!/^\\d{17,20}$/.test(String(bot.id||"")))throw new Error("invalid bot");
+  checkedBot={id:String(bot.id),name:String(bot.name||"Bot de Discord"),avatar:typeof bot.avatar==="string"?bot.avatar:null};
+  document.getElementById("bot-client-id").value=checkedBot.id;
+  document.getElementById("bot-found-name").textContent=checkedBot.name;
+  document.getElementById("bot-found-id").textContent=checkedBot.id;
+  renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
+  document.getElementById("bot-found-card").hidden=false;
+  document.getElementById("bot-continue").hidden=false;
+  return checkedBot;
+ }catch{
+  sessionStorage.removeItem("bottz_pending_bot_verification");
+  botStatus("No se pudo recuperar el bot que estabas verificando.");
+  return null;
+ }
+}
+async function resumeBotOwnershipVerification(session){
+ const bot=restorePendingBotVerification();
+ if(!bot)return;
+ if(!session?.provider_token){botStatus("No se recibió el permiso de Discord. Tu bot sigue guardado; puedes volver a intentarlo sin introducir el ID otra vez.");return;}
  botStatus("Comprobando los permisos de tu cuenta en Discord...");
  try{
   const response=await fetch("/api/bot-ownership",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({botId:bot.id,providerToken:session.provider_token})});
   const result=await response.json();
   if(!response.ok||result.verified!==true)throw new Error(result.error||"Discord no pudo confirmar que administras esta aplicación.");
   sessionStorage.removeItem("bottz_pending_bot_verification");
-  document.getElementById("bot-client-id").value=bot.id;
-  document.getElementById("bot-found-name").textContent=bot.name;
-  document.getElementById("bot-found-id").textContent=bot.id;
-  renderBotAvatar(document.getElementById("bot-found-avatar"),bot);
-  document.getElementById("bot-found-card").hidden=false;
   botStatus("Propiedad verificada con Discord. Ya puedes continuar.");
   showBotDetails(bot);
  }catch(error){
-  sessionStorage.removeItem("bottz_pending_bot_verification");
-  botStatus(error.message||"No se pudo verificar la propiedad del bot. Inténtalo de nuevo.");
+  botStatus((error.message||"No se pudo verificar la propiedad del bot.")+" Tu bot sigue guardado; no necesitas introducir el ID otra vez.");
  }
 }
 document.getElementById("bot-continue").addEventListener("click",async()=>{
