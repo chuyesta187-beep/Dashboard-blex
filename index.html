@@ -290,9 +290,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     <h2 id="add-page-title">¿Qué quieres agregar?</h2>
     <p class="emoji-intro">Selecciona el tipo de publicación que quieres enviar a Bottz.</p>
     <div class="add-options-grid">
-      <button class="add-option-card" type="button" data-add-type="servers" onclick="document.getElementById(\'add-page\').hidden=true;document.getElementById(\'server-page\').hidden=false;document.getElementById(\'server-page\').scrollIntoView({block:\'start\'})"><span class="add-option-symbol server-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2 29 9v14l-13 7L3 23V9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 11 8-4 8 4-8 5Zm0 5 8 5 8-5m-16 5 8 5 8-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><strong>Servidor</strong><small>Publica tu comunidad de Discord.</small></button>
-      <button class="add-option-card" type="button" data-add-type="bots" onclick="document.getElementById(\'add-page\').hidden=true;document.getElementById(\'bot-submit-page\').hidden=false;document.getElementById(\'bot-publishing-workspace\').hidden=false;document.getElementById(\'bot-lookup-card\').hidden=false;document.getElementById(\'bot-submit-page\').scrollIntoView({block:\'start\'})"><span class="add-option-symbol bot-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v6M11 17h.01M21 17h.01M11 23h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong>Bot</strong><small>Añade tu bot al directorio.</small></button>
-      <button class="add-option-card" type="button" data-add-type="emojis" onclick="document.getElementById(\'add-page\').hidden=true;document.getElementById(\'emojis-page\').hidden=false;document.getElementById(\'emojis-page\').scrollIntoView({block:\'start\'})"><span class="add-option-symbol emoji-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="13" r="1.5" fill="currentColor"/><circle cx="21" cy="13" r="1.5" fill="currentColor"/><path d="M10 19c1.5 3 3.5 4 6 4s4.5-1 6-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong>Emoji</strong><small>Comparte un emoji con la comunidad.</small></button>
+      <button class="add-option-card" type="button" data-add-type="servers" onclick="openAddSubpage('servers')"><span class="add-option-symbol server-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2 29 9v14l-13 7L3 23V9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 11 8-4 8 4-8 5Zm0 5 8 5 8-5m-16 5 8 5 8-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><strong>Servidor</strong><small>Publica tu comunidad de Discord.</small></button>
+      <button class="add-option-card" type="button" data-add-type="bots" onclick="openAddSubpage('bots')"><span class="add-option-symbol bot-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="19" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v6M11 17h.01M21 17h.01M11 23h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong>Bot</strong><small>Añade tu bot al directorio.</small></button>
+      <button class="add-option-card" type="button" data-add-type="emojis" onclick="openAddSubpage('emojis')"><span class="add-option-symbol emoji-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="13" r="1.5" fill="currentColor"/><circle cx="21" cy="13" r="1.5" fill="currentColor"/><path d="M10 19c1.5 3 3.5 4 6 4s4.5-1 6-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong>Emoji</strong><small>Comparte un emoji con la comunidad.</small></button>
     </div>
   </div>
 </section>
@@ -1238,6 +1238,9 @@ function renderSavedBotDraft(){
 }
 function restoreActiveSection(){
  const section=localStorage.getItem("bottz_active_section")||"home";
+
+ const addSubpage=section.startsWith("add-")?section.slice(4):"";
+
  addPage.hidden=section!=="add";
  emptyDirectoryPage.hidden=!["servers","bots","emojis"].includes(section);
  homeHero.hidden=section!=="home";
@@ -1245,6 +1248,10 @@ function restoreActiveSection(){
  emojisPage.hidden=true;
  serverPage.hidden=true;
  botSubmitPage.hidden=true;
+ if(addSubpage==="servers")serverPage.hidden=false;
+ if(addSubpage==="bots")botSubmitPage.hidden=false;
+ if(addSubpage==="emojis")emojisPage.hidden=false;
+ if(addSubpage==="bots"){const workspace=document.getElementById("bot-publishing-workspace");if(workspace)workspace.hidden=false;const lookup=document.getElementById("bot-lookup-card");if(lookup)lookup.hidden=false;resetBotEntryView();}
  if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
  if(section==="bots"){
   resetBotEntryView();
