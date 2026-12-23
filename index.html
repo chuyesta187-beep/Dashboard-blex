@@ -315,6 +315,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <div class="empty"><div><strong data-i18n="coming">Próximamente encontrarás bots destacados</strong><span data-i18n="preparing">Estamos preparando el catálogo de Bottz.</span></div></div>
 </section>
 <section class="section construction-page" id="emojis-page" hidden aria-labelledby="emojis-page-title">
+  <button class="construction-back" id="emojis-back" type="button">← Volver</button>
   <button class="construction-back" id="emojis-back" type="button">← Volver al inicio</button>
   <div class="emoji-submit-wrap">
     <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
@@ -1269,19 +1270,39 @@ document.getElementById("add-back").addEventListener("click",()=>{
  addPage.hidden=true;emptyDirectoryPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 });
+function returnToAddSelector(){
+ localStorage.setItem("bottz_active_section","add");
+ ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
+  const page=document.getElementById(id);if(page)page.hidden=true;
+ });
+ addPage.hidden=false;
+ document.getElementById("bot-publishing-workspace").hidden=true;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function openAddSubpage(type){
+ localStorage.setItem("bottz_active_section","add-"+type);
+ setMenu(false);
+ ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page","add-page"].forEach(id=>{
+  const page=document.getElementById(id);if(page)page.hidden=true;
+ });
+ if(type==="servers")serverPage.hidden=false;
+ else if(type==="bots"){
+  botSubmitPage.hidden=false;
+  document.getElementById("bot-publishing-workspace").hidden=false;
+  resetBotEntryView();
+  document.getElementById("bot-lookup-card").hidden=false;
+ }else if(type==="emojis")emojisPage.hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 document.querySelectorAll("[data-add-type]").forEach(option=>option.addEventListener("click",()=>{
- const type=option.dataset.addType;
- if(type==="servers"){
-  serverMenuLink.click();
-  serverOpenForm.click();
- }else if(type==="bots"){
-  openBotSubmitPage();
-  document.getElementById("bot-open-form").click();
- }else if(type==="emojis"){
-  showEmojisPage(true);
-  document.getElementById("emoji-open-form").click();
- }
+ openAddSubpage(option.dataset.addType);
 }));
+["server-back","bot-submit-back","emojis-back"].forEach(id=>{
+ const back=document.getElementById(id);
+ if(back)back.addEventListener("click",event=>{
+  event.preventDefault();event.stopImmediatePropagation();returnToAddSelector();
+ },true);
+});
 restoreActiveSection();
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(false);languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true}});
 </script>
