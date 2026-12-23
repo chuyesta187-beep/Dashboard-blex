@@ -723,7 +723,7 @@ const botsSection=document.getElementById("bots");
 const emojisPage=document.getElementById("emojis-page");
 const serverPage=document.getElementById("server-page");
 const emptyDirectoryPage=document.getElementById("directory-empty-page");
-function showDirectory(section){
+async function showDirectory(section){
  localStorage.setItem("bottz_active_section",section);
  setMenu(false);
  addPage.hidden=true;
@@ -733,6 +733,41 @@ function showDirectory(section){
  serverPage.hidden=true;
  botSubmitPage.hidden=true;
  emptyDirectoryPage.hidden=false;
+ const title=document.getElementById("directory-page-title");
+ const description=document.getElementById("directory-page-description");
+ const grid=document.getElementById("directory-server-grid");
+ const empty=document.getElementById("directory-server-empty");
+ if(section==="servers"){
+  title.textContent="Servidores de Discord";
+  description.textContent="Descubre comunidades publicadas en Bottz.";
+  grid.replaceChildren();
+  empty.hidden=true;
+  try{
+   if(!authClient)await loadAuth();
+   const result=await authClient.from("servers").select("guild_id,guild_name,icon_hash,category,short_description,description,invite_url,created_at").eq("status","published").order("created_at",{ascending:false});
+   if(result.error)throw result.error;
+   const servers=result.data||[];
+   if(!servers.length){empty.hidden=false;empty.textContent="Aún no hay servidores publicados."; }
+   servers.forEach(server=>{
+    const card=document.createElement("article");card.className="public-server-card";
+    const avatar=document.createElement("div");avatar.className="public-server-avatar";
+    if(server.icon_hash){const img=document.createElement("img");img.src="https://cdn.discordapp.com/icons/"+server.guild_id+"/"+server.icon_hash+".png?size=128";img.alt="";avatar.appendChild(img);}
+    else avatar.textContent=(server.guild_name||"S").slice(0,1).toUpperCase();
+    const body=document.createElement("div");body.className="public-server-copy";
+    const name=document.createElement("h3");name.textContent=server.guild_name;
+    const category=document.createElement("small");category.textContent=server.category||"Comunidad";
+    const short=document.createElement("p");short.textContent=server.short_description||"";
+    const long=document.createElement("p");long.textContent=server.description||"";
+    body.append(name,category,short,long);
+    if(server.invite_url){const invite=document.createElement("a");invite.href=server.invite_url;invite.target="_blank";invite.rel="noopener noreferrer";invite.className="public-server-invite";invite.textContent="Unirse al servidor";body.appendChild(invite);}
+    card.append(avatar,body);grid.appendChild(card);
+   });
+  }catch(error){empty.hidden=false;empty.textContent="No se pudieron cargar los servidores: "+(error.message||"Error de conexión");}
+ }else{
+  title.textContent=section==="bots"?"Bots":"Emojis";
+  description.textContent="Esta sección mostrará las publicaciones disponibles.";
+  grid.replaceChildren();empty.hidden=false;empty.textContent="Todavía no hay publicaciones.";
+ }
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function showHome(){
@@ -886,9 +921,46 @@ const serverLongDescription=document.getElementById("server-long-description");
 serverLongDescription.addEventListener("input",()=>{
  document.getElementById("server-description-count").textContent=serverLongDescription.value.length+" / 300 · mínimo 60 caracteres";
 });
-serverSubmitForm.addEventListener("submit",event=>{
+serverSubmitForm.addEventListener("submit",async event=>{
  event.preventDefault();
- document.getElementById("server-submit-status").textContent="No se ha enviado tu servidor. El sistema de publicaciones y revisión todavía está en construcción.";
+ const status=document.getElementById("server-submit-status");
+ const button=serverSubmitForm.querySelector('button[type="submit"]');
+ if(!selectedServerGuild){status.textContent="Selecciona primero un servidor de Discord.";return;}
+ const sessionResult=authClient?await authClient.auth.getSession():null;
+ const session=sessionResult?.data?.session||currentAccountSession;
+ if(!session?.user){status.textContent="Tu sesión expiró. Inicia sesión de nuevo.";return;}
+ if(!selectedServerGuild.botPresent||!(selectedServerGuild.nsfw_level===0||selectedServerGuild.nsfw_level===2)){
+  status.textContent="No se puede publicar: vuelve a comprobar los requisitos del servidor.";return;
+ }
+ const category=document.getElementById("server-category").value;
+ const shortDescription=document.getElementById("server-short-description").value.trim();
+ const description=document.getElementById("server-long-description").value.trim();
+ const inviteUrl=document.getElementById("server-invite-link").value.trim();
+ if(inviteUrl&&!/^https:\/\/(discord\.gg\/|discord\.com\/invite\/)/i.test(inviteUrl)){status.textContent="El enlace debe ser una invitación válida de Discord.";return;}
+ if(shortDescription.length<1||description.length<60||description.length>300){status.textContent="Completa las descripciones. La descripción larga debe tener entre 60 y 300 caracteres.";return;}
+ button.disabled=true;status.textContent="Publicando servidor...";
+ try{
+  if(!authClient)await loadAuth();
+  const payload={
+   guild_id:String(selectedServerGuild.id),
+   guild_name:selectedServerGuild.name,
+   icon_hash:selectedServerGuild.icon||null,
+   category,
+   short_description:shortDescription,
+   description,
+   invite_url:inviteUrl||null,
+   owner_id:session.user.id,
+   status:"published"
+  };
+  const result=await authClient.from("servers").upsert(payload,{onConflict:"guild_id"}).select("guild_id").single();
+  if(result.error)throw result.error;
+  status.textContent="¡Servidor publicado! Ya aparece en la sección Servidores.";
+  serverSubmitForm.reset();
+  document.getElementById("server-description-count").textContent="0 / 300 · mínimo 60 caracteres";
+  await showDirectory("servers");
+ }catch(error){
+  status.textContent=error.message||"No se pudo publicar el servidor.";
+ }finally{button.disabled=false;}
 });
 
 document.getElementById("server-back").addEventListener("click",()=>{
