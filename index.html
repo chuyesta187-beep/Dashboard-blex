@@ -224,11 +224,6 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <a href="#servidores" id="menu-servers-link">Servidores</a>
 <a href="#bots" id="menu-bots-link">Bots</a>
 <a href="#emojis" id="emojis-menu-link">Emojis</a>
-<div class="drawer-nav-divider" aria-hidden="true"></div>
-<a href="#anadir-emoji" id="add-emoji-menu-link" data-i18n="emojis">Añadir emoji</a>
-<a href="#anadir-servidor" data-i18n="addServer">Añadir servidor</a>
-<a href="#anadir-bot" data-i18n="addBot">Añadir bot</a>
-<a href="#bots-musica" data-i18n="musicBots">Bots de música</a>
 </nav>
 <div class="drawer-bottom">
   <div class="language-wrap">
@@ -285,9 +280,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <button class="construction-back" id="emojis-back" type="button">← Volver al inicio</button>
   <div class="emoji-submit-wrap">
     <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
-    <h2 id="emojis-page-title">Añadir emoji</h2>
+    <h2 id="emojis-page-title">Emojis</h2>
     <p class="emoji-intro">Comparte tus emojis animados con la comunidad de Bottz.</p>
-    <button class="emoji-submit-button emoji-open-form" id="emoji-open-form" type="button">Añadir</button>
+    <button class="emoji-submit-button emoji-open-form" id="emoji-open-form" type="button">Añadir emoji</button>
     <div class="emoji-community-divider" aria-hidden="true"></div>
     <section class="emoji-community" aria-labelledby="emoji-community-title">
       <h3 id="emoji-community-title">Tus emojis</h3>
@@ -318,11 +313,14 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <button class="construction-back" id="server-back" type="button">← Volver al inicio</button>
   <div class="emoji-submit-wrap">
     <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
-    <h2 id="server-page-title">Añadir servidor</h2>
-    <p class="emoji-intro">Selecciona uno de los servidores que administras en Discord y prepara su ficha para Bottz.</p>
+    <h2 id="server-page-title">Servidores</h2>
+    <p class="emoji-intro">Explora los servidores publicados en Bottz o añade tu propia comunidad.</p>
+    <section class="emoji-community" aria-labelledby="server-community-title"><h3 id="server-community-title">Servidores publicados</h3><p class="emoji-community-empty">Todavía no hay servidores publicados. Los servidores aprobados aparecerán aquí.</p></section>
+    <div class="emoji-community-divider" aria-hidden="true"></div>
+    <p class="emoji-intro">¿Administras un servidor? Añádelo al directorio de Bottz.</p>
     <button class="emoji-submit-button server-discord-open" id="server-open-form" type="button" style="width:100%;margin-top:8px">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.1A18.8 18.8 0 0 0 15.1 3.7l-.6 1.2a17.2 17.2 0 0 0-5 0l-.6-1.2a18.8 18.8 0 0 0-4.6 1.4C1.4 9.4.6 13.6 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 13 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.9-.8-9-5.3-12.7ZM8.6 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
-      <span>Discord · Elegir servidor</span>
+      <span>Añadir servidor · Elegir en Discord</span>
     </button>
     <p class="emoji-submit-status" id="server-list-status" role="status" hidden></p>
     <div id="server-pick-list" class="server-pick-list" hidden></div>
@@ -349,8 +347,17 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   </div>
 </section>
 
-<section class="section bot-submit-page" id="bot-submit-page" hidden aria-labelledby="bot-submit-title">
+<section class="section bot-submit-page" id="bot-submit-page" hidden aria-labelledby="bots-directory-title">
  <button class="construction-back" id="bot-submit-back" type="button">← Volver al inicio</button>
+ <div class="emoji-submit-wrap">
+  <span class="construction-kicker">BOTTZ · DESCUBRIMIENTO</span>
+  <h2 id="bots-directory-title">Bots</h2>
+  <p class="emoji-intro">Explora los bots publicados en Bottz o añade tu propio bot al directorio.</p>
+  <section class="emoji-community"><h3>Bots publicados</h3><p class="emoji-community-empty">Todavía no hay bots publicados. Los bots aprobados aparecerán aquí.</p></section>
+  <button class="emoji-submit-button" id="bot-open-form" type="button" style="width:100%;margin-top:18px">Añadir bot</button>
+ </div>
+ <div id="bot-publishing-workspace" hidden>
+ <section class="bot-submit-page" aria-labelledby="bot-submit-title">
  <div class="bot-steps"><span class="active" id="bot-step-one">1&nbsp; Comprobar bot</span><span id="bot-step-two">2&nbsp; Detalles y envío</span></div>
  <section class="bot-submit-card" id="bot-lookup-card">
   <div class="bot-submit-heading"><div class="bot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6M2 12v4m20-4v4"/></svg></div><div><h2 id="bot-submit-title">Añadir bot</h2><p>Publica tu bot en Bottz para que la comunidad pueda descubrirlo, conocer sus funciones y votarlo.</p></div></div>
@@ -410,6 +417,8 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <section class="bot-submit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>VISTA PREVIA DE LA TARJETA</strong><span class="bot-submit-note">Cuadrícula de descubrimiento</span></div><div class="bot-preview"><div class="bot-preview-banner"></div><div class="bot-preview-body"><div class="bot-preview-top"><div id="bot-preview-avatar" class="bot-preview-avatar">B</div></div><h3 id="bot-preview-name">Tu bot</h3><p id="bot-preview-description">Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.</p><div class="bot-preview-tags"><span id="bot-preview-category">Categoría</span><span>0 votos</span><span>Votar</span><span>Invitar ↗</span></div></div></div></section>
  <section class="bot-submit-card"><h3>Antes de enviar</h3><ul class="bot-checklist"><li>Asegúrate de que tu bot esté configurado como público en Discord Developer Portal.</li><li>Tu bot debe estar en línea y responder para la revisión del equipo.</li><li>Proporciona una descripción precisa y un enlace OAuth2 de invitación válido.</li><li>Después de la aprobación podrás configurar integraciones y claves API.</li></ul></section>
 
+</section>
+ </div>
 </section>
 
 </main>
@@ -643,7 +652,6 @@ document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("
 const homeMenuLink=document.getElementById("menu-home-link");
 const serversMenuLink=document.getElementById("menu-servers-link");
 const botsMenuLink=document.getElementById("menu-bots-link");
-const addEmojiMenuLink=document.getElementById("add-emoji-menu-link");
 const emojisMenuLink=document.getElementById("emojis-menu-link");
 const emojisPage=document.getElementById("emojis-page");
 homeMenuLink.addEventListener("click",event=>{
@@ -653,16 +661,10 @@ homeMenuLink.addEventListener("click",event=>{
  window.scrollTo({top:0,behavior:"smooth"});
 });
 botsMenuLink.addEventListener("click",event=>{
- event.preventDefault();setMenu(false);
- localStorage.setItem("bottz_active_section","home");
- homeHero.hidden=false;botsSection.hidden=false;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;
- botsSection.scrollIntoView({behavior:"smooth",block:"start"});
+ event.preventDefault();setMenu(false);openBotSubmitPage();
 });
 serversMenuLink.addEventListener("click",event=>{
  event.preventDefault();serverMenuLink.click();
-});
-addEmojiMenuLink.addEventListener("click",event=>{
- event.preventDefault();emojisMenuLink.click();
 });
 const serverMenuLink=document.querySelector('a[href="#anadir-servidor"]');
 const serverPage=document.getElementById("server-page");
@@ -810,8 +812,15 @@ const botCategoryNames=["Moderación","Utilidad","Diversión y juegos","Música"
 function openBotSubmitPage(){
   localStorage.setItem("bottz_active_section","bots");
   homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
+  document.getElementById("bot-publishing-workspace").hidden=true;
  window.scrollTo({top:0,behavior:"smooth"});
 }
+document.getElementById("bot-open-form").addEventListener("click",()=>{
+ document.getElementById("bot-publishing-workspace").hidden=false;
+ resetBotEntryView();
+ document.getElementById("bot-lookup-card").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+});
 function resetBotEntryView(){
  const form=document.getElementById("bot-details-form");
  if(form)form.reset();
