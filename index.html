@@ -331,6 +331,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <div id="bot-verification-code" style="padding:14px;border:1px dashed #777;border-radius:8px;background:#080808;text-align:center;font-size:23px;font-weight:800;letter-spacing:2px;user-select:all">BOTTZ-——</div>
    <p id="bot-verification-expiry" style="margin:9px 0;color:#aaa;font-size:12px">El código caduca en 10 minutos.</p>
    <button class="bot-submit-primary" id="bot-verify-code-button" type="button">Verificar código</button>
+   <button class="bot-submit-secondary" id="bot-regenerate-code-button" type="button" hidden style="margin-top:9px">Generar otro código</button>
    <p class="emoji-submit-status" id="bot-verification-status" role="status" hidden></p>
   </div>
  </section>
@@ -806,6 +807,7 @@ function showBotVerificationChallenge(challenge){
    ? "El código caduca en "+minutes+":"+String(seconds).padStart(2,"0")+"."
    : "El código ha caducado. Genera uno nuevo para continuar.";
   document.getElementById("bot-verify-code-button").disabled=remaining<=0;
+  document.getElementById("bot-regenerate-code-button").hidden=remaining>0;
  };
  updateExpiry();
  if(window.botVerificationCountdown)clearInterval(window.botVerificationCountdown);
@@ -854,14 +856,25 @@ document.getElementById("bot-continue").addEventListener("click",async()=>{
   button.disabled=false;button.textContent="Generar código de verificación →";
  }
 });
+document.getElementById("bot-regenerate-code-button").addEventListener("click",async()=>{
+ localStorage.removeItem("bottz_bot_verification_challenge");
+ await createBotVerificationCode(currentAccountSession);
+});
 document.getElementById("bot-verify-code-button").addEventListener("click",async()=>{
  const bot=checkedBot||restorePendingBotVerification();
  let challenge=null;
  try{challenge=JSON.parse(localStorage.getItem("bottz_bot_verification_challenge")||"null");}catch{}
  const status=document.getElementById("bot-verification-status");
  if(!bot||!challenge?.challengeToken){status.textContent="Genera un código nuevo para continuar.";status.hidden=false;return;}
- if(!currentAccountSession?.access_token||!currentAccountSession?.provider_token){
-  status.textContent="Tu sesión de Discord no tiene el permiso necesario. Vuelve a iniciar sesión con Discord y conserva el código.";status.hidden=false;return;
+ if(!currentAccountSession?.access_token){
+  status.textContent="Inicia sesión en Bottz para verificar el código.";status.hidden=false;return;
+ }
+ if(!currentAccountSession?.provider_token){
+  status.textContent="Renueva el permiso de Discord. Tu código seguirá guardado.";status.hidden=false;
+  const auth=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify",queryParams:{prompt:"consent"}}});
+  if(auth?.error)status.textContent=auth.error.message||"No se pudo abrir Discord.";
+  else if(auth?.data?.url)location.assign(auth.data.url);
+  return;
  }
  const button=document.getElementById("bot-verify-code-button");
  button.disabled=true;button.textContent="Comprobando...";
