@@ -723,7 +723,7 @@ function openBotSubmitPage(){
 }
 botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);openBotSubmitPage();});
 document.getElementById("bot-submit-back").addEventListener("click",()=>{botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
-function botStatus(message){botCheckStatus.textContent=message;botCheckStatus.hidden=false;}
+function botStatus(message){botCheckStatus.textContent=typeof message==="string"?message:"No se pudo mostrar el resultado de Discord. Inténtalo otra vez.";botCheckStatus.hidden=false;}
 function renderBotAvatar(target,bot){
  target.replaceChildren();
  if(bot.avatar){const img=document.createElement("img");img.src=bot.avatar;img.alt="";target.appendChild(img);}
@@ -736,16 +736,18 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
  const button=document.getElementById("bot-check-button");button.disabled=true;button.textContent="Comprobando...";
  try{
   const response=await fetch("/api/bot-check?id="+encodeURIComponent(id),{headers:{"Accept":"application/json"}});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"No se pudo comprobar este bot.");
-  checkedBot=data;
-  document.getElementById("bot-found-name").textContent=data.name;
-  document.getElementById("bot-found-id").textContent=data.id;
-  renderBotAvatar(document.getElementById("bot-found-avatar"),data);
+  const payload=await response.json();
+  const data=payload && payload.result && typeof payload.result==="object"?payload.result:payload;
+  if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"No se pudo comprobar este bot.");
+  if(!data || typeof data!=="object" || !data.id)throw new Error("Discord no devolvió los datos del bot. Comprueba el ID e inténtalo de nuevo.");
+  checkedBot={id:String(data.id),name:String(data.name||data.username||data.global_name||"Bot de Discord"),avatar:typeof data.avatar==="string"?data.avatar:null};
+  document.getElementById("bot-found-name").textContent=checkedBot.name;
+  document.getElementById("bot-found-id").textContent=checkedBot.id;
+  renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
   document.getElementById("bot-found-card").hidden=false;
   document.getElementById("bot-continue").hidden=false;
-  botStatus("Encontramos esta aplicación de bot en Discord. La comprobación del ID no demuestra por sí sola que seas su propietario.");
- }catch(error){checkedBot=null;botStatus(error.message||"No se pudo comprobar el bot.");}
+  botStatus("Bot encontrado. Antes de publicarlo, Bottz deberá verificar que tienes permiso para gestionarlo.");
+ }catch(error){checkedBot=null;botStatus(error&&typeof error.message==="string"?error.message:"No se pudo comprobar el bot. Inténtalo de nuevo.");}
  finally{button.disabled=false;button.textContent="Check Bot";}
 });
 document.getElementById("bot-continue").addEventListener("click",()=>{
