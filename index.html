@@ -43,7 +43,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .drawer-nav a:hover{background:#1c1c1c}
 .drawer-nav-divider{height:1px;margin:8px 4px;background:#292929}
 .construction-page{min-height:58vh;padding:28px 20px}
-.construction-page[hidden]{display:none}
+.construction-page[hidden],#add-page[hidden]{display:none!important}
 .construction-back{border:1px solid #333;background:#111;color:#eee;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
 .construction-content{min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
 .construction-symbol{width:64px;height:64px;display:grid;place-items:center;border:1px solid #3a3a3a;border-radius:18px;background:#111;color:#d5d5d5;font-size:34px}
@@ -713,7 +713,7 @@ botsMenuLink.addEventListener("click",event=>{
 serversMenuLink.addEventListener("click",event=>{
  event.preventDefault();serverMenuLink.click();
 });
-const serverMenuLink=document.querySelector('a[href="#anadir-servidor"]');
+const serverMenuLink=serversMenuLink;
 const serverPage=document.getElementById("server-page");
 const homeHero=document.getElementById("home-hero");
 const botsSection=document.getElementById("bots");
@@ -1269,7 +1269,7 @@ function openAddPage(){
  homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;addPage.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 }
-addMenuLink.addEventListener("click",event=>{event.preventDefault();openAddPage();});
+addMenuLink.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openAddPage();});
 document.getElementById("add-back").addEventListener("click",()=>{
  localStorage.setItem("bottz_active_section","home");
  addPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;
