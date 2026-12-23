@@ -532,10 +532,6 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
-   if(localStorage.getItem("bottz_pending_bot_verification")||sessionStorage.getItem("bottz_pending_bot_verification")){
-    restorePendingBotVerification();
-    await resumeBotOwnershipVerification(data.session);
-   }
    if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
     sessionStorage.removeItem("bottz_open_emoji_form_after_login");
     showEmojisPage(true);
@@ -1018,7 +1014,16 @@ function restoreActiveSection(){
  serverPage.hidden=section!=="servers";
  botSubmitPage.hidden=section!=="bots";
  if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
- if(section==="bots")restorePendingBotVerification();
+ if(section==="bots"){
+  localStorage.removeItem("bottz_pending_bot_verification");
+  sessionStorage.removeItem("bottz_pending_bot_verification");
+  localStorage.removeItem("bottz_bot_verification_challenge");
+  checkedBot=null;
+  document.getElementById("bot-client-id").value="";
+  document.getElementById("bot-found-card").hidden=true;
+  document.getElementById("bot-continue").hidden=true;
+  document.getElementById("bot-verification-panel").hidden=true;
+ }
 }
 function applyLanguage(code){
  const dict=translations[code]||translations.es;
