@@ -338,7 +338,8 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    </div>
    <p style="margin:14px 0 6px;color:#aaa;font-size:14px;line-height:1.55">Abre tu bot en Discord y pégalo en cualquier parte de «Description».</p>
    <a id="bot-open-application-link" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:4px 0 12px;color:inherit;text-decoration:underline">Abrir mi bot en Discord</a>
-   <p style="margin:0 0 12px;color:#aaa;font-size:14px;line-height:1.55">Guarda los cambios y vuelve aquí. Lo detectamos sin que pulses nada.</p>
+   <p style="margin:0 0 12px;color:#aaa;font-size:14px;line-height:1.55">Guarda los cambios en Discord y prepara tu solicitud para que el equipo de Bottz revise manualmente la propiedad.</p>
+   <button class="bot-submit-primary" id="bot-request-review" type="button" style="width:100%;margin-top:8px">Copiar solicitud de revisión</button>
    <div style="display:flex;align-items:center;gap:9px;color:#aaa;font-size:13px"><span id="bot-verification-indicator" style="width:8px;height:8px;border-radius:50%;background:#d5a33b;display:inline-block"></span><span id="bot-verification-status" role="status">Esperando el código…</span></div>
    <p id="bot-verification-expiry" style="margin:9px 0 0;color:#777;font-size:12px">El código caduca en 24 horas.</p>
    <button class="bot-submit-secondary" id="bot-delete-verification" type="button" style="display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;width:100%">
@@ -868,8 +869,8 @@ function showBotVerificationChallenge(challenge){
  if(window.botVerificationCountdown)clearInterval(window.botVerificationCountdown);
  window.botVerificationCountdown=setInterval(updateExpiry,1000);
  if(window.botVerificationPoll)clearInterval(window.botVerificationPoll);
- window.botVerificationPoll=setInterval(()=>checkBotVerificationCode(challenge),5000);
- checkBotVerificationCode(challenge);
+ document.getElementById("bot-verification-indicator").style.background="#d5a33b";
+ document.getElementById("bot-verification-status").textContent="Código generado. Falta solicitar la revisión manual.";
 }
 async function checkBotVerificationCode(challenge){
  if(window.botVerificationChecking||!checkedBot||!currentAccountSession?.access_token||!currentAccountSession?.provider_token)return;
@@ -899,6 +900,21 @@ async function checkBotVerificationCode(challenge){
   window.botVerificationChecking=false;
  }
 }
+document.getElementById("bot-request-review").addEventListener("click",async()=>{
+ if(!checkedBot||!currentAccountSession?.access_token){
+  document.getElementById("bot-verification-status").textContent="Inicia sesión en Bottz y vuelve a abrir tu borrador.";
+  return;
+ }
+ const code=document.getElementById("bot-verification-code").textContent.trim();
+ const request=["SOLICITUD DE REVISIÓN DE PROPIEDAD — BOTTZ","Bot: "+(checkedBot.name||"Bot de Discord"),"Application ID: "+checkedBot.id,"Código publicado en la descripción: "+code,"Cuenta de Bottz: "+(currentAccountSession.user?.email||currentAccountSession.user?.id||"No disponible"),"He añadido el código a la descripción de la aplicación y solicito una revisión manual."].join(String.fromCharCode(10));
+ try{
+  await navigator.clipboard.writeText(request);
+  document.getElementById("bot-verification-status").textContent="Solicitud copiada. Envíala al equipo de Bottz para que revise tu bot.";
+  document.getElementById("bot-request-review").textContent="Solicitud copiada";
+ }catch{
+  document.getElementById("bot-verification-status").textContent="No se pudo copiar. Copia el código y el ID para enviarlos al equipo de Bottz.";
+ }
+});
 document.getElementById("bot-copy-verification-code").addEventListener("click",async()=>{
  const code=document.getElementById("bot-verification-code").textContent;
  try{
