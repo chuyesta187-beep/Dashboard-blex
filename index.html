@@ -324,7 +324,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <p class="bot-submit-note">Encuentra el Client ID en Portal de desarrolladores de Discord → selecciona tu aplicación → Información general → ID de aplicación.</p>
   <p class="emoji-submit-status" id="bot-check-status" role="status" hidden></p>
   <div class="bot-found" id="bot-found-card" hidden><div id="bot-found-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-found-name"></strong><span class="bot-found-status">● Encontrado en Discord</span><small>ID: <span id="bot-found-id"></span></small></div></div>
-  <button class="bot-submit-primary" id="bot-continue" type="button" hidden style="margin-top:18px">Continuar →</button>
+  <button class="bot-submit-primary" id="bot-continue" type="button" hidden style="margin-top:18px">Verificar propiedad con Bottz →</button>
  </section>
  <section class="bot-submit-card" id="bot-details-card" hidden>
   <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Cambiar bot</button></div>
@@ -752,6 +752,8 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
 });
 document.getElementById("bot-continue").addEventListener("click",()=>{
  if(!checkedBot)return;
+ botStatus("La verificación de propiedad de Bottz todavía está en desarrollo.");
+ return;
  document.getElementById("bot-lookup-card").hidden=true;document.getElementById("bot-details-card").hidden=false;
  document.getElementById("bot-details-name").textContent=checkedBot.name;document.getElementById("bot-details-id").textContent=checkedBot.id;
  renderBotAvatar(document.getElementById("bot-details-avatar"),checkedBot);
