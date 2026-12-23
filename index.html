@@ -520,7 +520,6 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(data.session){
    showDiscordAccount(data.session);
    if(localStorage.getItem("bottz_pending_bot_verification")||sessionStorage.getItem("bottz_pending_bot_verification")){
-    openBotSubmitPage();
     restorePendingBotVerification();
     await resumeBotOwnershipVerification(data.session);
    }
