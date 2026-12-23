@@ -134,6 +134,16 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .emoji-submit-button{min-height:45px;border:1px solid #eee;border-radius:8px;background:#f2f2f2;color:#080808;font:inherit;font-weight:750;cursor:pointer}
 .emoji-submit-status{margin:0;padding:11px 12px;border:1px solid #383838;border-radius:8px;background:#141414;color:#aaa;font-size:13px;line-height:1.5}
 @media(max-width:560px){.emoji-submit-wrap{margin-top:28px;padding:19px 15px}.emoji-submit-wrap h2{font-size:26px}}
+
+.server-discord-open{display:flex;align-items:center;justify-content:center;gap:11px;background:#5865f2;border-color:#5865f2;color:#fff}
+.server-discord-open svg{width:23px;height:23px;flex:none}
+.server-pick-list{display:grid;gap:9px;margin-top:16px}
+.server-pick-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid #383838;border-radius:10px;background:#111;color:#eee;text-align:left;font:inherit;cursor:pointer}
+.server-pick-item:hover{border-color:#aaa;background:#191919}
+.server-pick-item img,.server-pick-icon{width:42px;height:42px;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:#292929;color:#fff;font-weight:750;flex:none}
+.server-pick-copy{min-width:0;flex:1}.server-pick-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.server-pick-copy small{display:block;margin-top:3px;color:#999;font-size:12px}
+#server-submit-form select{width:100%;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
+#server-submit-form input[readonly]{color:#aaa}
 </style>
 </head>
 <body>
@@ -239,8 +249,33 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div class="emoji-submit-wrap">
     <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
     <h2 id="server-page-title">Añadir servidor</h2>
-    <p class="emoji-intro">Bienvenido a Añadir servidor. Aquí podrás publicar tu servidor de Discord en Bottz para que otras personas lo descubran y se unan a tu comunidad.</p>
-    <button class="emoji-submit-button" id="server-open-form" type="button" style="width:100%;margin-top:8px">Añadir servidor</button>
+    <p class="emoji-intro">Selecciona uno de los servidores que administras en Discord y prepara su ficha para Bottz.</p>
+    <button class="emoji-submit-button server-discord-open" id="server-open-form" type="button" style="width:100%;margin-top:8px">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.1A18.8 18.8 0 0 0 15.1 3.7l-.6 1.2a17.2 17.2 0 0 0-5 0l-.6-1.2a18.8 18.8 0 0 0-4.6 1.4C1.4 9.4.6 13.6 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 13 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.9-.8-9-5.3-12.7ZM8.6 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+      <span>Discord · Elegir servidor</span>
+    </button>
+    <p class="emoji-submit-status" id="server-list-status" role="status" hidden></p>
+    <div id="server-pick-list" class="server-pick-list" hidden></div>
+    <form id="server-submit-form" class="emoji-submit-form" hidden>
+      <label class="emoji-field">Servidor seleccionado
+        <input id="server-selected-name" type="text" readonly>
+      </label>
+      <label class="emoji-field">Categoría
+        <select id="server-category" required><option value="">Selecciona una categoría</option><option>Comunidad</option><option>Gaming</option><option>Anime</option><option>Programación</option><option>Música</option><option>Creadores de contenido</option><option>Educación</option><option>Social</option><option>Otro</option></select>
+      </label>
+      <label class="emoji-field">Descripción corta
+        <input id="server-short-description" type="text" maxlength="100" placeholder="Resume tu servidor en una frase" required>
+      </label>
+      <label class="emoji-field">Descripción larga
+        <textarea id="server-long-description" rows="5" minlength="60" maxlength="300" placeholder="Describe tu comunidad (mínimo 60 y máximo 300 caracteres)" required></textarea>
+        <small id="server-description-count">0 / 300 · mínimo 60 caracteres</small>
+      </label>
+      <label class="emoji-field">Enlace de invitación (opcional)
+        <input id="server-invite-link" type="url" placeholder="https://discord.gg/tu-invitacion">
+      </label>
+      <button class="emoji-submit-button" type="submit">Submit</button>
+      <p class="emoji-submit-status" id="server-submit-status" role="status">El envío todavía no está disponible porque esta sección está en construcción.</p>
+    </form>
   </div>
 </section>
 </main>
@@ -377,7 +412,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(!check.ok||verified.success!==true)throw new Error(readableError(verified?.error||verified?.message,"Cloudflare no aceptó la verificación (HTTP "+check.status+")."));
   sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
   stage="Abriendo la autorización de Discord";
-  const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds.join"}});
+  const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds guilds.join"}});
   if(result?.error)throw new Error(readableError(result.error,"Supabase no pudo iniciar la autorización de Discord."));
   if(!result?.data?.url)throw new Error("Supabase no devolvió el enlace de autorización de Discord.");
   location.assign(result.data.url);
@@ -505,6 +540,66 @@ serverMenuLink.addEventListener("click",event=>{
   serverPage.hidden=false;
   window.scrollTo({top:0,behavior:"smooth"});
 });
+
+const serverOpenForm=document.getElementById("server-open-form");
+const serverListStatus=document.getElementById("server-list-status");
+const serverPickList=document.getElementById("server-pick-list");
+const serverSubmitForm=document.getElementById("server-submit-form");
+function serverStatus(message){serverListStatus.textContent=message;serverListStatus.hidden=false;}
+serverOpenForm.addEventListener("click",async()=>{
+  serverPickList.hidden=true;serverPickList.replaceChildren();serverSubmitForm.hidden=true;
+  serverStatus("Buscando tus servidores de Discord...");
+  let session=currentAccountSession;
+  try{
+    if(!authClient)await loadAuth();
+    const result=await authClient.auth.getSession();
+    session=result.data?.session||null;
+  }catch(error){serverStatus("No se pudo comprobar tu sesión. Vuelve a iniciar sesión con Discord.");return;}
+  if(!session){
+    sessionStorage.setItem("bottz_open_server_form_after_login","1");
+    loginLink.click();
+    serverStatus("Primero inicia sesión con Discord para consultar tus servidores.");
+    return;
+  }
+  showDiscordAccount(session);
+  if(!session.provider_token){serverStatus("Discord no entregó el permiso para consultar tus servidores. Cierra sesión y vuelve a entrar autorizando el acceso.");return;}
+  try{
+    const response=await fetch("https://discord.com/api/users/@me/guilds",{headers:{Authorization:"Bearer "+session.provider_token}});
+    const guilds=await response.json();
+    if(!response.ok)throw new Error(guilds.message||"Discord no permitió consultar los servidores.");
+    const manageable=(Array.isArray(guilds)?guilds:[]).filter(g=>g.owner||((BigInt(g.permissions||"0")&BigInt(0x20))===BigInt(0x20))||((BigInt(g.permissions||"0")&BigInt(0x8))===BigInt(0x8)));
+    if(!manageable.length){serverStatus("No encontramos servidores que administres o en los que tengas permiso para gestionar el servidor.");return;}
+    serverListStatus.hidden=true;
+    manageable.forEach(g=>{
+      const button=document.createElement("button");button.type="button";button.className="server-pick-item";
+      const icon=document.createElement(g.icon?"img":"span");
+      if(g.icon){icon.src="https://cdn.discordapp.com/icons/"+g.id+"/"+g.icon+".png?size=96";icon.alt="";}
+      else{icon.className="server-pick-icon";icon.textContent=(g.name||"S")[0].toUpperCase();}
+      const copy=document.createElement("span");copy.className="server-pick-copy";
+      const title=document.createElement("strong");title.textContent=g.name;
+      const sub=document.createElement("small");sub.textContent=g.owner?"Propietario":"Administrador";
+      copy.append(title,sub);button.append(icon,copy);
+      button.addEventListener("click",()=>{
+        document.getElementById("server-selected-name").value=g.name;
+        document.getElementById("server-selected-name").dataset.guildId=g.id;
+        serverPickList.hidden=true;serverSubmitForm.hidden=false;
+        serverSubmitForm.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      serverPickList.appendChild(button);
+    });
+    serverPickList.hidden=false;
+    serverStatus("Selecciona el servidor que quieres publicar.");
+  }catch(error){serverStatus(error.message||"No se pudieron cargar tus servidores de Discord.");}
+});
+const serverLongDescription=document.getElementById("server-long-description");
+serverLongDescription.addEventListener("input",()=>{
+ document.getElementById("server-description-count").textContent=serverLongDescription.value.length+" / 300 · mínimo 60 caracteres";
+});
+serverSubmitForm.addEventListener("submit",event=>{
+ event.preventDefault();
+ document.getElementById("server-submit-status").textContent="No se ha enviado tu servidor. El sistema de publicaciones y revisión todavía está en construcción.";
+});
+
 document.getElementById("server-back").addEventListener("click",()=>{
   serverPage.hidden=true;
   homeHero.hidden=false;
