@@ -1299,13 +1299,14 @@ function openAddSubpage(type){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 // Delegación en captura para que las tarjetas siempre abran su sección independiente.
-document.addEventListener("click",event=>{
- const option=event.target.closest("[data-add-type]");
+window.addEventListener("click",event=>{
+ const target=event.target instanceof Element?event.target:null;
+ const option=target?.closest("[data-add-type]");
  if(!option)return;
  const type=option.getAttribute("data-add-type");
  if(!["servers","bots","emojis"].includes(type))return;
  event.preventDefault();
- event.stopImmediatePropagation();
+ event.stopPropagation();
  openAddSubpage(type);
 },true);
 ["server-back","bot-submit-back","emojis-back"].forEach(id=>{
