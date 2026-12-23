@@ -341,6 +341,15 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <p style="margin:0 0 12px;color:#aaa;font-size:14px;line-height:1.55">Guarda los cambios y vuelve aquí. Lo detectamos sin que pulses nada.</p>
    <div style="display:flex;align-items:center;gap:9px;color:#aaa;font-size:13px"><span id="bot-verification-indicator" style="width:8px;height:8px;border-radius:50%;background:#d5a33b;display:inline-block"></span><span id="bot-verification-status" role="status">Esperando el código…</span></div>
    <p id="bot-verification-expiry" style="margin:9px 0 0;color:#777;font-size:12px">El código caduca en 24 horas.</p>
+   <button class="bot-submit-secondary" id="bot-delete-verification" type="button" style="display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;width:100%">
+    <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" style="overflow:visible">
+     <g class="bottz-delete-orbit" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 10h16l-1.4 16H9.4L8 10Z"/><path d="M6 7h20M12 7V4h8v3M13 14v8M19 14v8"/>
+      <path d="m24.5 4 .8 2.1 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.1Z" stroke-width="1.4"/>
+     </g>
+    </svg>
+    <span>Eliminar</span>
+   </button>
    <button class="bot-submit-secondary" id="bot-regenerate-code-button" type="button" hidden style="margin-top:12px">Generar otro código</button>
   </div>
  </section>
@@ -953,6 +962,7 @@ document.getElementById("bot-delete-draft").addEventListener("click",()=>{
   checkedBot=null;
   window.scrollTo({top:0,behavior:"smooth"});
 });
+document.getElementById("bot-delete-verification").addEventListener("click",()=>{document.getElementById("bot-delete-draft").click();});
 document.getElementById("bot-change").addEventListener("click",()=>{
  document.getElementById("bot-details-card").hidden=true;document.getElementById("bot-lookup-card").hidden=false;
  document.getElementById("bot-step-two").classList.remove("active");document.getElementById("bot-step-one").classList.add("active");
