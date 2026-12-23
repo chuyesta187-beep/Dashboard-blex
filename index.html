@@ -146,6 +146,19 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 #server-submit-form select{width:100%;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
 #server-submit-form input[readonly]{color:#aaa}
 
+.server-list-toolbar{display:flex;justify-content:flex-end;margin-top:12px}
+.server-requirements{margin-top:20px;padding:18px;border:1px solid #303030;border-radius:14px;background:#101010}
+.server-selected-card{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.server-selected-icon{width:54px;height:54px;border-radius:15px;background:#292929;display:grid;place-items:center;overflow:hidden;font-size:22px;font-weight:800;flex:none}
+.server-selected-icon img{width:100%;height:100%;object-fit:cover}
+.server-selected-card strong,.server-selected-card small{display:block}.server-selected-card small{color:#999;margin-top:4px;font-size:12px}
+.server-requirements h3{margin:20px 0 6px;font-size:17px}
+.server-progress{margin:16px 0}.server-progress>div:first-child{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}.server-progress strong{font-size:25px}.server-progress span{color:#999;font-size:12px}
+.server-progress-track{height:7px;background:#303030;border-radius:20px;overflow:hidden}.server-progress-track>span{display:block;width:0;height:100%;background:#fff;transition:width .2s}
+.server-requirement-list{display:grid;gap:9px;margin:14px 0}
+.server-requirement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #303030;border-radius:9px;background:#151515}
+.server-requirement strong{font-size:13px;font-weight:600}.server-requirement-status{font-size:12px;color:#aaa;white-space:nowrap}.server-requirement.pass .server-requirement-status{color:#54d6a0}
+#server-submit-form{margin-top:18px}
 /* Añadir bot */
 .bot-submit-page{max-width:760px;margin:34px auto;padding:0 16px 60px}
 .bot-submit-card{background:#111;border:1px solid #292929;border-radius:20px;padding:24px;margin-bottom:22px}
@@ -322,8 +335,18 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.1A18.8 18.8 0 0 0 15.1 3.7l-.6 1.2a17.2 17.2 0 0 0-5 0l-.6-1.2a18.8 18.8 0 0 0-4.6 1.4C1.4 9.4.6 13.6 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 13 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.9-.8-9-5.3-12.7ZM8.6 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.8 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
       <span>Añadir servidor · Elegir en Discord</span>
     </button>
+    <div class="server-list-toolbar"><button type="button" class="bot-submit-secondary" id="server-refresh">Actualizar</button></div>
     <p class="emoji-submit-status" id="server-list-status" role="status" hidden></p>
     <div id="server-pick-list" class="server-pick-list" hidden></div>
+    <section id="server-requirements" class="server-requirements" hidden>
+      <div class="server-selected-card"><div id="server-selected-icon" class="server-selected-icon">S</div><div><strong id="server-selected-title">Servidor</strong><small id="server-selected-meta">0 miembros</small></div></div>
+      <p class="emoji-intro">Estás a punto de añadir este servidor a Bottz. Esto significa que tu servidor aparecerá públicamente en Bottz y todos podrán verlo. Puedes eliminarlo de Bottz cuando quieras.</p>
+      <h3>Requisitos</h3>
+      <p class="emoji-intro">Debes cumplir todos los requisitos para añadir tu servidor al directorio.</p>
+      <div class="server-progress"><div><strong id="server-progress-value">0%</strong><span>completado</span></div><div class="server-progress-track"><span id="server-progress-fill"></span></div></div>
+      <div class="server-requirement-list" id="server-requirement-list"></div>
+      <p class="emoji-submit-status" id="server-requirement-status" role="status"></p>
+    </section>
     <form id="server-submit-form" class="emoji-submit-form" hidden>
       <label class="emoji-field">Servidor seleccionado
         <input id="server-selected-name" type="text" readonly>
@@ -702,55 +725,91 @@ serverMenuLink.addEventListener("click",event=>{
 });
 
 const serverOpenForm=document.getElementById("server-open-form");
+const serverRefresh=document.getElementById("server-refresh");
 const serverListStatus=document.getElementById("server-list-status");
 const serverPickList=document.getElementById("server-pick-list");
 const serverSubmitForm=document.getElementById("server-submit-form");
+const serverRequirements=document.getElementById("server-requirements");
+let selectedServerGuild=null;
 function serverStatus(message){serverListStatus.textContent=message;serverListStatus.hidden=false;}
-serverOpenForm.addEventListener("click",async()=>{
-  serverPickList.hidden=true;serverPickList.replaceChildren();serverSubmitForm.hidden=true;
-  serverStatus("Buscando tus servidores de Discord...");
-  let session=currentAccountSession;
-  try{
-    if(!authClient)await loadAuth();
-    const result=await authClient.auth.getSession();
-    session=result.data?.session||null;
-  }catch(error){serverStatus("No se pudo comprobar tu sesión. Vuelve a iniciar sesión con Discord.");return;}
-  if(!session){
-    sessionStorage.setItem("bottz_open_server_form_after_login","1");
-    loginLink.click();
-    serverStatus("Primero inicia sesión con Discord para consultar tus servidores.");
-    return;
-  }
-  showDiscordAccount(session);
-  if(!session.provider_token){serverStatus("Discord no entregó el permiso para consultar tus servidores. Cierra sesión y vuelve a entrar autorizando el acceso.");return;}
-  try{
-    const response=await fetch("https://discord.com/api/users/@me/guilds",{headers:{Authorization:"Bearer "+session.provider_token}});
-    const guilds=await response.json();
-    if(!response.ok)throw new Error(guilds.message||"Discord no permitió consultar los servidores.");
-    const manageable=(Array.isArray(guilds)?guilds:[]).filter(g=>g.owner||((BigInt(g.permissions||"0")&BigInt(0x20))===BigInt(0x20))||((BigInt(g.permissions||"0")&BigInt(0x8))===BigInt(0x8)));
-    if(!manageable.length){serverStatus("No encontramos servidores que administres o en los que tengas permiso para gestionar el servidor.");return;}
-    serverListStatus.hidden=true;
-    manageable.forEach(g=>{
-      const button=document.createElement("button");button.type="button";button.className="server-pick-item";
-      const icon=document.createElement(g.icon?"img":"span");
-      if(g.icon){icon.src="https://cdn.discordapp.com/icons/"+g.id+"/"+g.icon+".png?size=96";icon.alt="";}
-      else{icon.className="server-pick-icon";icon.textContent=(g.name||"S")[0].toUpperCase();}
-      const copy=document.createElement("span");copy.className="server-pick-copy";
-      const title=document.createElement("strong");title.textContent=g.name;
-      const sub=document.createElement("small");sub.textContent=g.owner?"Propietario":"Administrador";
-      copy.append(title,sub);button.append(icon,copy);
-      button.addEventListener("click",()=>{
-        document.getElementById("server-selected-name").value=g.name;
-        document.getElementById("server-selected-name").dataset.guildId=g.id;
-        serverPickList.hidden=true;serverSubmitForm.hidden=false;
-        serverSubmitForm.scrollIntoView({behavior:"smooth",block:"start"});
-      });
-      serverPickList.appendChild(button);
-    });
-    serverPickList.hidden=false;
-    serverStatus("Selecciona el servidor que quieres publicar.");
-  }catch(error){serverStatus(error.message||"No se pudieron cargar tus servidores de Discord.");}
-});
+function snowflakeCreatedAt(id){return Number((BigInt(id)>>22n)+1420070400000n);}
+function serverRequirement(label,passed,detail){
+ const row=document.createElement("div");row.className="server-requirement"+(passed?" pass":"");
+ const name=document.createElement("strong");name.textContent=label;
+ const status=document.createElement("span");status.className="server-requirement-status";status.textContent=(passed?"✓ ":"○ ")+detail;
+ row.append(name,status);return row;
+}
+function showServerRequirements(g){
+ selectedServerGuild=g;
+ const members=Number(g.approximate_member_count||0);
+ const ageDays=Math.floor((Date.now()-snowflakeCreatedAt(g.id))/86400000);
+ const hasMembers=members>=30, oldEnough=ageDays>=14, hasIcon=!!g.icon;
+ const isCommunity=Array.isArray(g.features)&&g.features.includes("COMMUNITY");
+ const nsfwLevel=Number(g.nsfw_level??0);
+ const noNsfw=nsfwLevel===0||nsfwLevel===2;
+ const checks=[
+  ["Mínimo de miembros",hasMembers,members+" / 30 miembros"],
+  ["Antigüedad mínima",oldEnough,ageDays+" / 14 días"],
+  ["Icono del servidor",hasIcon,hasIcon?"Tiene icono":"Falta el icono"],
+  ["Servidor de Comunidad",isCommunity,isCommunity?"Activado":"No está activado"],
+  ["Sin contenido NSFW",noNsfw,noNsfw?"Nivel apto en Discord":"Discord marca el servidor como NSFW"]
+ ];
+ const passed=checks.filter(x=>x[1]).length;
+ document.getElementById("server-selected-title").textContent=g.name;
+ document.getElementById("server-selected-meta").textContent=members+" miembros";
+ const icon=document.getElementById("server-selected-icon");icon.replaceChildren();
+ if(g.icon){const img=document.createElement("img");img.src="https://cdn.discordapp.com/icons/"+g.id+"/"+g.icon+".png?size=128";img.alt="";icon.appendChild(img);}
+ else icon.textContent=(g.name||"S")[0].toUpperCase();
+ document.getElementById("server-progress-value").textContent=(passed*20).toFixed(1)+"%";
+ document.getElementById("server-progress-fill").style.width=(passed*20)+"%";
+ const list=document.getElementById("server-requirement-list");list.replaceChildren();
+ checks.forEach(c=>list.appendChild(serverRequirement(c[0],c[1],c[2])));
+ const status=document.getElementById("server-requirement-status");
+ if(passed===5){status.textContent="¡Cumples todos los requisitos! Ya puedes completar la ficha de tu servidor.";serverSubmitForm.hidden=false;}
+ else{status.textContent="Aún no cumples todos los requisitos. Completa los requisitos pendientes para desbloquear el formulario.";serverSubmitForm.hidden=true;}
+ serverRequirements.hidden=false;
+ document.getElementById("server-selected-name").value=g.name;
+ document.getElementById("server-selected-name").dataset.guildId=g.id;
+ serverRequirements.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadManageableServers(){
+ serverPickList.hidden=true;serverPickList.replaceChildren();serverSubmitForm.hidden=true;serverRequirements.hidden=true;
+ serverStatus("Buscando tus servidores de Discord...");
+ let session=currentAccountSession;
+ try{
+  if(!authClient)await loadAuth();
+  const result=await authClient.auth.getSession();session=result.data?.session||null;
+ }catch(error){serverStatus("No se pudo comprobar tu sesión. Vuelve a iniciar sesión con Discord.");return;}
+ if(!session){
+  sessionStorage.setItem("bottz_open_server_form_after_login","1");loginLink.click();
+  serverStatus("Primero inicia sesión con Discord para consultar tus servidores.");return;
+ }
+ showDiscordAccount(session);
+ if(!session.provider_token){serverStatus("Discord no entregó el permiso para consultar tus servidores. Cierra sesión y vuelve a entrar autorizando el acceso.");return;}
+ try{
+  const response=await fetch("https://discord.com/api/users/@me/guilds?with_counts=true",{headers:{Authorization:"Bearer "+session.provider_token}});
+  const guilds=await response.json();
+  if(!response.ok)throw new Error(guilds.message||"Discord no permitió consultar los servidores.");
+  const manageable=(Array.isArray(guilds)?guilds:[]).filter(g=>g.owner||((BigInt(g.permissions||"0")&BigInt(0x20))===BigInt(0x20))||((BigInt(g.permissions||"0")&BigInt(0x8))===BigInt(0x8)));
+  if(!manageable.length){serverStatus("No encontramos servidores que administres o en los que tengas permiso para gestionar el servidor.");return;}
+  serverListStatus.hidden=true;
+  manageable.forEach(g=>{
+   const button=document.createElement("button");button.type="button";button.className="server-pick-item";
+   const icon=document.createElement(g.icon?"img":"span");
+   if(g.icon){icon.src="https://cdn.discordapp.com/icons/"+g.id+"/"+g.icon+".png?size=96";icon.alt="";}
+   else{icon.className="server-pick-icon";icon.textContent=(g.name||"S")[0].toUpperCase();}
+   const copy=document.createElement("span");copy.className="server-pick-copy";
+   const title=document.createElement("strong");title.textContent=g.name;
+   const sub=document.createElement("small");sub.textContent=(Number(g.approximate_member_count||0))+" miembros";
+   copy.append(title,sub);button.append(icon,copy);
+   button.addEventListener("click",()=>showServerRequirements(g));
+   serverPickList.appendChild(button);
+  });
+  serverPickList.hidden=false;serverStatus("Selecciona el servidor que quieres añadir a Bottz.");
+ }catch(error){serverStatus(error.message||"No se pudieron cargar tus servidores de Discord.");}
+}
+serverOpenForm.addEventListener("click",loadManageableServers);
+serverRefresh.addEventListener("click",loadManageableServers);
 const serverLongDescription=document.getElementById("server-long-description");
 serverLongDescription.addEventListener("input",()=>{
  document.getElementById("server-description-count").textContent=serverLongDescription.value.length+" / 300 · mínimo 60 caracteres";
