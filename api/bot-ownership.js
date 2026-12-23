@@ -32,10 +32,19 @@ module.exports = async function handler(req, res) {
     if (!discordResponse.ok) return res.status(401).json({ error: "Discord no confirmó tu cuenta. Vuelve a autorizar Bottz." });
     const discordUser = await discordResponse.json();
 
-    const linked = Array.isArray(user.identities) && user.identities.some(identity =>
-      identity.provider === "discord" &&
-      String(identity.user_id || (identity.identity_data && identity.identity_data.sub) || "") === String(discordUser.id)
-    );
+    // Supabase identity.user_id es el UUID interno de Supabase, no el ID de Discord.
+    // provider_id contiene el identificador de la cuenta en el proveedor OAuth.
+    const linked = Array.isArray(user.identities) && user.identities.some(identity => {
+      if (identity.provider !== "discord") return false;
+      const identityData = identity.identity_data || {};
+      const discordIds = [
+        identity.provider_id,
+        identityData.sub,
+        identityData.provider_id,
+        identityData.id
+      ].filter(value => value !== null && value !== undefined).map(String);
+      return discordIds.includes(String(discordUser.id));
+    });
     if (!linked) return res.status(403).json({ error: "La cuenta de Discord no coincide con la vinculada a Bottz." });
 
     const check = await fetch("https://discord.com/api/v10/applications/" + encodeURIComponent(botId) + "/entitlements?limit=1", {
