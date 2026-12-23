@@ -25,7 +25,7 @@ async function getUser(req, supabaseUrl, anonKey) {
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
   if (!token) return null;
-  const response = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+  const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
     headers: { apikey: anonKey, Authorization: "Bearer " + token },
     signal: AbortSignal.timeout(10000)
   });
@@ -65,7 +65,7 @@ module.exports = async function handler(req, res) {
   const body = req.body || {};
   const action = String(body.action || "");
   const botId = String(body.botId || "").trim();
-  if (!/^\\d{17,20}$/.test(botId)) {
+  if (!/^\d{17,20}$/.test(botId)) {
     return json(res, 400, { error: "Introduce un Application ID válido." });
   }
 
