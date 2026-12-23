@@ -178,6 +178,25 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .bot-category-option[aria-pressed="true"]{border-color:#555;background:#222;color:#fff}
 .bot-category-option[aria-pressed="true"]:before{content:"✓";display:grid;place-items:center;border-color:#eee;background:#eee;color:#111;font-size:12px;font-weight:900}
 @media(max-width:560px){.bot-category-menu{grid-template-columns:1fr}}
+
+.bot-extra-section{margin:26px 0;padding-top:22px;border-top:1px solid #303030}
+.bot-extra-section h3{margin:0 0 7px;font-size:18px}
+.bot-extra-help{display:block;color:#999;font-size:13px;line-height:1.5;margin-bottom:14px}
+.bot-command-list,.bot-permission-list{display:grid;gap:12px}
+.bot-command-item,.bot-permission-item{padding:14px;border:1px solid #303030;border-radius:12px;background:#090909}
+.bot-command-head,.bot-permission-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bot-command-head strong,.bot-permission-head strong{font-size:14px}
+.bot-remove-item{border:0;background:transparent;color:#aaa;text-decoration:underline;font:inherit;font-size:12px;cursor:pointer}
+.bot-command-item label,.bot-permission-item label{display:grid;gap:7px;margin-top:10px;color:#ddd;font-size:13px;font-weight:600}
+.bot-command-item input,.bot-permission-item textarea,.bot-permission-select,.bot-tags-input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #333;border-radius:9px;background:#111;color:#fff;font:inherit;font-size:14px}
+.bot-command-item input:focus,.bot-permission-item textarea:focus,.bot-permission-select:focus,.bot-tags-input:focus{outline:none;border-color:#999}
+.bot-permission-item textarea{min-height:68px;resize:vertical}
+.bot-add-item{margin-top:12px;padding:10px 14px;border:1px solid #444;border-radius:9px;background:#111;color:#eee;font:inherit;cursor:pointer}
+.bot-permission-add-row{display:flex;gap:9px;align-items:center}
+.bot-permission-select{min-width:0;flex:1}
+.bot-tag-count{display:block;color:#999;font-size:12px;margin-top:6px}
+@media(max-width:560px){.bot-permission-add-row{align-items:stretch;flex-direction:column}.bot-permission-add-row .bot-add-item{margin-top:0}}
+
 .bot-preview{overflow:hidden;border:1px solid #303030;border-radius:20px;background:#080808;margin-top:20px}
 .bot-preview-banner{height:135px;background:linear-gradient(120deg,#1b1b2b,#111)}
 .bot-preview-body{padding:18px}
@@ -355,9 +374,22 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <label class="bot-submit-field">Descripción corta *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
    <label class="bot-submit-field">Descripción detallada (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
    <div class="bot-submit-field">Categorías * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-picker"><button class="bot-category-trigger" id="bot-category-trigger" type="button" aria-expanded="false" aria-controls="bot-category-grid"><span id="bot-category-selection-label">Seleccionar categorías</span><span class="bot-category-chevron" aria-hidden="true"></span></button><div class="bot-category-menu" id="bot-category-grid" hidden></div></div></div>
+   <section class="bot-extra-section" aria-labelledby="bot-commands-title">
+    <h3 id="bot-commands-title">Comandos *</h3>
+    <small class="bot-extra-help">Añade los comandos principales de tu bot, hasta 25. Es obligatorio: sin al menos uno, la solicitud no se podrá enviar.</small>
+    <div class="bot-command-list" id="bot-command-list"></div>
+    <button class="bot-add-item" id="bot-add-command" type="button">+ Añadir comando</button>
+   </section>
+   <section class="bot-extra-section" aria-labelledby="bot-permissions-title">
+    <h3 id="bot-permissions-title">Permisos y para qué los necesita</h3>
+    <small class="bot-extra-help">Indica únicamente los permisos que realmente utiliza tu bot y explica para qué necesita cada uno.</small>
+    <div class="bot-permission-add-row"><select class="bot-permission-select" id="bot-permission-choice"><option value="">Selecciona un permiso</option><option>Administrador</option><option>Gestionar servidor</option><option>Gestionar canales</option><option>Gestionar roles</option><option>Gestionar expresiones</option><option>Expulsar miembros</option><option>Banear miembros</option><option>Moderar miembros</option><option>Gestionar apodos</option><option>Ver registro de auditoría</option><option>Gestionar mensajes</option><option>Leer historial de mensajes</option><option>Enviar mensajes</option><option>Adjuntar archivos</option><option>Insertar enlaces</option><option>Mencionar @everyone y @here</option><option>Gestionar webhooks</option><option>Conectar</option><option>Hablar</option><option>Usar actividad de voz</option></select><button class="bot-add-item" id="bot-add-permission" type="button">Añadir un permiso</button></div>
+    <div class="bot-permission-list" id="bot-permission-list" style="margin-top:12px"></div>
+   </section>
+   <label class="bot-submit-field">Etiquetas (opcional)<input class="bot-tags-input" id="bot-tags" type="text" placeholder="Ej.: moderación, música, tickets"><small class="bot-tag-count" id="bot-tags-count">0/5 etiquetas · separadas por comas</small></label>
    <label class="bot-submit-field">Enlace para invitar al bot *<input id="bot-invite-url" type="url" required placeholder="https://discord.com/oauth2/authorize?..."></label>
-   <label class="bot-submit-field">Invitación al servidor de soporte<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
-   <label class="bot-submit-field">Sitio web<input id="bot-website-url" type="url" placeholder="https://..."></label>
+   <label class="bot-submit-field">Sitio web (opcional)<input id="bot-website-url" type="url" placeholder="https://..."></label>
+   <label class="bot-submit-field">Enlace de soporte (opcional)<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
    <label class="bot-submit-field">Repositorio de GitHub<input id="bot-github" placeholder="owner/repo"></label>
    <label class="bot-submit-field">Otros enlaces<input id="bot-other-links" placeholder="Documentación, estado, etc."></label>
    <label class="bot-submit-field">Nota para el equipo de revisión (opcional)<textarea id="bot-reviewer-note" maxlength="1000" placeholder="Instrucciones para el equipo de revisión..."></textarea></label>
@@ -756,6 +788,9 @@ function resetBotEntryView(){
  const form=document.getElementById("bot-details-form");
  if(form)form.reset();
  selectedBotCategories=[];
+ if(typeof botCommandList!=="undefined"){botCommandList.replaceChildren();addBotCommand();}
+ if(typeof botPermissionList!=="undefined")botPermissionList.replaceChildren();
+ const tagsField=document.getElementById("bot-tags");if(tagsField){tagsField.value="";tagsField.setCustomValidity("");document.getElementById("bot-tags-count").textContent="0/5 etiquetas · separadas por comas";}
  botCategoryGrid.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed","false"));
  document.getElementById("bot-category-count").textContent="0/12 seleccionadas";
  botCategorySelectionLabel.textContent="Seleccionar categorías";
@@ -965,9 +1000,62 @@ document.getElementById("bot-short-description").addEventListener("input",e=>{
 document.getElementById("bot-long-description").addEventListener("input",e=>{
  document.getElementById("bot-long-count").textContent="Mínimo 100 caracteres · "+e.target.value.length+"/8192";
 });
+
+/* Comandos y permisos declarados en la ficha */
+const botCommandList=document.getElementById("bot-command-list");
+const botPermissionList=document.getElementById("bot-permission-list");
+const botPermissionChoice=document.getElementById("bot-permission-choice");
+function addBotCommand(){
+ if(botCommandList.children.length>=25)return;
+ const item=document.createElement("div");item.className="bot-command-item";
+ const head=document.createElement("div");head.className="bot-command-head";
+ const title=document.createElement("strong");title.textContent="Comando "+(botCommandList.children.length+1);
+ const remove=document.createElement("button");remove.type="button";remove.className="bot-remove-item";remove.textContent="Quitar";
+ remove.addEventListener("click",()=>{item.remove();renumberBotCommands();});
+ head.append(title,remove);
+ const commandLabel=document.createElement("label");commandLabel.textContent="Comando";
+ const command=document.createElement("input");command.type="text";command.required=true;command.maxLength=80;command.placeholder="/ban";command.className="bot-command-name";command.autocomplete="off";commandLabel.appendChild(command);
+ const descriptionLabel=document.createElement("label");descriptionLabel.textContent="Qué hace";
+ const description=document.createElement("input");description.type="text";description.required=true;description.maxLength=240;description.placeholder="Explica brevemente qué hace este comando.";description.className="bot-command-description";descriptionLabel.appendChild(description);
+ item.append(head,commandLabel,descriptionLabel);botCommandList.appendChild(item);
+ renumberBotCommands();
+}
+function renumberBotCommands(){
+ [...botCommandList.children].forEach((item,index)=>{const title=item.querySelector(".bot-command-head strong");if(title)title.textContent="Comando "+(index+1);});
+ document.getElementById("bot-add-command").disabled=botCommandList.children.length>=25;
+ document.getElementById("bot-add-command").textContent=botCommandList.children.length>=25?"Máximo 25 comandos":"+ Añadir comando";
+}
+document.getElementById("bot-add-command").addEventListener("click",addBotCommand);
+addBotCommand();
+function addBotPermission(){
+ const permission=botPermissionChoice.value;
+ if(!permission)return;
+ if([...botPermissionList.querySelectorAll(".bot-permission-item")].some(item=>item.dataset.permission===permission)){
+  botPermissionChoice.value="";return;
+ }
+ const item=document.createElement("div");item.className="bot-permission-item";item.dataset.permission=permission;
+ const head=document.createElement("div");head.className="bot-permission-head";
+ const title=document.createElement("strong");title.textContent=permission;
+ const remove=document.createElement("button");remove.type="button";remove.className="bot-remove-item";remove.textContent="Quitar";
+ remove.addEventListener("click",()=>item.remove());
+ head.append(title,remove);
+ const label=document.createElement("label");label.textContent="¿Para qué necesita «"+permission+"»?";
+ const reason=document.createElement("textarea");reason.required=true;reason.maxLength=500;reason.placeholder="Explica por qué tu bot necesita este permiso.";reason.className="bot-permission-reason";label.appendChild(reason);
+ item.append(head,label);botPermissionList.appendChild(item);botPermissionChoice.value="";
+}
+document.getElementById("bot-add-permission").addEventListener("click",addBotPermission);
+const botTagsInput=document.getElementById("bot-tags");
+botTagsInput.addEventListener("input",()=>{
+ const tags=botTagsInput.value.split(",").map(tag=>tag.trim()).filter(Boolean);
+ document.getElementById("bot-tags-count").textContent=tags.length+"/5 etiquetas · separadas por comas";
+ botTagsInput.setCustomValidity(tags.length>5?"Puedes añadir un máximo de 5 etiquetas.":"");
+});
+
 document.getElementById("bot-details-form").addEventListener("submit",event=>{
  event.preventDefault();
  if(!checkedBot||selectedBotCategories.length===0){document.getElementById("bot-submit-status").textContent="Selecciona al menos una categoría y comprueba el bot.";return;}
+ if(!botCommandList.querySelector(".bot-command-name")||![...botCommandList.querySelectorAll(".bot-command-name")].some(input=>input.value.trim())){document.getElementById("bot-submit-status").textContent="Añade al menos un comando y explica qué hace.";return;}
+ if([...botPermissionList.querySelectorAll(".bot-permission-reason")].some(input=>!input.value.trim())){document.getElementById("bot-submit-status").textContent="Explica para qué necesita cada permiso seleccionado.";return;}
  document.getElementById("bot-submit-status").textContent="No se ha enviado tu bot. El sistema de publicaciones y revisión todavía está en construcción.";
 });
 
