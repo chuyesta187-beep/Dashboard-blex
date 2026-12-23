@@ -746,13 +746,13 @@ function showServerRequirements(g){
  const hasMembers=members>=30, oldEnough=ageDays>=14, hasIcon=!!g.icon;
  const isCommunity=Array.isArray(g.features)&&g.features.includes("COMMUNITY");
  const nsfwLevel=Number(g.nsfw_level??0);
- const noNsfw=nsfwLevel===0||nsfwLevel===2;
+ const noNsfw=g.nsfw_level===0||g.nsfw_level===2;
  const checks=[
   ["Mínimo de miembros",hasMembers,members+" / 30 miembros"],
   ["Antigüedad mínima",oldEnough,ageDays+" / 14 días"],
   ["Icono del servidor",hasIcon,hasIcon?"Tiene icono":"Falta el icono"],
   ["Servidor de Comunidad",isCommunity,isCommunity?"Activado":"No está activado"],
-  ["Sin contenido NSFW",noNsfw,noNsfw?"Nivel apto en Discord":"Discord marca el servidor como NSFW"]
+  ["Sin contenido NSFW",noNsfw,noNsfw?"Nivel apto en Discord":(g.nsfw_level===undefined?"Discord no informó el nivel NSFW":"Discord marca el servidor como NSFW")]
  ];
  const passed=checks.filter(x=>x[1]).length;
  document.getElementById("server-selected-title").textContent=g.name;
