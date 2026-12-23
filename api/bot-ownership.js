@@ -71,7 +71,7 @@ module.exports = async function handler(req, res) {
 
   if (action === "generate") {
     const code = "BOTTZ-" + crypto.randomBytes(4).toString("hex").toUpperCase().match(/.{1,4}/g).join("-");
-    const expiresAt = Date.now() + 10 * 60 * 1000;
+    const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
     const challengeToken = sign({ botId, userId: user.id, code, expiresAt, nonce: crypto.randomBytes(12).toString("hex") }, signingSecret);
     return json(res, 200, { code, challengeToken, expiresAt });
   }
