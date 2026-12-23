@@ -41,6 +41,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .drawer-nav{display:grid;gap:7px;padding-top:18px}
 .drawer-nav a{padding:13px 12px;border-radius:7px;color:#eee;text-decoration:none;font-size:16px}
 .drawer-nav a:hover{background:#1c1c1c}
+.menu-construction{margin:0 12px 8px;padding:11px 12px;border:1px solid #333;border-radius:7px;background:#111;color:#aaa;font-size:13px}.menu-construction[hidden]{display:none}
 .drawer-bottom{margin-top:auto;padding-top:18px;border-top:1px solid #292929}
 .language-wrap{position:relative}
 .language-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid #333;border-radius:8px;background:#111;color:#f5f5f5;font:inherit;cursor:pointer}
@@ -111,8 +112,8 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <aside class="drawer" id="drawer" aria-label="Menú lateral">
 <div class="drawer-head"><span class="drawer-title" data-i18n="menu">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
 <nav class="drawer-nav">
-<a href="#servidores" data-i18n="servers">Servidores</a>
-<a href="#emojis" data-i18n="emojis">Emojis</a>
+<a href="#emojis" id="emojis-menu-link" data-i18n="emojis">Emojis</a>
+<div class="menu-construction" id="emojis-construction" role="status" hidden>Emojis: en construcción.</div>
 <a href="#anadir-servidor" data-i18n="addServer">Añadir servidor</a>
 <a href="#anadir-bot" data-i18n="addBot">Añadir bot</a>
 <a href="#bots-musica" data-i18n="musicBots">Bots de música</a>
@@ -388,6 +389,12 @@ openButton.addEventListener("click",()=>setMenu(true));
 closeButton.addEventListener("click",()=>setMenu(false));
 backdrop.addEventListener("click",()=>setMenu(false));
 document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
+const emojisMenuLink=document.getElementById("emojis-menu-link");
+const emojisConstruction=document.getElementById("emojis-construction");
+emojisMenuLink.addEventListener("click",event=>{
+  event.preventDefault();
+  emojisConstruction.hidden=!emojisConstruction.hidden;
+});
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
 languageToggle.addEventListener("click",()=>{
