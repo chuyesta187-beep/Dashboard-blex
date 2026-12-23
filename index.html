@@ -144,6 +144,41 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .server-pick-copy{min-width:0;flex:1}.server-pick-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.server-pick-copy small{display:block;margin-top:3px;color:#999;font-size:12px}
 #server-submit-form select{width:100%;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
 #server-submit-form input[readonly]{color:#aaa}
+
+/* Añadir bot */
+.bot-submit-page{max-width:760px;margin:34px auto;padding:0 16px 60px}
+.bot-submit-card{background:#111;border:1px solid #292929;border-radius:20px;padding:24px;margin-bottom:22px}
+.bot-submit-heading{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.bot-submit-heading .bot-mark{width:68px;height:68px;border:1px solid #333;border-radius:17px;display:grid;place-items:center;background:#080808;flex:none}
+.bot-submit-heading .bot-mark svg{width:34px;height:34px}
+.bot-submit-card h2{margin:0 0 8px;font-size:25px}
+.bot-submit-card p{color:#aaa;line-height:1.6}
+.bot-submit-field{display:grid;gap:9px;margin:20px 0;color:#eee;font-weight:650}
+.bot-submit-field input,.bot-submit-field textarea{width:100%;box-sizing:border-box;padding:15px 16px;border:1px solid #303030;border-radius:13px;background:#080808;color:#fff;font:inherit;font-weight:400;outline:none}
+.bot-submit-field textarea{min-height:150px;resize:vertical}
+.bot-submit-field input:focus,.bot-submit-field textarea:focus{border-color:#aaa}
+.bot-submit-primary{width:100%;border:0;border-radius:13px;padding:16px;background:#fff;color:#111;font:inherit;font-weight:750;cursor:pointer}
+.bot-submit-secondary{border:1px solid #333;border-radius:12px;padding:13px 18px;background:#090909;color:#eee;font:inherit;cursor:pointer}
+.bot-found{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #303030;background:#090909;border-radius:15px;margin-top:20px}
+.bot-found img,.bot-found .bot-found-fallback{width:62px;height:62px;border-radius:15px;object-fit:cover;background:#222;display:grid;place-items:center;font-weight:800;font-size:25px}
+.bot-found-copy{min-width:0;flex:1}.bot-found-copy strong{display:block;font-size:18px}.bot-found-copy small{display:block;color:#999;margin-top:5px;overflow-wrap:anywhere}
+.bot-found-status{color:#25c99a;font-size:13px;font-weight:700;margin-top:5px}
+.bot-steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;color:#aaa;font-size:13px}
+.bot-steps span{border:1px solid #333;border-radius:30px;padding:8px 13px}.bot-steps .active{background:#fff;color:#111;border-color:#fff}
+.bot-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.bot-category-option{border:1px solid #333;border-radius:30px;padding:12px;background:#090909;color:#ddd;text-align:left;font:inherit;cursor:pointer}
+.bot-category-option[aria-pressed="true"]{border-color:#fff;background:#242424;color:#fff}
+.bot-preview{overflow:hidden;border:1px solid #303030;border-radius:20px;background:#080808;margin-top:20px}
+.bot-preview-banner{height:135px;background:linear-gradient(120deg,#1b1b2b,#111)}
+.bot-preview-body{padding:18px}
+.bot-preview-top{display:flex;align-items:center;gap:14px;margin-top:-48px}
+.bot-preview-top img,.bot-preview-avatar{width:76px;height:76px;border:5px solid #080808;border-radius:18px;background:#222;object-fit:cover;display:grid;place-items:center;font-size:26px;font-weight:800}
+.bot-preview-body h3{margin:12px 0 6px}.bot-preview-body p{margin:0;min-height:48px}
+.bot-preview-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.bot-preview-tags span{border:1px solid #333;border-radius:30px;padding:8px 12px;color:#bbb;font-size:13px}
+.bot-checklist{padding-left:0;list-style:none}.bot-checklist li{padding:10px 0;color:#aaa;line-height:1.6}.bot-checklist li:before{content:"✓";color:#20c997;font-weight:900;margin-right:12px}
+.bot-submit-note{color:#aaa;font-size:13px;line-height:1.5}
+@media(max-width:560px){.bot-submit-card{padding:18px}.bot-submit-heading{align-items:flex-start}.bot-submit-heading .bot-mark{width:56px;height:56px}.bot-submit-card h2{font-size:22px}.bot-category-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -278,6 +313,40 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     </form>
   </div>
 </section>
+
+<section class="section bot-submit-page" id="bot-submit-page" hidden aria-labelledby="bot-submit-title">
+ <button class="construction-back" id="bot-submit-back" type="button">← Volver al inicio</button>
+ <div class="bot-steps"><span class="active" id="bot-step-one">1&nbsp; Bot Lookup</span><span id="bot-step-two">2&nbsp; Details &amp; Submit</span></div>
+ <section class="bot-submit-card" id="bot-lookup-card">
+  <div class="bot-submit-heading"><div class="bot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6M2 12v4m20-4v4"/></svg></div><div><h2 id="bot-submit-title">Añadir bot</h2><p>Publica tu bot en Bottz para que la comunidad pueda descubrirlo, conocer sus funciones y votarlo.</p></div></div>
+  <label class="bot-submit-field">Bot Application / Client ID<input id="bot-client-id" inputmode="numeric" autocomplete="off" placeholder="Introduce el ID numérico de tu bot"></label>
+  <button class="bot-submit-primary" id="bot-check-button" type="button">Check Bot</button>
+  <p class="bot-submit-note">Encuentra el Client ID en Discord Developer Portal → selecciona tu aplicación → General Information → Application ID.</p>
+  <p class="emoji-submit-status" id="bot-check-status" role="status" hidden></p>
+  <div class="bot-found" id="bot-found-card" hidden><div id="bot-found-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-found-name"></strong><span class="bot-found-status">● Encontrado en Discord</span><small>ID: <span id="bot-found-id"></span></small></div></div>
+  <button class="bot-submit-primary" id="bot-continue" type="button" hidden style="margin-top:18px">Continue to Details →</button>
+ </section>
+ <section class="bot-submit-card" id="bot-details-card" hidden>
+  <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Change Bot</button></div>
+  <form id="bot-details-form">
+   <label class="bot-submit-field">Short Description *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
+   <label class="bot-submit-field">Detailed Description (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
+   <div class="bot-submit-field">Categories * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-grid" id="bot-category-grid"></div></div>
+   <label class="bot-submit-field">Bot Invite URL *<input id="bot-invite-url" type="url" required placeholder="https://discord.com/oauth2/authorize?..."></label>
+   <label class="bot-submit-field">Support Server Invite<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
+   <label class="bot-submit-field">Website URL<input id="bot-website-url" type="url" placeholder="https://..."></label>
+   <label class="bot-submit-field">GitHub Repository<input id="bot-github" placeholder="owner/repo"></label>
+   <label class="bot-submit-field">Other Links<input id="bot-other-links" placeholder="Documentación, estado, etc."></label>
+   <label class="bot-submit-field">Reviewer Note (opcional)<textarea id="bot-reviewer-note" maxlength="1000" placeholder="Instrucciones para el equipo de revisión..."></textarea></label>
+   <label class="bot-submit-field" style="display:flex;align-items:flex-start;gap:12px;font-weight:400"><input id="bot-ownership-confirm" type="checkbox" required style="width:20px;height:20px;flex:none">Confirmo que soy propietario de este bot o tengo permiso para publicarlo y acepto las políticas de Bottz.</label>
+   <button class="bot-submit-primary" type="submit">Submit Bot for Review</button>
+   <p class="emoji-submit-status" id="bot-submit-status" role="status">El envío todavía no está disponible porque la revisión de bots está en construcción.</p>
+  </form>
+ </section>
+ <section class="bot-submit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>LIVE CARD PREVIEW</strong><span class="bot-submit-note">Discover Grid</span></div><div class="bot-preview"><div class="bot-preview-banner"></div><div class="bot-preview-body"><div class="bot-preview-top"><div id="bot-preview-avatar" class="bot-preview-avatar">B</div></div><h3 id="bot-preview-name">Tu bot</h3><p id="bot-preview-description">Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.</p><div class="bot-preview-tags"><span id="bot-preview-category">Categoría</span><span>0 votos</span><span>Vote</span><span>Invite ↗</span></div></div></div></section>
+ <section class="bot-submit-card"><h3>Before You Submit</h3><ul class="bot-checklist"><li>Asegúrate de que tu bot esté configurado como público en Discord Developer Portal.</li><li>Tu bot debe estar en línea y responder para la revisión del equipo.</li><li>Proporciona una descripción precisa y un enlace OAuth2 de invitación válido.</li><li>Después de la aprobación podrás configurar integraciones y claves API.</li></ul></section>
+</section>
+
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -640,6 +709,84 @@ emojiSubmitForm.addEventListener("submit",event=>{
   event.preventDefault();
   document.getElementById("emoji-submit-status").textContent="No se ha enviado tu emoji. El sistema de revisión y los envíos estarán disponibles cuando esta sección deje de estar en construcción.";
 });
+
+/* Flujo de Añadir bot */
+const botSubmitPage=document.getElementById("bot-submit-page");
+const botMenuLink=document.querySelector('a[href="#anadir-bot"]');
+const botCheckStatus=document.getElementById("bot-check-status");
+let checkedBot=null;
+let selectedBotCategories=[];
+const botCategoryNames=["Moderation","Utility","Fun & Games","Music","Economy","Roleplay","Technology","Art & Design","Virtual Assistants","Social Media Integration","Anime & Manga","Other"];
+function openBotSubmitPage(){
+ homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);openBotSubmitPage();});
+document.getElementById("bot-submit-back").addEventListener("click",()=>{botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+function botStatus(message){botCheckStatus.textContent=message;botCheckStatus.hidden=false;}
+function renderBotAvatar(target,bot){
+ target.replaceChildren();
+ if(bot.avatar){const img=document.createElement("img");img.src=bot.avatar;img.alt="";target.appendChild(img);}
+ else{target.textContent=(bot.name||"B").slice(0,1).toUpperCase();}
+}
+document.getElementById("bot-check-button").addEventListener("click",async()=>{
+ const id=document.getElementById("bot-client-id").value.trim();
+ document.getElementById("bot-found-card").hidden=true;document.getElementById("bot-continue").hidden=true;
+ if(!/^\d{17,20}$/.test(id)){botStatus("Introduce un Application ID válido de Discord.");return;}
+ const button=document.getElementById("bot-check-button");button.disabled=true;button.textContent="Comprobando...";
+ try{
+  const response=await fetch("/api/bot-check?id="+encodeURIComponent(id),{headers:{"Accept":"application/json"}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"No se pudo comprobar este bot.");
+  checkedBot=data;
+  document.getElementById("bot-found-name").textContent=data.name;
+  document.getElementById("bot-found-id").textContent=data.id;
+  renderBotAvatar(document.getElementById("bot-found-avatar"),data);
+  document.getElementById("bot-found-card").hidden=false;
+  document.getElementById("bot-continue").hidden=false;
+  botStatus("Encontramos esta aplicación de bot en Discord. La comprobación del ID no demuestra por sí sola que seas su propietario.");
+ }catch(error){checkedBot=null;botStatus(error.message||"No se pudo comprobar el bot.");}
+ finally{button.disabled=false;button.textContent="Check Bot";}
+});
+document.getElementById("bot-continue").addEventListener("click",()=>{
+ if(!checkedBot)return;
+ document.getElementById("bot-lookup-card").hidden=true;document.getElementById("bot-details-card").hidden=false;
+ document.getElementById("bot-details-name").textContent=checkedBot.name;document.getElementById("bot-details-id").textContent=checkedBot.id;
+ renderBotAvatar(document.getElementById("bot-details-avatar"),checkedBot);
+ document.getElementById("bot-preview-name").textContent=checkedBot.name;renderBotAvatar(document.getElementById("bot-preview-avatar"),checkedBot);
+ document.getElementById("bot-step-one").classList.remove("active");document.getElementById("bot-step-two").classList.add("active");
+ document.getElementById("bot-invite-url").value="https://discord.com/oauth2/authorize?client_id="+checkedBot.id+"&permissions=0&scope=bot%20applications.commands";
+ document.getElementById("bot-details-card").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("bot-change").addEventListener("click",()=>{
+ document.getElementById("bot-details-card").hidden=true;document.getElementById("bot-lookup-card").hidden=false;
+ document.getElementById("bot-step-two").classList.remove("active");document.getElementById("bot-step-one").classList.add("active");
+});
+const botCategoryGrid=document.getElementById("bot-category-grid");
+botCategoryNames.forEach(name=>{
+ const b=document.createElement("button");b.type="button";b.className="bot-category-option";b.textContent=name;b.setAttribute("aria-pressed","false");
+ b.addEventListener("click",()=>{
+  if(selectedBotCategories.includes(name))selectedBotCategories=selectedBotCategories.filter(x=>x!==name);
+  else if(selectedBotCategories.length<12)selectedBotCategories.push(name);
+  b.setAttribute("aria-pressed",String(selectedBotCategories.includes(name)));
+  document.getElementById("bot-category-count").textContent=selectedBotCategories.length+"/12 seleccionadas";
+  document.getElementById("bot-preview-category").textContent=selectedBotCategories[0]||"Categoría";
+ });
+ botCategoryGrid.appendChild(b);
+});
+document.getElementById("bot-short-description").addEventListener("input",e=>{
+ document.getElementById("bot-short-count").textContent=e.target.value.length+"/150";
+ document.getElementById("bot-preview-description").textContent=e.target.value||"Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.";
+});
+document.getElementById("bot-long-description").addEventListener("input",e=>{
+ document.getElementById("bot-long-count").textContent="Mínimo 100 caracteres · "+e.target.value.length+"/8192";
+});
+document.getElementById("bot-details-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ if(!checkedBot||selectedBotCategories.length===0){document.getElementById("bot-submit-status").textContent="Selecciona al menos una categoría y comprueba el bot.";return;}
+ document.getElementById("bot-submit-status").textContent="No se ha enviado tu bot. El sistema de publicaciones y revisión todavía está en construcción.";
+});
+
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
 languageToggle.addEventListener("click",()=>{
