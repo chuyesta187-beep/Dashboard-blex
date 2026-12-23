@@ -41,6 +41,15 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .drawer-nav{display:grid;gap:7px;padding-top:18px}
 .drawer-nav a{padding:13px 12px;border-radius:7px;color:#eee;text-decoration:none;font-size:16px}
 .drawer-nav a:hover{background:#1c1c1c}
+.construction-page{min-height:58vh;padding:28px 20px}
+.construction-page[hidden]{display:none}
+.construction-back{border:1px solid #333;background:#111;color:#eee;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+.construction-content{min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.construction-symbol{width:64px;height:64px;display:grid;place-items:center;border:1px solid #3a3a3a;border-radius:18px;background:#111;color:#d5d5d5;font-size:34px}
+.construction-kicker{font-size:11px;letter-spacing:2px;color:#888;font-weight:700}
+.construction-content h2{font-size:30px;margin:0;color:#fff}
+.construction-content p{margin:0;color:#c5c5c5;font-size:16px}
+.construction-status{color:#888;font-size:13px}
 .menu-construction{margin:0 12px 8px;padding:11px 12px;border:1px solid #333;border-radius:7px;background:#111;color:#aaa;font-size:13px}.menu-construction[hidden]{display:none}
 .drawer-bottom{margin-top:auto;padding-top:18px;border-top:1px solid #292929}
 .language-wrap{position:relative}
@@ -113,7 +122,6 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <div class="drawer-head"><span class="drawer-title" data-i18n="menu">Menú</span><button class="close-button" id="menu-close" aria-label="Cerrar menú">×</button></div>
 <nav class="drawer-nav">
 <a href="#emojis" id="emojis-menu-link" data-i18n="emojis">Emojis</a>
-<div class="menu-construction" id="emojis-construction" role="status" hidden>Emojis: en construcción.</div>
 <a href="#anadir-servidor" data-i18n="addServer">Añadir servidor</a>
 <a href="#anadir-bot" data-i18n="addBot">Añadir bot</a>
 <a href="#bots-musica" data-i18n="musicBots">Bots de música</a>
@@ -151,7 +159,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <div class="account-backdrop" id="account-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-title"><section class="account-panel"><div class="account-top"><div class="account-avatar-fallback" id="account-avatar">D</div><div class="account-identity"><strong id="account-title">Usuario de Discord</strong><small id="account-subtitle">Cuenta conectada</small><span class="discord-handle" id="account-handle">@discord</span><span class="public-label">Perfil público · Visible para todos</span></div><button class="account-close" id="account-close" type="button" aria-label="Cerrar">×</button></div><div class="account-stats"><div class="account-stat"><b>0</b><span>Publicaciones</span></div><div class="account-stat"><b>0</b><span>Votos dados</span></div><div class="account-stat"><b>0</b><span>Votos recibidos</span></div></div><nav class="account-links" aria-label="Secciones de cuenta"><button type="button" data-account-section="public"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3a17 17 0 1 0 0 34 17 17 0 0 0 0-34Z" fill="#7465d9"/><path d="M20 8a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM8 31c1-6 5-9 12-9s11 3 12 9" fill="#201b3b" stroke="#d8d1ff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="account-link-copy">Perfil público<small>Tu identidad visible en Bottz</small></span></button><button type="button" data-account-section="servers"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12v16L20 37 4 28V12Z" fill="#32b7a2"/><path d="m9 14 11-6 11 6-11 6Zm0 6 11 6 11-6M9 25l11 6 11-6" fill="none" stroke="#123e3a" stroke-width="2.5" stroke-linejoin="round"/></svg></span><span class="account-link-copy">Mis servidores<small>Servidores que has publicado</small></span></button><button type="button" data-account-section="bots"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v5m-2-7h4" stroke="#f4b8ff" stroke-width="2.5" stroke-linecap="round"/><rect x="5" y="10" width="30" height="25" rx="9" fill="#b76bd8"/><rect x="9" y="14" width="22" height="13" rx="5" fill="#382046"/><circle cx="15" cy="20" r="2" fill="#fff"/><circle cx="25" cy="20" r="2" fill="#fff"/><path d="M15 30h10" stroke="#382046" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="account-link-copy">Mis bots<small>Bots que has publicado</small></span></button><button type="button" data-account-section="votes"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m20 3 5 5 7-1 1 7 5 6-5 6-1 7-7-1-5 5-5-5-7 1-1-7-5-6 5-6 1-7 7 1Z" fill="#eab34c"/><path d="m12 20 5 5 11-12" fill="none" stroke="#62431c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="account-link-copy">Votos dados<small>Tu actividad en el directorio</small></span></button><button type="button" data-account-section="pending"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 4h20M10 36h20M12 5c0 8 3 10 8 15-5 5-8 7-8 15m16-30c0 8-3 10-8 15 5 5 8 7 8 15" fill="none" stroke="#ed9a70" stroke-width="3" stroke-linecap="round"/><path d="M16 12h8l-4 5Zm-1 16h10l-5-7Z" fill="#ed9a70"/></svg></span><span class="account-link-copy">En revisión<small>Estado de tus publicaciones</small></span></button><button type="button" data-account-section="settings"><span class="account-emoji"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m17 3 6 0 2 5 4 2 5-1 3 5-3 4v5l3 4-3 5-5-1-4 2-2 5h-6l-2-5-4-2-5 1-3-5 3-4v-5l-3-4 3-5 5 1 4-2Z" fill="#6e9de7"/><circle cx="20" cy="20" r="9" fill="#20395f"/><circle cx="20" cy="20" r="4" fill="#b9d5ff"/></svg></span><span class="account-link-copy">Configuración<small>Preferencias de tu perfil</small></span></button></nav><section class="account-content" id="account-content" aria-live="polite"></section><button type="button" class="account-logout" id="account-logout">Cerrar sesión</button></section></div>
 
 <main>
-<section class="hero">
+<section class="hero" id="home-hero">
 <h1 data-i18n="heroTitle">Bots de Discord</h1>
 <p class="lead" data-i18n="lead">Encuentra los mejores bots, aplicaciones y servidores con nuestro directorio de Discord, incluidos los mejores bots de música y economía.</p>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="¿Qué bot estás buscando?" data-i18n-placeholder="search" aria-label="Buscar bots" data-i18n-aria="search"></label>
@@ -168,6 +176,16 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <h2 id="destacados" data-i18n="bestBots">Los mejores bots y aplicaciones de Discord</h2>
 <p data-i18n="chosen">Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
 <div class="empty"><div><strong data-i18n="coming">Próximamente encontrarás bots destacados</strong><span data-i18n="preparing">Estamos preparando el catálogo de Bottz.</span></div></div>
+</section>
+<section class="section construction-page" id="emojis-page" hidden aria-labelledby="emojis-page-title">
+  <button class="construction-back" id="emojis-back" type="button">← Volver al inicio</button>
+  <div class="construction-content">
+    <div class="construction-symbol" aria-hidden="true">✳</div>
+    <span class="construction-kicker">BOTTZ · EMOJIS</span>
+    <h2 id="emojis-page-title">Emojis</h2>
+    <p>Esta sección se encuentra en construcción.</p>
+    <span class="construction-status">Estamos preparando algo nuevo.</span>
+  </div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -390,11 +408,21 @@ closeButton.addEventListener("click",()=>setMenu(false));
 backdrop.addEventListener("click",()=>setMenu(false));
 document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
 const emojisMenuLink=document.getElementById("emojis-menu-link");
-const emojisConstruction=document.getElementById("emojis-construction");
+const emojisPage=document.getElementById("emojis-page");
+const homeHero=document.getElementById("home-hero");
+const botsSection=document.getElementById("bots");
+function showEmojisPage(show){
+  homeHero.hidden=show;
+  botsSection.hidden=show;
+  emojisPage.hidden=!show;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 emojisMenuLink.addEventListener("click",event=>{
   event.preventDefault();
-  emojisConstruction.hidden=!emojisConstruction.hidden;
+  setMenu(false);
+  showEmojisPage(true);
 });
+document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
 languageToggle.addEventListener("click",()=>{
