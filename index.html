@@ -918,41 +918,6 @@ document.getElementById("bot-regenerate-code-button").addEventListener("click",a
  localStorage.removeItem("bottz_bot_verification_challenge");
  await createBotVerificationCode(currentAccountSession);
 });
-document.getElementById("bot-verify-code-button").addEventListener("click",async()=>{
- const bot=checkedBot||restorePendingBotVerification();
- let challenge=null;
- try{challenge=JSON.parse(localStorage.getItem("bottz_bot_verification_challenge")||"null");}catch{}
- const status=document.getElementById("bot-verification-status");
- if(!bot||!challenge?.challengeToken){status.textContent="Genera un código nuevo para continuar.";status.hidden=false;return;}
- if(!currentAccountSession?.access_token){
-  status.textContent="Inicia sesión en Bottz para verificar el código.";status.hidden=false;return;
- }
- if(!currentAccountSession?.provider_token){
-  status.textContent="Renueva el permiso de Discord. Tu código seguirá guardado.";status.hidden=false;
-  const auth=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify",queryParams:{prompt:"consent"}}});
-  if(auth?.error)status.textContent=auth.error.message||"No se pudo abrir Discord.";
-  else if(auth?.data?.url)location.assign(auth.data.url);
-  return;
- }
- const button=document.getElementById("bot-verify-code-button");
- button.disabled=true;button.textContent="Comprobando...";
- status.hidden=true;
- try{
-  const response=await fetch("/api/bot-ownership",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+currentAccountSession.access_token},body:JSON.stringify({action:"verify",botId:bot.id,challengeToken:challenge.challengeToken,providerToken:currentAccountSession.provider_token})});
-  const result=await response.json();
-  if(!response.ok||result.verified!==true)throw new Error(result.error||"No se encontró el código en la descripción del bot.");
-  localStorage.removeItem("bottz_pending_bot_verification");
-  localStorage.removeItem("bottz_bot_verification_challenge");
-  if(window.botVerificationCountdown)clearInterval(window.botVerificationCountdown);
-  botStatus("Control de la aplicación verificado. Ya puedes continuar.");
-  showBotDetails(bot);
- }catch(error){
-  status.textContent=(error.message||"No se pudo verificar el código.")+" Puedes corregir la descripción y volver a intentarlo mientras el código siga vigente.";
-  status.hidden=false;
- }finally{
-  button.disabled=false;button.textContent="Verificar código";
- }
-});
 document.getElementById("bot-change").addEventListener("click",()=>{
  document.getElementById("bot-details-card").hidden=true;document.getElementById("bot-lookup-card").hidden=false;
  document.getElementById("bot-step-two").classList.remove("active");document.getElementById("bot-step-one").classList.add("active");
