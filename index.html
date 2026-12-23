@@ -756,6 +756,32 @@ function openBotSubmitPage(){
   homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 }
+function resetBotEntryView(){
+ const form=document.getElementById("bot-details-form");
+ if(form)form.reset();
+ selectedBotCategories=[];
+ botCategoryGrid.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed","false"));
+ document.getElementById("bot-category-count").textContent="0/12 seleccionadas";
+ document.getElementById("bot-short-count").textContent="0/150";
+ document.getElementById("bot-long-count").textContent="Mínimo 100 caracteres · 0/8192";
+ document.getElementById("bot-preview-description").textContent="Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.";
+ document.getElementById("bot-preview-category").textContent="Categoría";
+ document.getElementById("bot-preview-name").textContent="Tu bot";
+ document.getElementById("bot-preview-avatar").textContent="B";
+ document.getElementById("bot-details-card").hidden=true;
+ document.getElementById("bot-lookup-card").hidden=false;
+ document.getElementById("bot-client-id").value="";
+ document.getElementById("bot-found-card").hidden=true;
+ document.getElementById("bot-continue").hidden=true;
+ document.getElementById("bot-verification-panel").hidden=true;
+ document.getElementById("bot-check-status").hidden=true;
+ document.getElementById("bot-step-two").classList.remove("active");
+ document.getElementById("bot-step-one").classList.add("active");
+ if(window.botVerificationPoll)clearInterval(window.botVerificationPoll);
+ if(window.botVerificationCountdown)clearInterval(window.botVerificationCountdown);
+ checkedBot=null;
+ renderSavedBotDraft();
+}
 botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);resetBotEntryView();openBotSubmitPage();});
 document.getElementById("bot-submit-back").addEventListener("click",()=>{localStorage.setItem("bottz_active_section","home");botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
 function botStatus(message){botCheckStatus.textContent=typeof message==="string"?message:"No se pudo mostrar el resultado de Discord. Inténtalo otra vez.";botCheckStatus.hidden=false;}
