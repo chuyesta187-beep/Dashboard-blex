@@ -457,7 +457,9 @@ function showEmojisPage(show){
   emojisPage.hidden=!show;
   if(show){
     emojiSubmitForm.hidden=true;
+    emojiSubmitForm.style.display="none";
     document.getElementById("emoji-open-form").hidden=false;
+    document.getElementById("emoji-open-form").style.display="block";
   }
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -504,7 +506,9 @@ document.getElementById("emoji-open-form").addEventListener("click",async()=>{
   }
   showDiscordAccount(session);
   emojiSubmitForm.hidden=false;
+  emojiSubmitForm.style.display="grid";
   document.getElementById("emoji-open-form").hidden=true;
+  document.getElementById("emoji-open-form").style.display="none";
 });
 document.getElementById("emoji-file").addEventListener("change",event=>{
   const file=event.target.files?.[0];
