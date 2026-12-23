@@ -115,6 +115,11 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .emoji-submit-wrap h2{margin:8px 0 10px;font-size:30px;color:#fff}
 .emoji-intro{margin:0 0 23px;color:#aaa;font-size:14px;line-height:1.6}
 .emoji-submit-form{display:grid;gap:17px}.emoji-submit-form[hidden]{display:none}.emoji-open-form{width:100%;margin:4px 0 18px}
+.emoji-community-divider{height:1px;width:100%;margin:4px 0 22px;background:#343434}
+.emoji-community h3{margin:0 0 12px;color:#f2f2f2;font-size:18px}
+.emoji-community-empty{margin:0;padding:25px 16px;border:1px dashed #343434;border-radius:10px;color:#888;text-align:center;font-size:13px;line-height:1.6}
+.emoji-community-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px}
+.emoji-community-grid:empty{display:none}
 .emoji-field{display:grid;gap:8px;color:#eee;font-size:14px;font-weight:650}
 .emoji-field input[type="text"],.emoji-field input[type="file"],.emoji-field textarea{width:100%;min-width:0;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
 .emoji-field input[type="file"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -203,6 +208,12 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
     <h2 id="emojis-page-title">Añadir emoji</h2>
     <p class="emoji-intro">Comparte tus emojis animados con la comunidad de Bottz.</p>
     <button class="emoji-submit-button emoji-open-form" id="emoji-open-form" type="button">Añadir</button>
+    <div class="emoji-community-divider" aria-hidden="true"></div>
+    <section class="emoji-community" aria-labelledby="emoji-community-title">
+      <h3 id="emoji-community-title">Emojis publicados</h3>
+      <p class="emoji-community-empty">Todavía no hay emojis publicados. Cuando la comunidad comparta sus emojis, aparecerán aquí.</p>
+      <div class="emoji-community-grid" id="emoji-community-grid"></div>
+    </section>
     <form class="emoji-submit-form" id="emoji-submit-form" hidden>
       <label class="emoji-field">Archivo del emoji
         <div class="emoji-file-picker">
