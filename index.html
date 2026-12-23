@@ -114,7 +114,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .emoji-submit-wrap{width:min(620px,100%);margin:42px auto 0;padding:26px;border:1px solid #303030;border-radius:14px;background:#0c0c0c}
 .emoji-submit-wrap h2{margin:8px 0 10px;font-size:30px;color:#fff}
 .emoji-intro{margin:0 0 23px;color:#aaa;font-size:14px;line-height:1.6}
-.emoji-submit-form{display:grid;gap:17px}
+.emoji-submit-form{display:grid;gap:17px}.emoji-submit-form[hidden]{display:none}.emoji-open-form{width:100%;margin:4px 0 18px}
 .emoji-field{display:grid;gap:8px;color:#eee;font-size:14px;font-weight:650}
 .emoji-field input[type="text"],.emoji-field input[type="file"],.emoji-field textarea{width:100%;min-width:0;padding:12px;border:1px solid #393939;border-radius:8px;background:#111;color:#eee;font:inherit;font-size:14px}
 .emoji-field input[type="file"]{padding:10px;color:#bbb}
@@ -196,8 +196,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div class="emoji-submit-wrap">
     <span class="construction-kicker">BOTTZ · PUBLICACIONES</span>
     <h2 id="emojis-page-title">Añadir emoji</h2>
-    <p class="emoji-intro">Sube tu emoji desde la galería o selecciona un archivo. Añade su nombre y una descripción para enviarlo a revisión.</p>
-    <form class="emoji-submit-form" id="emoji-submit-form">
+    <p class="emoji-intro">Comparte tus emojis animados con la comunidad de Bottz.</p>
+    <button class="emoji-submit-button emoji-open-form" id="emoji-open-form" type="button">Añadir</button>
+    <form class="emoji-submit-form" id="emoji-submit-form" hidden>
       <label class="emoji-field">Archivo del emoji
         <input id="emoji-file" name="emoji-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
         <small>Puedes elegir una imagen desde tu galería o tus archivos.</small>
@@ -450,6 +451,10 @@ emojisMenuLink.addEventListener("click",event=>{
 });
 document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
 const emojiSubmitForm=document.getElementById("emoji-submit-form");
+document.getElementById("emoji-open-form").addEventListener("click",()=>{
+  emojiSubmitForm.hidden=false;
+  document.getElementById("emoji-open-form").hidden=true;
+});
 emojiSubmitForm.addEventListener("submit",event=>{
   event.preventDefault();
   document.getElementById("emoji-submit-status").textContent="No se ha enviado tu emoji. El sistema de revisión y los envíos estarán disponibles cuando esta sección deje de estar en construcción.";
