@@ -501,6 +501,7 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
+   if(sessionStorage.getItem("bottz_pending_bot_verification"))await resumeBotOwnershipVerification(data.session);
    if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
     sessionStorage.removeItem("bottz_open_emoji_form_after_login");
     showEmojisPage(true);
@@ -750,17 +751,56 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
  }catch(error){checkedBot=null;botStatus(error&&typeof error.message==="string"?error.message:"No se pudo comprobar el bot. Inténtalo de nuevo.");}
  finally{button.disabled=false;button.textContent="Comprobar bot";}
 });
-document.getElementById("bot-continue").addEventListener("click",()=>{
- if(!checkedBot)return;
- botStatus("La verificación de propiedad de Bottz todavía está en desarrollo.");
- return;
+function showBotDetails(bot){
+ checkedBot=bot;
  document.getElementById("bot-lookup-card").hidden=true;document.getElementById("bot-details-card").hidden=false;
- document.getElementById("bot-details-name").textContent=checkedBot.name;document.getElementById("bot-details-id").textContent=checkedBot.id;
- renderBotAvatar(document.getElementById("bot-details-avatar"),checkedBot);
- document.getElementById("bot-preview-name").textContent=checkedBot.name;renderBotAvatar(document.getElementById("bot-preview-avatar"),checkedBot);
+ document.getElementById("bot-details-name").textContent=bot.name;document.getElementById("bot-details-id").textContent=bot.id;
+ renderBotAvatar(document.getElementById("bot-details-avatar"),bot);
+ document.getElementById("bot-preview-name").textContent=bot.name;renderBotAvatar(document.getElementById("bot-preview-avatar"),bot);
  document.getElementById("bot-step-one").classList.remove("active");document.getElementById("bot-step-two").classList.add("active");
- document.getElementById("bot-invite-url").value="https://discord.com/oauth2/authorize?client_id="+checkedBot.id+"&permissions=0&scope=bot%20applications.commands";
+ document.getElementById("bot-invite-url").value="https://discord.com/oauth2/authorize?client_id="+bot.id+"&permissions=0&scope=bot%20applications.commands";
  document.getElementById("bot-details-card").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function resumeBotOwnershipVerification(session){
+ const raw=sessionStorage.getItem("bottz_pending_bot_verification");
+ if(!raw)return;
+ let bot;
+ try{bot=JSON.parse(raw);}catch{sessionStorage.removeItem("bottz_pending_bot_verification");botStatus("No se pudo recuperar el bot que estabas verificando.");return;}
+ if(!session?.provider_token){sessionStorage.removeItem("bottz_pending_bot_verification");botStatus("Discord no entregó el permiso necesario. Vuelve a iniciar la verificación.");return;}
+ botStatus("Comprobando los permisos de tu cuenta en Discord...");
+ try{
+  const response=await fetch("/api/bot-ownership",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({botId:bot.id,providerToken:session.provider_token})});
+  const result=await response.json();
+  if(!response.ok||result.verified!==true)throw new Error(result.error||"Discord no pudo confirmar que administras esta aplicación.");
+  sessionStorage.removeItem("bottz_pending_bot_verification");
+  document.getElementById("bot-client-id").value=bot.id;
+  document.getElementById("bot-found-name").textContent=bot.name;
+  document.getElementById("bot-found-id").textContent=bot.id;
+  renderBotAvatar(document.getElementById("bot-found-avatar"),bot);
+  document.getElementById("bot-found-card").hidden=false;
+  botStatus("Propiedad verificada con Discord. Ya puedes continuar.");
+  showBotDetails(bot);
+ }catch(error){
+  sessionStorage.removeItem("bottz_pending_bot_verification");
+  botStatus(error.message||"No se pudo verificar la propiedad del bot. Inténtalo de nuevo.");
+ }
+}
+document.getElementById("bot-continue").addEventListener("click",async()=>{
+ if(!checkedBot)return;
+ if(!currentAccountSession?.user){botStatus("Inicia sesión con Discord en Bottz para verificar la propiedad.");return;}
+ const button=document.getElementById("bot-continue");
+ button.disabled=true;button.textContent="Abriendo autorización...";
+ sessionStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
+ try{
+  const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify applications.entitlements",queryParams:{prompt:"consent"}}});
+  if(result?.error)throw result.error;
+  if(!result?.data?.url)throw new Error("Discord no devolvió el enlace de autorización.");
+  location.assign(result.data.url);
+ }catch(error){
+  sessionStorage.removeItem("bottz_pending_bot_verification");
+  button.disabled=false;button.textContent="Verificar propiedad con Bottz →";
+  botStatus(error?.message||"No se pudo iniciar la autorización de Discord.");
+ }
 });
 document.getElementById("bot-change").addEventListener("click",()=>{
  document.getElementById("bot-details-card").hidden=true;document.getElementById("bot-lookup-card").hidden=false;
