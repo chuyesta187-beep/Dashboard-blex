@@ -777,14 +777,14 @@ function showServerRequirements(g){
  const ageDays=Math.floor((Date.now()-snowflakeCreatedAt(g.id))/86400000);
  const hasMembers=members>=30, oldEnough=ageDays>=14, hasIcon=!!g.icon;
  const isCommunity=Array.isArray(g.features)&&g.features.includes("COMMUNITY");
- const nsfwLevel=Number(g.nsfw_level??0);
- const noNsfw=g.nsfw_level===0||g.nsfw_level===2;
+ const nsfwLevel=g.nsfw_level===null||g.nsfw_level===undefined?null:Number(g.nsfw_level);
+ const noNsfw=nsfwLevel===0||nsfwLevel===2;
  const checks=[
   ["Mínimo de miembros",hasMembers,members+" / 30 miembros"],
   ["Antigüedad mínima",oldEnough,ageDays+" / 14 días"],
   ["Icono del servidor",hasIcon,hasIcon?"Tiene icono":"Falta el icono"],
   ["Servidor de Comunidad",isCommunity,isCommunity?"Activado":"No está activado"],
-  ["Sin contenido NSFW",noNsfw,noNsfw?"Nivel apto en Discord":(g.nsfw_level===undefined?"Discord no informó el nivel NSFW":"Discord marca el servidor como NSFW")]
+  ["Sin contenido NSFW",noNsfw,noNsfw?"Nivel apto en Discord":(nsfwLevel===null?"Discord no informó el nivel NSFW":(nsfwLevel===1||nsfwLevel===3?"Discord marca el servidor como NSFW":"Nivel NSFW desconocido"))]
  ];
  const passed=checks.filter(x=>x[1]).length;
  document.getElementById("server-selected-title").textContent=g.name;
@@ -819,7 +819,7 @@ async function loadManageableServers(){
  showDiscordAccount(session);
  if(!session.provider_token){serverStatus("Discord no entregó el permiso para consultar tus servidores. Cierra sesión y vuelve a entrar autorizando el acceso.");return;}
  try{
-  const response=await fetch("https://discord.com/api/users/@me/guilds?with_counts=true",{headers:{Authorization:"Bearer "+session.provider_token}});
+  const response=await fetch("https://discord.com/api/v10/users/@me/guilds?with_counts=true",{headers:{Authorization:"Bearer "+session.provider_token}});
   const guilds=await response.json();
   if(!response.ok)throw new Error(guilds.message||"Discord no permitió consultar los servidores.");
   const manageable=(Array.isArray(guilds)?guilds:[]).filter(g=>g.owner||((BigInt(g.permissions||"0")&BigInt(0x20))===BigInt(0x20))||((BigInt(g.permissions||"0")&BigInt(0x8))===BigInt(0x8)));
