@@ -605,7 +605,8 @@ const serverPage=document.getElementById("server-page");
 const homeHero=document.getElementById("home-hero");
 const botsSection=document.getElementById("bots");
 function showEmojisPage(show){
-  homeHero.hidden=show;
+   localStorage.setItem("bottz_active_section",show?"emojis":"home");
+   homeHero.hidden=show;
   botsSection.hidden=show;
   serverPage.hidden=true;
   emojisPage.hidden=!show;
@@ -625,6 +626,7 @@ emojisMenuLink.addEventListener("click",event=>{
 document.getElementById("emojis-back").addEventListener("click",()=>showEmojisPage(false));
 serverMenuLink.addEventListener("click",event=>{
   event.preventDefault();
+  localStorage.setItem("bottz_active_section","servers");
   setMenu(false);
   homeHero.hidden=true;
   botsSection.hidden=true;
@@ -693,7 +695,8 @@ serverSubmitForm.addEventListener("submit",event=>{
 });
 
 document.getElementById("server-back").addEventListener("click",()=>{
-  serverPage.hidden=true;
+   localStorage.setItem("bottz_active_section","home");
+   serverPage.hidden=true;
   homeHero.hidden=false;
   botsSection.hidden=false;
   window.scrollTo({top:0,behavior:"smooth"});
@@ -741,11 +744,12 @@ let checkedBot=null;
 let selectedBotCategories=[];
 const botCategoryNames=["Moderación","Utilidad","Diversión y juegos","Música","Economía","Interpretación de roles","Tecnología","Arte y diseño","Asistentes virtuales","Redes sociales","Anime y manga","Otros"];
 function openBotSubmitPage(){
- homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
+  localStorage.setItem("bottz_active_section","bots");
+  homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
 }
 botMenuLink.addEventListener("click",event=>{event.preventDefault();setMenu(false);openBotSubmitPage();});
-document.getElementById("bot-submit-back").addEventListener("click",()=>{botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("bot-submit-back").addEventListener("click",()=>{localStorage.setItem("bottz_active_section","home");botSubmitPage.hidden=true;homeHero.hidden=false;botsSection.hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
 function botStatus(message){botCheckStatus.textContent=typeof message==="string"?message:"No se pudo mostrar el resultado de Discord. Inténtalo otra vez.";botCheckStatus.hidden=false;}
 function renderBotAvatar(target,bot){
  target.replaceChildren();
@@ -964,6 +968,16 @@ fr:{menu:"Menu",servers:"Serveurs",emojis:"Ajouter un emoji",addServer:"Ajouter 
 de:{menu:"Menü",servers:"Server",emojis:"Emoji hinzufügen",addServer:"Server hinzufügen",addBot:"Bot hinzufügen",musicBots:"Musik-Bots",discordLogin:"Mit Discord anmelden",heroTitle:"Discord-Bots",lead:"Finde die besten Bots, Apps und Server in unserem Discord-Verzeichnis, darunter Musik- und Economy-Bots.",search:"Welchen Bot suchst du?",tickets:"Tickets",music:"Musik",moderation:"Moderation",fun:"Unterhaltung",games:"Spiele",verification:"Verifizierung",bestBots:"Die besten Discord-Bots und Apps",chosen:"Diese Bots wurden in den letzten 12 Stunden als die besten ausgewählt.",coming:"Empfohlene Bots folgen bald",preparing:"Wir bereiten den Bottz-Katalog vor."}
 };
 const languageNames={es:["ES","Español","🇪🇸"],en:["EN","English","🇺🇸"],pt:["PT","Português","🇧🇷"],fr:["FR","Français","🇫🇷"],de:["DE","Deutsch","🇩🇪"]};
+function restoreActiveSection(){
+ const section=localStorage.getItem("bottz_active_section")||"home";
+ homeHero.hidden=section!=="home";
+ botsSection.hidden=section!=="home";
+ emojisPage.hidden=section!=="emojis";
+ serverPage.hidden=section!=="servers";
+ botSubmitPage.hidden=section!=="bots";
+ if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
+ if(section==="bots")restorePendingBotVerification();
+}
 function applyLanguage(code){
  const dict=translations[code]||translations.es;
  document.documentElement.lang=code;
@@ -975,6 +989,7 @@ function applyLanguage(code){
  languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true;
 }
 languageList.querySelectorAll("button").forEach(option=>option.addEventListener("click",()=>applyLanguage(option.dataset.language)));
+restoreActiveSection();
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(false);languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true}});
 </script>
 </body>
