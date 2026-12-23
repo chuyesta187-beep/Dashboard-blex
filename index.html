@@ -779,7 +779,9 @@ function showServerRequirements(g){
  const isCommunity=Array.isArray(g.features)&&g.features.includes("COMMUNITY");
  const nsfwLevel=g.nsfw_level===null||g.nsfw_level===undefined?null:Number(g.nsfw_level);
  const noNsfw=nsfwLevel===0||nsfwLevel===2;
+ const botAdded=g.botPresent===true;
  const checks=[
+  ["Bot de Bottz añadido",botAdded,botAdded?"Bottz está dentro del servidor":(g.bot_check_error||"Añade Bottz a este servidor para continuar")],
   ["Mínimo de miembros",hasMembers,members+" / 30 miembros"],
   ["Antigüedad mínima",oldEnough,ageDays+" / 14 días"],
   ["Icono del servidor",hasIcon,hasIcon?"Tiene icono":"Falta el icono"],
@@ -792,13 +794,24 @@ function showServerRequirements(g){
  const icon=document.getElementById("server-selected-icon");icon.replaceChildren();
  if(g.icon){const img=document.createElement("img");img.src="https://cdn.discordapp.com/icons/"+g.id+"/"+g.icon+".png?size=128";img.alt="";icon.appendChild(img);}
  else icon.textContent=(g.name||"S")[0].toUpperCase();
- document.getElementById("server-progress-value").textContent=(passed*20).toFixed(1)+"%";
- document.getElementById("server-progress-fill").style.width=(passed*20)+"%";
+ document.getElementById("server-progress-value").textContent=Math.round((passed/checks.length)*100)+"%";
+ document.getElementById("server-progress-fill").style.width=((passed/checks.length)*100)+"%";
  const list=document.getElementById("server-requirement-list");list.replaceChildren();
  checks.forEach(c=>list.appendChild(serverRequirement(c[0],c[1],c[2])));
  const status=document.getElementById("server-requirement-status");
- if(passed===5){status.textContent="¡Cumples todos los requisitos! Ya puedes completar la ficha de tu servidor.";serverSubmitForm.hidden=false;}
- else{status.textContent="Aún no cumples todos los requisitos. Completa los requisitos pendientes para desbloquear el formulario.";serverSubmitForm.hidden=true;}
+ if(passed===checks.length){status.textContent="¡Cumples todos los requisitos! Ya puedes completar la ficha de tu servidor.";serverSubmitForm.hidden=false;}
+ else{
+  status.textContent="Aún faltan requisitos. Completa los pendientes para desbloquear el formulario.";
+  serverSubmitForm.hidden=true;
+  if(!botAdded){
+   const invite=document.createElement("a");
+   invite.href="https://discord.com/oauth2/authorize?client_id=1582263248818802871&scope=bot&permissions=0&guild_id="+encodeURIComponent(g.id)+"&disable_guild_select=true";
+   invite.target="_blank";invite.rel="noopener noreferrer";invite.className="emoji-submit-button";
+   invite.style.display="inline-flex";invite.style.marginTop="12px";invite.textContent="Añadir Bottz al servidor";
+   status.appendChild(document.createElement("br"));status.appendChild(invite);
+   const hint=document.createElement("span");hint.textContent=" Después de añadirlo, vuelve a seleccionar el servidor para verificarlo.";status.appendChild(hint);
+  }
+ }
  serverRequirements.hidden=false;
  document.getElementById("server-selected-name").value=g.name;
  document.getElementById("server-selected-name").dataset.guildId=g.id;
@@ -841,9 +854,12 @@ async function loadManageableServers(){
      const check=await fetch("/api/discord-guild-check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guildId:g.id})});
      const result=await check.json();
      if(result.success===true){
+      selected.botPresent=true;
       selected.nsfw_level=Number(result.nsfw_level);
      }else{
-      selected.nsfw_check_error=result.error||"No se pudo comprobar el nivel NSFW.";
+      selected.botPresent=false;
+      selected.bot_check_error=result.error||"Añade Bottz a este servidor.";
+      selected.nsfw_check_error="Añade Bottz al servidor para que Discord permita comprobar el nivel NSFW.";
      }
     }catch(error){
      selected.nsfw_check_error="No se pudo conectar con Bottz para comprobar el nivel NSFW.";
