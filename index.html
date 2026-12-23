@@ -316,35 +316,36 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 <section class="section bot-submit-page" id="bot-submit-page" hidden aria-labelledby="bot-submit-title">
  <button class="construction-back" id="bot-submit-back" type="button">← Volver al inicio</button>
- <div class="bot-steps"><span class="active" id="bot-step-one">1&nbsp; Bot Lookup</span><span id="bot-step-two">2&nbsp; Details &amp; Submit</span></div>
+ <div class="bot-steps"><span class="active" id="bot-step-one">1&nbsp; Comprobar bot</span><span id="bot-step-two">2&nbsp; Detalles y envío</span></div>
  <section class="bot-submit-card" id="bot-lookup-card">
   <div class="bot-submit-heading"><div class="bot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6M2 12v4m20-4v4"/></svg></div><div><h2 id="bot-submit-title">Añadir bot</h2><p>Publica tu bot en Bottz para que la comunidad pueda descubrirlo, conocer sus funciones y votarlo.</p></div></div>
-  <label class="bot-submit-field">Bot Application / Client ID<input id="bot-client-id" inputmode="numeric" autocomplete="off" placeholder="Introduce el ID numérico de tu bot"></label>
-  <button class="bot-submit-primary" id="bot-check-button" type="button">Check Bot</button>
-  <p class="bot-submit-note">Encuentra el Client ID en Discord Developer Portal → selecciona tu aplicación → General Information → Application ID.</p>
+  <label class="bot-submit-field">ID de aplicación del bot<input id="bot-client-id" inputmode="numeric" autocomplete="off" placeholder="Introduce el ID numérico de tu bot"></label>
+  <button class="bot-submit-primary" id="bot-check-button" type="button">Comprobar bot</button>
+  <p class="bot-submit-note">Encuentra el Client ID en Portal de desarrolladores de Discord → selecciona tu aplicación → Información general → ID de aplicación.</p>
   <p class="emoji-submit-status" id="bot-check-status" role="status" hidden></p>
   <div class="bot-found" id="bot-found-card" hidden><div id="bot-found-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-found-name"></strong><span class="bot-found-status">● Encontrado en Discord</span><small>ID: <span id="bot-found-id"></span></small></div></div>
-  <button class="bot-submit-primary" id="bot-continue" type="button" hidden style="margin-top:18px">Continue to Details →</button>
+  <button class="bot-submit-primary" id="bot-continue" type="button" hidden style="margin-top:18px" disabled>Autorizar proyecto en Top.gg →</button>
+  <p class="bot-submit-note" id="topgg-auth-note" hidden>La autorización de Top.gg permitirá seleccionar un proyecto que administras. Esta conexión se habilitará cuando Bottz tenga registrada su aplicación OAuth de Top.gg.</p>
  </section>
  <section class="bot-submit-card" id="bot-details-card" hidden>
-  <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Change Bot</button></div>
+  <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Cambiar bot</button></div>
   <form id="bot-details-form">
-   <label class="bot-submit-field">Short Description *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
-   <label class="bot-submit-field">Detailed Description (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
-   <div class="bot-submit-field">Categories * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-grid" id="bot-category-grid"></div></div>
-   <label class="bot-submit-field">Bot Invite URL *<input id="bot-invite-url" type="url" required placeholder="https://discord.com/oauth2/authorize?..."></label>
-   <label class="bot-submit-field">Support Server Invite<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
-   <label class="bot-submit-field">Website URL<input id="bot-website-url" type="url" placeholder="https://..."></label>
-   <label class="bot-submit-field">GitHub Repository<input id="bot-github" placeholder="owner/repo"></label>
-   <label class="bot-submit-field">Other Links<input id="bot-other-links" placeholder="Documentación, estado, etc."></label>
-   <label class="bot-submit-field">Reviewer Note (opcional)<textarea id="bot-reviewer-note" maxlength="1000" placeholder="Instrucciones para el equipo de revisión..."></textarea></label>
+   <label class="bot-submit-field">Descripción corta *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
+   <label class="bot-submit-field">Descripción detallada (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
+   <div class="bot-submit-field">Categorías * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-grid" id="bot-category-grid"></div></div>
+   <label class="bot-submit-field">Enlace para invitar al bot *<input id="bot-invite-url" type="url" required placeholder="https://discord.com/oauth2/authorize?..."></label>
+   <label class="bot-submit-field">Invitación al servidor de soporte<input id="bot-support-url" type="url" placeholder="https://discord.gg/..."></label>
+   <label class="bot-submit-field">Sitio web<input id="bot-website-url" type="url" placeholder="https://..."></label>
+   <label class="bot-submit-field">Repositorio de GitHub<input id="bot-github" placeholder="owner/repo"></label>
+   <label class="bot-submit-field">Otros enlaces<input id="bot-other-links" placeholder="Documentación, estado, etc."></label>
+   <label class="bot-submit-field">Nota para el equipo de revisión (opcional)<textarea id="bot-reviewer-note" maxlength="1000" placeholder="Instrucciones para el equipo de revisión..."></textarea></label>
    <label class="bot-submit-field" style="display:flex;align-items:flex-start;gap:12px;font-weight:400"><input id="bot-ownership-confirm" type="checkbox" required style="width:20px;height:20px;flex:none">Confirmo que soy propietario de este bot o tengo permiso para publicarlo y acepto las políticas de Bottz.</label>
-   <button class="bot-submit-primary" type="submit">Submit Bot for Review</button>
+   <button class="bot-submit-primary" type="submit">Enviar bot a revisión</button>
    <p class="emoji-submit-status" id="bot-submit-status" role="status">El envío todavía no está disponible porque la revisión de bots está en construcción.</p>
   </form>
  </section>
- <section class="bot-submit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>LIVE CARD PREVIEW</strong><span class="bot-submit-note">Discover Grid</span></div><div class="bot-preview"><div class="bot-preview-banner"></div><div class="bot-preview-body"><div class="bot-preview-top"><div id="bot-preview-avatar" class="bot-preview-avatar">B</div></div><h3 id="bot-preview-name">Tu bot</h3><p id="bot-preview-description">Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.</p><div class="bot-preview-tags"><span id="bot-preview-category">Categoría</span><span>0 votos</span><span>Vote</span><span>Invite ↗</span></div></div></div></section>
- <section class="bot-submit-card"><h3>Before You Submit</h3><ul class="bot-checklist"><li>Asegúrate de que tu bot esté configurado como público en Discord Developer Portal.</li><li>Tu bot debe estar en línea y responder para la revisión del equipo.</li><li>Proporciona una descripción precisa y un enlace OAuth2 de invitación válido.</li><li>Después de la aprobación podrás configurar integraciones y claves API.</li></ul></section>
+ <section class="bot-submit-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong>VISTA PREVIA DE LA TARJETA</strong><span class="bot-submit-note">Cuadrícula de descubrimiento</span></div><div class="bot-preview"><div class="bot-preview-banner"></div><div class="bot-preview-body"><div class="bot-preview-top"><div id="bot-preview-avatar" class="bot-preview-avatar">B</div></div><h3 id="bot-preview-name">Tu bot</h3><p id="bot-preview-description">Tu descripción corta aparecerá aquí en las tarjetas de búsqueda y descubrimiento de Bottz.</p><div class="bot-preview-tags"><span id="bot-preview-category">Categoría</span><span>0 votos</span><span>Votar</span><span>Invitar ↗</span></div></div></div></section>
+ <section class="bot-submit-card"><h3>Antes de enviar</h3><ul class="bot-checklist"><li>Asegúrate de que tu bot esté configurado como público en Discord Developer Portal.</li><li>Tu bot debe estar en línea y responder para la revisión del equipo.</li><li>Proporciona una descripción precisa y un enlace OAuth2 de invitación válido.</li><li>Después de la aprobación podrás configurar integraciones y claves API.</li></ul></section>
 </section>
 
 </main>
@@ -716,7 +717,7 @@ const botMenuLink=document.querySelector('a[href="#anadir-bot"]');
 const botCheckStatus=document.getElementById("bot-check-status");
 let checkedBot=null;
 let selectedBotCategories=[];
-const botCategoryNames=["Moderation","Utility","Fun & Games","Music","Economy","Roleplay","Technology","Art & Design","Virtual Assistants","Social Media Integration","Anime & Manga","Other"];
+const botCategoryNames=["Moderación","Utilidad","Diversión y juegos","Música","Economía","Interpretación de roles","Tecnología","Arte y diseño","Asistentes virtuales","Redes sociales","Anime y manga","Otros"];
 function openBotSubmitPage(){
  homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
  window.scrollTo({top:0,behavior:"smooth"});
@@ -746,12 +747,15 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
   renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
   document.getElementById("bot-found-card").hidden=false;
   document.getElementById("bot-continue").hidden=false;
-  botStatus("Bot encontrado. Antes de publicarlo, Bottz deberá verificar que tienes permiso para gestionarlo.");
+  document.getElementById("topgg-auth-note").hidden=false;
+  botStatus("Bot encontrado. El siguiente paso será autorizar este proyecto mediante Top.gg.");
  }catch(error){checkedBot=null;botStatus(error&&typeof error.message==="string"?error.message:"No se pudo comprobar el bot. Inténtalo de nuevo.");}
- finally{button.disabled=false;button.textContent="Check Bot";}
+ finally{button.disabled=false;button.textContent="Comprobar bot";}
 });
 document.getElementById("bot-continue").addEventListener("click",()=>{
  if(!checkedBot)return;
+ botStatus("La autorización de Top.gg todavía no está conectada. Para activarla, Bottz necesita registrar su aplicación OAuth en Top.gg.");
+ return;
  document.getElementById("bot-lookup-card").hidden=true;document.getElementById("bot-details-card").hidden=false;
  document.getElementById("bot-details-name").textContent=checkedBot.name;document.getElementById("bot-details-id").textContent=checkedBot.id;
  renderBotAvatar(document.getElementById("bot-details-avatar"),checkedBot);
