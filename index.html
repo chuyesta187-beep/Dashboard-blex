@@ -776,6 +776,8 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
   if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"No se pudo comprobar este bot.");
   if(!data || typeof data!=="object" || !data.id)throw new Error("Discord no devolvió los datos del bot. Comprueba el ID e inténtalo de nuevo.");
   checkedBot={id:String(data.id),name:String(data.name||data.username||data.global_name||"Bot de Discord"),avatar:typeof data.avatar==="string"?data.avatar:null};
+  localStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
+  renderSavedBotDraft();
   document.getElementById("bot-found-name").textContent=checkedBot.name;
   document.getElementById("bot-found-id").textContent=checkedBot.id;
   renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
@@ -954,6 +956,7 @@ document.getElementById("bot-delete-draft").addEventListener("click",()=>{
   localStorage.removeItem("bottz_pending_bot_verification");
   sessionStorage.removeItem("bottz_pending_bot_verification");
   localStorage.removeItem("bottz_bot_verification_challenge");
+  renderSavedBotDraft();
   if(window.botVerificationPoll)clearInterval(window.botVerificationPoll);
   if(window.botVerificationCountdown)clearInterval(window.botVerificationCountdown);
   checkedBot=null;
@@ -1006,6 +1009,42 @@ fr:{menu:"Menu",servers:"Serveurs",emojis:"Ajouter un emoji",addServer:"Ajouter 
 de:{menu:"Menü",servers:"Server",emojis:"Emoji hinzufügen",addServer:"Server hinzufügen",addBot:"Bot hinzufügen",musicBots:"Musik-Bots",discordLogin:"Mit Discord anmelden",heroTitle:"Discord-Bots",lead:"Finde die besten Bots, Apps und Server in unserem Discord-Verzeichnis, darunter Musik- und Economy-Bots.",search:"Welchen Bot suchst du?",tickets:"Tickets",music:"Musik",moderation:"Moderation",fun:"Unterhaltung",games:"Spiele",verification:"Verifizierung",bestBots:"Die besten Discord-Bots und Apps",chosen:"Diese Bots wurden in den letzten 12 Stunden als die besten ausgewählt.",coming:"Empfohlene Bots folgen bald",preparing:"Wir bereiten den Bottz-Katalog vor."}
 };
 const languageNames={es:["ES","Español","🇪🇸"],en:["EN","English","🇺🇸"],pt:["PT","Português","🇧🇷"],fr:["FR","Français","🇫🇷"],de:["DE","Deutsch","🇩🇪"]};
+function renderSavedBotDraft(){
+ const list=document.getElementById("published-bots-list");
+ if(!list)return;
+ let bot=null;
+ try{bot=JSON.parse(localStorage.getItem("bottz_pending_bot_verification")||"null");}catch{}
+ list.replaceChildren();
+ if(!bot||!/^\\d{17,20}$/.test(String(bot.id||""))){
+  const note=document.createElement("p");note.className="bot-submit-note";note.textContent="Todavía no has publicado ningún bot. Los bots aprobados aparecerán aquí.";list.appendChild(note);return;
+ }
+ const card=document.createElement("div");card.className="bot-found";card.style.marginTop="12px";
+ const avatar=document.createElement("div");avatar.className="bot-found-fallback";avatar.textContent=(bot.name||"B").slice(0,1).toUpperCase();
+ if(typeof bot.avatar==="string"&&bot.avatar){const img=document.createElement("img");img.src=bot.avatar;img.alt="";avatar.replaceChildren(img);}
+ const copy=document.createElement("div");copy.className="bot-found-copy";
+ const name=document.createElement("strong");name.textContent=bot.name||"Bot de Discord";
+ const state=document.createElement("span");state.className="bot-submit-note";state.textContent="Borrador · publicación sin terminar";
+ const id=document.createElement("small");id.textContent="ID: "+bot.id;
+ copy.append(name,state,id);
+ const button=document.createElement("button");button.type="button";button.className="bot-submit-primary";button.style.width="auto";button.style.padding="11px 15px";button.textContent="Continuar";
+ button.addEventListener("click",async()=>{
+  openBotSubmitPage();
+  checkedBot={id:String(bot.id),name:String(bot.name||"Bot de Discord"),avatar:typeof bot.avatar==="string"?bot.avatar:null};
+  document.getElementById("bot-client-id").value=checkedBot.id;
+  document.getElementById("bot-found-name").textContent=checkedBot.name;
+  document.getElementById("bot-found-id").textContent=checkedBot.id;
+  renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
+  document.getElementById("bot-found-card").hidden=false;
+  document.getElementById("bot-continue").hidden=false;
+  document.getElementById("bot-lookup-card").hidden=false;
+  const raw=localStorage.getItem("bottz_bot_verification_challenge");
+  if(raw){try{const challenge=JSON.parse(raw);if(challenge?.code&&challenge?.challengeToken&&Number(challenge.expiresAt)>Date.now()){showBotVerificationChallenge(challenge);return;}}catch{}}
+  document.getElementById("bot-verification-panel").hidden=true;
+  document.getElementById("bot-continue").textContent="Generar código de verificación →";
+  document.getElementById("bot-continue").click();
+ });
+ card.append(avatar,copy,button);list.appendChild(card);
+}
 function restoreActiveSection(){
  const section=localStorage.getItem("bottz_active_section")||"home";
  homeHero.hidden=section!=="home";
@@ -1015,15 +1054,12 @@ function restoreActiveSection(){
  botSubmitPage.hidden=section!=="bots";
  if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
  if(section==="bots"){
-  localStorage.removeItem("bottz_pending_bot_verification");
-  sessionStorage.removeItem("bottz_pending_bot_verification");
-  localStorage.removeItem("bottz_bot_verification_challenge");
-  checkedBot=null;
   document.getElementById("bot-client-id").value="";
   document.getElementById("bot-found-card").hidden=true;
   document.getElementById("bot-continue").hidden=true;
   document.getElementById("bot-verification-panel").hidden=true;
  }
+ renderSavedBotDraft();
 }
 function applyLanguage(code){
  const dict=translations[code]||translations.es;
