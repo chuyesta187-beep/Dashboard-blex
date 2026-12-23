@@ -771,7 +771,7 @@ function restorePendingBotVerification(){
  localStorage.setItem("bottz_pending_bot_verification",raw);
  try{
   const bot=JSON.parse(raw);
-  if(!bot||!/^\\d{17,20}$/.test(String(bot.id||"")))throw new Error("invalid bot");
+  if(!bot||!/^[0-9]{17,20}$/.test(String(bot.id||"")))throw new Error("invalid bot");
   checkedBot={id:String(bot.id),name:String(bot.name||"Bot de Discord"),avatar:typeof bot.avatar==="string"?bot.avatar:null};
   document.getElementById("bot-client-id").value=checkedBot.id;
   document.getElementById("bot-found-name").textContent=checkedBot.name;
@@ -814,7 +814,6 @@ document.getElementById("bot-continue").addEventListener("click",async()=>{
   if(!result?.data?.url)throw new Error("Discord no devolvió el enlace de autorización.");
   location.assign(result.data.url);
  }catch(error){
-  localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
   button.disabled=false;button.textContent="Verificar propiedad con Bottz →";
   botStatus(error?.message||"No se pudo iniciar la autorización de Discord.");
  }
@@ -822,6 +821,8 @@ document.getElementById("bot-continue").addEventListener("click",async()=>{
 document.getElementById("bot-change").addEventListener("click",()=>{
  document.getElementById("bot-details-card").hidden=true;document.getElementById("bot-lookup-card").hidden=false;
  document.getElementById("bot-step-two").classList.remove("active");document.getElementById("bot-step-one").classList.add("active");
+ localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
+ document.getElementById("bot-client-id").value="";document.getElementById("bot-found-card").hidden=true;document.getElementById("bot-continue").hidden=true;checkedBot=null;
 });
 const botCategoryGrid=document.getElementById("bot-category-grid");
 botCategoryNames.forEach(name=>{
@@ -832,8 +833,6 @@ botCategoryNames.forEach(name=>{
   b.setAttribute("aria-pressed",String(selectedBotCategories.includes(name)));
   document.getElementById("bot-category-count").textContent=selectedBotCategories.length+"/12 seleccionadas";
   document.getElementById("bot-preview-category").textContent=selectedBotCategories[0]||"Categoría";
- localStorage.removeItem("bottz_pending_bot_verification");sessionStorage.removeItem("bottz_pending_bot_verification");
- document.getElementById("bot-client-id").value="";document.getElementById("bot-found-card").hidden=true;document.getElementById("bot-continue").hidden=true;
  });
  botCategoryGrid.appendChild(b);
 });
