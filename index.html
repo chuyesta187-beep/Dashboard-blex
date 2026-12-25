@@ -811,7 +811,7 @@ function openStaffPage(){
  if(action==="add-bot"||action==="add-server"){accountBackdrop.classList.remove("open");openAddSubpage(action==="add-bot"?"bots":"servers");}
  else if(action==="view-profile"){showAccountSection("public");}
  else if(action==="admin"){openStaffPage();}
-});document.getElementById("public-edit-form")?.addEventListener("change",async event=>{
+});accountContent.addEventListener("change",async event=>{
  const fileInput=event.target.closest("[data-profile-upload]");if(!fileInput||!fileInput.files?.[0])return;
  const status=document.querySelector("#public-edit-form .public-edit-status"),kind=fileInput.dataset.profileUpload,file=fileInput.files[0];
  if(!file.type.startsWith("image/")){status.textContent="Selecciona un archivo de imagen.";fileInput.value="";return;}
@@ -824,8 +824,8 @@ function openStaffPage(){
  status.textContent=kind==="avatar"?"Avatar subido. Guarda los cambios para aplicarlo.":"Banner subido. Guarda los cambios para aplicarlo.";
  }catch(error){status.textContent=error.message||"No se pudo subir la imagen. Comprueba el almacenamiento de Supabase.";}
 });
-document.getElementById("public-edit-form")?.addEventListener("submit",async event=>{
- event.preventDefault();const form=event.currentTarget,status=form.querySelector(".public-edit-status"),submit=form.querySelector('[type="submit"]');
+accountContent.addEventListener("submit",async event=>{
+ const form=event.target;if(!form.matches("#public-edit-form"))return;event.preventDefault();const status=form.querySelector(".public-edit-status"),submit=form.querySelector('[type="submit"]');
  if(!currentAccountSession||!authClient){status.textContent="Inicia sesión de nuevo para guardar los cambios.";return;}
  const values=Object.fromEntries(new FormData(form).entries()),links=[...form.querySelectorAll(".profile-link-input")].map(input=>input.value.trim()).filter(Boolean);
  for(const link of links){if(!/^https?:\/\//i.test(link)){status.textContent="Todos los enlaces deben comenzar con https://";return;}}
