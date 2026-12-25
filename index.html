@@ -290,6 +290,12 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
  .account-details-card{padding:13px}
 }
 
+
+.account-connected-title{margin:24px 0 16px}.account-connected-title strong{font-size:18px}.account-connected-title p{margin:8px 0 0;color:#aaa}
+.account-profile-card{margin-top:28px;padding:22px;border:1px solid #292929;border-radius:18px;background:#111}.account-profile-card h4{margin:0 0 10px;font-size:21px}.account-profile-card p{color:#aaa;line-height:1.5}.account-view-profile{margin-top:12px;min-height:46px;padding:0 20px;border:1px solid #f4f4f5;border-radius:12px;background:#f4f4f5;color:#111;font:inherit;font-weight:750}
+.account-actions-bottom{margin-top:22px}
+@media(max-width:600px){.account-connected-title{margin:19px 0 13px}.account-profile-card{margin-top:20px;padding:17px;border-radius:14px}.account-profile-card h4{font-size:19px}.account-view-profile{width:100%}}
+
 </style>
 </head>
 <body>
@@ -734,7 +740,7 @@ function showAccountSection(key){
  const profile='<div class="profile-preview">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+' · Perfil público</small></div></div>';
  const discordId=m.provider_id||u.identities?.find(x=>x.provider==="discord")?.id||u.id||"No disponible";
  const data={
- account:["Mi cuenta",'<p>Información de tu cuenta conectada con Discord.</p><div class="account-cover"></div><div class="account-profile-head">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+'</small></div></div><div class="account-details-card"><div><span>DISPLAY NAME</span><strong>'+safeText(name)+'</strong></div><div><span>USERNAME</span><strong>@'+safeText(username)+'</strong></div><div><span>USER ID</span><strong>'+safeText(discordId)+'</strong></div></div><div class="account-actions"><a class="primary" href="#anadir-bot">＋ Añadir bot</a><a href="#anadir-servidor">＋ Añadir servidor</a></div>'],
+ account:["Mi cuenta",'<p>View your account details.</p><div class="account-connected-title"><strong>Connected Account</strong><p>You can see your Discord account details here.</p></div><div class="account-cover"></div><div class="account-profile-head">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+'</small></div></div><div class="account-details-card"><div><span>DISPLAY NAME</span><strong>'+safeText(name)+'</strong></div><div><span>USERNAME</span><strong>@'+safeText(username)+'</strong></div><div><span>USER ID</span><strong>'+safeText(discordId)+'</strong></div></div><div class="account-actions"><button class="primary" type="button" data-account-action="add-bot">＋ Add New Bot</button><button type="button" data-account-action="add-server">◈ Add New Server</button>'+(!document.getElementById('account-staff-link')?.hidden?'<button type="button" data-account-action="admin">⬡ Admin Dashboard</button>':'')+'</div><article class="account-profile-card"><h4>Your Profile</h4><p>You have a profile! Click the button below to view it.</p><button class="account-view-profile" type="button" data-account-action="view-profile">View Profile ↗</button></article><div class="account-actions account-actions-bottom"><button class="primary" type="button" data-account-action="add-bot">＋ Add New Bot</button><button type="button" data-account-action="add-server">◈ Add New Server</button>'+(!document.getElementById('account-staff-link')?.hidden?'<button type="button" data-account-action="admin">⬡ Admin Dashboard</button>':'')+'</div>'],
  public:["Tu perfil público",'<p>Así aparece tu cuenta cuando alguien visita tu perfil en Bottz. Tu nombre de Discord, avatar y publicaciones aprobadas serán visibles para todos.</p>'+profile+'<span class="public-label">Perfil público · Acceso abierto</span>'],
  servers:["Mis servidores",'<p>Gestiona las fichas de tus comunidades y revisa cuáles están visibles en el directorio.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún servidor</strong><p>Presenta tu comunidad, consigue nuevos miembros y lleva el control de su ficha desde aquí.</p><a class="publish-cta" href="#anadir-servidor"><span class="cta-plus">+</span> Publicar servidor</a></div>'],
  bots:["Mis bots",'<p>Administra tus bots, mantén sus fichas actualizadas y descubre cómo llegan a más servidores.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún bot</strong><p>Agrega tu bot al directorio para que otros usuarios puedan descubrirlo y conocer sus funciones.</p><a class="publish-cta" href="#anadir-bot"><span class="cta-plus">+</span> Publicar bot</a></div>'],
@@ -760,7 +766,19 @@ function openStaffPage(){
   setMenu(false);
   window.scrollTo({top:0,behavior:"auto"});
  }
- document.querySelectorAll("[data-account-section]").forEach(button=>button.addEventListener("click",()=>{
+ accountContent.addEventListener("click",event=>{
+ const action=event.target.closest("[data-account-action]")?.dataset.accountAction;
+ if(!action)return;
+ if(action==="add-bot"||action==="add-server"){
+  accountBackdrop.classList.remove("open");
+  openAddSubpage(action==="add-bot"?"bots":"servers");
+ }else if(action==="view-profile"){
+  showAccountSection("public");
+ }else if(action==="admin"){
+  openStaffPage();
+ }
+});
+document.querySelectorAll("[data-account-section]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.accountSection;
  if(key==="staff"){openStaffPage();return;}
  showAccountSection(key);
