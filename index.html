@@ -373,23 +373,30 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   var backdrop=document.getElementById("backdrop");
   var drawer=document.getElementById("drawer");
   if(!open||!close||!backdrop||!drawer)return;
-  function toggle(show){
+  function setVisible(show){
    body.classList.toggle("menu-open",show);
    body.style.overflow=show?"hidden":"";
-   open.setAttribute("aria-expanded",String(show));
+   open.setAttribute("aria-expanded",show?"true":"false");
    open.setAttribute("aria-label",show?"Cerrar menú":"Abrir menú");
    drawer.setAttribute("aria-hidden",show?"false":"true");
+   drawer.style.visibility="visible";
+   drawer.style.pointerEvents=show?"auto":"none";
+   drawer.style.transform=show?"translateX(0)":"translateX(102%)";
+   backdrop.style.zIndex="8";
+   backdrop.style.position="fixed";
+   backdrop.style.inset="0";
    backdrop.style.pointerEvents=show?"auto":"none";
+   backdrop.style.visibility=show?"visible":"hidden";
+   backdrop.style.opacity=show?"1":"0";
   }
-  open.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();toggle(true);},true);
-  close.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();toggle(false);},true);
-  backdrop.addEventListener("click",function(e){e.preventDefault();toggle(false);},true);
+  open.onclick=function(e){e.preventDefault();setVisible(true);};
+  close.onclick=function(e){e.preventDefault();setVisible(false);};
+  backdrop.onclick=function(e){e.preventDefault();setVisible(false);};
   drawer.addEventListener("click",function(e){
-   var link=e.target.closest(".drawer-nav a");
-   if(link)toggle(false);
-  },true);
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")toggle(false);});
-  toggle(false);
+   if(e.target.closest(".drawer-nav a"))setVisible(false);
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")setVisible(false);});
+  setVisible(false);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initBottzMenu,{once:true});
  else initBottzMenu();
