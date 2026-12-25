@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
   try {
     const meResponse = await fetch("https://discord.com/api/v10/users/@me", { headers: { Authorization: "Bearer " + discordToken } });
     const me = await meResponse.json().catch(() => ({}));
-    if (!meResponse.ok || !/^\\d{17,20}$/.test(String(me.id || ""))) return res.status(401).json({ authorized: false });
+    if (!meResponse.ok || !/^\d{17,20}$/.test(String(me.id || ""))) return res.status(401).json({ authorized: false });
     const officialGuild = "1585537848503832600";
     const officialRole = "1585561020431339590";
     const memberResponse = await fetch("https://discord.com/api/v10/guilds/" + officialGuild + "/members/" + me.id, {
