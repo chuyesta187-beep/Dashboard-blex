@@ -503,6 +503,7 @@ function authMessage(message){authStatus.textContent=readableError(message);auth
 function showDiscordAccount(session){
  if(!session?.user)return;
  currentAccountSession=session;
+ refreshStaffAccess(session);
  const meta=session.user.user_metadata||{};
  const name=meta.global_name||meta.full_name||meta.name||meta.user_name||session.user.email?.split("@")[0]||"Discord";
  const avatar=meta.avatar_url||meta.picture||"";
