@@ -365,6 +365,24 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div class="drawer-foot">bottz.lol</div>
 </div>
 </aside>
+<script>
+(function(){
+ const open=document.getElementById("menu-open");
+ const close=document.getElementById("menu-close");
+ const backdrop=document.getElementById("backdrop");
+ if(!open||!close||!backdrop)return;
+ const setOpen=function(show){
+  document.body.classList.toggle("menu-open",show);
+  open.setAttribute("aria-expanded",String(show));
+  open.setAttribute("aria-label",show?"Cerrar menú":"Abrir menú");
+  document.body.style.overflow=show?"hidden":"";
+ };
+ open.addEventListener("click",function(){setOpen(true);});
+ close.addEventListener("click",function(){setOpen(false);});
+ backdrop.addEventListener("click",function(){setOpen(false);});
+ document.addEventListener("keydown",function(event){if(event.key==="Escape")setOpen(false);});
+})();
+</script>
 
 <div class="auth-backdrop" id="auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <section class="auth-dialog">
