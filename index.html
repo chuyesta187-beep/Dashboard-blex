@@ -33,7 +33,7 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .section p{font-size:17px;color:var(--muted);margin:0}
 .empty{margin-top:34px;min-height:180px;border:1px solid #303030;border-radius:12px;background:#0c0c0c;display:grid;place-items:center;text-align:center;padding:30px;color:#999}
 .empty strong{display:block;color:#f1f1f1;font-size:17px;margin-bottom:8px}
-.drawer-backdrop{position:fixed;inset:0;background:#000b;z-index:8;opacity:0;visibility:hidden;transition:.22s}
+.drawer-backdrop{position:fixed;inset:0;background:#000b;z-index:8;opacity:0;visibility:hidden;transition:.22s}.drawer-backdrop{pointer-events:none}body.menu-open .drawer-backdrop{pointer-events:auto}body.menu-open .drawer{visibility:visible;pointer-events:auto}.drawer{visibility:visible;pointer-events:auto}
 .drawer{position:fixed;z-index:9;right:0;top:0;height:100dvh;width:min(340px,86vw);background:#0b0b0b;border-left:1px solid #333;padding:24px;transform:translateX(102%);transition:transform .24s ease;display:flex;flex-direction:column}
 body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{opacity:1;visibility:visible}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid #292929}
@@ -367,20 +367,29 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </aside>
 <script>
 (function(){
- const open=document.getElementById("menu-open");
- const close=document.getElementById("menu-close");
- const backdrop=document.getElementById("backdrop");
- if(!open||!close||!backdrop)return;
- const setOpen=function(show){
-  document.body.classList.toggle("menu-open",show);
-  open.setAttribute("aria-expanded",String(show));
-  open.setAttribute("aria-label",show?"Cerrar menú":"Abrir menú");
-  document.body.style.overflow=show?"hidden":"";
- };
- open.addEventListener("click",function(){setOpen(true);});
- close.addEventListener("click",function(){setOpen(false);});
- backdrop.addEventListener("click",function(){setOpen(false);});
- document.addEventListener("keydown",function(event){if(event.key==="Escape")setOpen(false);});
+ function initBottzMenu(){
+  var open=document.getElementById("menu-open");
+  var close=document.getElementById("menu-close");
+  var backdrop=document.getElementById("backdrop");
+  var drawer=document.getElementById("drawer");
+  if(!open||!close||!backdrop||!drawer)return;
+  function setOpen(show){
+   document.body.classList.toggle("menu-open",!!show);
+   open.setAttribute("aria-expanded",show?"true":"false");
+   open.setAttribute("aria-label",show?"Cerrar menú":"Abrir menú");
+   drawer.setAttribute("aria-hidden",show?"false":"true");
+   backdrop.style.pointerEvents=show?"auto":"none";
+   document.body.style.overflow=show?"hidden":"";
+  }
+  open.onclick=function(event){event.preventDefault();event.stopPropagation();setOpen(true);};
+  close.onclick=function(event){event.preventDefault();event.stopPropagation();setOpen(false);};
+  backdrop.onclick=function(event){event.preventDefault();setOpen(false);};
+  document.addEventListener("keydown",function(event){if(event.key==="Escape")setOpen(false);});
+  drawer.querySelectorAll(".drawer-nav a").forEach(function(link){link.addEventListener("click",function(){setOpen(false);});});
+  setOpen(false);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initBottzMenu,{once:true});
+ else initBottzMenu();
 })();
 </script>
 
