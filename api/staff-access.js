@@ -7,16 +7,20 @@ module.exports = async function handler(req, res) {
     const meResponse = await fetch("https://discord.com/api/v10/users/@me", { headers: { Authorization: "Bearer " + discordToken } });
     const me = await meResponse.json().catch(() => ({}));
     if (!meResponse.ok || !/^\d{17,20}$/.test(String(me.id || ""))) return res.status(401).json({ authorized: false });
-    const officialGuild = "1585537848503832600";
-    const officialRole = "1585561020431339590";
-    const memberResponse = await fetch("https://discord.com/api/v10/guilds/" + officialGuild + "/members/" + me.id, {
-      headers: { Authorization: "Bot " + botToken }
-    });
-    if (memberResponse.status === 404) return res.status(200).json({ authorized: false });
-    if (!memberResponse.ok) return res.status(502).json({ authorized: false, error: "No se pudo comprobar el rol Staff en el servidor oficial." });
-    const member = await memberResponse.json();
-    const authorized = Array.isArray(member.roles) && member.roles.includes(officialRole);
-    return res.status(200).json({ authorized });
+    const staffServers = [
+      { guild: "1585537848503832600", role: "1585561020431339590" },
+      { guild: "1585938662984781838", role: "1585940692633657434" }
+    ];
+    const checks = await Promise.all(staffServers.map(async ({ guild, role }) => {
+      const response = await fetch("https://discord.com/api/v10/guilds/" + guild + "/members/" + me.id, {
+        headers: { Authorization: "Bot " + botToken }
+      });
+      if (response.status === 404) return false;
+      if (!response.ok) throw new Error("No se pudo comprobar el acceso Staff en Discord.");
+      const member = await response.json();
+      return Array.isArray(member.roles) && member.roles.includes(role);
+    }));
+    return res.status(200).json({ authorized: checks.some(Boolean) });
   } catch (error) {
     return res.status(502).json({ authorized: false, error: "Error al verificar el rol Staff en Discord." });
   }
