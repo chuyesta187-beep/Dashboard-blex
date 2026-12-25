@@ -782,6 +782,7 @@ function showAccountSection(key){
  settings:["Tu cuenta",'<p>Tu perfil de Bottz es público. No mostraremos tu correo electrónico, tokens ni credenciales de autenticación.</p><p>La edición de biografía y preferencias se habilitará al conectar los ajustes con Supabase.</p>']
  };
  const d=data[key]||data.public;accountContent.innerHTML="<h3>"+d[0]+"</h3>"+d[1];
+ const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\/\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
 }
 function openStaffPage(){
   const page=document.getElementById("staff-page");
