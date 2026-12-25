@@ -231,6 +231,22 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .bot-submit-note{color:#aaa;font-size:13px;line-height:1.5}
 @media(max-width:560px){.bot-submit-card{padding:18px}.bot-submit-heading{align-items:flex-start}.bot-submit-heading .bot-mark{width:56px;height:56px}.bot-submit-card h2{font-size:22px}.bot-category-grid{grid-template-columns:1fr}}
 
+
+/* Centro de cuenta Bottz */
+.account-backdrop{position:fixed;inset:0;z-index:30;display:none;place-items:start center;overflow-y:auto;padding:0;background:#080808}
+.account-backdrop.open{display:grid}.account-panel{width:min(980px,100%);max-height:none;min-height:100dvh;overflow:visible;border:0;border-radius:0;padding:24px 22px 40px;background:#080808;box-shadow:none}
+.account-top{padding:10px 0 22px;gap:16px}.account-top:after{display:none}.account-top img,.account-top .account-avatar-fallback{width:76px;height:76px;border:2px solid #303030;box-shadow:none}.account-identity strong{font-size:22px}.account-close{margin-left:auto;flex:none}.account-stats{display:none}
+.account-links{display:flex;gap:9px;padding:0;margin:0 -22px 26px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-bottom:1px solid #252525;padding:0 22px 13px}.account-links::-webkit-scrollbar{display:none}
+.account-links button{min-height:48px;flex:0 0 auto;gap:9px;padding:10px 15px;border-radius:12px;background:#141416;border-color:#252529;white-space:nowrap}.account-links button.active{background:#f5f5f5;color:#101010;border-color:#f5f5f5;box-shadow:none}.account-links button.active .account-link-copy small{color:#555}
+.account-emoji{width:25px;height:25px;border:0;background:transparent;border-radius:7px}.account-emoji svg{width:22px;height:22px;filter:none}.account-link-copy{font-size:14px}.account-link-copy small{display:none}
+.account-content{margin:0;padding:24px;border-radius:20px;min-height:180px;background:#111;border-color:#292929}.account-content h3{font-size:26px;margin:0 0 8px}.account-content p{font-size:15px}
+.account-details-card{display:grid;gap:20px;margin-top:20px;padding:22px;border:1px solid #292929;border-radius:16px;background:#171719}.account-details-card div{display:grid;gap:6px}.account-details-card span{font-size:13px;font-weight:750;letter-spacing:.06em;color:#929299}.account-details-card strong{font-size:17px;overflow-wrap:anywhere;color:#f4f4f5}
+.account-cover{height:118px;margin:-24px -24px 0;border-radius:19px 19px 0 0;background:linear-gradient(135deg,#202024,#111114 65%,#1c1c22);border-bottom:1px solid #292929}
+.account-profile-head{display:flex;align-items:center;gap:15px;margin-top:-34px;position:relative;padding:0 8px 18px}.account-profile-head img,.account-profile-head .account-avatar-fallback{width:76px;height:76px;border-radius:50%;border:4px solid #111;object-fit:cover}.account-profile-head strong{display:block;font-size:20px}.account-profile-head small{display:block;margin-top:4px;color:#aaa}
+.account-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.account-actions a,.account-actions button{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid #303036;border-radius:12px;background:#171719;color:#eee;text-decoration:none;font:inherit;font-weight:700}.account-actions .primary{background:#f4f4f5;color:#111;border-color:#f4f4f5}
+.account-logout{margin:22px 0 0}
+@media(max-width:600px){.account-panel{padding:18px 15px 30px}.account-links{margin:0 -15px 20px;padding:0 15px 11px}.account-content{padding:18px}.account-cover{margin:-18px -18px 0}.account-details-card{padding:17px}.account-profile-head{gap:12px}.account-profile-head img,.account-profile-head .account-avatar-fallback{width:66px;height:66px}}
+
 </style>
 </head>
 <body>
@@ -664,7 +680,7 @@ let currentAccountSession=null;
 const accountBackdrop=document.getElementById("account-backdrop");
 const accountContent=document.getElementById("account-content");
 function safeText(v){return String(v||"").replace(/[&<>"\x27]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c]));}
-function openAccount(){accountBackdrop.classList.add("open");showAccountSection("public");}
+function openAccount(){accountBackdrop.classList.add("open");showAccountSection("account");}
 function showAccountSection(key){
  document.querySelectorAll("[data-account-section]").forEach(b=>b.classList.toggle("active",b.dataset.accountSection===key));
  const m=currentAccountSession?.user?.user_metadata||{},u=currentAccountSession?.user||{};
@@ -673,7 +689,9 @@ function showAccountSection(key){
  const avatar=m.avatar_url||m.picture||"";
  const avatarMarkup=avatar?'<img src="'+safeText(avatar)+'" alt="" referrerpolicy="no-referrer">':'<span class="account-avatar-fallback">'+safeText((name[0]||"D").toUpperCase())+'</span>';
  const profile='<div class="profile-preview">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+' · Perfil público</small></div></div>';
+ const discordId=m.provider_id||u.identities?.find(x=>x.provider==="discord")?.id||u.id||"No disponible";
  const data={
+ account:["Mi cuenta",'<p>Información de tu cuenta conectada con Discord.</p><div class="account-cover"></div><div class="account-profile-head">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+'</small></div></div><div class="account-details-card"><div><span>DISPLAY NAME</span><strong>'+safeText(name)+'</strong></div><div><span>USERNAME</span><strong>@'+safeText(username)+'</strong></div><div><span>USER ID</span><strong>'+safeText(discordId)+'</strong></div></div><div class="account-actions"><a class="primary" href="#anadir-bot">＋ Añadir bot</a><a href="#anadir-servidor">＋ Añadir servidor</a></div>'],
  public:["Tu perfil público",'<p>Así aparece tu cuenta cuando alguien visita tu perfil en Bottz. Tu nombre de Discord, avatar y publicaciones aprobadas serán visibles para todos.</p>'+profile+'<span class="public-label">Perfil público · Acceso abierto</span>'],
  servers:["Mis servidores",'<p>Gestiona las fichas de tus comunidades y revisa cuáles están visibles en el directorio.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún servidor</strong><p>Presenta tu comunidad, consigue nuevos miembros y lleva el control de su ficha desde aquí.</p><a class="publish-cta" href="#anadir-servidor"><span class="cta-plus">+</span> Publicar servidor</a></div>'],
  bots:["Mis bots",'<p>Administra tus bots, mantén sus fichas actualizadas y descubre cómo llegan a más servidores.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún bot</strong><p>Agrega tu bot al directorio para que otros usuarios puedan descubrirlo y conocer sus funciones.</p><a class="publish-cta" href="#anadir-bot"><span class="cta-plus">+</span> Publicar bot</a></div>'],
