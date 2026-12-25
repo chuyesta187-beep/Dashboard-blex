@@ -686,10 +686,19 @@ function showAccountSection(key){
 document.querySelectorAll("[data-account-section]").forEach(b=>b.addEventListener("click",()=>{
  const key=b.dataset.accountSection;
  if(key==="staff"){
-  if(b.hidden||!currentAccountSession)return;
+  if(b.hidden)return;
   accountBackdrop.classList.remove("open");
-  homeHero.hidden=true;botsSection.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emojisPage.hidden=true;
-  staffPage.hidden=false;setMenu(false);window.scrollTo({top:0,behavior:"smooth"});return;
+  document.getElementById("home-hero").hidden=true;
+  document.getElementById("bots").hidden=true;
+  document.getElementById("directory-empty-page").hidden=true;
+  document.getElementById("add-page").hidden=true;
+  document.getElementById("server-page").hidden=true;
+  document.getElementById("bot-submit-page").hidden=true;
+  document.getElementById("emojis-page").hidden=true;
+  document.getElementById("staff-page").hidden=false;
+  setMenu(false);
+  window.scrollTo({top:0,behavior:"smooth"});
+  return;
  }
  showAccountSection(key);
 }));
@@ -1334,7 +1343,7 @@ staffMenuLink?.addEventListener("click",async event=>{
  staffPage.hidden=false;homeHero.hidden=true;botsSection.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emojisPage.hidden=true;
  setMenu(false);window.scrollTo({top:0,behavior:"smooth"});
 });
-document.getElementById("staff-back")?.addEventListener("click",()=>{staffPage.hidden=true;accountBackdrop.classList.add("open");showAccountSection("public");window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("staff-back")?.addEventListener("click",()=>{document.getElementById("staff-page").hidden=true;accountBackdrop.classList.add("open");showAccountSection("public");window.scrollTo({top:0,behavior:"smooth"});});
 
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
