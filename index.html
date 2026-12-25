@@ -247,6 +247,49 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .account-logout{margin:22px 0 0}
 @media(max-width:600px){.account-panel{padding:18px 15px 30px}.account-links{margin:0 -15px 20px;padding:0 15px 11px}.account-content{padding:18px}.account-cover{margin:-18px -18px 0}.account-details-card{padding:17px}.account-profile-head{gap:12px}.account-profile-head img,.account-profile-head .account-avatar-fallback{width:66px;height:66px}}
 
+
+/* Ajustes específicos para teléfonos */
+@media(max-width:600px){
+ html,body{max-width:100%;overflow-x:hidden}
+ .account-backdrop{width:100%;padding:0;place-items:start stretch;overscroll-behavior:contain}
+ .account-panel{width:100%;min-width:0;min-height:100svh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));overflow-x:hidden}
+ .account-top{display:flex;align-items:center;gap:11px;padding:8px 0 17px}
+ .account-top img,.account-top .account-avatar-fallback{width:54px;height:54px;flex:0 0 54px}
+ .account-identity{min-width:0;flex:1}
+ .account-identity strong{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+ .account-identity small,.account-identity .discord-handle{font-size:12px;overflow-wrap:anywhere}
+ .account-identity .public-label{font-size:10px;margin-top:5px;padding:4px 7px}
+ .account-close{width:36px;height:36px;border-radius:10px}
+ .account-links{width:calc(100% + 28px);margin:0 -14px 17px;padding:0 14px 10px;gap:7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+ .account-links button{min-height:43px;padding:8px 11px;gap:7px;border-radius:10px;scroll-snap-align:start}
+ .account-emoji{width:21px;height:21px}.account-emoji svg{width:19px;height:19px}
+ .account-link-copy{font-size:12px}
+ .account-content{width:100%;min-width:0;margin:0;padding:16px;border-radius:15px;min-height:160px;overflow-wrap:anywhere}
+ .account-content h3{font-size:22px;line-height:1.25}
+ .account-content p{font-size:14px;line-height:1.5}
+ .account-cover{height:88px;margin:-16px -16px 0;border-radius:14px 14px 0 0}
+ .account-profile-head{margin-top:-29px;padding:0 3px 14px;gap:10px;min-width:0}
+ .account-profile-head img,.account-profile-head .account-avatar-fallback{width:58px;height:58px;flex:0 0 58px;border-width:3px}
+ .account-profile-head strong{font-size:17px;overflow-wrap:anywhere}
+ .account-profile-head small{font-size:12px;overflow-wrap:anywhere}
+ .account-details-card{gap:16px;margin-top:12px;padding:15px;border-radius:12px}
+ .account-details-card span{font-size:11px}
+ .account-details-card strong{font-size:15px;line-height:1.4;word-break:break-word}
+ .account-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:15px}
+ .account-actions a,.account-actions button{width:100%;justify-content:center;min-height:45px;padding:0 12px;font-size:13px}
+ .account-logout{width:100%;min-height:44px;margin:16px 0 0}
+ .publish-empty{padding:18px 13px}
+}
+@media(max-width:380px){
+ .account-panel{padding-left:11px;padding-right:11px}
+ .account-links{width:calc(100% + 22px);margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+ .account-links button{padding:8px 9px}
+ .account-link-copy{font-size:11px}
+ .account-content{padding:13px}
+ .account-cover{margin:-13px -13px 0}
+ .account-details-card{padding:13px}
+}
+
 </style>
 </head>
 <body>
