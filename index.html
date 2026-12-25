@@ -283,7 +283,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 <main>
 <section class="section construction-page" id="directory-empty-page" hidden aria-label="Sección vacía"></section>
-<section class="section construction-page" id="staff-page" hidden><button class="construction-back" id="staff-back" type="button">Volver</button><div class="construction-content"><div class="construction-symbol">S</div><span class="construction-kicker">BOT​​TZ STAFF</span><h2>Panel de Staff</h2><p>El panel todavía está en construcción. Tu acceso está verificado.</p><span class="construction-status">Acceso restringido al equipo autorizado.</span></div></section>
+<section class="section construction-page" id="staff-page" hidden><button class="construction-back" id="staff-back" type="button">← Volver</button></section>
 
 <section class="section construction-page" id="add-page" hidden aria-labelledby="add-page-title">
   <button class="construction-back" id="add-back" type="button">← Volver al inicio</button>
@@ -674,7 +674,6 @@ function showAccountSection(key){
  const avatarMarkup=avatar?'<img src="'+safeText(avatar)+'" alt="" referrerpolicy="no-referrer">':'<span class="account-avatar-fallback">'+safeText((name[0]||"D").toUpperCase())+'</span>';
  const profile='<div class="profile-preview">'+avatarMarkup+'<div><strong>'+safeText(name)+'</strong><small>@'+safeText(username)+' · Perfil público</small></div></div>';
  const data={
- staff:["Panel de Staff",'<p>Panel de Staff — En construcción.</p><p>Tu acceso al equipo de Bottz está verificado.</p>'],
  public:["Tu perfil público",'<p>Así aparece tu cuenta cuando alguien visita tu perfil en Bottz. Tu nombre de Discord, avatar y publicaciones aprobadas serán visibles para todos.</p>'+profile+'<span class="public-label">Perfil público · Acceso abierto</span>'],
  servers:["Mis servidores",'<p>Gestiona las fichas de tus comunidades y revisa cuáles están visibles en el directorio.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún servidor</strong><p>Presenta tu comunidad, consigue nuevos miembros y lleva el control de su ficha desde aquí.</p><a class="publish-cta" href="#anadir-servidor"><span class="cta-plus">+</span> Publicar servidor</a></div>'],
  bots:["Mis bots",'<p>Administra tus bots, mantén sus fichas actualizadas y descubre cómo llegan a más servidores.</p><div class="publish-empty"><div class="publish-art"></div><strong>Aún no has publicado ningún bot</strong><p>Agrega tu bot al directorio para que otros usuarios puedan descubrirlo y conocer sus funciones.</p><a class="publish-cta" href="#anadir-bot"><span class="cta-plus">+</span> Publicar bot</a></div>'],
@@ -684,7 +683,16 @@ function showAccountSection(key){
  };
  const d=data[key]||data.public;accountContent.innerHTML="<h3>"+d[0]+"</h3>"+d[1];
 }
-document.querySelectorAll("[data-account-section]").forEach(b=>b.addEventListener("click",()=>showAccountSection(b.dataset.accountSection)));
+document.querySelectorAll("[data-account-section]").forEach(b=>b.addEventListener("click",()=>{
+ const key=b.dataset.accountSection;
+ if(key==="staff"){
+  if(b.hidden||!currentAccountSession)return;
+  accountBackdrop.classList.remove("open");
+  homeHero.hidden=true;botsSection.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emojisPage.hidden=true;
+  staffPage.hidden=false;setMenu(false);window.scrollTo({top:0,behavior:"smooth"});return;
+ }
+ showAccountSection(key);
+}));
 document.getElementById("account-close").addEventListener("click",()=>accountBackdrop.classList.remove("open"));
 accountBackdrop.addEventListener("click",e=>{if(e.target===accountBackdrop)accountBackdrop.classList.remove("open")});
 document.getElementById("account-logout").addEventListener("click",async()=>{try{if(authClient)await authClient.auth.signOut()}finally{currentAccountSession=null;sessionStorage.removeItem("bottz_join_discord");accountBackdrop.classList.remove("open");loginLink.dataset.loggedIn="";loginLink.classList.remove("account-login");loginLink.href="#entrar-con-discord";loginLink.textContent="Entrar con Discord"}});
@@ -1326,7 +1334,7 @@ staffMenuLink?.addEventListener("click",async event=>{
  staffPage.hidden=false;homeHero.hidden=true;botsSection.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emojisPage.hidden=true;
  setMenu(false);window.scrollTo({top:0,behavior:"smooth"});
 });
-document.getElementById("staff-back")?.addEventListener("click",()=>{staffPage.hidden=true;showHome();});
+document.getElementById("staff-back")?.addEventListener("click",()=>{staffPage.hidden=true;accountBackdrop.classList.add("open");showAccountSection("public");window.scrollTo({top:0,behavior:"smooth"});});
 
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
