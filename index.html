@@ -247,6 +247,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <a href="#bots" id="menu-bots-link">Bots</a>
 <a href="#emojis" id="emojis-menu-link">Emojis</a>
 <a href="#agregar" id="menu-add-link">Agregar</a>
+<a href="#staff" id="staff-menu-link" hidden>Staff</a>
 </nav>
 <div class="drawer-bottom">
   <div class="language-wrap">
@@ -282,6 +283,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 <main>
 <section class="section construction-page" id="directory-empty-page" hidden aria-label="Sección vacía"></section>
+<section class="section construction-page" id="staff-page" hidden><button class="construction-back" id="staff-back" type="button">Volver</button><div class="construction-content"><div class="construction-symbol">S</div><span class="construction-kicker">BOT​​TZ STAFF</span><h2>Panel de Staff</h2><p>El panel todavía está en construcción. Tu acceso está verificado.</p><span class="construction-status">Acceso restringido al equipo autorizado.</span></div></section>
 
 <section class="section construction-page" id="add-page" hidden aria-labelledby="add-page-title">
   <button class="construction-back" id="add-back" type="button">← Volver al inicio</button>
@@ -1299,6 +1301,28 @@ document.getElementById("bot-details-form").addEventListener("submit",event=>{
  if([...botPermissionList.querySelectorAll(".bot-permission-reason")].some(input=>!input.value.trim())){document.getElementById("bot-submit-status").textContent="Explica para qué necesita cada permiso seleccionado.";return;}
  document.getElementById("bot-submit-status").textContent="No se ha enviado tu bot. El sistema de publicaciones y revisión todavía está en construcción.";
 });
+
+
+/* Acceso Staff: validación en Discord y sincronización del rol de revisión. */
+const staffMenuLink=document.getElementById("staff-menu-link");
+const staffPage=document.getElementById("staff-page");
+async function refreshStaffAccess(session=currentAccountSession){
+ if(!staffMenuLink)return;
+ staffMenuLink.hidden=true;
+ if(!session?.provider_token||!session?.user?.id)return;
+ try{
+  const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({discordToken:session.provider_token})});
+  const result=await response.json().catch(()=>({}));
+  if(response.ok&&result.authorized===true)staffMenuLink.hidden=false;
+ }catch(error){console.warn("No se pudo comprobar el acceso Staff.",error);}
+}
+staffMenuLink?.addEventListener("click",async event=>{
+ event.preventDefault();
+ if(staffMenuLink.hidden||!currentAccountSession)return;
+ staffPage.hidden=false;homeHero.hidden=true;botsSection.hidden=true;emptyDirectoryPage.hidden=true;addPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=true;emojisPage.hidden=true;
+ setMenu(false);window.scrollTo({top:0,behavior:"smooth"});
+});
+document.getElementById("staff-back")?.addEventListener("click",()=>{staffPage.hidden=true;showHome();});
 
 const languageToggle=document.getElementById("language-toggle");
 const languageList=document.getElementById("language-list");
