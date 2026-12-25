@@ -26,6 +26,10 @@
       "use": "@vercel/node"
     },
     {
+      "src": "api/staff-access.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "**/*",
       "use": "@vercel/static"
     }
@@ -54,6 +58,10 @@
     {
       "src": "^/api/discord-guild-check/?$",
       "dest": "/api/discord-guild-check.js"
+    },
+    {
+      "src": "^/api/staff-access/?$",
+      "dest": "/api/staff-access.js"
     }
   ]
 }
