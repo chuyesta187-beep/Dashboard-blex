@@ -364,44 +364,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div class="drawer-foot">bottz.lol</div>
 </div>
 </aside>
-<script>
-(function(){
- function initBottzMenu(){
-  var body=document.body;
-  var open=document.getElementById("menu-open");
-  var close=document.getElementById("menu-close");
-  var backdrop=document.getElementById("backdrop");
-  var drawer=document.getElementById("drawer");
-  if(!open||!close||!backdrop||!drawer)return;
-  function setVisible(show){
-   body.classList.toggle("menu-open",show);
-   body.style.overflow=show?"hidden":"";
-   open.setAttribute("aria-expanded",show?"true":"false");
-   open.setAttribute("aria-label",show?"Cerrar menú":"Abrir menú");
-   drawer.setAttribute("aria-hidden",show?"false":"true");
-   drawer.style.visibility="visible";
-   drawer.style.pointerEvents=show?"auto":"none";
-   drawer.style.transform=show?"translateX(0)":"translateX(102%)";
-   backdrop.style.zIndex="8";
-   backdrop.style.position="fixed";
-   backdrop.style.inset="0";
-   backdrop.style.pointerEvents=show?"auto":"none";
-   backdrop.style.visibility=show?"visible":"hidden";
-   backdrop.style.opacity=show?"1":"0";
-  }
-  open.onclick=function(e){e.preventDefault();setVisible(true);};
-  close.onclick=function(e){e.preventDefault();setVisible(false);};
-  backdrop.onclick=function(e){e.preventDefault();setVisible(false);};
-  drawer.addEventListener("click",function(e){
-   if(e.target.closest(".drawer-nav a"))setVisible(false);
-  });
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")setVisible(false);});
-  setVisible(false);
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initBottzMenu,{once:true});
- else initBottzMenu();
-})();
-</script>
+
 
 <div class="auth-backdrop" id="auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <section class="auth-dialog">
@@ -840,7 +803,7 @@ function openStaffPage(){
  accountContent.addEventListener("click",event=>{
  const addLink=event.target.closest("#profile-add-link");
  if(addLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length<10){const row=document.createElement("div");row.className="profile-link-row";const input=document.createElement("input");input.className="profile-link-input";input.type="url";input.maxLength=240;input.placeholder="https://tusitio.com";input.setAttribute("aria-label","Nuevo enlace");const remove=document.createElement("button");remove.type="button";remove.className="profile-remove-link";remove.textContent="×";remove.setAttribute("aria-label","Quitar enlace");row.append(input,remove);list.appendChild(row);input.focus();}return;}
- const removeLink=event.target.closest(".profile-remove-link");if(removeLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length>1)removeLink.closest(".profile-link-row").remove();else removeLink.closest(".profile-link-row")?.querySelector("input")?.value="";return;}
+ const removeLink=event.target.closest(".profile-remove-link");if(removeLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length>1){removeLink.closest(".profile-link-row").remove();}else{const input=removeLink.closest(".profile-link-row")?.querySelector("input");if(input)input.value="";}return;}
  if(event.target.closest("[data-use-discord-avatar]")){const meta=currentAccountSession?.user?.user_metadata||{};const field=document.querySelector('#public-edit-form [name="avatar_url"]');const discordAvatar=currentAccountSession?.user?.identities?.find(identity=>identity.provider==="discord")?.identity_data?.avatar_url||meta.picture||meta.avatar_url||"";if(field&&discordAvatar){field.value=discordAvatar;const status=document.querySelector("#public-edit-form .public-edit-status");if(status)status.textContent="Avatar de Discord seleccionado.";}else{const status=document.querySelector("#public-edit-form .public-edit-status");if(status)status.textContent="No se encontró un avatar de Discord en esta cuenta.";}return;}
  if(event.target.closest("[data-public-edit]")){const form=document.getElementById("public-edit-form");if(form)form.hidden=!form.hidden;return;}
  if(event.target.closest("[data-public-edit-cancel]")){const form=document.getElementById("public-edit-form");if(form)form.hidden=true;return;}
