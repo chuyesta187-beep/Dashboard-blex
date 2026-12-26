@@ -914,7 +914,7 @@ async function closeStaffPage(){
  staff.setAttribute("hidden","");
  staff.style.removeProperty("display");
 }
-function showDirectory(section){
+async function showDirectory(section){
  localStorage.setItem("bottz_active_section",section);
  setMenu(false);
  addPage.hidden=true;
