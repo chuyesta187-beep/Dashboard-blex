@@ -51,6 +51,21 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .public-server-invite:hover{background:#d5d5d5}
 .directory-server-empty{margin-top:20px;padding:30px 18px;border:1px dashed #393939;border-radius:12px;background:#0c0c0c;color:#aaa;text-align:center;font-size:14px;line-height:1.6}
 .directory-server-empty[hidden]{display:none!important}
+.server-detail-page{max-width:900px;margin:0 auto}
+.server-detail-page[hidden]{display:none!important}
+.server-detail-page>.construction-back{margin-bottom:26px}
+.server-detail-content{padding:26px;border:1px solid #303030;border-radius:16px;background:linear-gradient(145deg,#151515,#0b0b0b)}
+.server-detail-identity{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.server-detail-avatar{width:86px;height:86px;border-radius:22px;font-size:32px}
+.server-detail-identity h2{margin:0 0 5px;overflow-wrap:anywhere}
+.server-detail-identity p{color:#aaa;font-size:14px}
+.server-detail-short{font-size:17px!important;color:#eee!important;line-height:1.6}
+.server-detail-description{margin-top:14px;color:#bbb;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.server-detail-join{margin-top:24px}
+.public-server-card{cursor:pointer}
+.public-server-card:focus-visible{outline:2px solid #eee;outline-offset:3px}
+@media(max-width:600px){.server-detail-content{padding:18px}.server-detail-avatar{width:68px;height:68px;border-radius:17px}}
+
 @media(max-width:600px){.directory-page{padding:40px 0 65px}.directory-server-grid{grid-template-columns:1fr}.public-server-card{padding:14px;gap:12px}.public-server-avatar{width:54px;height:54px;border-radius:14px}}
 .empty strong{display:block;color:#f1f1f1;font-size:17px;margin-bottom:8px}
 .drawer-backdrop{position:fixed;inset:0;background:#000b;z-index:8;opacity:0;visibility:hidden;transition:.22s}.drawer-backdrop{pointer-events:none}body.menu-open .drawer-backdrop{pointer-events:auto}
@@ -495,6 +510,18 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
  </div>
  <div class="directory-server-grid" id="directory-server-grid"></div>
  <div class="directory-server-empty" id="directory-server-empty" hidden></div>
+</section>
+<section class="section directory-page server-detail-page" id="directory-server-detail" hidden aria-label="Detalle del servidor">
+ <button class="construction-back" id="directory-server-back" type="button">← Volver a servidores</button>
+ <div class="server-detail-content">
+  <div class="server-detail-identity">
+   <div class="public-server-avatar server-detail-avatar" id="server-detail-avatar"></div>
+   <div><span class="directory-kicker">SERVIDOR PUBLICADO</span><h2 id="server-detail-name"></h2><p id="server-detail-category"></p></div>
+  </div>
+  <p class="server-detail-short" id="server-detail-short"></p>
+  <div class="server-detail-description" id="server-detail-description"></div>
+  <a class="public-server-invite server-detail-join" id="server-detail-invite" href="#" target="_blank" rel="noopener noreferrer">Unirse al servidor</a>
+ </div>
 </section>
 <section class="section construction-page" id="staff-page" hidden>
  <div class="staff-shell">
@@ -1248,7 +1275,7 @@ function openAddPage(){
  closeStaffPage();
  localStorage.setItem("bottz_active_section","add");
  setMenu(false);
- ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
+ ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page","directory-server-detail"].forEach(id=>{
   const page=document.getElementById(id);
   if(page)page.hidden=true;
  });
@@ -1265,6 +1292,8 @@ const botsSection=document.getElementById("bots");
 const emojisPage=document.getElementById("emojis-page");
 const serverPage=document.getElementById("server-page");
 const emptyDirectoryPage=document.getElementById("directory-empty-page");
+const directoryServerDetail=document.getElementById("directory-server-detail");
+let directoryServerRecords=[];
 async function closeStaffPage(){
  const staff=document.getElementById("staff-page");
  if(!staff)return;
@@ -1272,6 +1301,33 @@ async function closeStaffPage(){
  staff.setAttribute("hidden","");
  staff.style.removeProperty("display");
 }
+function showPublicServerDetail(server){
+ if(!server)return;
+ emptyDirectoryPage.hidden=true;
+ directoryServerDetail.hidden=false;
+ const avatar=document.getElementById("server-detail-avatar");
+ avatar.replaceChildren();
+ if(server.icon_hash){
+  const img=document.createElement("img");
+  img.src="https://cdn.discordapp.com/icons/"+server.guild_id+"/"+server.icon_hash+".png?size=256";
+  img.alt="Icono de "+(server.guild_name||"servidor");
+  avatar.appendChild(img);
+ }else avatar.textContent=(server.guild_name||"S").slice(0,1).toUpperCase();
+ document.getElementById("server-detail-name").textContent=server.guild_name||"Servidor de Discord";
+ document.getElementById("server-detail-category").textContent=server.category||"Comunidad";
+ document.getElementById("server-detail-short").textContent=server.short_description||"";
+ document.getElementById("server-detail-description").textContent=server.description||"Sin descripción adicional.";
+ const invite=document.getElementById("server-detail-invite");
+ if(server.invite_url){invite.href=server.invite_url;invite.hidden=false;}else invite.hidden=true;
+ localStorage.setItem("bottz_active_section","server-detail");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("directory-server-back").addEventListener("click",()=>{
+ directoryServerDetail.hidden=true;
+ emptyDirectoryPage.hidden=false;
+ localStorage.setItem("bottz_active_section","servers");
+ window.scrollTo({top:0,behavior:"smooth"});
+});
 async function showDirectory(section){
  bottzTrack(section==="servers"?"server":"website","/"+section);
  localStorage.setItem("bottz_active_section",section);
@@ -1283,6 +1339,7 @@ async function showDirectory(section){
  serverPage.hidden=true;
  botSubmitPage.hidden=true;
  emptyDirectoryPage.hidden=false;
+ directoryServerDetail.hidden=true;
  const title=document.getElementById("directory-page-title");
  const description=document.getElementById("directory-page-description");
  const grid=document.getElementById("directory-server-grid");
@@ -1297,9 +1354,10 @@ async function showDirectory(section){
    const result=await authClient.from("servers").select("guild_id,guild_name,icon_hash,category,short_description,description,invite_url,created_at").eq("status","published").order("created_at",{ascending:false});
    if(result.error)throw result.error;
    const servers=result.data||[];
+   directoryServerRecords=servers;
    if(!servers.length){empty.hidden=false;empty.textContent="Aún no hay servidores publicados."; }
    servers.forEach(server=>{
-    const card=document.createElement("article");card.className="public-server-card";
+    const card=document.createElement("article");card.className="public-server-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Ver detalles de "+(server.guild_name||"servidor"));
     const avatar=document.createElement("div");avatar.className="public-server-avatar";
     if(server.icon_hash){const img=document.createElement("img");img.src="https://cdn.discordapp.com/icons/"+server.guild_id+"/"+server.icon_hash+".png?size=128";img.alt="";avatar.appendChild(img);}
     else avatar.textContent=(server.guild_name||"S").slice(0,1).toUpperCase();
@@ -1310,7 +1368,11 @@ async function showDirectory(section){
     const long=document.createElement("p");long.textContent=server.description||"";
     body.append(name,category,short,long);
     if(server.invite_url){const invite=document.createElement("a");invite.href=server.invite_url;invite.target="_blank";invite.rel="noopener noreferrer";invite.className="public-server-invite";invite.textContent="Unirse al servidor";body.appendChild(invite);}
-    card.append(avatar,body);grid.appendChild(card);
+    card.append(avatar,body);
+    const openDetail=()=>showPublicServerDetail(server);
+    card.addEventListener("click",openDetail);
+    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openDetail();}});
+    grid.appendChild(card);
    });
   }catch(error){empty.hidden=false;empty.textContent="No se pudieron cargar los servidores: "+(error.message||"Error de conexión");}
  }else{
@@ -1327,6 +1389,7 @@ function showHome(){
  setMenu(false);
  addPage.hidden=true;
  emptyDirectoryPage.hidden=true;
+ directoryServerDetail.hidden=true;
  homeHero.hidden=false;
  botsSection.hidden=false;
  emojisPage.hidden=true;
