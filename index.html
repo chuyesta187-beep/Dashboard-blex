@@ -879,6 +879,7 @@ const emojisMenuLink=document.getElementById("emojis-menu-link");
 const addPage=document.getElementById("add-page");
 const addMenuLink=document.getElementById("menu-add-link");
 function openAddPage(){
+ closeStaffPage();
  localStorage.setItem("bottz_active_section","add");
  setMenu(false);
  ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
@@ -898,7 +899,14 @@ const botsSection=document.getElementById("bots");
 const emojisPage=document.getElementById("emojis-page");
 const serverPage=document.getElementById("server-page");
 const emptyDirectoryPage=document.getElementById("directory-empty-page");
-async function showDirectory(section){
+async function closeStaffPage(){
+ const staff=document.getElementById("staff-page");
+ if(!staff)return;
+ staff.hidden=true;
+ staff.setAttribute("hidden","");
+ staff.style.removeProperty("display");
+}
+function showDirectory(section){
  localStorage.setItem("bottz_active_section",section);
  setMenu(false);
  addPage.hidden=true;
@@ -946,6 +954,7 @@ async function showDirectory(section){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function showHome(){
+ closeStaffPage();
  localStorage.setItem("bottz_active_section","home");
  setMenu(false);
  addPage.hidden=true;
@@ -1601,6 +1610,7 @@ document.getElementById("add-back").addEventListener("click",()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 });
 function returnToAddSelector(){
+ closeStaffPage();
  localStorage.setItem("bottz_active_section","add");
  ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
   const page=document.getElementById(id);if(page)page.hidden=true;
@@ -1610,6 +1620,7 @@ function returnToAddSelector(){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function openAddSubpage(type){
+ closeStaffPage();
  localStorage.setItem("bottz_active_section","add-"+type);
  setMenu(false);
  ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page","add-page"].forEach(id=>{
