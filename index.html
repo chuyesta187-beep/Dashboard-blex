@@ -1346,6 +1346,22 @@ let voteTurnstileToken="";
 let voteCooldownTimer=null;
 const voteBackdrop=document.getElementById("vote-backdrop");
 const voteStatus=document.getElementById("vote-status");
+function voteErrorText(value,fallback="No se pudo completar la votación. Inténtalo de nuevo.",depth=0){
+ if(depth>4||value===null||value===undefined)return fallback;
+ if(typeof value==="string")return value.trim()&&value.trim()!=="[object Object]"?value.trim():fallback;
+ if(typeof value==="number"||typeof value==="boolean")return String(value);
+ if(value instanceof Error)return voteErrorText(value.message,fallback,depth+1);
+ if(typeof value==="object"){
+  for(const key of ["error_description","message","error","msg","description","details","hint"]){
+   if(value[key]!==undefined&&value[key]!==null){
+    const text=voteErrorText(value[key],"",depth+1);
+    if(text)return text;
+   }
+  }
+  if(Array.isArray(value))return value.map(item=>voteErrorText(item,"",depth+1)).filter(Boolean).join(" · ")||fallback;
+ }
+ return fallback;
+}
 function formatVoteCooldown(seconds){
  const total=Math.max(0,Number(seconds)||0);
  const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
@@ -1413,13 +1429,13 @@ async function submitPublicServerVote(){
  try{
   const response=await fetch("/api/server-vote",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({guild_id:String(server.guild_id),token:voteTurnstileToken,access_token:currentAccountSession?.access_token||""})});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||"No se pudo registrar el voto.");
+  if(!response.ok)throw new Error(voteErrorText(result.error||result.message));
   closeVoteVerification();
   await refreshPublicServerVoteStats(server);
   if(result.status==="cooldown")document.getElementById("server-detail-vote-status").textContent="Ya votaste. Podrás volver a votar en "+formatVoteCooldown(result.seconds_remaining)+".";
   else document.getElementById("server-detail-vote-status").textContent="¡Voto registrado! Podrás votar de nuevo en 2 horas.";
  }catch(error){
-  voteStatus.textContent=error.message||"No se pudo registrar tu voto.";
+  voteStatus.textContent=voteErrorText(error);
   voteTurnstileToken="";
     if(window.turnstile&&voteTurnstileWidgetId!==null)window.turnstile.reset(voteTurnstileWidgetId);
   button.disabled=false;
