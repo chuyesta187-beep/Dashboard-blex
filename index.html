@@ -1099,9 +1099,27 @@ async function staffLoadGuildList(panel){
  search.addEventListener("input",render);sort.addEventListener("change",render);refresh.addEventListener("click",load);await load();
 }
 
-function openStaffPage(){
+async function openStaffPage(){
    const page=document.getElementById("staff-page");
    if(!page)return;
+   const session=currentAccountSession;
+   const staffToken=session?.provider_token;
+   if(!staffToken){if(staffMenuLink)staffMenuLink.hidden=true;if(accountStaffLink)accountStaffLink.hidden=true;page.hidden=true;page.style.removeProperty("display");page.setAttribute("hidden","");return;}
+   try{
+    const check=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({discordToken:staffToken})});
+    const access=await check.json().catch(()=>({}));
+    if(!check.ok||access.authorized!==true){
+     if(staffMenuLink)staffMenuLink.hidden=true;
+     if(accountStaffLink)accountStaffLink.hidden=true;
+     page.hidden=true;page.style.removeProperty("display");page.setAttribute("hidden","");
+     alert("Tu rol Staff ya no está activo. No tienes acceso al panel.");
+     return;
+    }
+   }catch(error){
+    page.hidden=true;page.style.removeProperty("display");page.setAttribute("hidden","");
+    alert("No se pudo verificar tu acceso Staff. Inténtalo de nuevo.");
+    return;
+   }
    document.getElementById("account-backdrop")?.classList.remove("open");
    document.querySelectorAll("main > *").forEach(item=>{
     item.hidden=item!==page;
@@ -1825,7 +1843,8 @@ async function refreshStaffAccess(session=currentAccountSession){
   const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({discordToken:session.provider_token})});
   const result=await response.json().catch(()=>({}));
   if(response.ok&&result.authorized===true){staffMenuLink.hidden=false;if(accountStaffLink)accountStaffLink.hidden=false;}
- }catch(error){console.warn("No se pudo comprobar el acceso Staff.",error);}
+  else if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
+ }catch(error){console.warn("No se pudo comprobar el acceso Staff.",error);if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}}
 }
 staffMenuLink?.addEventListener("click",event=>{
  event.preventDefault();
