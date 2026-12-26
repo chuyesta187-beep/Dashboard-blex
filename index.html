@@ -1028,9 +1028,11 @@ async function staffLoadUsers(panel){
   try{
    const token=currentAccountSession?.provider_token;
    if(!token)throw new Error("No se encontró la sesión de Discord. Vuelve a iniciar sesión.");
-   const response=await fetch("/api/staff-users",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||"No se pudieron cargar los usuarios.");
+   const response=await fetch("/api/staff-users",{headers:{Authorization:"Bearer "+token,Accept:"application/json"},cache:"no-store"});
+   const raw=await response.text();
+   let data={};try{data=raw?JSON.parse(raw):{};}catch{}
+   if(!response.ok)throw new Error(data.error||("Error HTTP "+response.status+" al consultar /api/staff-users. "+(raw&&!raw.trim().startsWith("<")?raw.slice(0,180):"La API no devolvió JSON; puede que el endpoint no esté desplegado.")));
+   if(!data||!Array.isArray(data.users))throw new Error("La API respondió, pero no devolvió la lista de usuarios. Revisa el despliegue de Vercel.");
    users=Array.isArray(data.users)?data.users:[];
    page=1;render();status.textContent=users.length?"Usuarios cargados desde Supabase Auth. Los correos no se muestran en este panel.":"Aún no hay usuarios registrados.";
   }catch(error){users=[];total.textContent="—";list.replaceChildren();pagination.hidden=true;status.textContent=error.message||"No se pudieron cargar los usuarios.";}
