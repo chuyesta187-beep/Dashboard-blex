@@ -1846,6 +1846,16 @@ async function refreshStaffAccess(session=currentAccountSession){
   else if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
  }catch(error){console.warn("No se pudo comprobar el acceso Staff.",error);if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}}
 }
+let staffAccessCheckRunning=false;
+async function recheckVisibleStaffAccess(){
+ if(staffAccessCheckRunning||!currentAccountSession?.provider_token)return;
+ staffAccessCheckRunning=true;
+ try{await refreshStaffAccess(currentAccountSession);}
+ finally{staffAccessCheckRunning=false;}
+}
+window.addEventListener("focus",recheckVisibleStaffAccess);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)recheckVisibleStaffAccess();});
+setInterval(recheckVisibleStaffAccess,30000);
 staffMenuLink?.addEventListener("click",event=>{
  event.preventDefault();
  if(staffMenuLink.hidden)return;
