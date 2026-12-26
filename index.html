@@ -1480,6 +1480,15 @@ document.getElementById("bot-details-form").addEventListener("submit",event=>{
 const staffMenuLink=document.getElementById("staff-menu-link");
 const accountStaffLink=document.getElementById("account-staff-link");
 const staffPage=document.getElementById("staff-page");
+// Al cambiar a cualquier otra sección, Staff debe cerrarse y perder su display forzado.
+document.addEventListener("click",event=>{
+ const target=event.target instanceof Element?event.target:null;
+ const navigation=target?.closest('#menu-home-link,#menu-servers-link,#menu-bots-link,#emojis-menu-link,#menu-add-link,[data-account-section]:not([data-account-section="staff"]),#account-close,#account-logout,#add-back,#server-back,#bot-submit-back');
+ if(!navigation||!staffPage||staffPage.hidden)return;
+ staffPage.hidden=true;
+ staffPage.style.removeProperty("display");
+ staffPage.setAttribute("hidden","");
+},true);
 async function refreshStaffAccess(session=currentAccountSession){
  if(!staffMenuLink)return;
  staffMenuLink.hidden=true;
