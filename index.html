@@ -1145,6 +1145,8 @@ async function openStaffPage(){
    openStaffPage();
   },true);
  accountContent.addEventListener("click",event=>{
+ const publishLink=event.target.closest(".published-card .publish-cta");
+ if(publishLink){event.preventDefault();const type=publishLink.getAttribute("href")==="#anadir-servidor"?"servers":"bots";accountBackdrop.classList.remove("open");openAddSubpage(type);return;}
  const addLink=event.target.closest("#profile-add-link");
  if(addLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length<10){const row=document.createElement("div");row.className="profile-link-row";const input=document.createElement("input");input.className="profile-link-input";input.type="url";input.maxLength=240;input.placeholder="https://tusitio.com";input.setAttribute("aria-label","Nuevo enlace");const remove=document.createElement("button");remove.type="button";remove.className="profile-remove-link";remove.textContent="×";remove.setAttribute("aria-label","Quitar enlace");row.append(input,remove);list.appendChild(row);input.focus();}return;}
  const removeLink=event.target.closest(".profile-remove-link");if(removeLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length>1){removeLink.closest(".profile-link-row").remove();}else{const input=removeLink.closest(".profile-link-row")?.querySelector("input");if(input)input.value="";}return;}
