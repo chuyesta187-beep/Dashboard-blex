@@ -797,8 +797,8 @@ function openStaffPage(){
    const page=document.getElementById("staff-page");
    if(!page)return;
    document.getElementById("account-backdrop")?.classList.remove("open");
-   document.querySelectorAll("main > section").forEach(section=>{
-    if(section!==page)section.hidden=true;
+   document.querySelectorAll("main > *").forEach(item=>{
+    item.hidden=item!==page;
    });
    page.hidden=false;
    page.removeAttribute("hidden");
