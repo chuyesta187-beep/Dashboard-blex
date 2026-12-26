@@ -27,13 +27,13 @@ module.exports = async function handler(req,res){
   if(!checks.some(Boolean))return res.status(403).json({error:"No tienes acceso al panel Staff."});
   const since=new Date();since.setDate(since.getDate()-30);since.setHours(0,0,0,0);
   const q=base+"?select=created_at,source,country,city,path&created_at=gte."+encodeURIComponent(since.toISOString())+"&order=created_at.desc&limit=10000";
-  const dataR=await fetch(q,{headers:{apikey:key,Authorization:"Bearer "+key}});
-  if(!dataR.ok)throw new Error("No se pudieron consultar las analíticas.");
-  const rows=await dataR.json(),now=new Date(),start=(days)=>{const d=new Date(now);d.setDate(d.getDate()-days);d.setHours(0,0,0,0);return d;};
+  const [dataR,totalR]=await Promise.all([fetch(q,{headers:{apikey:key,Authorization:"Bearer "+key}}),fetch(base+"?select=id",{method:"HEAD",headers:{apikey:key,Authorization:"Bearer "+key,Prefer:"count=exact"}})]);
+  if(!dataR.ok||!totalR.ok)throw new Error("No se pudieron consultar las analíticas.");
+  const rows=await dataR.json(),allTime=Number((totalR.headers.get("content-range")||"*/0").split("/").pop())||0,now=new Date(),start=(days)=>{const d=new Date(now);d.setDate(d.getDate()-days);d.setHours(0,0,0,0);return d;};
   const count=arr=>arr.length,group=(arr,fn)=>{const m={};arr.forEach(x=>{const k=fn(x)||"Desconocido";m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([name,views])=>({name,views}));};
   const today=rows.filter(x=>new Date(x.created_at)>=start(0)),week=rows.filter(x=>new Date(x.created_at)>=start(6)),month=rows;
   const daily=Array.from({length:7},(_,i)=>{const d=start(6-i),key=d.toISOString().slice(0,10);return {date:key,views:rows.filter(x=>x.created_at.slice(0,10)===key).length};});
   const priorWeek=rows.filter(x=>{const t=new Date(x.created_at);return t>=start(13)&&t<start(6);});
-  return res.status(200).json({updatedAt:new Date().toISOString(),today:count(today),week:count(week),month:count(month),allTime:month.length,previousWeek:count(priorWeek),daily,sources:group(month,x=>x.source),countries:group(month,x=>x.country).slice(0,12),cities:group(month,x=>x.city).slice(0,10)});
+  return res.status(200).json({updatedAt:new Date().toISOString(),today:count(today),week:count(week),month:count(month),allTime,previousWeek:count(priorWeek),daily,sources:group(month,x=>x.source),countries:group(month,x=>x.country).slice(0,12),cities:group(month,x=>x.city).slice(0,10)});
  }catch(e){return res.status(500).json({error:e.message||"Error interno de analíticas."});}
 };
