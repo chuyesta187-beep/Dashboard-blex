@@ -1433,7 +1433,7 @@ async function submitPublicServerVote(){
   closeVoteVerification();
   await refreshPublicServerVoteStats(server);
   if(result.status==="cooldown")document.getElementById("server-detail-vote-status").textContent="Ya votaste. Podrás volver a votar en "+formatVoteCooldown(result.seconds_remaining)+".";
-  else document.getElementById("server-detail-vote-status").textContent="¡Voto registrado! Podrás votar de nuevo en 2 horas.";
+  else document.getElementById("server-detail-vote-status").textContent="¡Voto registrado! Podrás votar de nuevo en 12 horas.";
  }catch(error){
   voteStatus.textContent=voteErrorText(error);
   voteTurnstileToken="";
