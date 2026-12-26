@@ -1367,7 +1367,7 @@ async function showDirectory(section){
     const short=document.createElement("p");short.textContent=server.short_description||"";
     const long=document.createElement("p");long.textContent=server.description||"";
     body.append(name,category,short,long);
-    if(server.invite_url){const invite=document.createElement("a");invite.href=server.invite_url;invite.target="_blank";invite.rel="noopener noreferrer";invite.className="public-server-invite";invite.textContent="Unirse al servidor";body.appendChild(invite);}
+    if(server.invite_url){const invite=document.createElement("a");invite.href=server.invite_url;invite.target="_blank";invite.rel="noopener noreferrer";invite.className="public-server-invite";invite.textContent="Unirse al servidor";invite.addEventListener("click",event=>event.stopPropagation());body.appendChild(invite);}
     card.append(avatar,body);
     const openDetail=()=>showPublicServerDetail(server);
     card.addEventListener("click",openDetail);
