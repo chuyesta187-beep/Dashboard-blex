@@ -1415,9 +1415,9 @@ async function submitPublicServerVote(){
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||"No se pudo registrar el voto.");
   closeVoteVerification();
-  if(result.status==="cooldown")document.getElementById("server-detail-vote-status").textContent="Ya votaste. Podrás volver a votar en "+formatVoteCooldown(result.seconds_remaining)+".";
-  else document.getElementById("server-detail-vote-status").textContent="¡Tu voto se registró correctamente!";
   await refreshPublicServerVoteStats(server);
+  if(result.status==="cooldown")document.getElementById("server-detail-vote-status").textContent="Ya votaste. Podrás volver a votar en "+formatVoteCooldown(result.seconds_remaining)+".";
+  else document.getElementById("server-detail-vote-status").textContent="¡Voto registrado! Podrás votar de nuevo en 2 horas.";
  }catch(error){
   voteStatus.textContent=error.message||"No se pudo registrar tu voto.";
   voteTurnstileToken="";
