@@ -800,12 +800,14 @@ function openStaffPage(){
   const menuLink=document.getElementById("staff-menu-link");
   if(accountLink?.hidden&&menuLink?.hidden)return;
   document.getElementById("account-backdrop")?.classList.remove("open");
-  ["home-hero","bots-section","empty-directory-page","add-page","server-page","bot-submit-page","emojis-page"].forEach(id=>{
+  ["home-hero","bots-section","empty-directory-page","directory-empty-page","add-page","server-page","bot-submit-page","emojis-page"].forEach(id=>{
    const section=document.getElementById(id);
-   if(section)section.hidden=true;
+   if(section&&section!==page)section.hidden=true;
   });
   document.querySelectorAll("main > .section, main > section").forEach(section=>{if(section!==page)section.hidden=true;});
   page.hidden=false;
+  page.removeAttribute("hidden");
+  page.style.removeProperty("display");
   setMenu(false);
   window.scrollTo({top:0,behavior:"auto"});
  }
