@@ -2,6 +2,10 @@
   "version": 2,
   "builds": [
     {
+      "src": "api/analytics.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "api/config.js",
       "use": "@vercel/node"
     },
@@ -35,6 +39,10 @@
     }
   ],
   "routes": [
+    {
+      "src": "^/api/analytics/?$",
+      "dest": "/api/analytics.js"
+    },
     {
       "src": "^/api/config/?$",
       "dest": "/api/config.js"
