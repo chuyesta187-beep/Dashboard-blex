@@ -52,7 +52,7 @@ module.exports = async function handler(req, res) {
     let result;
     try { result = JSON.parse(raw); } catch { result = null; }
     if (!voteResponse.ok) {
-      return res.status(400).json({ error: result?.message || "No se pudo registrar el voto. Comprueba que hayas ejecutado el SQL de votaciones." });
+      return res.status(400).json({ error: typeof result?.message === "string" ? result.message : (typeof result?.details === "string" ? result.details : "No se pudo registrar el voto. Comprueba que hayas ejecutado el SQL de votaciones.") });
     }
     const row = Array.isArray(result) ? result[0] : result;
     return res.status(200).json({
