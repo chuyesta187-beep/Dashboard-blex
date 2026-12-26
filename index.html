@@ -463,7 +463,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 /* Ocultar siempre los accesos Staff cuando no hay autorización */
 #staff-menu-link[hidden],#account-staff-link[hidden]{display:none!important}
 .vote-backdrop{position:fixed;inset:0;z-index:35;display:none;place-items:center;padding:18px;background:#000d}.vote-backdrop.open{display:grid}.vote-dialog{width:min(430px,100%);padding:24px;border:1px solid #383838;border-radius:14px;background:#101010;box-shadow:0 24px 80px #0009}.vote-dialog h2{margin:0 0 9px;font-size:23px}.vote-dialog p{color:#aaa;line-height:1.5;font-size:14px}.vote-modal-status{min-height:18px}.vote-modal-actions{display:flex;gap:10px}.vote-modal-actions button{flex:1;padding:11px;border:1px solid #444;border-radius:8px;background:#1a1a1a;color:#eee;font:inherit;font-weight:650}#vote-turnstile-widget{min-height:65px;margin-top:14px}
-</style>
+ .account-votes-list{display:grid;gap:10px;margin-top:15px}.account-vote-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #303030;border-radius:12px;background:#151515}.account-vote-item img,.account-vote-fallback{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover}.account-vote-fallback{display:grid;place-items:center;background:#28243c;color:#c9bdff;font-weight:750}.account-vote-item strong{display:block}.account-vote-item small{display:block;color:#aaa;margin-top:3px}.account-vote-item p{margin:6px 0 0!important;font-size:13px!important}</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
@@ -986,7 +986,40 @@ function showAccountSection(key){
  settings:["Tu cuenta",'<p>Tu perfil de Bottz es público. No mostraremos tu correo electrónico, tokens ni credenciales de autenticación.</p><p>La edición de biografía y preferencias se habilitará al conectar los ajustes con Supabase.</p>']
  };
  const d=data[key]||data.public;accountContent.innerHTML="<h3>"+d[0]+"</h3>"+d[1];
- const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\/\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
+ const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\\/\\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
+ if(key==="votes")loadAccountVotes();
+}
+async function loadAccountVotes(){
+ const userId=currentAccountSession?.user?.id;
+ if(!userId||!authClient)return;
+ accountContent.insertAdjacentHTML("beforeend",'<p id="account-votes-loading">Cargando tus votos…</p>');
+ try{
+  const {data:votes,error}=await authClient.from("server_votes").select("guild_id,created_at").eq("user_id",userId).order("created_at",{ascending:false});
+  if(error)throw error;
+  const loading=document.getElementById("account-votes-loading");if(loading)loading.remove();
+  if(!votes?.length){
+   const empty=document.createElement("div");empty.className="publish-empty";empty.innerHTML='<div class="publish-art"></div><strong>Todavía no has dado votos</strong><p>Cuando votes por un bot o servidor, aparecerá aquí tu actividad.</p><a class="publish-cta" href="#bots">Explorar directorio</a>';
+   accountContent.appendChild(empty);return;
+  }
+  const ids=[...new Set(votes.map(v=>v.guild_id).filter(Boolean))];
+  const {data:servers,error:serverError}=await authClient.from("servers").select("guild_id,guild_name,icon_hash,category,short_description").in("guild_id",ids);
+  if(serverError)throw serverError;
+  const byId=new Map((servers||[]).map(server=>[String(server.guild_id),server]));
+  const list=document.createElement("div");list.className="account-votes-list";
+  votes.forEach(vote=>{
+   const server=byId.get(String(vote.guild_id));if(!server)return;
+   const card=document.createElement("article");card.className="account-vote-item";
+   const icon=server.icon_hash?'https://cdn.discordapp.com/icons/'+encodeURIComponent(server.guild_id)+'/'+encodeURIComponent(server.icon_hash)+'.png':'';
+   const date=new Date(vote.created_at).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"});
+   card.innerHTML=(icon?'<img src="'+safeText(icon)+'" alt="" loading="lazy">':'<span class="account-vote-fallback">S</span>')+'<div><strong>'+safeText(server.guild_name||"Servidor de Discord")+'</strong><small>'+safeText(server.category||"Servidor")+' · Votado el '+safeText(date)+'</small><p>'+safeText(server.short_description||"Has apoyado esta comunidad.")+'</p></div>';
+   list.appendChild(card);
+  });
+  if(!list.children.length){accountContent.insertAdjacentHTML("beforeend",'<div class="publish-empty"><strong>No hay votos de servidores para mostrar</strong><p>Los votos registrados aparecerán aquí.</p></div>');return;}
+  accountContent.appendChild(list);
+ }catch(error){
+  const loading=document.getElementById("account-votes-loading");if(loading)loading.remove();
+  const message=document.createElement("p");message.textContent="No se pudieron cargar tus votos. Comprueba los permisos de lectura de server_votes en Supabase.";accountContent.appendChild(message);
+ }
 }
 
 async function bottzTrack(source,path){try{if(navigator.doNotTrack==="1")return;await fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,path}),keepalive:true});}catch(e){}}
