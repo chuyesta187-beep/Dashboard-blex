@@ -462,6 +462,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 /* Ocultar siempre los accesos Staff cuando no hay autorización */
 #staff-menu-link[hidden],#account-staff-link[hidden]{display:none!important}
+.vote-backdrop{position:fixed;inset:0;z-index:35;display:none;place-items:center;padding:18px;background:#000d}.vote-backdrop.open{display:grid}.vote-dialog{width:min(430px,100%);padding:24px;border:1px solid #383838;border-radius:14px;background:#101010;box-shadow:0 24px 80px #0009}.vote-dialog h2{margin:0 0 9px;font-size:23px}.vote-dialog p{color:#aaa;line-height:1.5;font-size:14px}.vote-modal-status{min-height:18px}.vote-modal-actions{display:flex;gap:10px}.vote-modal-actions button{flex:1;padding:11px;border:1px solid #444;border-radius:8px;background:#1a1a1a;color:#eee;font:inherit;font-weight:650}.vote-modal-actions #vote-confirm{background:#eee;color:#080808}.vote-modal-actions button:disabled{opacity:.5}#vote-turnstile-widget{min-height:65px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -508,6 +509,16 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   <div id="turnstile-widget"></div>
   <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary continue-locked" id="auth-continue" disabled><span class="continue-lock" aria-hidden="true"><i></i></span><span class="continue-label">Continuar</span></button></div>
   <p class="auth-status" id="auth-status" role="status" hidden></p>
+ </section>
+</div>
+
+<div class="vote-backdrop" id="vote-backdrop" role="dialog" aria-modal="true" aria-labelledby="vote-title">
+ <section class="vote-dialog">
+  <h2 id="vote-title">Verifica para votar</h2>
+  <p>Completa la verificación de Cloudflare. Tu voto se registrará automáticamente al confirmar.</p>
+  <div id="vote-turnstile-widget"></div>
+  <p class="vote-modal-status" id="vote-status" role="status" aria-live="polite"></p>
+  <div class="vote-modal-actions"><button type="button" id="vote-cancel">Cancelar</button><button type="button" id="vote-confirm" disabled>Confirmar voto</button></div>
  </section>
 </div>
 
@@ -1330,6 +1341,39 @@ async function closeStaffPage(){
  staff.style.removeProperty("display");
 }
 let activePublicServer=null;
+let voteTurnstileWidgetId=null;
+let voteTurnstileToken="";
+let voteCooldownTimer=null;
+const voteBackdrop=document.getElementById("vote-backdrop");
+const voteStatus=document.getElementById("vote-status");
+function formatVoteCooldown(seconds){
+ const total=Math.max(0,Number(seconds)||0);
+ const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
+ return [hours?hours+" h":"",minutes?minutes+" min":"",(!hours&&!minutes)||secs?secs+" s":""].filter(Boolean).join(" ");
+}
+function openVoteVerification(){
+ if(!currentAccountSession?.user){authBackdrop.classList.add("open");authMessage("Inicia sesión con Discord para votar por este servidor.");return;}
+ voteStatus.textContent="";
+ voteTurnstileToken="";
+ voteBackdrop.classList.add("open");
+ if(window.turnstile){
+  if(voteTurnstileWidgetId!==null)window.turnstile.reset(voteTurnstileWidgetId);
+  else voteTurnstileWidgetId=window.turnstile.render("#vote-turnstile-widget",{
+   sitekey:"0x4AAAAAAGwZ55Phq_IxepP-",
+   callback:token=>{voteTurnstileToken=token;document.getElementById("vote-confirm").disabled=false;voteStatus.textContent="Verificación completada. Pulsa Confirmar voto.";},
+   "expired-callback":()=>{voteTurnstileToken="";document.getElementById("vote-confirm").disabled=true;},
+   "error-callback":()=>{voteTurnstileToken="";document.getElementById("vote-confirm").disabled=true;voteStatus.textContent="No se pudo cargar Cloudflare. Recarga e inténtalo de nuevo.";}
+  });
+ }else{
+  const wait=setInterval(()=>{if(window.turnstile){clearInterval(wait);openVoteVerification();}},150);
+  setTimeout(()=>clearInterval(wait),10000);
+ }
+}
+function closeVoteVerification(){
+ voteBackdrop.classList.remove("open");
+ voteTurnstileToken="";
+ document.getElementById("vote-confirm").disabled=true;
+}
 async function refreshPublicServerVoteStats(server){
  const countNode=document.getElementById("server-detail-vote-count");
  const voteButton=document.getElementById("server-detail-vote");
@@ -1340,12 +1384,22 @@ async function refreshPublicServerVoteStats(server){
   if(error)throw error;
   const stats=Array.isArray(data)?data[0]:data;
   const count=Number(stats?.vote_count)||0;
+  const remaining=Number(stats?.seconds_remaining)||0;
   countNode.textContent=count+" "+(count===1?"voto":"votos");
-  const voted=Boolean(stats?.has_voted);
-  voteButton.disabled=false;
-  voteButton.innerHTML=voted?"★ <span>Votado</span>":"☆ <span>Votar</span>";
-  voteButton.dataset.voted=voted?"1":"0";
-  status.textContent="";
+  voteButton.disabled=remaining>0;
+  voteButton.innerHTML=remaining>0?"◷ <span>En "+formatVoteCooldown(remaining)+"</span>": "☆ <span>Votar</span>";
+  voteButton.dataset.voted=remaining>0?"1":"0";
+  status.textContent=remaining>0?"Podrás volver a votar en "+formatVoteCooldown(remaining)+".":"";
+  if(voteCooldownTimer)clearInterval(voteCooldownTimer);
+  if(remaining>0){
+   let left=remaining;
+   voteCooldownTimer=setInterval(()=>{
+    left=Math.max(0,left-1);
+    if(left===0){clearInterval(voteCooldownTimer);voteCooldownTimer=null;refreshPublicServerVoteStats(server);return;}
+    voteButton.innerHTML="◷ <span>En "+formatVoteCooldown(left)+"</span>";
+    status.textContent="Podrás volver a votar en "+formatVoteCooldown(left)+".";
+   },1000);
+  }
  }catch(error){
   countNode.textContent="— votos";
   status.textContent="No se pudieron cargar los votos. Comprueba la configuración de votaciones en Supabase.";
@@ -1353,29 +1407,31 @@ async function refreshPublicServerVoteStats(server){
 }
 async function submitPublicServerVote(){
  const server=activePublicServer;
- const status=document.getElementById("server-detail-vote-status");
  const button=document.getElementById("server-detail-vote");
- if(!server||button.disabled)return;
- if(!currentAccountSession?.user){
-  authBackdrop.classList.add("open");
-  authMessage("Inicia sesión con Discord para votar por este servidor.");
-  return;
- }
+ if(!server||button.disabled||!voteTurnstileToken)return;
  button.disabled=true;
- status.textContent="Registrando tu voto...";
+ document.getElementById("vote-confirm").disabled=true;
+ voteStatus.textContent="Comprobando y registrando tu voto…";
  try{
-  const result=await authClient.from("server_votes").insert({guild_id:String(server.guild_id),user_id:currentAccountSession.user.id});
-  if(result.error){
-   if(result.error.code==="23505")status.textContent="Ya has votado por este servidor.";
-   else throw result.error;
-  }else status.textContent="¡Tu voto se registró correctamente!";
+  const response=await fetch("/api/server-vote",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({guild_id:String(server.guild_id),token:voteTurnstileToken,access_token:currentAccountSession?.access_token||""})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"No se pudo registrar el voto.");
+  closeVoteVerification();
+  if(result.status==="cooldown")document.getElementById("server-detail-vote-status").textContent="Ya votaste. Podrás volver a votar en "+formatVoteCooldown(result.seconds_remaining)+".";
+  else document.getElementById("server-detail-vote-status").textContent="¡Tu voto se registró correctamente!";
   await refreshPublicServerVoteStats(server);
  }catch(error){
-  status.textContent=error.message||"No se pudo registrar tu voto.";
+  voteStatus.textContent=error.message||"No se pudo registrar tu voto.";
+  voteTurnstileToken="";
+  document.getElementById("vote-confirm").disabled=true;
+  if(window.turnstile&&voteTurnstileWidgetId!==null)window.turnstile.reset(voteTurnstileWidgetId);
   button.disabled=false;
  }
 }
-document.getElementById("server-detail-vote").addEventListener("click",submitPublicServerVote);
+document.getElementById("server-detail-vote").addEventListener("click",openVoteVerification);
+document.getElementById("vote-confirm").addEventListener("click",submitPublicServerVote);
+document.getElementById("vote-cancel").addEventListener("click",closeVoteVerification);
+voteBackdrop.addEventListener("click",event=>{if(event.target===voteBackdrop)closeVoteVerification();});
 function showPublicServerDetail(server){
  if(!server)return;
  activePublicServer=server;
