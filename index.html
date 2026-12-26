@@ -794,23 +794,28 @@ function showAccountSection(key){
  const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\/\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
 }
 function openStaffPage(){
-  const page=document.getElementById("staff-page");
-  if(!page)return;
-  const accountLink=document.getElementById("account-staff-link");
-  const menuLink=document.getElementById("staff-menu-link");
-  if(accountLink?.hidden&&menuLink?.hidden)return;
-  document.getElementById("account-backdrop")?.classList.remove("open");
-  ["home-hero","bots-section","empty-directory-page","directory-empty-page","add-page","server-page","bot-submit-page","emojis-page"].forEach(id=>{
-   const section=document.getElementById(id);
-   if(section&&section!==page)section.hidden=true;
-  });
-  document.querySelectorAll("main > .section, main > section").forEach(section=>{if(section!==page)section.hidden=true;});
-  page.hidden=false;
-  page.removeAttribute("hidden");
-  page.style.removeProperty("display");
-  setMenu(false);
-  window.scrollTo({top:0,behavior:"auto"});
- }
+   const page=document.getElementById("staff-page");
+   if(!page)return;
+   document.getElementById("account-backdrop")?.classList.remove("open");
+   document.querySelectorAll("main > section").forEach(section=>{
+    if(section!==page)section.hidden=true;
+   });
+   page.hidden=false;
+   page.removeAttribute("hidden");
+   page.style.setProperty("display","block","important");
+   document.body.classList.remove("menu-open");
+   document.getElementById("menu-open")?.setAttribute("aria-expanded","false");
+   document.body.style.overflow="";
+   window.scrollTo({top:0,behavior:"auto"});
+  }
+  document.addEventListener("click",event=>{
+   const target=event.target instanceof Element?event.target:null;
+   const trigger=target?.closest("#staff-menu-link, #account-staff-link");
+   if(!trigger)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   openStaffPage();
+  },true);
  accountContent.addEventListener("click",event=>{
  const addLink=event.target.closest("#profile-add-link");
  if(addLink){const list=document.getElementById("profile-links-list");if(list&&list.children.length<10){const row=document.createElement("div");row.className="profile-link-row";const input=document.createElement("input");input.className="profile-link-input";input.type="url";input.maxLength=240;input.placeholder="https://tusitio.com";input.setAttribute("aria-label","Nuevo enlace");const remove=document.createElement("button");remove.type="button";remove.className="profile-remove-link";remove.textContent="×";remove.setAttribute("aria-label","Quitar enlace");row.append(input,remove);list.appendChild(row);input.focus();}return;}
