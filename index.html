@@ -967,14 +967,53 @@ async function staffRenderAnalytics(panel){
  document.getElementById("staff-analytics-refresh")?.addEventListener("click",load);load();
 }
 async function staffLoadGuildList(panel){
- panel.innerHTML='<div class="staff-section-empty"><h3>Servidores publicados</h3><p>Cargando desde Supabase…</p></div>';
- try{
-  if(!authClient)await loadAuth();
-  const result=await authClient.from("servers").select("guild_id,guild_name,category,created_at").eq("status","published").order("created_at",{ascending:false});
-  if(result.error)throw result.error;
-  const rows=result.data||[];
-  panel.innerHTML='<div class="staff-section-empty"><h3>Servidores publicados</h3><p>'+staffFormatNumber(rows.length)+' en total</p><div class="staff-real-list">'+rows.map(row=>'<article><strong>'+staffSafeText(row.guild_name)+'</strong><small>'+staffSafeText(row.category)+' · '+new Date(row.created_at).toLocaleDateString("es-CO")+'</small></article>').join("")+'</div></div>';
- }catch(error){panel.innerHTML='<div class="staff-section-empty"><h3>Servidores publicados</h3><p>No se pudieron cargar: '+staffSafeText(error.message)+'</p></div>';}
+ panel.innerHTML='<div class="staff-dashboard-heading"><span>Panel / Servidores</span><h3>Servidores publicados</h3><p>Comunidades aprobadas y visibles en el directorio de Bottz.</p></div><div class="staff-guild-toolbar"><div class="staff-guild-total"><strong id="staff-guild-total">—</strong><span>servidores publicados</span></div><input id="staff-guild-search" type="search" placeholder="Buscar servidor o ID…" aria-label="Buscar servidor o ID"><select id="staff-guild-sort" aria-label="Ordenar servidores"><option value="newest">Más recientes</option><option value="oldest">Más antiguos</option><option value="name">Nombre A–Z</option><option value="members">Más miembros</option></select><button type="button" id="staff-guild-refresh">Actualizar</button></div><div id="staff-guild-status" class="staff-chart-status">Cargando servidores publicados…</div><div id="staff-guild-list" class="staff-guild-grid"></div>';
+ const status=document.getElementById("staff-guild-status"),list=document.getElementById("staff-guild-list"),search=document.getElementById("staff-guild-search"),sort=document.getElementById("staff-guild-sort"),refresh=document.getElementById("staff-guild-refresh"),total=document.getElementById("staff-guild-total");
+ let rows=[];
+ const render=()=>{
+  const term=(search?.value||"").trim().toLocaleLowerCase("es");
+  const filtered=rows.filter(row=>(row.guild_name||"").toLocaleLowerCase("es").includes(term)||String(row.guild_id||"").includes(term));
+  const ordered=[...filtered].sort((a,b)=>{
+   if(sort?.value==="oldest")return new Date(a.created_at)-new Date(b.created_at);
+   if(sort?.value==="name")return String(a.guild_name||"").localeCompare(String(b.guild_name||""),"es");
+   if(sort?.value==="members")return (b.member_count??-1)-(a.member_count??-1);
+   return new Date(b.created_at)-new Date(a.created_at);
+  });
+  list.replaceChildren();
+  if(!ordered.length){list.innerHTML='<div class="staff-section-empty"><h3>Sin resultados</h3><p>'+(rows.length?'No hay servidores que coincidan con la búsqueda.':'Todavía no hay servidores publicados.')+'</p></div>';return;}
+  ordered.forEach(row=>{
+   const card=document.createElement("article");card.className="staff-guild-card";
+   const avatar=document.createElement("div");avatar.className="staff-guild-avatar";
+   if(row.icon_url){const img=document.createElement("img");img.src=row.icon_url;img.alt="";img.loading="lazy";avatar.appendChild(img);}
+   else avatar.textContent=(row.guild_name||"S").trim().charAt(0).toUpperCase()||"S";
+   const body=document.createElement("div");body.className="staff-guild-copy";
+   const head=document.createElement("div");head.className="staff-guild-head";
+   const name=document.createElement("strong");name.textContent=row.guild_name||"Servidor sin nombre";
+   const category=document.createElement("span");category.className="staff-guild-category";category.textContent=row.category||"Comunidad";
+   head.append(name,category);
+   const id=document.createElement("small");id.className="staff-guild-id";id.textContent="ID · "+row.guild_id;
+   const meta=document.createElement("div");meta.className="staff-guild-meta";
+   const members=document.createElement("span");members.textContent=row.member_count===null||row.member_count===undefined?"Miembros no disponibles":staffFormatNumber(row.member_count)+" miembros";
+   const date=document.createElement("span");const parsed=new Date(row.created_at);date.textContent=Number.isNaN(parsed.getTime())?"Fecha no disponible":parsed.toLocaleDateString("es-CO",{day:"2-digit",month:"long",year:"numeric"});
+   meta.append(members,date);body.append(head,id,meta);card.append(avatar,body);list.appendChild(card);
+  });
+ };
+ const load=async()=>{
+  refresh.disabled=true;status.textContent="Actualizando la lista…";
+  try{
+   const token=currentAccountSession?.provider_token;
+   if(!token)throw new Error("No se encontró la sesión de Discord. Cierra sesión y vuelve a entrar.");
+   const response=await fetch("/api/staff-guilds",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"No se pudieron cargar los servidores.");
+   rows=Array.isArray(data.guilds)?data.guilds:[];
+   total.textContent=staffFormatNumber(data.total??rows.length);
+   render();
+   status.textContent=rows.length?"Lista actualizada desde las publicaciones de Bottz.":"Aún no hay servidores publicados.";
+  }catch(error){rows=[];total.textContent="—";list.replaceChildren();status.textContent=error.message||"No se pudieron cargar los servidores.";}
+  finally{refresh.disabled=false;}
+ };
+ search.addEventListener("input",render);sort.addEventListener("change",render);refresh.addEventListener("click",load);await load();
 }
 
 function openStaffPage(){
