@@ -22,8 +22,8 @@ module.exports = async function handler(req, res) {
     if (!upstream.ok || !result.success) {
       return res.status(400).json({ success: false, error: "Cloudflare rechazó la verificación. Inténtalo otra vez." });
     }
-    if (result.hostname !== "bottz.vercel.app") {
-      return res.status(400).json({ success: false, error: "El dominio de verificación no coincide." });
+    if (!["bottz.vercel.app", "bottz.lol", "www.bottz.lol"].includes(result.hostname)) {
+      return res.status(400).json({ success: false, error: "La verificación se realizó desde un dominio no autorizado. Abre Bottz desde su dirección oficial e inténtalo de nuevo." });
     }
     return res.status(200).json({ success: true });
   } catch (error) {
