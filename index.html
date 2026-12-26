@@ -868,10 +868,18 @@ function setMenu(show){
   openButton.setAttribute("aria-expanded",String(show));
   document.body.style.overflow=show?"hidden":"";
 }
-openButton.addEventListener("click",()=>setMenu(true));
-closeButton.addEventListener("click",()=>setMenu(false));
-backdrop.addEventListener("click",()=>setMenu(false));
-document.querySelectorAll(".drawer-nav a").forEach(link=>link.addEventListener("click",()=>setMenu(false)));
+// Controles del menú en captura para que ningún otro manejador bloquee los botones.
+document.addEventListener("click",event=>{
+ const target=event.target instanceof Element?event.target:null;
+ if(!target)return;
+ if(target.closest("#menu-open")){
+  event.preventDefault();event.stopImmediatePropagation();setMenu(true);return;
+ }
+ if(target.closest("#menu-close")||target.id==="backdrop"){
+  event.preventDefault();event.stopImmediatePropagation();setMenu(false);return;
+ }
+ if(target.closest(".drawer-nav a"))setMenu(false);
+},true);
 const homeMenuLink=document.getElementById("menu-home-link");
 const serversMenuLink=document.getElementById("menu-servers-link");
 const botsMenuLink=document.getElementById("menu-bots-link");
