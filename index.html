@@ -875,6 +875,8 @@ function showAccountSection(key){
  const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\/\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
 }
 
+async function bottzTrack(source,path){try{if(navigator.doNotTrack==="1")return;await fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,path}),keepalive:true});}catch(e){}}
+bottzTrack("website",location.pathname);
 // Navegación interna del panel Staff: estadísticas reales desde Supabase.
 const staffSectionNames={home:"Inicio",analytics:"Analíticas","bots-queue":"Cola de bots",guilds:"Servidores",users:"Usuarios",reviews:"Reseñas",replies:"Respuestas","bot-denies":"Rechazos de bots",timeouts:"Sanciones",quarantines:"Cuarentenas","flagged-ips":"IP marcadas"};
 function staffSafeText(value){return String(value??"").replace(/[<>&"']/g,"");}
@@ -932,10 +934,37 @@ document.getElementById("staff-page")?.addEventListener("click",event=>{
  if(title)title.textContent=staffSectionNames[key];
  if(!panel)return;
  if(key==="home"){staffRenderHome();return;}
+ if(key==="analytics"){staffRenderAnalytics(panel);return;}
  const descriptions={"analytics":"Resumen de actividad disponible en Bottz.","bots-queue":"La cola se activará cuando exista el flujo de revisión de bots.","guilds":"Consulta los servidores publicados en Bottz.","users":"La lista requiere acceso administrativo seguro a los usuarios.","reviews":"Las reseñas aún no tienen una tabla conectada.","replies":"Las respuestas aún no tienen una tabla conectada.","bot-denies":"Los rechazos aún no tienen un registro conectado.","timeouts":"Las sanciones aún no tienen un registro conectado.","quarantines":"Las cuarentenas aún no tienen un registro conectado.","flagged-ips":"No se almacenan direcciones IP en el panel."};
  panel.innerHTML='<div class="staff-section-empty"><h3>'+staffSectionNames[key]+'</h3><p>'+descriptions[key]+'</p></div>';
  if(key==="guilds")staffLoadGuildList(panel);
 });
+async function staffRenderAnalytics(panel){
+ panel.innerHTML='<div class="staff-dashboard-heading"><span>Panel / Analíticas</span><h3>Tráfico y audiencia de Bottz</h3><p>Visitas y ubicaciones de la audiencia. No se guardan direcciones IP.</p></div><div class="staff-analytics-toolbar"><span id="staff-analytics-updated">Última actualización: consultando…</span><button type="button" id="staff-analytics-refresh">Actualizar</button></div><div id="staff-analytics-status" class="staff-chart-status">Cargando estadísticas…</div><div class="staff-stats-grid staff-analytics-stats"><article><span>Hoy</span><strong id="an-today">—</strong></article><article><span>Últimos 7 días</span><strong id="an-week">—</strong><small id="an-week-change">Comparación no disponible</small></article><article><span>Últimos 30 días</span><strong id="an-month">—</strong></article><article><span>Total registrado</span><strong id="an-total">—</strong></article></div><section class="staff-chart-card"><div class="staff-chart-head"><strong>Visitas durante los últimos 7 días</strong></div><div id="an-daily" class="staff-analytics-bars"></div></section><div class="staff-analytics-columns"><section class="staff-chart-card"><div class="staff-chart-head"><strong>Fuentes de tráfico · 30 días</strong></div><div id="an-sources"></div></section><section class="staff-chart-card"><div class="staff-chart-head"><strong>Países principales · 30 días</strong></div><div id="an-countries"></div></section><section class="staff-chart-card"><div class="staff-chart-head"><strong>Ciudades principales · 30 días</strong></div><div id="an-cities"></div></section></div>';
+ const load=async()=>{
+  const status=document.getElementById("staff-analytics-status"),refresh=document.getElementById("staff-analytics-refresh");
+  if(status)status.textContent="Actualizando datos…";if(refresh)refresh.disabled=true;
+  try{
+   const token=currentAccountSession?.provider_token;
+   if(!token)throw new Error("No se encontró la sesión de Discord. Cierra sesión y vuelve a entrar.");
+   const response=await fetch("/api/analytics",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudieron cargar las analíticas.");
+   const n=v=>new Intl.NumberFormat("es-CO").format(v||0);
+   [["an-today",data.today],["an-week",data.week],["an-month",data.month],["an-total",data.allTime]].forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=n(val);});
+   const change=document.getElementById("an-week-change");if(change){const diff=(data.week||0)-(data.previousWeek||0);change.textContent=(diff>0?"+":"")+n(diff)+" frente a los 7 días anteriores";}
+   const updated=document.getElementById("staff-analytics-updated");if(updated)updated.textContent="Última actualización: "+new Date(data.updatedAt).toLocaleString("es-CO");
+   const list=(id,items,empty)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=items?.length?items.map(x=>'<div class="staff-analytics-row"><span>'+staffSafeText(x.name)+'</span><strong>'+n(x.views)+'</strong></div>').join(""):'<p class="staff-chart-status">'+empty+'</p>';};
+   list("an-sources",(data.sources||[]).map(x=>({...x,name:({website:"Sitio web",bot:"Bots",profile:"Perfiles",server:"Servidores"})[x.name]||x.name})),"Aún no hay visitas registradas.");
+   list("an-countries",(data.countries||[]).map(x=>({...x,name:({CO:"🇨🇴 Colombia",US:"🇺🇸 Estados Unidos",IN:"🇮🇳 India",BR:"🇧🇷 Brasil",BD:"🇧🇩 Bangladés",HN:"🇭🇳 Honduras",PK:"🇵🇰 Pakistán",SG:"🇸🇬 Singapur"})[x.name]||x.name})),"Aún no hay ubicaciones disponibles.");
+   list("an-cities",data.cities||[],"Los datos por ciudad aparecerán cuando Cloudflare los proporcione.");
+   const days=document.getElementById("an-daily"),max=Math.max(1,...(data.daily||[]).map(x=>x.views));
+   if(days)days.innerHTML=(data.daily||[]).map(x=>'<div class="staff-analytics-bar"><div class="staff-analytics-bar-track"><i style="height:'+Math.max(3,x.views/max*100)+'%"></i></div><strong>'+n(x.views)+'</strong><small>'+new Date(x.date+"T12:00:00").toLocaleDateString("es-CO",{weekday:"short",day:"numeric"})+'</small></div>').join("");
+   if(status)status.textContent=data.month?"Datos reales registrados por Bottz.":"Aún no hay visitas registradas; empezarán a aparecer cuando los visitantes naveguen por Bottz.";
+  }catch(error){if(status)status.textContent=error.message||"No se pudieron cargar las estadísticas.";}
+  finally{if(refresh)refresh.disabled=false;}
+ };
+ document.getElementById("staff-analytics-refresh")?.addEventListener("click",load);load();
+}
 async function staffLoadGuildList(panel){
  panel.innerHTML='<div class="staff-section-empty"><h3>Servidores publicados</h3><p>Cargando desde Supabase…</p></div>';
  try{
@@ -1070,6 +1099,7 @@ async function closeStaffPage(){
  staff.style.removeProperty("display");
 }
 async function showDirectory(section){
+ bottzTrack(section==="servers"?"server":"website","/"+section);
  localStorage.setItem("bottz_active_section",section);
  setMenu(false);
  addPage.hidden=true;
@@ -1117,6 +1147,7 @@ async function showDirectory(section){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function showHome(){
+ bottzTrack("website","/");
  closeStaffPage();
  localStorage.setItem("bottz_active_section","home");
  setMenu(false);
@@ -1360,6 +1391,7 @@ let checkedBot=null;
 let selectedBotCategories=[];
 const botCategoryNames=["Moderación","Utilidad","Diversión y juegos","Música","Economía","Interpretación de roles","Tecnología","Arte y diseño","Asistentes virtuales","Redes sociales","Anime y manga","Otros"];
 function openBotSubmitPage(){
+  bottzTrack("bot","/anadir-bot");
   localStorage.setItem("bottz_active_section","bots");
   addPage.hidden=true;
   homeHero.hidden=true;botsSection.hidden=true;emojisPage.hidden=true;serverPage.hidden=true;botSubmitPage.hidden=false;
