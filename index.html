@@ -338,6 +338,13 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .published-card-symbol svg {
   filter: grayscale(1) contrast(1.25);
 }
+
+/* Panel interno de Staff */
+#staff-page{width:100%;max-width:none;margin:0;padding:0;min-height:calc(100dvh - 88px);background:#080808}
+.staff-shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100dvh - 88px);border:1px solid #262626;border-radius:14px;overflow:hidden;background:#090909}
+.staff-sidebar{display:flex;flex-direction:column;gap:5px;padding:20px 13px;background:#0d0d0d;border-right:1px solid #292929}
+.staff-brand{display:flex;align-items:center;gap:11px;padding:3px 9px 23px;margin-bottom:9px;border-bottom:1px solid #292929}.staff-brand-mark,.staff-welcome-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #555;border-radius:11px;background:#171717;color:#fff;font-size:22px;font-weight:850}.staff-brand strong,.staff-brand small{display:block}.staff-brand strong{font-size:16px}.staff-brand small{margin-top:2px;color:#999;font-size:12px}.staff-nav-label{padding:15px 10px 6px;color:#777;font-size:10px;font-weight:800;letter-spacing:1.3px}.staff-nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:9px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#bdbdbd;text-align:left;font:inherit;font-size:13px;cursor:pointer}.staff-nav-item>span{width:19px;color:#888;text-align:center;font-size:17px}.staff-nav-item:hover{background:#181818;color:#fff}.staff-nav-item.active{border-color:#393939;background:#202020;color:#fff}.staff-nav-item.active>span{color:#fff}.staff-sidebar-bottom{margin-top:auto;padding:16px 3px 0;border-top:1px solid #292929}.staff-sidebar-bottom button{width:100%;padding:10px;border:1px solid #333;border-radius:8px;background:#151515;color:#ddd;text-align:left;font:inherit;font-size:13px;cursor:pointer}.staff-main{min-width:0}.staff-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px 28px;border-bottom:1px solid #292929}.staff-eyebrow{color:#888;font-size:10px;font-weight:800;letter-spacing:1.5px}.staff-topbar h2{margin:5px 0 0;font-size:25px}.staff-access{padding:7px 10px;border:1px solid #3a3a3a;border-radius:20px;color:#aaa;font-size:11px}.staff-content{padding:26px 28px}.staff-welcome{display:flex;align-items:center;gap:14px;padding:20px;border:1px solid #303030;border-radius:12px;background:linear-gradient(110deg,#171717,#0d0d0d)}.staff-welcome-mark{width:48px;height:48px;font-size:26px}.staff-welcome h3{margin:0 0 5px;font-size:17px}.staff-welcome p,.staff-placeholder p{margin:0;color:#999;font-size:13px;line-height:1.5}.staff-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}.staff-overview-grid article{display:grid;gap:9px;padding:17px;border:1px solid #2c2c2c;border-radius:11px;background:#101010}.staff-overview-grid small{color:#888;font-size:10px;font-weight:800;letter-spacing:1px}.staff-overview-grid strong{font-size:26px}.staff-overview-grid span{color:#999;font-size:12px}.staff-placeholder{margin-top:15px;padding:19px;border:1px solid #2c2c2c;border-radius:11px;background:#101010}.staff-placeholder strong{display:block;margin-bottom:7px;font-size:14px}.staff-placeholder p{font-size:13px}.staff-section-empty{padding:22px;border:1px solid #303030;border-radius:11px;background:#101010}.staff-section-empty h3{margin:0 0 8px;font-size:17px}.staff-section-empty p{margin:0;color:#999;font-size:13px;line-height:1.6}
+@media(max-width:760px){#staff-page{min-height:calc(100dvh - 76px)}.staff-shell{grid-template-columns: minmax(0,1fr);min-height:calc(100dvh - 76px)}.staff-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:13px;border-right:0;border-bottom:1px solid #292929}.staff-brand{grid-column:1/-1;padding:3px 5px 13px}.staff-nav-label{grid-column:1/-1;padding:10px 5px 3px}.staff-nav-item{min-width:0;font-size:12px;padding:8px}.staff-sidebar-bottom{grid-column:1/-1;margin-top:8px}.staff-topbar{padding:19px 16px}.staff-topbar h2{font-size:22px}.staff-content{padding:15px}.staff-overview-grid{grid-template-columns:1fr}.staff-welcome{align-items:flex-start;padding:15px}}
 </style>
 </head>
 <body>
@@ -391,7 +398,31 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 <main>
 <section class="section construction-page" id="directory-empty-page" hidden aria-label="Sección vacía"></section>
-<section class="section construction-page" id="staff-page" hidden><button class="construction-back" id="staff-back" type="button">← Volver</button><div class="construction-content"><div class="construction-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" width="38" height="38"><path d="M20 3 34 9v10c0 8-5 14-14 18C11 33 6 27 6 19V9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13 20 5 5 10-11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="construction-kicker">BOTTZ · STAFF</span><h2>En construcción</h2><p>Estamos preparando el panel del equipo.</p><span class="construction-status">Próximamente</span></div></section>
+<section class="section construction-page" id="staff-page" hidden>
+ <div class="staff-shell">
+  <aside class="staff-sidebar">
+   <div class="staff-brand"><span class="staff-brand-mark">B</span><span><strong>Bottz</strong><small>Dashboard</small></span></div>
+   <div class="staff-nav-label">CUENTA</div>
+   <button class="staff-nav-item active" type="button" data-staff-section="home"><span>⌂</span>Inicio</button>
+   <div class="staff-nav-label">GESTIÓN</div>
+   <button class="staff-nav-item" type="button" data-staff-section="analytics"><span>▥</span>Analíticas</button>
+   <button class="staff-nav-item" type="button" data-staff-section="bots-queue"><span>◈</span>Cola de bots</button>
+   <button class="staff-nav-item" type="button" data-staff-section="guilds"><span>▤</span>Servidores</button>
+   <button class="staff-nav-item" type="button" data-staff-section="users"><span>♙</span>Usuarios</button>
+   <button class="staff-nav-item" type="button" data-staff-section="reviews"><span>☆</span>Reseñas</button>
+   <button class="staff-nav-item" type="button" data-staff-section="replies"><span>↳</span>Respuestas</button>
+   <button class="staff-nav-item" type="button" data-staff-section="bot-denies"><span>⊘</span>Rechazos de bots</button>
+   <button class="staff-nav-item" type="button" data-staff-section="timeouts"><span>◷</span>Timeouts</button>
+   <button class="staff-nav-item" type="button" data-staff-section="quarantines"><span>⬡</span>Cuarentenas</button>
+   <button class="staff-nav-item" type="button" data-staff-section="flagged-ips"><span>⌑</span>IP marcadas</button>
+   <div class="staff-sidebar-bottom"><button type="button" id="staff-back">← Volver a la cuenta</button></div>
+  </aside>
+  <div class="staff-main">
+   <header class="staff-topbar"><div><span class="staff-eyebrow">BOTTZ · STAFF</span><h2 id="staff-section-title">Inicio</h2></div><span class="staff-access">Panel del equipo</span></header>
+   <div class="staff-content" id="staff-section-content"><div class="staff-welcome"><span class="staff-welcome-mark">B</span><div><h3>Panel del equipo</h3><p>Administra y supervisa la actividad de Bottz desde un solo lugar.</p></div></div><div class="staff-overview-grid"><article><small>COLA DE BOTS</small><strong>—</strong><span>Publicaciones pendientes</span></article><article><small>USUARIOS</small><strong>—</strong><span>Cuentas registradas</span></article><article><small>RESEÑAS</small><strong>—</strong><span>Actividad reciente</span></article></div><div class="staff-placeholder"><strong>Resumen</strong><p>Los datos aparecerán aquí cuando conectemos las herramientas de administración.</p></div></div>
+  </div>
+ </div>
+</section>
 
 <section class="section construction-page" id="add-page" hidden aria-labelledby="add-page-title">
   <button class="construction-back" id="add-back" type="button">← Volver al inicio</button>
@@ -793,6 +824,26 @@ function showAccountSection(key){
  const d=data[key]||data.public;accountContent.innerHTML="<h3>"+d[0]+"</h3>"+d[1];
  const publicCover=accountContent.querySelector(".public-profile-cover");if(publicCover&&/^https?:\/\//i.test(m.banner_url||""))publicCover.style.backgroundImage="url("+JSON.stringify(m.banner_url)+")";
 }
+
+// Navegación interna del panel Staff. Las secciones aún no conectadas muestran su estado.
+const staffSectionNames={home:"Inicio",analytics:"Analíticas","bots-queue":"Cola de bots",guilds:"Servidores",users:"Usuarios",reviews:"Reseñas",replies:"Respuestas","bot-denies":"Rechazos de bots",timeouts:"Timeouts",quarantines:"Cuarentenas","flagged-ips":"IP marcadas"};
+document.getElementById("staff-page")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-staff-section]");
+ if(!button)return;
+ const key=button.dataset.staffSection;
+ if(!staffSectionNames[key])return;
+ document.querySelectorAll(".staff-nav-item").forEach(item=>item.classList.toggle("active",item===button));
+ const title=document.getElementById("staff-section-title");
+ const panel=document.getElementById("staff-section-content");
+ if(title)title.textContent=staffSectionNames[key];
+ if(!panel)return;
+ if(key==="home"){
+  panel.innerHTML='<div class="staff-welcome"><span class="staff-welcome-mark">B</span><div><h3>Panel del equipo</h3><p>Administra y supervisa la actividad de Bottz desde un solo lugar.</p></div></div><div class="staff-overview-grid"><article><small>COLA DE BOTS</small><strong>—</strong><span>Publicaciones pendientes</span></article><article><small>USUARIOS</small><strong>—</strong><span>Cuentas registradas</span></article><article><small>RESEÑAS</small><strong>—</strong><span>Actividad reciente</span></article></div><div class="staff-placeholder"><strong>Resumen</strong><p>Los datos aparecerán aquí cuando conectemos las herramientas de administración.</p></div>';
+ }else{
+  panel.innerHTML='<div class="staff-section-empty"><h3>'+staffSectionNames[key]+'</h3><p>Esta sección del panel está preparada en la navegación, pero todavía no está conectada a los datos ni a las acciones de administración.</p></div>';
+ }
+});
+
 function openStaffPage(){
    const page=document.getElementById("staff-page");
    if(!page)return;
