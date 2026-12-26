@@ -1,5 +1,5 @@
 -- Votaciones del directorio público de servidores Bottz
--- Permite un voto por cuenta y servidor cada 2 horas.
+-- Permite un voto por cuenta y servidor cada 12 horas.
 
 create table if not exists public.server_votes (
   id bigint generated always as identity primary key,
@@ -52,8 +52,8 @@ begin
   from public.server_votes v
   where v.guild_id=p_guild_id and v.user_id=p_user_id;
 
-  if last_vote is not null and last_vote > now()-interval '2 hours' then
-    remaining:=greatest(1,ceil(extract(epoch from (last_vote+interval '2 hours'-now())))::integer);
+  if last_vote is not null and last_vote > now()-interval '12 hours' then
+    remaining:=greatest(1,ceil(extract(epoch from (last_vote+interval '12 hours'-now())))::integer);
     return query
       select 'cooldown'::text,
         (select count(*) from public.server_votes v where v.guild_id=p_guild_id),
@@ -80,13 +80,13 @@ as $$
   select
     (select count(*) from public.server_votes v where v.guild_id=p_guild_id),
     coalesce((
-      select v.created_at > now()-interval '2 hours'
+      select v.created_at > now()-interval '12 hours'
       from public.server_votes v
       where v.guild_id=p_guild_id and v.user_id=auth.uid()
       order by v.created_at desc limit 1
     ),false),
     coalesce((
-      select greatest(0,ceil(extract(epoch from (v.created_at+interval '2 hours'-now())))::integer)
+      select greatest(0,ceil(extract(epoch from (v.created_at+interval '12 hours'-now())))::integer)
       from public.server_votes v
       where v.guild_id=p_guild_id and v.user_id=auth.uid()
       order by v.created_at desc limit 1
