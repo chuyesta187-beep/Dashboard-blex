@@ -34,6 +34,10 @@
       "use": "@vercel/node"
     },
     {
+      "src": "api/server-vote.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "**/*",
       "use": "@vercel/static"
     }
@@ -50,6 +54,10 @@
     {
       "src": "^/api/turnstile-verify/?$",
       "dest": "/api/turnstile-verify.js"
+    },
+    {
+      "src": "^/api/server-vote/?$",
+      "dest": "/api/server-vote.js"
     },
     {
       "src": "^/api/discord-join/?$",
