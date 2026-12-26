@@ -419,7 +419,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
   </aside>
   <div class="staff-main">
    <header class="staff-topbar"><div><span class="staff-eyebrow">BOTTZ · STAFF</span><h2 id="staff-section-title">Inicio</h2></div><span class="staff-access">Panel del equipo</span></header>
-   <div class="staff-content" id="staff-section-content"><div class="staff-welcome"><span class="staff-welcome-mark">B</span><div><h3>Panel del equipo</h3><p>Administra y supervisa la actividad de Bottz desde un solo lugar.</p></div></div><div class="staff-overview-grid"><article><small>COLA DE BOTS</small><strong>—</strong><span>Publicaciones pendientes</span></article><article><small>USUARIOS</small><strong>—</strong><span>Cuentas registradas</span></article><article><small>RESEÑAS</small><strong>—</strong><span>Actividad reciente</span></article></div><div class="staff-placeholder"><strong>Resumen</strong><p>Los datos aparecerán aquí cuando conectemos las herramientas de administración.</p></div></div>
+   <div class="staff-content" id="staff-section-content"><div class="staff-welcome"><span class="staff-welcome-mark">B</span><div><h3>Panel del equipo</h3><p>Administra y supervisa la actividad de Bottz desde un solo lugar.</p></div></div><div class="staff-overview-grid"><article><small>COLA DE BOTS</small><strong>—</strong><span>Publicaciones pendientes</span></article><article><small>USUARIOS</small><strong>—</strong><span>Cuentas registradas</span></article><article><small>RESEÑAS</small><strong>—</strong><span>Actividad reciente</span></article></div></div>
   </div>
  </div>
 </section>
@@ -840,7 +840,7 @@ document.getElementById("staff-page")?.addEventListener("click",event=>{
  if(key==="home"){
   panel.innerHTML='<div class="staff-welcome"><span class="staff-welcome-mark">B</span><div><h3>Panel del equipo</h3><p>Administra y supervisa la actividad de Bottz desde un solo lugar.</p></div></div><div class="staff-overview-grid"><article><small>COLA DE BOTS</small><strong>—</strong><span>Publicaciones pendientes</span></article><article><small>USUARIOS</small><strong>—</strong><span>Cuentas registradas</span></article><article><small>RESEÑAS</small><strong>—</strong><span>Actividad reciente</span></article></div><div class="staff-placeholder"><strong>Resumen</strong><p>Los datos aparecerán aquí cuando conectemos las herramientas de administración.</p></div>';
  }else{
-  panel.innerHTML='<div class="staff-section-empty"><h3>'+staffSectionNames[key]+'</h3><p>Esta sección del panel está preparada en la navegación, pero todavía no está conectada a los datos ni a las acciones de administración.</p></div>';
+  panel.innerHTML='<div class="staff-section-empty"><h3>'+staffSectionNames[key]+'</h3></div>';
  }
 });
 
