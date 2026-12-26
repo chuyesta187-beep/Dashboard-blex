@@ -22,7 +22,7 @@ module.exports = async function handler(req,res){
   const all=[];
   for(let page=1;page<=100;page++){
    const response=await fetch(base+"?page="+page+"&per_page=1000",{headers:{apikey:service,Authorization:"Bearer "+service}});
-   if(!response.ok){const detail=await response.text().catch(()=>"");let message="";try{const parsed=JSON.parse(detail);message=parsed.msg||parsed.message||parsed.error_description||parsed.error||"";}catch{}throw new Error("Supabase Auth respondió HTTP "+response.status+(message?": "+message:". Revisa SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Vercel."));}
+   if(!response.ok){const detail=await response.text().catch(()=>"");let message="";try{const parsed=JSON.parse(detail);const candidate=parsed.msg??parsed.message??parsed.error_description??parsed.error??parsed;message=typeof candidate==="string"?candidate:JSON.stringify(candidate);}catch{}throw new Error("Supabase Auth respondió HTTP "+response.status+(message?": "+message:". Revisa SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en Vercel."));}
    const payload=await response.json(),batch=Array.isArray(payload)?payload:(payload.users||[]);
    all.push(...batch);
    if(batch.length<1000)break;
