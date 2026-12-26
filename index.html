@@ -61,7 +61,19 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .server-detail-identity p{color:#aaa;font-size:14px}
 .server-detail-short{font-size:17px!important;color:#eee!important;line-height:1.6}
 .server-detail-description{margin-top:14px;color:#bbb;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
-.server-detail-join{margin-top:24px}
+.server-detail-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.server-detail-vote{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border:1px solid #777;border-radius:9px;background:#eee;color:#090909;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.server-detail-vote:disabled{opacity:.55;cursor:wait}
+.server-detail-vote-count{color:#aaa;font-size:13px}
+.server-detail-join{margin-top:0}
+.server-detail-description-block,.server-detail-information{margin-top:28px;padding-top:22px;border-top:1px solid #303030}
+.server-detail-description-block h3,.server-detail-information h3{margin:0 0 12px;color:#fff;font-size:17px}
+.server-detail-information dl{display:grid;gap:0;margin:0}
+.server-detail-information dl>div{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid #252525}
+.server-detail-information dt{color:#999;font-size:13px}
+.server-detail-information dd{margin:0;color:#eee;font-size:13px;text-align:right;overflow-wrap:anywhere}
+.server-detail-vote-status{margin-top:14px;color:#aaa;font-size:13px}
+.server-detail-vote-status:empty{display:none}
 .public-server-card{cursor:pointer}
 .public-server-card:focus-visible{outline:2px solid #eee;outline-offset:3px}
 @media(max-width:600px){.server-detail-content{padding:18px}.server-detail-avatar{width:68px;height:68px;border-radius:17px}}
@@ -519,8 +531,24 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <div><span class="directory-kicker">SERVIDOR PUBLICADO</span><h2 id="server-detail-name"></h2><p id="server-detail-category"></p></div>
   </div>
   <p class="server-detail-short" id="server-detail-short"></p>
-  <div class="server-detail-description" id="server-detail-description"></div>
-  <a class="public-server-invite server-detail-join" id="server-detail-invite" href="#" target="_blank" rel="noopener noreferrer">Unirse al servidor</a>
+  <div class="server-detail-actions">
+   <button class="server-detail-vote" id="server-detail-vote" type="button">☆ <span>Votar</span></button>
+   <span class="server-detail-vote-count" id="server-detail-vote-count">0 votos</span>
+   <a class="public-server-invite server-detail-join" id="server-detail-invite" href="#" target="_blank" rel="noopener noreferrer">Unirse al servidor</a>
+  </div>
+  <div class="server-detail-description-block">
+   <h3>Descripción</h3>
+   <div class="server-detail-description" id="server-detail-description"></div>
+  </div>
+  <div class="server-detail-information">
+   <h3>Información</h3>
+   <dl>
+    <div><dt>Categoría</dt><dd id="server-detail-info-category"></dd></div>
+    <div><dt>ID del servidor</dt><dd id="server-detail-info-id"></dd></div>
+    <div><dt>Publicado</dt><dd id="server-detail-info-date"></dd></div>
+   </dl>
+  </div>
+  <p class="server-detail-vote-status" id="server-detail-vote-status" role="status" aria-live="polite"></p>
  </div>
 </section>
 <section class="section construction-page" id="staff-page" hidden>
@@ -1301,8 +1329,56 @@ async function closeStaffPage(){
  staff.setAttribute("hidden","");
  staff.style.removeProperty("display");
 }
+let activePublicServer=null;
+async function refreshPublicServerVoteStats(server){
+ const countNode=document.getElementById("server-detail-vote-count");
+ const voteButton=document.getElementById("server-detail-vote");
+ const status=document.getElementById("server-detail-vote-status");
+ if(!server||!authClient)return;
+ try{
+  const {data,error}=await authClient.rpc("server_vote_stats",{p_guild_id:String(server.guild_id)});
+  if(error)throw error;
+  const stats=Array.isArray(data)?data[0]:data;
+  const count=Number(stats?.vote_count)||0;
+  countNode.textContent=count+" "+(count===1?"voto":"votos");
+  const voted=Boolean(stats?.has_voted);
+  voteButton.disabled=false;
+  voteButton.innerHTML=voted?"★ <span>Votado</span>":"☆ <span>Votar</span>";
+  voteButton.dataset.voted=voted?"1":"0";
+  status.textContent="";
+ }catch(error){
+  countNode.textContent="— votos";
+  status.textContent="No se pudieron cargar los votos. Comprueba la configuración de votaciones en Supabase.";
+ }
+}
+async function submitPublicServerVote(){
+ const server=activePublicServer;
+ const status=document.getElementById("server-detail-vote-status");
+ const button=document.getElementById("server-detail-vote");
+ if(!server||button.disabled)return;
+ if(!currentAccountSession?.user){
+  authBackdrop.classList.add("open");
+  authMessage("Inicia sesión con Discord para votar por este servidor.");
+  return;
+ }
+ button.disabled=true;
+ status.textContent="Registrando tu voto...";
+ try{
+  const result=await authClient.from("server_votes").insert({guild_id:String(server.guild_id),user_id:currentAccountSession.user.id});
+  if(result.error){
+   if(result.error.code==="23505")status.textContent="Ya has votado por este servidor.";
+   else throw result.error;
+  }else status.textContent="¡Tu voto se registró correctamente!";
+  await refreshPublicServerVoteStats(server);
+ }catch(error){
+  status.textContent=error.message||"No se pudo registrar tu voto.";
+  button.disabled=false;
+ }
+}
+document.getElementById("server-detail-vote").addEventListener("click",submitPublicServerVote);
 function showPublicServerDetail(server){
  if(!server)return;
+ activePublicServer=server;
  emptyDirectoryPage.hidden=true;
  directoryServerDetail.hidden=false;
  const avatar=document.getElementById("server-detail-avatar");
@@ -1317,8 +1393,17 @@ function showPublicServerDetail(server){
  document.getElementById("server-detail-category").textContent=server.category||"Comunidad";
  document.getElementById("server-detail-short").textContent=server.short_description||"";
  document.getElementById("server-detail-description").textContent=server.description||"Sin descripción adicional.";
+ document.getElementById("server-detail-info-category").textContent=server.category||"Comunidad";
+ document.getElementById("server-detail-info-id").textContent=String(server.guild_id||"—");
+ document.getElementById("server-detail-info-date").textContent=server.created_at?new Date(server.created_at).toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"}):"—";
+ document.getElementById("server-detail-vote-status").textContent="";
+ document.getElementById("server-detail-vote").disabled=true;
+ document.getElementById("server-detail-vote").innerHTML="☆ <span>Votar</span>";
+ document.getElementById("server-detail-vote-count").textContent="Cargando votos…";
  const invite=document.getElementById("server-detail-invite");
  if(server.invite_url){invite.href=server.invite_url;invite.hidden=false;}else invite.hidden=true;
+ if(!authClient)loadAuth().then(()=>refreshPublicServerVoteStats(server)).catch(()=>{document.getElementById("server-detail-vote-status").textContent="No se pudo conectar con Supabase.";});
+ else refreshPublicServerVoteStats(server);
  localStorage.setItem("bottz_active_section","server-detail");
  window.scrollTo({top:0,behavior:"smooth"});
 }
