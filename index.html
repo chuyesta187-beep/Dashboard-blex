@@ -409,6 +409,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .staff-guild-id{display:block;margin-top:6px;color:#888;font-size:11px;overflow-wrap:anywhere}.staff-guild-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;color:#aaa;font-size:11px}
 @media(max-width:650px){.staff-guild-grid{grid-template-columns:1fr}.staff-guild-toolbar{gap:8px}.staff-guild-total{width:100%;margin:0 0 3px}.staff-guild-toolbar input{flex:1 1 100%}.staff-guild-toolbar select{flex:1 1 140px}}
 
+
+.staff-users-list{display:grid;gap:10px}.staff-user-card{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid #292929;border-radius:12px;background:#101010}.staff-user-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#252525;color:#fff;font-weight:750}.staff-user-avatar img{width:100%;height:100%;object-fit:cover}.staff-user-copy{min-width:0;flex:1}.staff-user-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.staff-user-top strong{font-size:14px;overflow-wrap:anywhere}.staff-user-plan{padding:3px 7px;border:1px solid #ffffff20;border-radius:20px;color:#aaa;font-size:10px}.staff-user-copy>small{display:block;margin-top:5px;color:#888;font-size:11px;overflow-wrap:anywhere}.staff-user-dates{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;color:#aaa;font-size:11px}.staff-users-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 5px}.staff-users-pagination[hidden]{display:none}.staff-users-pagination button{padding:9px 13px;border:1px solid #444;border-radius:8px;background:#151515;color:#eee;font:inherit;font-size:12px;cursor:pointer}.staff-users-pagination button:disabled{opacity:.4;cursor:not-allowed}.staff-users-pagination span{color:#aaa;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -952,6 +955,7 @@ document.getElementById("staff-page")?.addEventListener("click",event=>{
  const descriptions={"analytics":"Resumen de actividad disponible en Bottz.","bots-queue":"La cola se activará cuando exista el flujo de revisión de bots.","guilds":"Consulta los servidores publicados en Bottz.","users":"La lista requiere acceso administrativo seguro a los usuarios.","reviews":"Las reseñas aún no tienen una tabla conectada.","replies":"Las respuestas aún no tienen una tabla conectada.","bot-denies":"Los rechazos aún no tienen un registro conectado.","timeouts":"Las sanciones aún no tienen un registro conectado.","quarantines":"Las cuarentenas aún no tienen un registro conectado.","flagged-ips":"No se almacenan direcciones IP en el panel."};
  panel.innerHTML='<div class="staff-section-empty"><h3>'+staffSectionNames[key]+'</h3><p>'+descriptions[key]+'</p></div>';
  if(key==="guilds")staffLoadGuildList(panel);
+ if(key==="users")staffLoadUsers(panel);
 });
 async function staffRenderAnalytics(panel){
  panel.innerHTML='<div class="staff-dashboard-heading"><span>Panel / Analíticas</span><h3>Tráfico y audiencia de Bottz</h3><p>Visitas y ubicaciones de la audiencia. No se guardan direcciones IP.</p></div><div class="staff-analytics-toolbar"><span id="staff-analytics-updated">Última actualización: consultando…</span><button type="button" id="staff-analytics-refresh">Actualizar</button></div><div id="staff-analytics-status" class="staff-chart-status">Cargando estadísticas…</div><div class="staff-stats-grid staff-analytics-stats"><article><span>Hoy</span><strong id="an-today">—</strong></article><article><span>Últimos 7 días</span><strong id="an-week">—</strong><small id="an-week-change">Comparación no disponible</small></article><article><span>Últimos 30 días</span><strong id="an-month">—</strong></article><article><span>Total registrado</span><strong id="an-total">—</strong></article></div><section class="staff-chart-card"><div class="staff-chart-head"><strong>Visitas durante los últimos 7 días</strong></div><div id="an-daily" class="staff-analytics-bars"></div></section><div class="staff-analytics-columns"><section class="staff-chart-card"><div class="staff-chart-head"><strong>Fuentes de tráfico · 30 días</strong></div><div id="an-sources"></div></section><section class="staff-chart-card"><div class="staff-chart-head"><strong>Países principales · 30 días</strong></div><div id="an-countries"></div></section><section class="staff-chart-card"><div class="staff-chart-head"><strong>Ciudades principales · 30 días</strong></div><div id="an-cities"></div></section></div>';
@@ -978,6 +982,70 @@ async function staffRenderAnalytics(panel){
   finally{if(refresh)refresh.disabled=false;}
  };
  document.getElementById("staff-analytics-refresh")?.addEventListener("click",load);load();
+}
+async function staffLoadUsers(panel){
+ panel.innerHTML='<div class="staff-dashboard-heading"><span>Panel / Usuarios</span><h3>Usuarios registrados</h3><p>Cuentas que han iniciado sesión en Bottz.</p></div><div class="staff-guild-toolbar"><div class="staff-guild-total"><strong id="staff-users-total">—</strong><span>usuarios</span></div><input id="staff-users-search" type="search" placeholder="Buscar usuario o ID…" aria-label="Buscar usuario o ID"><select id="staff-users-sort" aria-label="Ordenar usuarios"><option value="newest">Más recientes</option><option value="oldest">Más antiguos</option><option value="name">Nombre A–Z</option><option value="active">Actividad reciente</option></select><button type="button" id="staff-users-refresh">Actualizar</button></div><div id="staff-users-status" class="staff-chart-status">Cargando usuarios…</div><div id="staff-users-list" class="staff-users-list"></div><div class="staff-users-pagination" id="staff-users-pagination" hidden><button type="button" id="staff-users-prev">Anterior</button><span id="staff-users-page-label">Página 1</span><button type="button" id="staff-users-next">Siguiente</button></div>';
+ const status=document.getElementById("staff-users-status"),list=document.getElementById("staff-users-list"),search=document.getElementById("staff-users-search"),sort=document.getElementById("staff-users-sort"),refresh=document.getElementById("staff-users-refresh"),total=document.getElementById("staff-users-total"),pagination=document.getElementById("staff-users-pagination"),prev=document.getElementById("staff-users-prev"),next=document.getElementById("staff-users-next"),pageLabel=document.getElementById("staff-users-page-label");
+ let users=[],page=1;const pageSize=10;
+ const render=()=>{
+  const term=(search.value||"").trim().toLocaleLowerCase("es");
+  const filtered=users.filter(u=>(u.username||"").toLocaleLowerCase("es").includes(term)||String(u.discord_id||"").includes(term));
+  const ordered=[...filtered].sort((a,b)=>{
+   if(sort.value==="oldest")return new Date(a.created_at)-new Date(b.created_at);
+   if(sort.value==="name")return String(a.username||"").localeCompare(String(b.username||""),"es");
+   if(sort.value==="active")return new Date(b.last_sign_in_at||0)-new Date(a.last_sign_in_at||0);
+   return new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+  const pages=Math.max(1,Math.ceil(ordered.length/pageSize));page=Math.min(page,pages);
+  total.textContent=staffFormatNumber(users.length);
+  list.replaceChildren();
+  const visible=ordered.slice((page-1)*pageSize,page*pageSize);
+  if(!visible.length){list.innerHTML='<div class="staff-section-empty"><h3>Sin resultados</h3><p>'+(users.length?'No hay usuarios que coincidan con la búsqueda.':'Todavía no hay cuentas registradas.')+'</p></div>';}
+  visible.forEach(u=>{
+   const card=document.createElement("article");card.className="staff-user-card";
+   const avatar=document.createElement("div");avatar.className="staff-user-avatar";
+   if(u.avatar_url){const img=document.createElement("img");img.src=u.avatar_url;img.alt="";img.loading="lazy";avatar.appendChild(img);}else avatar.textContent=(u.username||"?").charAt(0).toUpperCase();
+   const copy=document.createElement("div");copy.className="staff-user-copy";
+   const top=document.createElement("div");top.className="staff-user-top";
+   const name=document.createElement("strong");name.textContent=u.username||"Unknown";
+   const plan=document.createElement("span");plan.className="staff-user-plan";plan.textContent=u.plan||"Unknown Plan";top.append(name,plan);
+   const id=document.createElement("small");id.textContent="Discord · "+(u.discord_id||"No disponible");
+   const dates=document.createElement("div");dates.className="staff-user-dates";
+   const created=document.createElement("span");created.textContent="Registro: "+formatStaffUserDate(u.created_at);
+   const active=document.createElement("span");active.textContent="Último acceso: "+formatStaffUserDate(u.last_sign_in_at);
+   dates.append(created,active);copy.append(top,id,dates);card.append(avatar,copy);list.appendChild(card);
+  });
+  pagination.hidden=ordered.length<=pageSize;
+  pageLabel.textContent="Página "+page+" de "+pages+" · "+staffFormatNumber(ordered.length)+" usuarios";
+  prev.disabled=page<=1;next.disabled=page>=pages;
+ };
+ search.addEventListener("input",()=>{page=1;render();});
+ sort.addEventListener("change",()=>{page=1;render();});
+ prev.addEventListener("click",()=>{if(page>1){page--;render();}});
+ next.addEventListener("click",()=>{page++;render();});
+ const load=async()=>{
+  refresh.disabled=true;status.textContent="Consultando cuentas…";
+  try{
+   const token=currentAccountSession?.provider_token;
+   if(!token)throw new Error("No se encontró la sesión de Discord. Vuelve a iniciar sesión.");
+   const response=await fetch("/api/staff-users",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"No se pudieron cargar los usuarios.");
+   users=Array.isArray(data.users)?data.users:[];
+   page=1;render();status.textContent=users.length?"Usuarios cargados desde Supabase Auth. Los correos no se muestran en este panel.":"Aún no hay usuarios registrados.";
+  }catch(error){users=[];total.textContent="—";list.replaceChildren();pagination.hidden=true;status.textContent=error.message||"No se pudieron cargar los usuarios.";}
+  finally{refresh.disabled=false;}
+ };
+ await load();refresh.addEventListener("click",load);
+}
+function formatStaffUserDate(value){
+ if(!value)return "Nunca";
+ const date=new Date(value);if(Number.isNaN(date.getTime()))return "No disponible";
+ const delta=Date.now()-date.getTime();
+ if(delta<60000)return "Hace menos de un minuto";
+ if(delta<3600000)return "Hace "+Math.floor(delta/60000)+" min";
+ if(delta<86400000)return "Hace "+Math.floor(delta/3600000)+" h";
+ return date.toLocaleDateString("es-CO",{day:"2-digit",month:"long",year:"numeric"});
 }
 async function staffLoadGuildList(panel){
  panel.innerHTML='<div class="staff-dashboard-heading"><span>Panel / Servidores</span><h3>Servidores publicados</h3><p>Comunidades aprobadas y visibles en el directorio de Bottz.</p></div><div class="staff-guild-toolbar"><div class="staff-guild-total"><strong id="staff-guild-total">—</strong><span>servidores publicados</span></div><input id="staff-guild-search" type="search" placeholder="Buscar servidor o ID…" aria-label="Buscar servidor o ID"><select id="staff-guild-sort" aria-label="Ordenar servidores"><option value="newest">Más recientes</option><option value="oldest">Más antiguos</option><option value="name">Nombre A–Z</option><option value="members">Más miembros</option></select><button type="button" id="staff-guild-refresh">Actualizar</button></div><div id="staff-guild-status" class="staff-chart-status">Cargando servidores publicados…</div><div id="staff-guild-list" class="staff-guild-grid"></div>';
