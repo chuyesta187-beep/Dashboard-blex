@@ -37,6 +37,7 @@ h2{font-size:clamp(27px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px}
 .directory-kicker{display:inline-block;margin-bottom:10px;color:#999;font-size:11px;font-weight:800;letter-spacing:2px}
 .directory-heading h2{margin:0 0 9px;color:#fff}
 .directory-heading p{margin:0;color:#aaa;font-size:15px;line-height:1.55}
+.weekly-highlights{display:grid;gap:34px;margin-top:28px}.weekly-highlight-group{min-width:0}.weekly-highlight-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.weekly-highlight-heading h3{margin:0;color:#f5f5f5;font-size:20px}.weekly-highlight-heading span{color:#999;font-size:10px;font-weight:800;letter-spacing:1.5px}.weekly-highlight-group .directory-server-grid{margin-top:0}.weekly-server-card{position:relative}.weekly-server-card .weekly-vote-total{display:inline-block;margin-top:8px;color:#ddd;font-size:12px;font-weight:700}.weekly-bot-placeholder{padding:24px;border:1px dashed #393939;border-radius:12px;background:#0c0c0c}.weekly-bot-placeholder strong{display:block;color:#eee;font-size:15px}.weekly-bot-placeholder p{margin-top:7px;color:#999;font-size:13px;line-height:1.5}
 .directory-server-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .public-server-card{display:flex;align-items:flex-start;gap:15px;min-width:0;padding:18px;border:1px solid #303030;border-radius:14px;background:linear-gradient(145deg,#151515,#0c0c0c);transition:border-color .18s,transform .18s}
 .public-server-card:hover{border-color:#666;transform:translateY(-2px)}
@@ -615,9 +616,18 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 </div>
 </section>
 <section class="section" id="bots">
-<h2 id="destacados" data-i18n="bestBots">Los mejores bots y aplicaciones de Discord</h2>
-<p data-i18n="chosen">Estos bots fueron elegidos como los mejores durante las últimas 12 horas.</p>
-<div class="empty"><div><strong data-i18n="coming">Próximamente encontrarás bots destacados</strong><span data-i18n="preparing">Estamos preparando el catálogo de Bottz.</span></div></div>
+<h2 id="destacados">Lo mejor de Bottz esta semana</h2>
+<p>Los bots y servidores más votados durante los últimos 7 días.</p>
+<div class="weekly-highlights">
+ <section class="weekly-highlight-group">
+  <div class="weekly-highlight-heading"><h3>Mejores servidores</h3><span>TOP DE LA SEMANA</span></div>
+  <div class="directory-server-grid" id="weekly-server-ranking"><div class="empty"><div><strong>Cargando servidores destacados…</strong></div></div></div>
+ </section>
+ <section class="weekly-highlight-group">
+  <div class="weekly-highlight-heading"><h3>Mejores bots</h3><span>TOP DE LA SEMANA</span></div>
+  <div class="weekly-bot-placeholder"><strong>El ranking de bots estará disponible próximamente.</strong><p>Primero debemos habilitar el sistema de votos para bots.</p></div>
+ </section>
+</div>
 </section>
 <section class="section construction-page" id="emojis-page" hidden aria-labelledby="emojis-page-title">
   <button class="construction-back" id="emojis-back" type="button">← Volver al selector</button>
@@ -1059,8 +1069,40 @@ async function loadAccountVotes(){
  }
 }
 
+async function loadWeeklyHighlights(){
+ const container=document.getElementById("weekly-server-ranking");
+ if(!container)return;
+ try{
+  if(!authClient)await loadAuth();
+  const {data,error}=await authClient.rpc("weekly_server_ranking");
+  if(error)throw error;
+  const servers=Array.isArray(data)?data:[];
+  container.replaceChildren();
+  if(!servers.length){
+   const empty=document.createElement("div");empty.className="directory-server-empty";empty.textContent="Todavía no hay servidores con votos esta semana.";container.appendChild(empty);return;
+  }
+  servers.forEach((server,index)=>{
+   const card=document.createElement("article");card.className="public-server-card weekly-server-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Ver "+(server.guild_name||"servidor"));
+   const avatar=document.createElement("div");avatar.className="public-server-avatar";
+   if(server.icon_hash){const img=document.createElement("img");img.src="https://cdn.discordapp.com/icons/"+encodeURIComponent(server.guild_id)+"/"+encodeURIComponent(server.icon_hash)+".png?size=128";img.alt="";avatar.appendChild(img);}
+   else avatar.textContent=(server.guild_name||"S").slice(0,1).toUpperCase();
+   const body=document.createElement("div");body.className="public-server-copy";
+   const name=document.createElement("h3");name.textContent=(index+1)+". "+(server.guild_name||"Servidor de Discord");
+   const category=document.createElement("small");category.textContent=server.category||"Comunidad";
+   const description=document.createElement("p");description.textContent=server.short_description||"";
+   const votes=document.createElement("span");votes.className="weekly-vote-total";votes.textContent=Number(server.vote_count||0)+" "+(Number(server.vote_count)===1?"voto":"votos")+" esta semana";
+   body.append(name,category,description,votes);card.append(avatar,body);
+   const open=()=>showPublicServerDetail(server);
+   card.addEventListener("click",open);card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+   container.appendChild(card);
+  });
+ }catch(error){
+  container.innerHTML='<div class="directory-server-empty">No se pudo cargar el ranking semanal. '+safeText(error.message||"Comprueba la configuración de Supabase.")+'</div>';
+ }
+}
 async function bottzTrack(source,path){try{if(navigator.doNotTrack==="1")return;await fetch("/api/analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,path}),keepalive:true});}catch(e){}}
 bottzTrack("website",location.pathname);
+loadWeeklyHighlights();
 // Navegación interna del panel Staff: estadísticas reales desde Supabase.
 const staffSectionNames={home:"Inicio",analytics:"Analíticas","bots-queue":"Cola de bots",guilds:"Servidores",users:"Usuarios",reviews:"Reseñas",replies:"Respuestas","bot-denies":"Rechazos de bots",timeouts:"Sanciones",quarantines:"Cuarentenas","flagged-ips":"IP marcadas"};
 function staffSafeText(value){return String(value??"").replace(/[<>&"']/g,"");}
