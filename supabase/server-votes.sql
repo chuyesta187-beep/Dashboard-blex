@@ -116,7 +116,8 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
+
   select
     s.guild_id,
     s.guild_name,
@@ -135,7 +136,7 @@ as $
     s.short_description,s.description,s.invite_url,s.created_at
   order by count(v.id) desc,max(v.created_at) desc
   limit 6;
-$;
+$$
 
 revoke all on function public.weekly_server_ranking() from public;
 grant execute on function public.weekly_server_ranking() to anon, authenticated;
