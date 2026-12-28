@@ -98,4 +98,46 @@ grant execute on function public.server_vote_stats(text) to anon,authenticated;
 revoke all on function public.server_cast_vote(text,uuid) from public,anon,authenticated;
 grant execute on function public.server_cast_vote(text,uuid) to service_role;
 
+
+-- Ranking público semanal: solo expone datos agregados, nunca los usuarios que votaron.
+create or replace function public.weekly_server_ranking()
+returns table(
+  guild_id text,
+  guild_name text,
+  icon_hash text,
+  category text,
+  short_description text,
+  description text,
+  invite_url text,
+  created_at timestamptz,
+  vote_count bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select
+    s.guild_id,
+    s.guild_name,
+    s.icon_hash,
+    s.category,
+    s.short_description,
+    s.description,
+    s.invite_url,
+    s.created_at,
+    count(v.id)::bigint as vote_count
+  from public.servers s
+  join public.server_votes v on v.guild_id=s.guild_id
+  where s.status='published'
+    and v.created_at >= now()-interval '7 days'
+  group by s.guild_id,s.guild_name,s.icon_hash,s.category,
+    s.short_description,s.description,s.invite_url,s.created_at
+  order by count(v.id) desc,max(v.created_at) desc
+  limit 6;
+$;
+
+revoke all on function public.weekly_server_ranking() from public;
+grant execute on function public.weekly_server_ranking() to anon, authenticated;
+
 notify pgrst, 'reload schema';
