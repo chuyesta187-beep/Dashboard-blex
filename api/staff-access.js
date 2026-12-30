@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ authorized: false, error: "Falta la sesión o la configuración necesaria para comprobar Staff." });
   }
   try {
-    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: anonKey, Authorization: "Bearer " + accessToken }
     });
     const user = await authResponse.json().catch(() => ({}));
@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
     const identity = Array.isArray(user.identities) ? user.identities.find(item => item.provider === "discord") : null;
     const identityData = identity?.identity_data || {};
     const discordId = user.user_metadata?.provider_id || user.user_metadata?.discord_id || user.user_metadata?.sub || user.user_metadata?.id || identityData.provider_id || identityData.discord_id || identityData.sub || identityData.id || identity?.id;
-    if (!/^\\d{17,20}$/.test(String(discordId || ""))) {
+    if (!/^\d{17,20}$/.test(String(discordId || ""))) {
       return res.status(403).json({ authorized: false, code: "DISCORD_ID_MISSING", error: "Supabase no entregó un ID válido de Discord para esta sesión." });
     }
     const staffServers = [
