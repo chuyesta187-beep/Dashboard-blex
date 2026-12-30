@@ -2167,14 +2167,41 @@ botTagsInput.addEventListener("input",()=>{
  botTagsInput.setCustomValidity(tags.length>5?"Puedes añadir un máximo de 5 etiquetas.":"");
 });
 
-document.getElementById("bot-details-form").addEventListener("submit",event=>{
+document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
- if(!checkedBot||selectedBotCategories.length===0){document.getElementById("bot-submit-status").textContent="Selecciona al menos una categoría y comprueba el bot.";return;}
- if(!botCommandList.querySelector(".bot-command-name")||![...botCommandList.querySelectorAll(".bot-command-name")].some(input=>input.value.trim())){document.getElementById("bot-submit-status").textContent="Añade al menos un comando y explica qué hace.";return;}
- if([...botPermissionList.querySelectorAll(".bot-permission-reason")].some(input=>!input.value.trim())){document.getElementById("bot-submit-status").textContent="Explica para qué necesita cada permiso seleccionado.";return;}
- document.getElementById("bot-submit-status").textContent="No se ha enviado tu bot. El sistema de publicaciones y revisión todavía está en construcción.";
+ const status=document.getElementById("bot-submit-status"),form=event.currentTarget,submitButton=form.querySelector('button[type="submit"]');
+ if(!checkedBot||selectedBotCategories.length===0){status.textContent="Selecciona al menos una categoría y comprueba el bot.";return;}
+ const commands=[...botCommandList.querySelectorAll(".bot-command-item")].map(item=>({name:item.querySelector(".bot-command-name")?.value.trim()||"",description:item.querySelector(".bot-command-description")?.value.trim()||""})).filter(x=>x.name&&x.description);
+ if(!commands.length){status.textContent="Añade al menos un comando y explica qué hace.";return;}
+ const permissions=[...botPermissionList.querySelectorAll(".bot-permission-item")].map(item=>({name:item.dataset.permission||"",reason:item.querySelector(".bot-permission-reason")?.value.trim()||""}));
+ if(permissions.some(x=>!x.reason)){status.textContent="Explica para qué necesita cada permiso seleccionado.";return;}
+ if(!document.getElementById("bot-ownership-confirm").checked){status.textContent="Confirma que eres propietario del bot o tienes permiso para publicarlo.";return;}
+ try{
+  if(!authClient)await loadAuth();
+  const sr=await authClient.auth.getSession(),session=sr.data?.session||currentAccountSession;
+  if(!session?.access_token||!session?.provider_token){status.textContent="Tu sesión de Discord no incluye el permiso necesario. Cierra sesión y vuelve a entrar autorizando Bottz.";return;}
+  const tags=document.getElementById("bot-tags").value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(tags.length>5){status.textContent="Puedes añadir un máximo de 5 etiquetas.";return;}
+  const payload={botId:checkedBot.id,botName:checkedBot.name,avatarUrl:checkedBot.avatar,shortDescription:document.getElementById("bot-short-description").value.trim(),longDescription:document.getElementById("bot-long-description").value.trim(),categories:selectedBotCategories,commands,permissions,tags,inviteUrl:document.getElementById("bot-invite-url").value.trim(),websiteUrl:document.getElementById("bot-website-url").value.trim(),supportUrl:document.getElementById("bot-support-url").value.trim(),githubUrl:document.getElementById("bot-github").value.trim(),otherLinks:document.getElementById("bot-other-links").value.trim(),reviewerNote:document.getElementById("bot-reviewer-note").value.trim(),providerToken:session.provider_token};
+  submitButton.disabled=true;status.textContent="Enviando solicitud al equipo de revisión...";
+  const response=await fetch("/api/bot-submissions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"Accept":"application/json"},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"No se pudo enviar la solicitud.");
+  status.textContent="¡Solicitud enviada! Tu bot está pendiente de revisión por el equipo de Bottz.";
+  await loadMyBotSubmissions(session);
+ }catch(error){status.textContent=error.message||"No se pudo enviar tu bot.";}
+ finally{submitButton.disabled=false;}
 });
 
+
+async function loadMyBotSubmissions(session=currentAccountSession){
+ const target=document.getElementById("published-bots-list");if(!target||!session?.access_token)return;
+ try{const r=await fetch("/api/bot-submissions",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"}),d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudieron cargar tus bots.");target.replaceChildren();if(!d.submissions?.length){const p=document.createElement("p");p.className="bot-submit-note";p.textContent="Todavía no has enviado ningún bot.";target.appendChild(p);return;}for(const bot of d.submissions){const row=document.createElement("article");row.className="bot-submission-row";const name=document.createElement("strong");name.textContent=bot.bot_name;const state=document.createElement("span");state.textContent=({pending:"Pendiente de revisión",in_test:"En fase de prueba",approved:"Aprobado y publicado",rejected:"Rechazado"})[bot.status]||bot.status;row.append(name,state);target.appendChild(row);}}catch(e){target.textContent=e.message||"No se pudieron cargar tus publicaciones.";}
+}
+async function loadPublicBotDirectory(){
+ const community=document.querySelector(".emoji-community");if(!community)return;
+ try{const r=await fetch("/api/bot-submissions?public=1",{cache:"no-store"}),d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudieron cargar los bots.");community.replaceChildren();const h=document.createElement("h3");h.textContent="Bots publicados";community.appendChild(h);if(!d.bots?.length){const p=document.createElement("p");p.className="emoji-community-empty";p.textContent="Todavía no hay bots aprobados. Los bots aparecerán aquí cuando el equipo los publique.";community.appendChild(p);return;}for(const bot of d.bots){const card=document.createElement("article");card.className="bot-directory-card";const name=document.createElement("strong");name.textContent=bot.bot_name;const desc=document.createElement("p");desc.textContent=bot.short_description;const cats=document.createElement("small");cats.textContent=(bot.categories||[]).join(" · ");card.append(name,desc,cats);if(bot.invite_url){const link=document.createElement("a");link.href=bot.invite_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Invitar bot ↗";card.appendChild(link);}community.appendChild(card);}}catch(e){console.warn("No se pudo cargar el directorio de bots:",e);}
+}
+loadPublicBotDirectory();
 
 /* Acceso Staff: validación en Discord y sincronización del rol de revisión. */
 const staffMenuLink=document.getElementById("staff-menu-link");
