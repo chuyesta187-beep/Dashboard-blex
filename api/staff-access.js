@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ authorized: false, code: "DISCORD_ID_MISSING", error: "Supabase no entregó un ID válido de Discord para esta sesión." });
     }
     const staffServers = [
-      { guild: "1585537848503832600", role: "1585561020433657434" },
+      { guild: "1585537848503832600", role: "1585561020431339590" },
       { guild: "1585938662984781838", role: "1585940692633657434" }
     ];
     const checks = await Promise.all(staffServers.map(async ({ guild, role }) => {
