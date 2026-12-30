@@ -1298,10 +1298,10 @@ async function openStaffPage(){
    const page=document.getElementById("staff-page");
    if(!page)return;
    const session=currentAccountSession;
-   const staffToken=session?.provider_token;
+   const staffToken=session?.access_token;
    if(!staffToken){if(staffMenuLink)staffMenuLink.hidden=true;if(accountStaffLink)accountStaffLink.hidden=true;page.hidden=true;page.style.removeProperty("display");page.setAttribute("hidden","");return;}
    try{
-    const check=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({discordToken:staffToken})});
+    const check=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",body:JSON.stringify({accessToken:staffToken})});
     const access=await check.json().catch(()=>({}));
     if(!check.ok||access.authorized!==true){
      if(staffMenuLink)staffMenuLink.hidden=true;
