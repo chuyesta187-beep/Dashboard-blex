@@ -939,6 +939,11 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   const {data}=await authClient.auth.getSession();
   if(data.session){
    showDiscordAccount(data.session);
+   if(sessionStorage.getItem("bottz_pending_server_vote")==="1"){
+    sessionStorage.removeItem("bottz_pending_server_vote");
+    authBackdrop.classList.remove("open");
+    setTimeout(()=>{if(activePublicServer)openVoteVerification();},250);
+   }
    if(sessionStorage.getItem("bottz_open_emoji_form_after_login")==="1"){
     sessionStorage.removeItem("bottz_open_emoji_form_after_login");
     showEmojisPage(true);
@@ -1480,7 +1485,13 @@ function formatVoteCooldown(seconds){
  return [hours?hours+" h":"",minutes?minutes+" min":"",(!hours&&!minutes)||secs?secs+" s":""].filter(Boolean).join(" ");
 }
 function openVoteVerification(){
- if(!currentAccountSession?.user){authBackdrop.classList.add("open");authMessage("Inicia sesión con Discord para votar por este servidor.");return;}
+ if(!currentAccountSession?.user){
+  sessionStorage.setItem("bottz_pending_server_vote","1");
+  authBackdrop.classList.add("open");
+  authMessage("Inicia sesión con Discord para poder votar. Después de entrar, volverás automáticamente a la verificación del voto.");
+  return;
+ }
+ sessionStorage.removeItem("bottz_pending_server_vote");
  voteStatus.textContent="";
  voteTurnstileToken="";
  voteBackdrop.classList.add("open");
