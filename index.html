@@ -504,9 +504,8 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 
 <div class="auth-backdrop" id="auth-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-title">
  <section class="auth-dialog">
-  <h2 id="auth-title">Unirse a Discord</h2>
-  <p>Elige si también quieres unirte al servidor oficial. Puedes desmarcar la opción para iniciar sesión solamente.</p>
-  <label class="join-option"><input id="join-discord" type="checkbox" checked><span>También quiero unirme al servidor de Discord</span></label>
+  <h2 id="auth-title">Iniciar sesión</h2>
+  <p>Completa la verificación de seguridad para continuar con Discord.</p>
   <div id="turnstile-widget"></div>
   <div class="auth-actions"><button type="button" id="auth-cancel">Cancelar</button><button type="button" class="primary continue-locked" id="auth-continue" disabled><span class="continue-lock" aria-hidden="true"><i></i></span><span class="continue-label">Continuar</span></button></div>
   <p class="auth-status" id="auth-status" role="status" hidden></p>
@@ -951,24 +950,6 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
     emojiSubmitForm.style.display="grid";
     document.getElementById("emoji-open-form").hidden=true;
     document.getElementById("emoji-open-form").style.display="none";
-   }
-   const wantsJoin=sessionStorage.getItem("bottz_join_discord")==="1";
-   sessionStorage.removeItem("bottz_join_discord");
-   if(wantsJoin){
-    if(!data.session.provider_token){
-     authBackdrop.classList.add("open");
-     authMessage("Discord no devolvió el permiso para unirse. Cierra sesión y vuelve a entrar con Discord.");
-    }else{
-     try{
-      const joined=await fetch("/api/discord-join",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({providerToken:data.session.provider_token})});
-      const result=await joined.json();
-      if(!joined.ok||!result.success)throw new Error(result.error||"No se pudo unir al servidor.");
-      authBackdrop.classList.remove("open");
-     }catch(error){
-      authBackdrop.classList.add("open");
-      authMessage(error.message||"No se pudo completar la unión al servidor.");
-     }
-    }
    }
   }
   }
