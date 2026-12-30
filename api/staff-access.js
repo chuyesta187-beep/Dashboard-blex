@@ -14,7 +14,9 @@ module.exports = async function handler(req, res) {
     const user = await authResponse.json().catch(() => ({}));
     if (!authResponse.ok || !user.id) return res.status(401).json({ authorized: false, error: "Tu sesión ha caducado. Vuelve a iniciar sesión con Discord." });
     const identity = Array.isArray(user.identities) ? user.identities.find(item => item.provider === "discord") : null;
-    const discordId = user.user_metadata?.provider_id || identity?.id;
+    const identityData = identity?.identity_data || {};
+    // Supabase puede guardar el ID de Discord en distintos campos según la versión del proveedor.
+    const discordId = user.user_metadata?.provider_id || user.user_metadata?.sub || identityData.provider_id || identityData.sub || identity?.id;
     if (!/^\d{17,20}$/.test(String(discordId || ""))) {
       return res.status(403).json({ authorized: false, error: "No se pudo identificar tu cuenta de Discord. Cierra sesión y vuelve a entrar." });
     }
