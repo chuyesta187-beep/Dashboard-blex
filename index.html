@@ -2198,6 +2198,9 @@ async function refreshStaffAccess(session=currentAccountSession){
   if(staffAccessStatus){staffAccessStatus.textContent="Inicia sesión con Discord para comprobar Staff.";staffAccessStatus.hidden=false;}
   return;
  }
+ // Mostrar los accesos al detectar una sesión activa; el panel conserva la validación del servidor.
+ staffMenuLink.hidden=false;
+ if(accountStaffLink)accountStaffLink.hidden=false;
  try{
   const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",body:JSON.stringify({accessToken:session.access_token})});
   const result=await response.json().catch(()=>({}));
