@@ -2210,13 +2210,19 @@ async function refreshStaffAccess(session=currentAccountSession){
  if(!staffMenuLink)return;
  staffMenuLink.hidden=true;
  if(accountStaffLink)accountStaffLink.hidden=true;
- if(!session?.provider_token||!session?.user?.id)return;
+ if(!session?.access_token||!session?.user?.id)return;
  try{
-  const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({discordToken:session.provider_token})});
+  const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",body:JSON.stringify({accessToken:session.access_token})});
   const result=await response.json().catch(()=>({}));
   if(response.ok&&result.authorized===true){staffMenuLink.hidden=false;if(accountStaffLink)accountStaffLink.hidden=false;}
-  else if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
- }catch(error){console.warn("No se pudo comprobar el acceso Staff.",error);if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}}
+  else{
+   console.warn("Acceso Staff no autorizado:",result.error||("HTTP "+response.status));
+   if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
+  }
+ }catch(error){
+  console.warn("No se pudo comprobar el acceso Staff.",error);
+  if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
+ }
 }
 let staffAccessCheckRunning=false;
 async function recheckVisibleStaffAccess(){
