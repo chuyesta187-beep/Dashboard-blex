@@ -917,7 +917,8 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   let verified;
   try{verified=JSON.parse(verifyRaw);}catch{throw new Error("El servidor de verificación respondió de forma inválida (HTTP "+check.status+").");}
   if(!check.ok||verified.success!==true)throw new Error(readableError(verified?.error||verified?.message,"Cloudflare no aceptó la verificación (HTTP "+check.status+")."));
-  sessionStorage.setItem("bottz_join_discord",document.getElementById("join-discord").checked?"1":"0");
+  const joinDiscordCheckbox=document.getElementById("join-discord");
+  sessionStorage.setItem("bottz_join_discord",joinDiscordCheckbox?.checked?"1":"0");
   stage="Abriendo la autorización de Discord";
   const result=await authClient.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+"/",scopes:"identify email guilds guilds.join applications.entitlements",queryParams:{prompt:"consent"}}});
   if(result?.error)throw new Error(readableError(result.error,"Supabase no pudo iniciar la autorización de Discord."));
