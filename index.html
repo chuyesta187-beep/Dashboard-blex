@@ -2226,7 +2226,7 @@ async function refreshStaffAccess(session=currentAccountSession){
 }
 let staffAccessCheckRunning=false;
 async function recheckVisibleStaffAccess(){
- if(staffAccessCheckRunning||!currentAccountSession?.provider_token)return;
+ if(staffAccessCheckRunning||!currentAccountSession?.access_token||!currentAccountSession?.user?.id)return;
  staffAccessCheckRunning=true;
  try{await refreshStaffAccess(currentAccountSession);}
  finally{staffAccessCheckRunning=false;}
