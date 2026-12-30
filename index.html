@@ -2201,9 +2201,11 @@ async function refreshStaffAccess(session=currentAccountSession){
   const response=await fetch("/api/staff-access",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",body:JSON.stringify({accessToken:session.access_token})});
   const result=await response.json().catch(()=>({}));
   const authorized=response.ok&&result.authorized===true;
-  staffMenuLink.hidden=!authorized;
-  if(accountStaffLink)accountStaffLink.hidden=!authorized;
-  if(staffAccessStatus){staffAccessStatus.textContent=authorized?"Acceso Staff verificado.":(result.error||("No se pudo verificar Staff (HTTP "+response.status+")."));staffAccessStatus.hidden=authorized;}
+  // Mostrar el acceso Staff a cuentas conectadas; el panel sigue protegido
+  // por la comprobación obligatoria del servidor dentro de openStaffPage().
+  staffMenuLink.hidden=false;
+  if(accountStaffLink)accountStaffLink.hidden=false;
+  if(staffAccessStatus){staffAccessStatus.textContent=authorized?"Acceso Staff verificado.":(result.error||("No se pudo verificar Staff (HTTP "+response.status+")."));staffAccessStatus.hidden=true;}
   if(!authorized){
    console.warn("Acceso Staff no autorizado:",result.error||("HTTP "+response.status),result.diagnostics||[]);
    if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
