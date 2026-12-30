@@ -482,6 +482,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 <a href="#agregar" id="menu-add-link">Agregar</a>
 <a href="#staff" id="staff-menu-link" hidden>Staff</a>
 </nav>
+<p id="staff-access-status" role="status" aria-live="polite" hidden style="margin:10px 12px 0;padding:10px;border:1px solid #4a3b25;border-radius:7px;background:#17130d;color:#e5c58e;font-size:12px;line-height:1.5"></p>
 <div class="drawer-bottom">
   <div class="language-wrap">
     <button class="language-toggle" id="language-toggle" type="button" aria-expanded="false" aria-controls="language-list">
@@ -2178,6 +2179,7 @@ document.getElementById("bot-details-form").addEventListener("submit",event=>{
 const staffMenuLink=document.getElementById("staff-menu-link");
 const accountStaffLink=document.getElementById("account-staff-link");
 const staffPage=document.getElementById("staff-page");
+const staffAccessStatus=document.getElementById("staff-access-status");
 // Al cambiar a cualquier otra sección, Staff debe cerrarse y perder su display forzado.
 document.addEventListener("click",event=>{
  const target=event.target instanceof Element?event.target:null;
@@ -2192,6 +2194,7 @@ async function refreshStaffAccess(session=currentAccountSession){
  if(!session?.access_token||!session?.user?.id){
   staffMenuLink.hidden=true;
   if(accountStaffLink)accountStaffLink.hidden=true;
+  if(staffAccessStatus){staffAccessStatus.textContent="Inicia sesión con Discord para comprobar Staff.";staffAccessStatus.hidden=false;}
   return;
  }
  try{
@@ -2200,8 +2203,9 @@ async function refreshStaffAccess(session=currentAccountSession){
   const authorized=response.ok&&result.authorized===true;
   staffMenuLink.hidden=!authorized;
   if(accountStaffLink)accountStaffLink.hidden=!authorized;
+  if(staffAccessStatus){staffAccessStatus.textContent=authorized?"Acceso Staff verificado.":(result.error||("No se pudo verificar Staff (HTTP "+response.status+")."));staffAccessStatus.hidden=authorized;}
   if(!authorized){
-   console.warn("Acceso Staff no autorizado:",result.error||("HTTP "+response.status));
+   console.warn("Acceso Staff no autorizado:",result.error||("HTTP "+response.status),result.diagnostics||[]);
    if(staffPage&&!staffPage.hidden){staffPage.hidden=true;staffPage.style.removeProperty("display");staffPage.setAttribute("hidden","");}
   }
  }catch(error){
