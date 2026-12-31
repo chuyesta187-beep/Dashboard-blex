@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   }
 
   const id = String((req.query && req.query.id) || "").trim();
-  if (!/^\\d{17,20}$/.test(id)) {
+  if (!/^\d{17,20}$/.test(id)) {
     return res.status(400).json({ error: "Introduce un Application ID válido de Discord.", code: "INVALID_ID" });
   }
 
