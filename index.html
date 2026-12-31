@@ -2476,7 +2476,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
         name: String(data.name || "Bot de Discord"),
         avatar: typeof data.avatar === "string" ? data.avatar : null
       };
-      try { localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot)); } catch (_) {}
+      try { localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot)); } catch (_) {}\n      try { checkedBot = bot; } catch (_) {}\n      try { if (typeof renderSavedBotDraft === "function") renderSavedBotDraft(); } catch (_) {}
 
       const name = document.getElementById("bot-found-name");
       const foundId = document.getElementById("bot-found-id");
