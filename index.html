@@ -2530,7 +2530,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
     try {
       bot = checkedBot || (typeof restorePendingBotVerification === "function" ? restorePendingBotVerification() : null);
     } catch (_) {}
-    if (!bot || !/^\\d{17,20}$/.test(String(bot.id || ""))) {
+    if (!bot || !/^[0-9]{17,20}$/.test(String(bot.id || ""))) {
       setStatus("Primero comprueba y selecciona un bot válido.", "#d5a33b");
       return;
     }
