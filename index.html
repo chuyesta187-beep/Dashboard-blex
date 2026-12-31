@@ -2509,5 +2509,60 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
   }, true);
 })();
 </script>
+
+<!-- Bottz bot ownership click fallback -->
+<script>
+(function () {
+  document.addEventListener("click", async function (event) {
+    const button = event.target && event.target.closest ? event.target.closest("#bot-continue") : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const status = document.getElementById("bot-verification-status");
+    const indicator = document.getElementById("bot-verification-indicator");
+    const setStatus = function (message, color) {
+      if (status) status.textContent = message;
+      if (indicator && color) indicator.style.background = color;
+    };
+
+    let bot = null;
+    try {
+      bot = checkedBot || (typeof restorePendingBotVerification === "function" ? restorePendingBotVerification() : null);
+    } catch (_) {}
+    if (!bot || !/^\\d{17,20}$/.test(String(bot.id || ""))) {
+      setStatus("Primero comprueba y selecciona un bot válido.", "#d5a33b");
+      return;
+    }
+
+    const session = typeof currentAccountSession !== "undefined" ? currentAccountSession : null;
+    if (!session || !session.user) {
+      setStatus("Inicia sesión con Discord en Bottz para verificar la propiedad.", "#d5a33b");
+      return;
+    }
+    if (!session.access_token || !session.provider_token) {
+      setStatus("Tu sesión no incluye el permiso de Discord necesario. Cierra sesión y vuelve a entrar aceptando los permisos solicitados.", "#d5a33b");
+      return;
+    }
+
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = "Verificando...";
+    setStatus("Consultando a Discord si tu cuenta administra esta aplicación...", "#d5a33b");
+    try {
+      localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot));
+      if (typeof verifyBotOwnership !== "function") {
+        throw new Error("No se pudo iniciar el proceso de verificación. Recarga Bottz e inténtalo otra vez.");
+      }
+      await verifyBotOwnership(session);
+    } catch (error) {
+      setStatus(error && error.message ? error.message : "No se pudo verificar la propiedad. Inténtalo de nuevo.", "#d5a33b");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText || "Verificar propiedad →";
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
