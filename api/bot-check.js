@@ -14,9 +14,9 @@ module.exports = async function handler(req, res) {
 
   try {
     // El formulario recibe un Application ID, no un ID de usuario.
-    // Discord expone los datos públicos de la aplicación en /applications/{id}/public.
+    // /rpc es el endpoint público de Discord que no requiere autenticación.
     const response = await fetch(
-      "https://discord.com/api/v10/applications/" + encodeURIComponent(id) + "/public",
+      "https://discord.com/api/v10/applications/" + encodeURIComponent(id) + "/rpc",
       {
         method: "GET",
         headers: {
