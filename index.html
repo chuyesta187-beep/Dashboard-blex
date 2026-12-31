@@ -863,7 +863,15 @@ async function loadAuth(){
   if(!/^https:\/\//i.test(data.url.trim()))throw new Error("SUPABASE_URL no parece una URL HTTPS válida.");
   authConfig=data;
   if(!window.supabase?.createClient)throw new Error("No se pudo cargar la librería de Supabase desde jsDelivr. Comprueba la conexión e inténtalo de nuevo.");
-  try{authClient=window.supabase.createClient(data.url.trim(),data.anonKey.trim());}
+  try{
+   authClient=window.supabase.createClient(data.url.trim(),data.anonKey.trim());
+   // Discord's provider token is returned only during the OAuth callback.
+   // Keep it for this browser tab because Supabase does not persist it on refresh.
+   authClient.auth.onAuthStateChange((event,session)=>{
+    if(session?.provider_token)sessionStorage.setItem("bottz_discord_provider_token",session.provider_token);
+    if(event==="SIGNED_OUT")sessionStorage.removeItem("bottz_discord_provider_token");
+   });
+  }
   catch(clientError){throw new Error("Supabase rechazó la configuración: "+readableError(clientError,"configuración inválida"));}
  }catch(error){
   authMessage(readableError(error,"No se pudo preparar el inicio de sesión."));
@@ -940,7 +948,12 @@ document.getElementById("auth-continue").addEventListener("click",async()=>{
   if(authClient){
   const {data}=await authClient.auth.getSession();
   if(data.session){
+   if(data.session.provider_token)sessionStorage.setItem("bottz_discord_provider_token",data.session.provider_token);
    showDiscordAccount(data.session);
+   if(sessionStorage.getItem("bottz_resume_bot_ownership")==="1"){
+    sessionStorage.removeItem("bottz_resume_bot_ownership");
+    setTimeout(()=>{const fresh=authClient?.auth?.getSession();Promise.resolve(fresh).then(result=>{const session=result?.data?.session;if(session)resumeBotOwnershipVerification({...session,provider_token:session.provider_token||sessionStorage.getItem("bottz_discord_provider_token")||null});});},300);
+   }
    if(sessionStorage.getItem("bottz_pending_server_vote")==="1"){
     sessionStorage.removeItem("bottz_pending_server_vote");
     authBackdrop.classList.remove("open");
@@ -2564,8 +2577,24 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
         throw new Error("Inicia sesión con Discord en Bottz antes de verificar la propiedad.");
       }
       currentAccountSession = session;
-      if (!session.access_token || !session.provider_token) {
-        throw new Error("Tu sesión no contiene el permiso de Discord necesario. Cierra sesión en Bottz y vuelve a entrar aceptando los permisos solicitados.");
+      const discordProviderToken = session.provider_token || sessionStorage.getItem("bottz_discord_provider_token") || null;
+      if (!session.access_token) throw new Error("Tu sesión de Bottz caducó. Vuelve a iniciar sesión.");
+      if (!discordProviderToken) {
+        localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot));
+        sessionStorage.setItem("bottz_resume_bot_ownership", "1");
+        const oauth = await authClient.auth.signInWithOAuth({
+          provider: "discord",
+          options: {
+            redirectTo: location.origin + "/",
+            scopes: "identify email guilds guilds.join applications.entitlements",
+            queryParams: { prompt: "consent" }
+          }
+        });
+        if (oauth?.error) throw new Error(oauth.error.message || "Discord no pudo volver a autorizar Bottz.");
+        if (!oauth?.data?.url) throw new Error("No se pudo abrir la autorización de Discord.");
+        setStatus("Abriendo Discord para renovar el permiso de verificación. Autoriza Bottz y volveremos aquí automáticamente.");
+        location.assign(oauth.data.url);
+        return;
       }
 
       localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot));
@@ -2576,7 +2605,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
           "Authorization": "Bearer " + session.access_token,
           "Accept": "application/json"
         },
-        body: JSON.stringify({ action: "verify", botId: bot.id, providerToken: session.provider_token }),
+        body: JSON.stringify({ action: "verify", botId: bot.id, providerToken: discordProviderToken }),
         cache: "no-store",
         signal: AbortSignal.timeout(25000)
       });
