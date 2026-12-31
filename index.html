@@ -1951,7 +1951,7 @@ document.getElementById("bot-check-button").addEventListener("click",async()=>{
   if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"No se pudo comprobar este bot.");
   if(!data || typeof data!=="object")throw new Error("Discord no devolvió los datos del bot. Comprueba el ID e inténtalo de nuevo.");
   const resolvedBotId=String(data.id||id).trim();
-  if(!/^\\d{17,20}$/.test(resolvedBotId))throw new Error("Discord no devolvió un ID válido para el bot. Comprueba el Application ID e inténtalo de nuevo.");
+  if(!/^\d{17,20}$/.test(resolvedBotId))throw new Error("Discord no devolvió un ID válido para el bot. Comprueba el Application ID e inténtalo de nuevo.");
   checkedBot={id:resolvedBotId,name:String(data.name||data.username||data.global_name||"Bot de Discord"),avatar:typeof data.avatar==="string"?data.avatar:null};
   localStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
   renderSavedBotDraft();
