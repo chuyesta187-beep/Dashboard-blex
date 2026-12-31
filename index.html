@@ -2521,42 +2521,77 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
 
     const status = document.getElementById("bot-verification-status");
     const indicator = document.getElementById("bot-verification-indicator");
+    const panel = document.getElementById("bot-verification-panel");
     const setStatus = function (message, color) {
       if (status) status.textContent = message;
-      if (indicator && color) indicator.style.background = color;
+      if (indicator) indicator.style.background = color || "#d5a33b";
+    };
+    const parseJson = async function (response) {
+      const raw = await response.text();
+      try { return raw ? JSON.parse(raw) : {}; }
+      catch (_) { throw new Error("Bottz recibió una respuesta inválida del servidor. Recarga la página e inténtalo otra vez."); }
     };
 
     let bot = null;
     try {
-      bot = checkedBot || (typeof restorePendingBotVerification === "function" ? restorePendingBotVerification() : null);
+      const saved = localStorage.getItem("bottz_pending_bot_verification");
+      if (saved) bot = JSON.parse(saved);
     } catch (_) {}
+    if (!bot && typeof checkedBot !== "undefined" && checkedBot) bot = checkedBot;
     if (!bot || !/^[0-9]{17,20}$/.test(String(bot.id || ""))) {
-      setStatus("Primero comprueba y selecciona un bot válido.", "#d5a33b");
+      setStatus("Primero comprueba el bot con su Application ID.", "#d5a33b");
       return;
     }
-
-    const session = typeof currentAccountSession !== "undefined" ? currentAccountSession : null;
-    if (!session || !session.user) {
-      setStatus("Inicia sesión con Discord en Bottz para verificar la propiedad.", "#d5a33b");
-      return;
-    }
-    if (!session.access_token || !session.provider_token) {
-      setStatus("Tu sesión no incluye el permiso de Discord necesario. Cierra sesión y vuelve a entrar aceptando los permisos solicitados.", "#d5a33b");
-      return;
-    }
+    bot = { id: String(bot.id), name: String(bot.name || "Bot de Discord"), avatar: typeof bot.avatar === "string" ? bot.avatar : null };
 
     button.disabled = true;
     const originalText = button.textContent;
     button.textContent = "Verificando...";
-    setStatus("Consultando a Discord si tu cuenta administra esta aplicación...", "#d5a33b");
+    if (panel) panel.hidden = false;
+    document.getElementById("bot-verification-bot-name").textContent = bot.name;
+    document.getElementById("bot-verification-bot-id").textContent = bot.id;
+    document.getElementById("bot-open-application-link").href = "https://discord.com/developers/applications/" + encodeURIComponent(bot.id) + "/information";
+    setStatus("Conectando con Discord para comprobar si tu cuenta es propietaria o pertenece al equipo de esta aplicación...");
+
     try {
-      localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot));
-      if (typeof verifyBotOwnership !== "function") {
-        throw new Error("No se pudo iniciar el proceso de verificación. Recarga Bottz e inténtalo otra vez.");
+      if (typeof loadAuth === "function" && !authClient) await loadAuth();
+      if (typeof authClient === "undefined" || !authClient) {
+        throw new Error("No se pudo cargar la sesión de Bottz. Recarga la página e inténtalo otra vez.");
       }
-      await verifyBotOwnership(session);
+      const sessionResult = await authClient.auth.getSession();
+      const session = sessionResult && sessionResult.data ? sessionResult.data.session : null;
+      if (!session || !session.user) {
+        throw new Error("Inicia sesión con Discord en Bottz antes de verificar la propiedad.");
+      }
+      currentAccountSession = session;
+      if (!session.access_token || !session.provider_token) {
+        throw new Error("Tu sesión no contiene el permiso de Discord necesario. Cierra sesión en Bottz y vuelve a entrar aceptando los permisos solicitados.");
+      }
+
+      localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot));
+      const response = await fetch("/api/bot-ownership", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token,
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ action: "verify", botId: bot.id, providerToken: session.provider_token }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000)
+      });
+      const result = await parseJson(response);
+      if (!response.ok || result.verified !== true) {
+        throw new Error(result.error || ("Discord no confirmó la propiedad (HTTP " + response.status + ")."));
+      }
+
+      localStorage.removeItem("bottz_pending_bot_verification");
+      localStorage.removeItem("bottz_bot_verification_challenge");
+      setStatus("Discord confirmó que tu cuenta tiene acceso a esta aplicación. Propiedad verificada.", "#36b37e");
+      if (typeof showBotDetails === "function") showBotDetails(bot);
     } catch (error) {
       setStatus(error && error.message ? error.message : "No se pudo verificar la propiedad. Inténtalo de nuevo.", "#d5a33b");
+      if (panel) panel.hidden = false;
     } finally {
       button.disabled = false;
       button.textContent = originalText || "Verificar propiedad →";
