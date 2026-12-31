@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
       : null;
 
     return res.status(200).json({
-      id: String(data.id),
+      id: String(data.id || id),
       name: data.global_name || data.username || "Discord Bot",
       username: data.username || null,
       avatar,
