@@ -2445,7 +2445,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
 
     if (card) card.hidden = true;
     if (next) next.hidden = true;
-    if (!/^\\d{17,20}$/.test(id)) {
+    if (!/^\d{17,20}$/.test(id)) {
       showStatus("Introduce un Application ID válido de Discord.");
       return;
     }
@@ -2476,7 +2476,9 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
         name: String(data.name || "Bot de Discord"),
         avatar: typeof data.avatar === "string" ? data.avatar : null
       };
-      try { localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot)); } catch (_) {}\n      try { checkedBot = bot; } catch (_) {}\n      try { if (typeof renderSavedBotDraft === "function") renderSavedBotDraft(); } catch (_) {}
+      try { localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot)); } catch (_) {}
+      try { checkedBot = bot; } catch (_) {}
+      try { if (typeof renderSavedBotDraft === "function") renderSavedBotDraft(); } catch (_) {}
 
       const name = document.getElementById("bot-found-name");
       const foundId = document.getElementById("bot-found-id");
