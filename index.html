@@ -1946,6 +1946,7 @@ function openBotSubmitPage(){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 document.getElementById("bot-open-form").addEventListener("click",()=>{
+ document.querySelector("#bot-submit-page > .emoji-submit-wrap").hidden=true;
  document.getElementById("bot-publishing-workspace").hidden=false;
  resetBotEntryView();
  document.getElementById("bot-lookup-card").hidden=false;
@@ -2396,35 +2397,11 @@ const languageNames={es:["ES","Español","🇪🇸"],en:["EN","English","🇺�
 function renderSavedBotDraft(){
  const list=document.getElementById("published-bots-list");
  if(!list)return;
- let bot=null;
- try{bot=JSON.parse(localStorage.getItem("bottz_pending_bot_verification")||"null");}catch{}
  list.replaceChildren();
- if(!bot||!/^[0-9]{17,20}$/.test(String(bot.id||""))){
-  const note=document.createElement("p");note.className="bot-submit-note";note.textContent="Todavía no has publicado ningún bot. Los bots aprobados aparecerán aquí.";list.appendChild(note);return;
- }
- const card=document.createElement("div");card.className="bot-found";card.style.marginTop="12px";
- const avatar=document.createElement("div");avatar.className="bot-found-fallback";avatar.textContent=(bot.name||"B").slice(0,1).toUpperCase();
- if(typeof bot.avatar==="string"&&bot.avatar){const img=document.createElement("img");img.src=bot.avatar;img.alt="";avatar.replaceChildren(img);}
- const copy=document.createElement("div");copy.className="bot-found-copy";
- const name=document.createElement("strong");name.textContent=bot.name||"Bot de Discord";
- const state=document.createElement("span");state.className="bot-submit-note";state.textContent="Borrador · publicación sin terminar";
- const id=document.createElement("small");id.textContent="ID: "+bot.id;
- copy.append(name,state,id);
- const button=document.createElement("button");button.type="button";button.className="bot-submit-primary";button.style.width="auto";button.style.padding="11px 15px";button.textContent="Continuar";
- button.addEventListener("click",async()=>{
-  openBotSubmitPage();
-  checkedBot={id:String(bot.id),name:String(bot.name||"Bot de Discord"),avatar:typeof bot.avatar==="string"?bot.avatar:null};
-  document.getElementById("bot-client-id").value=checkedBot.id;
-  document.getElementById("bot-found-name").textContent=checkedBot.name;
-  document.getElementById("bot-found-id").textContent=checkedBot.id;
-  renderBotAvatar(document.getElementById("bot-found-avatar"),checkedBot);
-  document.getElementById("bot-found-card").hidden=false;
-  document.getElementById("bot-continue").hidden=false;
-  document.getElementById("bot-lookup-card").hidden=false;
-  localStorage.setItem("bottz_pending_bot_verification",JSON.stringify(checkedBot));
-  await verifyBotOwnership(currentAccountSession);
- });
- card.append(avatar,copy,button);list.appendChild(card);
+ const note=document.createElement("p");
+ note.className="bot-submit-note";
+ note.textContent="Todavía no has publicado ningún bot. Los bots aprobados aparecerán aquí.";
+ list.appendChild(note);
 }
 function restoreActiveSection(){
  const section=localStorage.getItem("bottz_active_section")||"home";
@@ -2441,7 +2418,7 @@ function restoreActiveSection(){
  if(addSubpage==="servers")serverPage.hidden=false;
  if(addSubpage==="bots")botSubmitPage.hidden=false;
  if(addSubpage==="emojis")emojisPage.hidden=false;
- if(addSubpage==="bots"){const workspace=document.getElementById("bot-publishing-workspace");if(workspace)workspace.hidden=false;const lookup=document.getElementById("bot-lookup-card");if(lookup)lookup.hidden=false;resetBotEntryView();}
+ if(addSubpage==="bots"){const workspace=document.getElementById("bot-publishing-workspace");if(workspace)workspace.hidden=false;const botIntro=document.querySelector("#bot-submit-page > .emoji-submit-wrap");if(botIntro)botIntro.hidden=true;const lookup=document.getElementById("bot-lookup-card");if(lookup)lookup.hidden=false;resetBotEntryView();}
  if(section==="emojis"){emojiSubmitForm.hidden=true;emojiSubmitForm.style.display="none";document.getElementById("emoji-open-form").hidden=false;document.getElementById("emoji-open-form").style.display="block";}
  if(section==="bots"){
   resetBotEntryView();
@@ -2467,6 +2444,8 @@ document.getElementById("add-back").addEventListener("click",()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 });
 function returnToAddSelector(){
+ const botIntro=document.querySelector("#bot-submit-page > .emoji-submit-wrap");
+ if(botIntro)botIntro.hidden=false;
  closeStaffPage();
  localStorage.setItem("bottz_active_section","add");
  ["home-hero","bots","emojis-page","server-page","bot-submit-page","directory-empty-page"].forEach(id=>{
@@ -2489,6 +2468,8 @@ function openAddSubpage(type){
  if(type==="bots"){
   const workspace=document.getElementById("bot-publishing-workspace");
   if(workspace)workspace.hidden=false;
+  const botIntro=document.querySelector("#bot-submit-page > .emoji-submit-wrap");
+  if(botIntro)botIntro.hidden=true;
   const lookup=document.getElementById("bot-lookup-card");
   if(lookup)lookup.hidden=false;
   try{resetBotEntryView();}catch(error){console.error("No se pudo reiniciar el formulario de bot:",error);}
