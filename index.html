@@ -2714,39 +2714,54 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(fal
 })();
 </script>
 
-<!-- Selector de categorías: controlador independiente para evitar conflictos con otros eventos -->
+<!-- Selector de categorías: controlador independiente -->
 <style>
 #bot-new-category-trigger{position:relative;z-index:21;touch-action:manipulation}
 .bot-redesign-select-wrap{overflow:visible!important}
 #bot-new-categories{position:absolute!important;z-index:9999!important;display:none;top:calc(100% + 7px);left:0;right:0;max-height:280px;overflow-y:auto;overscroll-behavior:contain;background:#111;border:1px solid #383838;border-radius:12px;box-shadow:0 16px 38px #000b}
 #bot-new-categories:not([hidden]){display:block!important}
+#bot-preview-category{display:inline-flex;flex-wrap:wrap;gap:6px;white-space:normal}
 </style>
 <script>
 (function(){
  const trigger=document.getElementById("bot-new-category-trigger");
  const menu=document.getElementById("bot-new-categories");
- if(!trigger||!menu)return;
+ const count=document.getElementById("bot-new-category-count");
+ const label=document.getElementById("bot-new-category-label");
+ const preview=document.getElementById("bot-preview-category");
+ if(!trigger||!menu||!count||!label||!preview)return;
+ const inputs=Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+ function refresh(){
+  const chosen=inputs.filter(input=>input.checked).map(input=>input.value);
+  count.textContent=chosen.length+"/"+inputs.length+" seleccionadas";
+  label.textContent=chosen.length?chosen.join(", "):"Seleccionar categorías";
+  preview.textContent=chosen.length?chosen.join(" · "):"Categoría";
+ }
+ inputs.forEach(input=>{
+  input.addEventListener("change",refresh);
+  input.addEventListener("click",()=>setTimeout(refresh,0));
+ });
+ menu.addEventListener("change",refresh,true);
  function setOpen(open){
   trigger.setAttribute("aria-expanded",open?"true":"false");
   menu.hidden=!open;
   menu.style.display=open?"block":"none";
  }
- setOpen(false);
- document.addEventListener("click",function(event){
-  const target=event.target;
-  if(target&&target.closest&&target.closest("#bot-new-category-trigger")){
-   event.preventDefault();
-   event.stopImmediatePropagation();
-   setOpen(trigger.getAttribute("aria-expanded")!=="true");
-   return;
-  }
-  if(!target||!target.closest||!target.closest(".bot-redesign-select-wrap"))setOpen(false);
- },true);
- trigger.addEventListener("keydown",function(event){
+ trigger.addEventListener("click",event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  setOpen(trigger.getAttribute("aria-expanded")!=="true");
+ });
+ menu.addEventListener("click",event=>event.stopPropagation());
+ document.addEventListener("click",event=>{
+  if(!event.target.closest(".bot-redesign-select-wrap"))setOpen(false);
+ });
+ trigger.addEventListener("keydown",event=>{
   if(event.key==="Enter"||event.key===" "||event.key==="ArrowDown"){
    event.preventDefault();setOpen(trigger.getAttribute("aria-expanded")!=="true");
   }else if(event.key==="Escape")setOpen(false);
  });
+ refresh();
 })();
 </script>
 </body>
