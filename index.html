@@ -2421,5 +2421,91 @@ window.addEventListener("click",event=>{
 restoreActiveSection();
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){setMenu(false);languageToggle.setAttribute("aria-expanded","false");languageList.hidden=true}});
 </script>
+
+<!-- Bottz bot-check click fallback -->
+<script>
+(function () {
+  document.addEventListener("click", async function (event) {
+    const button = event.target && event.target.closest ? event.target.closest("#bot-check-button") : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const input = document.getElementById("bot-client-id");
+    const status = document.getElementById("bot-check-status");
+    const card = document.getElementById("bot-found-card");
+    const next = document.getElementById("bot-continue");
+    const id = String(input && input.value || "").trim();
+    const showStatus = function (message) {
+      if (status) {
+        status.textContent = message;
+        status.hidden = false;
+      }
+    };
+
+    if (card) card.hidden = true;
+    if (next) next.hidden = true;
+    if (!/^\\d{17,20}$/.test(id)) {
+      showStatus("Introduce un Application ID válido de Discord.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Comprobando...";
+    showStatus("Consultando la aplicación en Discord...");
+    try {
+      const response = await fetch("/api/bot-check?id=" + encodeURIComponent(id), {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      const raw = await response.text();
+      let data;
+      try { data = raw ? JSON.parse(raw) : {}; }
+      catch (_) { throw new Error("Bottz recibió una respuesta no válida. Recarga la página e inténtalo otra vez."); }
+
+      if (!response.ok) {
+        throw new Error(data && data.error ? data.error : "No se pudo comprobar la aplicación en Discord.");
+      }
+      if (!data || String(data.id || "") !== id || !data.isBot) {
+        throw new Error("Discord no confirmó que esta aplicación tenga un bot asociado.");
+      }
+
+      const bot = {
+        id: id,
+        name: String(data.name || "Bot de Discord"),
+        avatar: typeof data.avatar === "string" ? data.avatar : null
+      };
+      try { localStorage.setItem("bottz_pending_bot_verification", JSON.stringify(bot)); } catch (_) {}
+
+      const name = document.getElementById("bot-found-name");
+      const foundId = document.getElementById("bot-found-id");
+      const avatar = document.getElementById("bot-found-avatar");
+      if (name) name.textContent = bot.name;
+      if (foundId) foundId.textContent = bot.id;
+      if (avatar) {
+        avatar.replaceChildren();
+        if (bot.avatar) {
+          const image = document.createElement("img");
+          image.src = bot.avatar;
+          image.alt = "";
+          avatar.appendChild(image);
+        } else {
+          avatar.textContent = bot.name.slice(0, 1).toUpperCase();
+        }
+      }
+      if (card) card.hidden = false;
+      if (next) next.hidden = false;
+      showStatus("Bot encontrado en Discord.");
+      window.dispatchEvent(new CustomEvent("bottz:bot-checked", { detail: bot }));
+    } catch (error) {
+      showStatus(error && error.message ? error.message : "No se pudo comprobar el bot. Inténtalo de nuevo.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Comprobar bot";
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
