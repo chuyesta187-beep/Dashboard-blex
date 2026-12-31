@@ -474,6 +474,21 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .bot-validation-summary{display:none;margin:0 0 18px;padding:13px 15px;border:1px solid #71383d;border-radius:12px;background:#241315;color:#ffd4d6;font-size:13px;line-height:1.5}
 .bot-validation-summary.visible{display:block}
 @media(prefers-reduced-motion:no-preference){.bot-field-error{animation:botErrorIn .16s ease-out}@keyframes botErrorIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Rediseño minimalista del formulario de publicación */
+#bot-details-form>.bot-redesign-fields{display:grid!important;gap:20px;margin-top:24px}
+#bot-details-form>:not(.bot-redesign-fields){display:none!important}
+.bot-redesign-fields .bot-redesign-intro{margin:0 0 2px;color:#a7a7a7;font-size:14px;line-height:1.6}
+.bot-redesign-fields .bot-redesign-field{display:grid;gap:9px;margin:0;color:#f4f4f4;font-size:14px;font-weight:650}
+.bot-redesign-fields .bot-redesign-field input,.bot-redesign-fields .bot-redesign-field textarea{width:100%;box-sizing:border-box;border:1px solid #343434;border-radius:13px;background:#090909;color:#fff;padding:15px 16px;font:inherit;font-weight:400;outline:none;transition:border-color .18s,box-shadow .18s}
+.bot-redesign-fields .bot-redesign-field textarea{min-height:190px;resize:vertical;line-height:1.6}
+.bot-redesign-fields .bot-redesign-field input:focus,.bot-redesign-fields .bot-redesign-field textarea:focus{border-color:#aaa;box-shadow:0 0 0 3px #ffffff0b}
+.bot-redesign-fields .bot-redesign-help{color:#929292;font-size:12px;font-weight:450;line-height:1.5}
+.bot-redesign-fields .bot-redesign-count{color:#aaa;font-size:12px;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.bot-redesign-fields .bot-redesign-submit{width:100%;padding:15px 18px;border:0;border-radius:13px;background:#f4f4f4;color:#111;font:inherit;font-weight:750;cursor:pointer;transition:opacity .18s,transform .18s}
+.bot-redesign-fields .bot-redesign-submit:hover{opacity:.9;transform:translateY(-1px)}
+.bot-redesign-fields .bot-redesign-submit:active{transform:translateY(0)}
+.bot-redesign-fields .bot-redesign-status{min-height:18px;margin:0;color:#999;font-size:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -757,6 +772,14 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
  <section class="bot-submit-card" id="bot-details-card" hidden>
   <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Cambiar bot</button></div>
   <form id="bot-details-form" novalidate>
+  <div class="bot-redesign-fields" id="bot-redesign-fields">
+   <p class="bot-redesign-intro">Presenta tu bot a la comunidad de Bottz con una frase clara y una descripción que explique qué ofrece.</p>
+   <label class="bot-redesign-field">Frase corta *<input id="bot-new-short" type="text" maxlength="150" placeholder="Describe tu bot en una frase" autocomplete="off"><span class="bot-redesign-help">Una presentación breve para que todos sepan qué hace tu bot.</span><span class="bot-redesign-count" id="bot-new-short-count">0/150</span></label>
+   <label class="bot-redesign-field">Añadir descripción *<textarea id="bot-new-description" minlength="60" maxlength="8192" placeholder="Escribe una descripción completa de tu bot..."></textarea><span class="bot-redesign-help">La descripción debe tener un mínimo de 60 caracteres.</span><span class="bot-redesign-count" id="bot-new-description-count">0/60 caracteres mínimos</span></label>
+   <button class="bot-redesign-submit" id="bot-new-submit" type="button">Subir</button>
+   <p class="bot-redesign-status" id="bot-new-status" aria-live="polite"></p>
+  </div>
+  
    <div class="bot-validation-summary" id="bot-submit-validation-summary" role="alert" aria-live="polite"></div>
    <label class="bot-submit-field">Descripción corta *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
    <label class="bot-submit-field">Descripción detallada (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
@@ -2228,6 +2251,11 @@ function botValidateSubmission(form){
  const summary=document.getElementById("bot-submit-validation-summary");if(summary)summary.classList.remove("visible");return true;
 }
 document.getElementById("bot-details-form").addEventListener("input",event=>{const target=event.target;if(target.matches("input,textarea,select"))botClearFieldError(target);const summary=document.getElementById("bot-submit-validation-summary");if(summary&& !document.querySelector("#bot-details-form .bot-field-error"))summary.classList.remove("visible");});
+document.getElementById("bot-details-form").addEventListener("submit",event=>{event.preventDefault();event.stopImmediatePropagation();},true);
+const botNewShort=document.getElementById("bot-new-short");
+const botNewDescription=document.getElementById("bot-new-description");
+botNewShort.addEventListener("input",()=>{document.getElementById("bot-new-short-count").textContent=botNewShort.value.length+"/150";});
+botNewDescription.addEventListener("input",()=>{const n=botNewDescription.value.trim().length;document.getElementById("bot-new-description-count").textContent=n+"/60 caracteres mínimos";});
 document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
  const status=document.getElementById("bot-submit-status"),form=event.currentTarget,submitButton=form.querySelector('button[type="submit"]');
