@@ -2264,9 +2264,10 @@ const botNewCategoryMenu=document.getElementById("bot-new-categories");
 const botNewCategoryTrigger=document.getElementById("bot-new-category-trigger");
 const botNewCategoryLabel=document.getElementById("bot-new-category-label");
 const botNewCategoryInputs=botNewCategoryMenu.querySelectorAll('input[type="checkbox"]');
-botNewCategoryTrigger.addEventListener("click",()=>{const open=botNewCategoryTrigger.getAttribute("aria-expanded")==="true";botNewCategoryTrigger.setAttribute("aria-expanded",String(!open));botNewCategoryMenu.hidden=open;});
-botNewCategoryInputs.forEach(input=>input.addEventListener("change",()=>{const selected=[...botNewCategoryInputs].filter(item=>item.checked).map(item=>item.value);document.getElementById("bot-new-category-count").textContent=selected.length+"/8 seleccionadas";botNewCategoryLabel.textContent=selected.length?selected.join(", "):"Seleccionar categorías";}));
-document.addEventListener("click",event=>{if(!event.target.closest(".bot-redesign-select-wrap")){botNewCategoryMenu.hidden=true;botNewCategoryTrigger.setAttribute("aria-expanded","false");}});
+botNewCategoryTrigger.onclick=event=>{event.preventDefault();event.stopPropagation();const open=botNewCategoryTrigger.getAttribute("aria-expanded")==="true";botNewCategoryTrigger.setAttribute("aria-expanded",String(!open));botNewCategoryMenu.hidden=open;botNewCategoryMenu.style.display=open?"none":"block";};
+botNewCategoryMenu.addEventListener("click",event=>event.stopPropagation());
+botNewCategoryInputs.forEach(input=>input.addEventListener("change",()=>{const selected=[...botNewCategoryInputs].filter(item=>item.checked).map(item=>item.value);document.getElementById("bot-new-category-count").textContent=selected.length+"/19 seleccionadas";botNewCategoryLabel.textContent=selected.length?selected.join(", "):"Seleccionar categorías";}));
+document.addEventListener("click",event=>{if(!event.target.closest(".bot-redesign-select-wrap")){botNewCategoryMenu.hidden=true;botNewCategoryMenu.style.display="none";botNewCategoryTrigger.setAttribute("aria-expanded","false");}});
 document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
  const status=document.getElementById("bot-submit-status"),form=event.currentTarget,submitButton=form.querySelector('button[type="submit"]');
