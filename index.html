@@ -465,7 +465,16 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 /* Ocultar siempre los accesos Staff cuando no hay autorización */
 #staff-menu-link[hidden],#account-staff-link[hidden]{display:none!important}
 .vote-backdrop{position:fixed;inset:0;z-index:35;display:none;place-items:center;padding:18px;background:#000d}.vote-backdrop.open{display:grid}.vote-dialog{width:min(430px,100%);padding:24px;border:1px solid #383838;border-radius:14px;background:#101010;box-shadow:0 24px 80px #0009}.vote-dialog h2{margin:0 0 9px;font-size:23px}.vote-dialog p{color:#aaa;line-height:1.5;font-size:14px}.vote-modal-status{min-height:18px}.vote-modal-actions{display:flex;gap:10px}.vote-modal-actions button{flex:1;padding:11px;border:1px solid #444;border-radius:8px;background:#1a1a1a;color:#eee;font:inherit;font-weight:650}#vote-turnstile-widget{min-height:65px;margin-top:14px}
- .account-votes-list{display:grid;gap:10px;margin-top:15px}.account-vote-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #303030;border-radius:12px;background:#151515}.account-vote-item img,.account-vote-fallback{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover}.account-vote-fallback{display:grid;place-items:center;background:#28243c;color:#c9bdff;font-weight:750}.account-vote-item strong{display:block}.account-vote-item small{display:block;color:#aaa;margin-top:3px}.account-vote-item p{margin:6px 0 0!important;font-size:13px!important}</style>
+ .account-votes-list{display:grid;gap:10px;margin-top:15px}.account-vote-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #303030;border-radius:12px;background:#151515}.account-vote-item img,.account-vote-fallback{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover}.account-vote-fallback{display:grid;place-items:center;background:#28243c;color:#c9bdff;font-weight:750}.account-vote-item strong{display:block}.account-vote-item small{display:block;color:#aaa;margin-top:3px}.account-vote-item p{margin:6px 0 0!important;font-size:13px!important}
+/* Validación por campo: clara, moderna y accesible */
+.bot-field-error{display:flex;align-items:flex-start;gap:8px;margin:2px 0 0;padding:10px 12px;border:1px solid #71383d;border-radius:10px;background:#241315;color:#ffb4b8;font-size:12px;font-weight:550;line-height:1.45}
+.bot-field-error:before{content:"!";display:grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;background:#ff777f;color:#21090b;font-size:11px;font-weight:900}
+.bot-field-invalid{border-color:#e56b74!important;box-shadow:0 0 0 3px #e56b7418!important}
+.bot-submit-field:has(.bot-field-error),.bot-extra-section:has(.bot-field-error){scroll-margin-top:24px}
+.bot-validation-summary{display:none;margin:0 0 18px;padding:13px 15px;border:1px solid #71383d;border-radius:12px;background:#241315;color:#ffd4d6;font-size:13px;line-height:1.5}
+.bot-validation-summary.visible{display:block}
+@media(prefers-reduced-motion:no-preference){.bot-field-error{animation:botErrorIn .16s ease-out}@keyframes botErrorIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
@@ -747,7 +756,8 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
  </section>
  <section class="bot-submit-card" id="bot-details-card" hidden>
   <div class="bot-found"><div id="bot-details-avatar" class="bot-found-fallback">B</div><div class="bot-found-copy"><strong id="bot-details-name">Tu bot</strong><small>ID: <span id="bot-details-id"></span></small></div><button class="bot-submit-secondary" id="bot-change" type="button">Cambiar bot</button></div>
-  <form id="bot-details-form">
+  <form id="bot-details-form" novalidate>
+   <div class="bot-validation-summary" id="bot-submit-validation-summary" role="alert" aria-live="polite"></div>
    <label class="bot-submit-field">Descripción corta *<input id="bot-short-description" maxlength="150" required placeholder="Una frase breve sobre lo que hace tu bot"><small id="bot-short-count">0/150</small></label>
    <label class="bot-submit-field">Descripción detallada (Markdown) *<textarea id="bot-long-description" minlength="100" maxlength="8192" required placeholder="Explica los comandos, funciones y características de tu bot..."></textarea><small id="bot-long-count">Mínimo 100 caracteres · 0/8192</small></label>
    <div class="bot-submit-field">Categorías * <small id="bot-category-count">0/12 seleccionadas</small><div class="bot-category-picker"><button class="bot-category-trigger" id="bot-category-trigger" type="button" aria-expanded="false" aria-controls="bot-category-grid"><span id="bot-category-selection-label">Seleccionar categorías</span><span class="bot-category-chevron" aria-hidden="true"></span></button><div class="bot-category-menu" id="bot-category-grid" hidden></div></div></div>
@@ -2183,15 +2193,47 @@ botTagsInput.addEventListener("input",()=>{
  botTagsInput.setCustomValidity(tags.length>5?"Puedes añadir un máximo de 5 etiquetas.":"");
 });
 
+function botClearFieldError(target){
+ if(!target)return;
+ target.classList?.remove("bot-field-invalid");
+ const old=target.parentElement?.querySelector(":scope > .bot-field-error");if(old)old.remove();
+}
+function botSetFieldError(target,message){
+ if(!target)return;
+ botClearFieldError(target);
+ target.classList?.add("bot-field-invalid");
+ const error=document.createElement("small");error.className="bot-field-error";error.setAttribute("role","alert");error.textContent=message;
+ target.insertAdjacentElement("afterend",error);
+}
+function botValidateSubmission(form){
+ form.querySelectorAll(".bot-field-error").forEach(node=>node.remove());
+ form.querySelectorAll(".bot-field-invalid").forEach(node=>node.classList.remove("bot-field-invalid"));
+ const errors=[];const field=(id,message)=>{const el=document.getElementById(id);if(!el)return;const value=String(el.value||"").trim();if(!value){botSetFieldError(el,message);errors.push(el);return;}return value;};
+ const short=field("bot-short-description","Escribe una descripción corta para presentar tu bot.");
+ const long=field("bot-long-description","Añade una descripción detallada de al menos 100 caracteres.");
+ const longEl=document.getElementById("bot-long-description");if(long&&long.length<100){botSetFieldError(longEl,"La descripción necesita al menos 100 caracteres. Actualmente tiene "+long.length+".");errors.push(longEl);}
+ if(!checkedBot){const el=document.getElementById("bot-client-id");botSetFieldError(el,"Primero comprueba el Application ID y verifica la propiedad del bot.");errors.push(el);}
+ if(!selectedBotCategories.length){const el=document.getElementById("bot-category-trigger");botSetFieldError(el,"Selecciona al menos una categoría para clasificar tu bot.");errors.push(el);}
+ const commandItems=[...botCommandList.querySelectorAll(".bot-command-item")];let validCommands=0;
+ if(!commandItems.length){botSetFieldError(document.getElementById("bot-add-command"),"Añade al menos un comando principal.");errors.push(document.getElementById("bot-add-command"));}
+ commandItems.forEach((item,index)=>{const name=item.querySelector(".bot-command-name"),desc=item.querySelector(".bot-command-description");let bad=false;if(!name.value.trim()){botSetFieldError(name,"Escribe el nombre del comando "+(index+1)+".");errors.push(name);bad=true;}if(!desc.value.trim()){botSetFieldError(desc,"Explica qué hace este comando.");errors.push(desc);bad=true;}if(!bad)validCommands++;});
+ if(commandItems.length&&!validCommands&&!errors.some(el=>el.closest(".bot-command-item"))){const el=commandItems[0].querySelector(".bot-command-name");botSetFieldError(el,"Completa al menos un comando con su descripción.");errors.push(el);}
+ [...botPermissionList.querySelectorAll(".bot-permission-item")].forEach(item=>{const reason=item.querySelector(".bot-permission-reason");if(!reason.value.trim()){botSetFieldError(reason,"Explica por qué tu bot necesita el permiso «"+(item.dataset.permission||"seleccionado")+"».");errors.push(reason);}});
+ const tagsEl=document.getElementById("bot-tags");const tags=tagsEl.value.split(",").map(x=>x.trim()).filter(Boolean);if(tags.length>5){botSetFieldError(tagsEl,"Has añadido "+tags.length+" etiquetas. El máximo permitido es 5.");errors.push(tagsEl);}
+ const invite=field("bot-invite-url","Añade el enlace OAuth2 para invitar al bot.");if(invite){try{const u=new URL(invite);if(u.protocol!=="https:"||u.hostname!=="discord.com"||!u.pathname.startsWith("/oauth2/authorize"))throw 0;}catch{const el=document.getElementById("bot-invite-url");botSetFieldError(el,"Usa un enlace válido de invitación de Discord (https://discord.com/oauth2/authorize...).");errors.push(el);}}
+ for(const id of ["bot-website-url","bot-support-url","bot-other-links"]){const el=document.getElementById(id),value=el.value.trim();if(value){try{const u=new URL(value);if(!["http:","https:"].includes(u.protocol))throw 0;}catch{botSetFieldError(el,"Introduce un enlace completo que comience por https://.");errors.push(el);}}}
+ const github=document.getElementById("bot-github"),gh=github.value.trim();if(gh&&!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(gh)){botSetFieldError(github,"Formato esperado: propietario/repositorio (por ejemplo, usuario/mi-bot).");errors.push(github);}
+ const ownership=document.getElementById("bot-ownership-confirm");if(!ownership.checked){botSetFieldError(ownership.parentElement,"Confirma que tienes autorización para publicar este bot.");errors.push(ownership);}
+ if(errors.length){const first=errors[0];const summary=document.getElementById("bot-submit-validation-summary");if(summary){summary.textContent="Hay "+errors.length+" "+(errors.length===1?"campo que necesita":"campos que necesitan")+" tu atención. Cada error aparece debajo del campo correspondiente.";summary.classList.add("visible");}first.scrollIntoView({behavior:"smooth",block:"center"});first.focus?.({preventScroll:true});return false;}
+ const summary=document.getElementById("bot-submit-validation-summary");if(summary)summary.classList.remove("visible");return true;
+}
+document.getElementById("bot-details-form").addEventListener("input",event=>{const target=event.target;if(target.matches("input,textarea,select"))botClearFieldError(target);const summary=document.getElementById("bot-submit-validation-summary");if(summary&& !document.querySelector("#bot-details-form .bot-field-error"))summary.classList.remove("visible");});
 document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
  const status=document.getElementById("bot-submit-status"),form=event.currentTarget,submitButton=form.querySelector('button[type="submit"]');
- if(!checkedBot||selectedBotCategories.length===0){status.textContent="Selecciona al menos una categoría y comprueba el bot.";return;}
- const commands=[...botCommandList.querySelectorAll(".bot-command-item")].map(item=>({name:item.querySelector(".bot-command-name")?.value.trim()||"",description:item.querySelector(".bot-command-description")?.value.trim()||""})).filter(x=>x.name&&x.description);
- if(!commands.length){status.textContent="Añade al menos un comando y explica qué hace.";return;}
+ if(!botValidateSubmission(form)){status.textContent="Revisa los errores señalados en cada campo antes de enviar.";return;}
+ const commands=[...botCommandList.querySelectorAll(".bot-command-item")].map(item=>({name:item.querySelector(".bot-command-name")?.value.trim()||"",description:item.querySelector(".bot-command-description")?.value.trim()||""}));
  const permissions=[...botPermissionList.querySelectorAll(".bot-permission-item")].map(item=>({name:item.dataset.permission||"",reason:item.querySelector(".bot-permission-reason")?.value.trim()||""}));
- if(permissions.some(x=>!x.reason)){status.textContent="Explica para qué necesita cada permiso seleccionado.";return;}
- if(!document.getElementById("bot-ownership-confirm").checked){status.textContent="Confirma que eres propietario del bot o tienes permiso para publicarlo.";return;}
  try{
   if(!authClient)await loadAuth();
   const sr=await authClient.auth.getSession(),session=sr.data?.session||currentAccountSession;
