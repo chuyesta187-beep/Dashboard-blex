@@ -778,7 +778,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <label class="bot-redesign-field">Frase corta *<input id="bot-new-short" type="text" maxlength="150" placeholder="Describe tu bot en una frase" autocomplete="off"><span class="bot-redesign-help">Una presentación breve para que todos sepan qué hace tu bot.</span><span class="bot-redesign-count" id="bot-new-short-count">0/150</span></label>
    <label class="bot-redesign-field">Añadir descripción *<textarea id="bot-new-description" minlength="60" maxlength="8192" placeholder="Escribe una descripción completa de tu bot..."></textarea><span class="bot-redesign-help">La descripción debe tener un mínimo de 60 caracteres.</span><span class="bot-redesign-count" id="bot-new-description-count">0/60 caracteres mínimos</span></label>
    <fieldset class="bot-redesign-categories"><legend>Categorías *</legend><div class="bot-redesign-select-wrap"><button class="bot-redesign-select-trigger" id="bot-new-category-trigger" type="button" aria-expanded="false" aria-controls="bot-new-categories"><span id="bot-new-category-label">Seleccionar categorías</span><span class="bot-redesign-select-chevron" aria-hidden="true">⌄</span></button><div class="bot-redesign-select-menu" id="bot-new-categories" hidden>
-    <label><input type="checkbox" value="Tickets"><span>Tickets</span></label><label><input type="checkbox" value="Música"><span>Música</span></label><label><input type="checkbox" value="Moderación"><span>Moderación</span></label><label><input type="checkbox" value="Diversión"><span>Diversión</span></label><label><input type="checkbox" value="Juegos"><span>Juegos</span></label><label><input type="checkbox" value="Verificación"><span>Verificación</span></label><label><input type="checkbox" value="Completo"><span>Completo</span></label><label><input type="checkbox" value="Otro"><span>Otro</span></label><label><input type="checkbox" value="Utilidad"><span>⚙️ Utilidad</span></label><label><input type="checkbox" value="Entretenimiento"><span>😂 Entretenimiento</span></label><label><input type="checkbox" value="Seguridad"><span>🔒 Seguridad</span></label><label><input type="checkbox" value="Inteligencia artificial"><span>🤖 Inteligencia artificial</span></label><label><input type="checkbox" value="Niveles y XP"><span>📈 Niveles y XP</span></label><label><input type="checkbox" value="Economía"><span>💰 Economía</span></label><label><input type="checkbox" value="Bienvenida"><span>👋 Bienvenida</span></label><label><input type="checkbox" value="Sorteos"><span>🎁 Sorteos</span></label><label><input type="checkbox" value="Notificaciones"><span>🔔 Notificaciones</span></label><label><input type="checkbox" value="Roles y autoroles"><span>🎭 Roles y autoroles</span></label><label><input type="checkbox" value="Estadísticas"><span>📊 Estadísticas</span></label>
+    <label><input type="checkbox" value="Tickets"><span>Tickets</span></label><label><input type="checkbox" value="Música"><span>Música</span></label><label><input type="checkbox" value="Moderación"><span>Moderación</span></label><label><input type="checkbox" value="Diversión"><span>Diversión</span></label><label><input type="checkbox" value="Juegos"><span>Juegos</span></label><label><input type="checkbox" value="Verificación"><span>Verificación</span></label><label><input type="checkbox" value="Completo"><span>Completo</span></label><label><input type="checkbox" value="Otro"><span>Otro</span></label><label><input type="checkbox" value="Utilidad"><span>Utilidad</span></label><label><input type="checkbox" value="Entretenimiento"><span>Entretenimiento</span></label><label><input type="checkbox" value="Seguridad"><span>Seguridad</span></label><label><input type="checkbox" value="Inteligencia artificial"><span>Inteligencia artificial</span></label><label><input type="checkbox" value="Niveles y XP"><span>Niveles y XP</span></label><label><input type="checkbox" value="Economía"><span>Economía</span></label><label><input type="checkbox" value="Bienvenida"><span>Bienvenida</span></label><label><input type="checkbox" value="Sorteos"><span>Sorteos</span></label><label><input type="checkbox" value="Notificaciones"><span>Notificaciones</span></label><label><input type="checkbox" value="Roles y autoroles"><span>Roles y autoroles</span></label><label><input type="checkbox" value="Estadísticas"><span>Estadísticas</span></label>
    </div></div><span class="bot-redesign-count" id="bot-new-category-count">0/19 seleccionadas</span></fieldset>
    <button class="bot-redesign-submit" id="bot-new-submit" type="button">Subir</button>
    <p class="bot-redesign-status" id="bot-new-status" aria-live="polite"></p>
@@ -2267,7 +2267,29 @@ const botNewCategoryLabel=document.getElementById("bot-new-category-label");
 const botNewCategoryInputs=botNewCategoryMenu.querySelectorAll('input[type="checkbox"]');
 botNewCategoryTrigger.onclick=null;
 botNewCategoryMenu.addEventListener("click",event=>event.stopPropagation());
-botNewCategoryInputs.forEach(input=>input.addEventListener("change",()=>{const selected=[...botNewCategoryInputs].filter(item=>item.checked).map(item=>item.value);document.getElementById("bot-new-category-count").textContent=selected.length+"/19 seleccionadas";botNewCategoryLabel.textContent=selected.length?selected.join(", "):"Seleccionar categorías";}));
+function updateBotNewCategories(){
+ const selected=[...botNewCategoryInputs].filter(item=>item.checked).map(item=>item.value);
+ const count=document.getElementById("bot-new-category-count");
+ if(count)count.textContent=selected.length+"/19 seleccionadas";
+ botNewCategoryLabel.textContent=selected.length?selected.join(", "):"Seleccionar categorías";
+ const preview=document.getElementById("bot-preview-category");
+ if(preview){
+  preview.replaceChildren();
+  if(selected.length){
+   selected.forEach(name=>{
+    const tag=document.createElement("span");
+    tag.textContent=name;
+    preview.appendChild(tag);
+   });
+  }else{
+   preview.textContent="Categoría";
+  }
+ }
+}
+document.addEventListener("change",event=>{
+ if(event.target&&event.target.matches("#bot-new-categories input[type='checkbox']"))updateBotNewCategories();
+},true);
+updateBotNewCategories();
 document.addEventListener("click",event=>{if(!event.target.closest(".bot-redesign-select-wrap")){botNewCategoryMenu.hidden=true;botNewCategoryMenu.style.display="none";botNewCategoryTrigger.setAttribute("aria-expanded","false");}});
 document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
