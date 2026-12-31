@@ -8,28 +8,24 @@ module.exports = async function handler(req, res) {
   }
 
   const id = String((req.query && req.query.id) || "").trim();
-  if (!/^\d{17,20}$/.test(id)) {
+  if (!/^\\d{17,20}$/.test(id)) {
     return res.status(400).json({ error: "Introduce un Application ID válido de Discord.", code: "INVALID_ID" });
   }
 
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token || !token.trim()) {
-    return res.status(503).json({
-      error: "Falta configurar DISCORD_BOT_TOKEN en Vercel. No necesitas iniciar sesión otra vez.",
-      code: "BOT_TOKEN_MISSING"
-    });
-  }
-
   try {
-    const response = await fetch("https://discord.com/api/v10/users/" + encodeURIComponent(id), {
-      method: "GET",
-      headers: {
-        Authorization: "Bot " + token.trim(),
-        Accept: "application/json",
-        "User-Agent": "Bottz Bot Directory"
-      },
-      signal: AbortSignal.timeout(10000)
-    });
+    // El formulario recibe un Application ID, no un ID de usuario.
+    // Discord expone los datos públicos de la aplicación en /applications/{id}/public.
+    const response = await fetch(
+      "https://discord.com/api/v10/applications/" + encodeURIComponent(id) + "/public",
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Bottz Bot Directory"
+        },
+        signal: AbortSignal.timeout(10000)
+      }
+    );
 
     const raw = await response.text();
     let data = {};
@@ -42,20 +38,14 @@ module.exports = async function handler(req, res) {
     if (!response.ok) {
       if (response.status === 404) {
         return res.status(404).json({
-          error: "Discord no encuentra una cuenta de bot con ese ID. Comprueba que copiaste el Application ID correcto.",
-          code: "DISCORD_USER_NOT_FOUND"
+          error: "Discord no encuentra una aplicación pública con ese Application ID. Comprueba el número e inténtalo de nuevo.",
+          code: "APPLICATION_NOT_FOUND"
         });
       }
-      if (response.status === 401) {
-        return res.status(503).json({
-          error: "Discord rechazó el token de Bottz. Revisa DISCORD_BOT_TOKEN en las variables de Vercel.",
-          code: "DISCORD_TOKEN_INVALID"
-        });
-      }
-      if (response.status === 403) {
+      if (response.status === 401 || response.status === 403) {
         return res.status(502).json({
-          error: "Discord no permitió consultar esa cuenta. Comprueba que el ID corresponde al bot y vuelve a intentarlo.",
-          code: "DISCORD_FORBIDDEN"
+          error: "Discord no permitió consultar los datos públicos de esa aplicación.",
+          code: "DISCORD_APPLICATION_FORBIDDEN"
         });
       }
       if (response.status === 429) {
@@ -70,22 +60,27 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (!data || data.bot !== true) {
+    const bot = data && data.bot && typeof data.bot === "object" ? data.bot : null;
+    if (!data || !data.id || !bot) {
       return res.status(400).json({
-        error: "Ese ID existe, pero Discord no lo identifica como una cuenta de bot. Usa el Application ID del bot.",
-        code: "NOT_A_BOT"
+        error: "La aplicación existe, pero Discord no devuelve un usuario de bot asociado. Comprueba que sea una aplicación de bot.",
+        code: "APPLICATION_HAS_NO_BOT"
       });
     }
 
-    const avatar = data.avatar
-      ? "https://cdn.discordapp.com/avatars/" + data.id + "/" + data.avatar + ".png?size=128"
+    const applicationId = String(data.id || id);
+    const botAvatar = bot.avatar && bot.id
+      ? "https://cdn.discordapp.com/avatars/" + encodeURIComponent(bot.id) + "/" + encodeURIComponent(bot.avatar) + ".png?size=128"
+      : null;
+    const applicationIcon = data.icon
+      ? "https://cdn.discordapp.com/app-icons/" + encodeURIComponent(applicationId) + "/" + encodeURIComponent(data.icon) + ".png?size=128"
       : null;
 
     return res.status(200).json({
-      id: String(data.id || id),
-      name: data.global_name || data.username || "Discord Bot",
-      username: data.username || null,
-      avatar,
+      id: applicationId,
+      name: String(data.name || bot.global_name || bot.username || "Bot de Discord"),
+      username: bot.username || null,
+      avatar: botAvatar || applicationIcon,
       isBot: true
     });
   } catch (error) {
