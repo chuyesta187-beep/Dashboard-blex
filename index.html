@@ -489,6 +489,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
 .bot-redesign-fields .bot-redesign-submit:hover{opacity:.9;transform:translateY(-1px)}
 .bot-redesign-fields .bot-redesign-submit:active{transform:translateY(0)}
 .bot-redesign-fields .bot-redesign-status{min-height:18px;margin:0;color:#999;font-size:12px;line-height:1.5}
+.bot-redesign-categories{display:grid;gap:10px;margin:0;padding:0;border:0;min-width:0;color:#f4f4f4;font-size:14px;font-weight:650}.bot-redesign-categories legend{padding:0;margin-bottom:2px;font:inherit}.bot-redesign-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bot-redesign-category-grid label{position:relative;cursor:pointer}.bot-redesign-category-grid input{position:absolute;opacity:0;pointer-events:none}.bot-redesign-category-grid label span{display:flex;align-items:center;min-height:45px;padding:11px 13px;border:1px solid #343434;border-radius:11px;background:#090909;color:#ddd;font-size:13px;font-weight:600;transition:.16s}.bot-redesign-category-grid input:checked+span{border-color:#eee;background:#eee;color:#111}.bot-redesign-category-grid input:focus-visible+span{outline:2px solid #aaa;outline-offset:3px}@media(max-width:420px){.bot-redesign-category-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -776,6 +777,9 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawer-backdrop{o
    <p class="bot-redesign-intro">Presenta tu bot a la comunidad de Bottz con una frase clara y una descripción que explique qué ofrece.</p>
    <label class="bot-redesign-field">Frase corta *<input id="bot-new-short" type="text" maxlength="150" placeholder="Describe tu bot en una frase" autocomplete="off"><span class="bot-redesign-help">Una presentación breve para que todos sepan qué hace tu bot.</span><span class="bot-redesign-count" id="bot-new-short-count">0/150</span></label>
    <label class="bot-redesign-field">Añadir descripción *<textarea id="bot-new-description" minlength="60" maxlength="8192" placeholder="Escribe una descripción completa de tu bot..."></textarea><span class="bot-redesign-help">La descripción debe tener un mínimo de 60 caracteres.</span><span class="bot-redesign-count" id="bot-new-description-count">0/60 caracteres mínimos</span></label>
+   <fieldset class="bot-redesign-categories"><legend>Categorías *</legend><span class="bot-redesign-help">Selecciona las categorías que describen tu bot.</span><div class="bot-redesign-category-grid" id="bot-new-categories">
+    <label><input type="checkbox" value="Tickets"><span>Tickets</span></label><label><input type="checkbox" value="Música"><span>Música</span></label><label><input type="checkbox" value="Moderación"><span>Moderación</span></label><label><input type="checkbox" value="Diversión"><span>Diversión</span></label><label><input type="checkbox" value="Juegos"><span>Juegos</span></label><label><input type="checkbox" value="Verificación"><span>Verificación</span></label><label><input type="checkbox" value="Completo"><span>Completo</span></label><label><input type="checkbox" value="Otro"><span>Otro</span></label>
+   </div><span class="bot-redesign-count" id="bot-new-category-count">0/8 seleccionadas</span></fieldset>
    <button class="bot-redesign-submit" id="bot-new-submit" type="button">Subir</button>
    <p class="bot-redesign-status" id="bot-new-status" aria-live="polite"></p>
   </div>
@@ -2256,6 +2260,8 @@ const botNewShort=document.getElementById("bot-new-short");
 const botNewDescription=document.getElementById("bot-new-description");
 botNewShort.addEventListener("input",()=>{document.getElementById("bot-new-short-count").textContent=botNewShort.value.length+"/150";});
 botNewDescription.addEventListener("input",()=>{const n=botNewDescription.value.trim().length;document.getElementById("bot-new-description-count").textContent=n+"/60 caracteres mínimos";});
+const botNewCategoryInputs=document.querySelectorAll("#bot-new-categories input[type=checkbox]");
+botNewCategoryInputs.forEach(input=>input.addEventListener("change",()=>{const selected=document.querySelectorAll("#bot-new-categories input:checked").length;document.getElementById("bot-new-category-count").textContent=selected+"/8 seleccionadas";}));
 document.getElementById("bot-details-form").addEventListener("submit",async event=>{
  event.preventDefault();
  const status=document.getElementById("bot-submit-status"),form=event.currentTarget,submitButton=form.querySelector('button[type="submit"]');
